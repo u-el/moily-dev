@@ -1,0 +1,45 @@
+/* 11-13-1 moily. as an installable, offline-capable web app.
+   Registers the shared service worker (sw.js, scope ./) and, on the main app page, tells the user when a newer
+   version has been deployed: the page's own moily-shell.mjs?v=… is compared with the one in a fresh moily-shell.html. */
+const shellVersion=html=>(String(html).match(/moily-shell\.mjs\?v=([\w.-]+)/)||[])[1]||'';
+
+export function moilyRegisterServiceWorker(nav=globalThis.navigator,loc=globalThis.location){
+ if(!nav?.serviceWorker||!(loc?.protocol==='https:'||loc?.hostname==='localhost'))return null;
+ return nav.serviceWorker.register('./sw.js').catch(()=>null);
+}
+
+/* Returns the deployed version when it differs from the running one, else ''. Offline (or the cached copy) → ''. */
+export async function moilyNewerVersion(current,fetchPage=()=>fetch('moily-shell.html',{cache:'no-store'})){
+ if(!current)return '';
+ try{const r=await fetchPage();if(!r.ok)return '';const v=shellVersion(await r.text());return v&&v!==current?v:'';}catch{return '';}
+}
+
+function showUpdate(doc=document){
+ if(doc.getElementById('moily-update'))return;
+ const bar=doc.createElement('div');bar.id='moily-update';bar.setAttribute('role','status');
+ bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 104px);z-index:50;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:10px 12px 10px 16px;border-radius:16px;background:var(--moily-forest,#183C2B);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:14px';
+ const text=doc.createElement('span');text.textContent='새 버전이 있어요.';
+ const go=doc.createElement('button');go.type='button';go.textContent='새로고침';
+ go.style.cssText='border:0;border-radius:12px;padding:8px 12px;background:#fff;color:var(--moily-forest,#183C2B);font:inherit;font-weight:600;min-height:36px';
+ go.onclick=()=>location.reload();
+ const close=doc.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','닫기');
+ close.style.cssText='border:0;background:transparent;color:#fff;font-size:20px;min-width:32px;min-height:36px';
+ close.onclick=()=>bar.remove();
+ bar.append(text,go,close);doc.body.append(bar);
+}
+
+export function moilyWatchUpdates(doc=document){
+ const script=[...doc.scripts].find(s=>/moily-shell\.mjs\?v=/.test(s.src));
+ const current=script?shellVersion(script.src):'';
+ if(!current)return;
+ let last=0;
+ const check=async()=>{if(Date.now()-last<60000)return;last=Date.now();if(await moilyNewerVersion(current))showUpdate(doc);};
+ doc.addEventListener('visibilitychange',()=>{if(doc.visibilityState==='visible')check();});
+ addEventListener('online',check);
+ setInterval(check,30*60000);
+}
+
+if(typeof document!=='undefined'){
+ moilyRegisterServiceWorker();
+ moilyWatchUpdates();
+}

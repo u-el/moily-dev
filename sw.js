@@ -1,11 +1,13 @@
 'use strict';
 
-// 오르내림 캘린더 오프라인 지원
+// moily. 와 예전 개발용 캘린더(index.html)가 함께 쓰는 오프라인 지원
 // - HTML 및 앱 파일: 요청 주소별 네트워크 우선, 연결 실패 시 동일 주소 저장본
-// - Firebase SDK, Pretendard 글꼴: 버전이 주소에 들어 있어 저장본 우선
+//   (moily 모듈은 ?v= 버전이 주소에 있어 한 번 열면 그 버전이 저장되고, 새 버전을 받으면 예전 버전 저장본은 지움)
+// - 페이지 이동(주소 끝 ?r= 등 검색어가 달라도)은 같은 페이지 저장본으로 열림
+// - Firebase SDK, Pretendard·Manrope 글꼴: 버전이 주소에 들어 있어 저장본 우선
 // - 일정 데이터, 로그인, 날씨 요청은 건드리지 않음
 
-const CACHE = 'moily-dev-offline-v2';
+const CACHE = 'moily-dev-offline-v3';
 const CORE = [
   './',
   './index.html',
@@ -14,10 +16,20 @@ const CORE = [
   './icon-32.png?v=night',
   './forest-hiker-panda.webp',
   './crew-ribbon.jpeg',
-  './crew-hike.jpeg'
+  './crew-hike.jpeg',
+  // 11-13-1 moily. 앱 껍데기
+  './moily-shell.html',
+  './moily-login.html',
+  './moily-share.html',
+  './moily-design.css',
+  './moily.webmanifest',
+  './moily-icon-192.png',
+  './moily-icon-512.png',
+  './moily-icon-32.png',
+  './moily-apple-touch-icon.png'
 ];
 const SDK_HOST = 'www.gstatic.com';
-const FONT_PREFIX = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@';
+const FONT_PREFIXES = ['https://cdn.jsdelivr.net/gh/orioncactus/pretendard@', 'https://fonts.googleapis.com/css2', 'https://fonts.gstatic.com/'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
@@ -31,14 +43,23 @@ self.addEventListener('activate', event => {
 
 async function remember(request,response){
  if(response?.ok && !response.redirected && ['basic','cors'].includes(response.type)){
-  try{await (await caches.open(CACHE)).put(request,response.clone());}catch{}
+  try{
+   const cache=await caches.open(CACHE);await cache.put(request,response.clone());
+   const url=new URL(request.url);
+   if(url.origin===self.location.origin&&url.searchParams.has('v')){
+    for(const key of await cache.keys()){const k=new URL(key.url);if(k.pathname===url.pathname&&k.search!==url.search&&k.searchParams.has('v'))await cache.delete(key);}
+   }
+  }catch{}
  }
  return response;
 }
 async function fresh(request){
  const cache=await caches.open(CACHE);
  try{return await remember(request,await fetch(request,{cache:'no-cache'}));}
- catch(error){const saved=await cache.match(request);if(saved)return saved;throw error;}
+ catch(error){
+  const saved=await cache.match(request)||(request.mode==='navigate'?await cache.match(request,{ignoreSearch:true}):null);
+  if(saved)return saved;throw error;
+ }
 }
 async function sdk(request){
  return (await (await caches.open(CACHE)).match(request)) || fetch(request).then(response=>remember(request,response));
@@ -48,5 +69,5 @@ self.addEventListener('fetch',event=>{
  const url=new URL(request.url);
  if(url.origin===self.location.origin && url.href.startsWith(self.registration.scope)){
   if(!url.pathname.endsWith('/sw.js'))event.respondWith(fresh(request));
- }else if((url.hostname===SDK_HOST&&url.pathname.startsWith('/firebasejs/'))||request.url.startsWith(FONT_PREFIX))event.respondWith(sdk(request));
+ }else if((url.hostname===SDK_HOST&&url.pathname.startsWith('/firebasejs/'))||FONT_PREFIXES.some(p=>request.url.startsWith(p)))event.respondWith(sdk(request));
 });

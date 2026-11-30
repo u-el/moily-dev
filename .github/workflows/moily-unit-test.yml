@@ -30,3 +30,5 @@ jobs:
         run: node tests/moily-trash-back.test.mjs
       - name: Legacy import core
         run: node tests/moily-legacy.test.mjs
+      - name: PWA
+        run: node tests/moily-pwa.test.mjs
