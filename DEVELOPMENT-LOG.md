@@ -106,3 +106,9 @@ Activity detail/edit/trash/restore with linked schedule and certification revers
 
 ## 2026-11-30 — STEP 11-9-4 goals
 Goals screen, create/edit/delete, progress from activities and certifications with baseline (9f35d12, 932e3ce). User reported all 8 checks passed. Next: 11-9-5 home/club progress, primary goal, achievement record.
+
+## 2026-11-30 — STEP 11-9-5 goal links and achievements
+Home and club goal progress, primary goal, automatic achievedAt/snapshot with reversal, all-club goals on schedules (81d601c). User reported all 6 checks passed. Next: 11-9-6 integrated tests.
+
+## 2026-11-30 — STEP 11-9-6 integrated tests
+Rules tests extended for 11-9 (schedulesV2 status/recurrence/trash/restore with club check, activities edit lock/trash/restore, certifications revoke/revalidate, goals achievement/trash, primaryGoalId preference); all pass in the local emulator (JDK 21). Rules CI now checks out this repo and runs on pushes touching rules/tests. Pending: user integrated acceptance on the deployed app.
