@@ -24,6 +24,8 @@ export const moilyLegacyClubs=Object.freeze({
   types:{hike:['산행','#629FC7']}}
 });
 const typeOrder=['hike','backpacking','food','play','other'];
+/* The old app counted certifications only for hike categories (개인 산행, 오르내림 산행, 백패킹). */
+const hikeCategories=new Set(['personal','club-hike','backpacking']);
 /* Old certification types; a record without one was counted as 섬앤산 by the old app. */
 const catalogs={classic:['classic','100대 명산'],plus:['plus','100플러스 명산'],island:['island','섬앤산']};
 /* Same id rule as sync.mjs moilyCertificationId, so later in-app certifications of the same peak line up. */
@@ -68,7 +70,7 @@ export function moilyLegacyBackup(json,{now=new Date(),targets={}}={}){
  const report={records:records.length,schedules:0,activities:0,certifications:0,byClub:{oreunaerim:0,personal:0},
   skipped:{deleted:0,duplicate:0,invalid:0,noTitle:0,noDate:0},photos:0,tracks:0,certificationsIgnored:0};
  const data={clubs:[],activityTypes:[],customFields:[],goals:[],schedulesV2:[],activities:[],certifications:[]};
- const clubIds={},typeIds={},seen=new Set(),certs=new Map();
+ const clubIds={},typeIds={},seen=new Set(),certs=new Map(),peakKeys=new Set(),peakNames=new Map();
  const clubFor=key=>{
   if(clubIds[key])return clubIds[key];
   const t=targets[key];if(t&&typeof t.clubId==='string'&&t.clubId)return clubIds[key]=t.clubId;
@@ -112,7 +114,7 @@ export function moilyLegacyBackup(json,{now=new Date(),targets={}}={}){
    location:str(r.region,300),participants:str(r.people,1000),transport:str(r.transport,100),budget:money,memo,
    gear:Array.isArray(r.gear)?r.gear.map(g=>str(g?.label,80)).filter(Boolean).slice(0,50).join(', ').slice(0,3000):'',
    customValues:{startTime:'',endTime:'',meetingTime:meetingTime(r.meetingTime),meetingPlace:str(r.meetingPlace,300),organizer:str(r.host,300),
-    lodging:str(r.lodging,300),lodgingType:'',certificationType:catalog&&r.certificationType?catalog[1]:'',certificationTarget:catalog&&r.certificationType?str(r.peakNames,300):'',
+    lodging:str(r.lodging,300),lodgingType:'',certificationType:catalog&&r.certificationType?catalog[1]:'',certificationTarget:catalog&&r.certificationType?(str(r.peakNames,300)||(Array.isArray(r.certified)?r.certified.map(p=>str(p,100)).filter(Boolean).join(' · ').slice(0,300):'')):'',
     goalId:'',distance:str(r.distance,300),duration:str(r.estimatedTime,300),route:str(r.routeType,300),court:''},
    sourceId:'legacy:'+r.id});
   report.schedules++;report.byClub[clubKey]++;
@@ -125,8 +127,27 @@ export function moilyLegacyBackup(json,{now=new Date(),targets={}}={}){
   data.activities.push({id:activityId,schemaVersion:2,clubId,activityTypeId,completedAt,scheduleId:id,actualDistance:distance(r.actualDistance),
    actualDuration:minutes,actualCost:null,review,attachmentIds:[],customValues:{completedDate:endDate},status:'completed'});
   report.activities++;
-  if(!catalog){report.certificationsIgnored+=peaks.length;continue;}
-  for(const targetId of peaks){
+  /* Same rule as the old app's countCertifiedPeaks: only hike categories count; a peak linked to a catalog entry
+     (bacLinks) counts once per entry, otherwise once per name and region, so 가야산 in 경상 and in 충남 are two peaks.
+     The first place a name appears keeps the bare name (as earlier imports did); another region of it gets "이름(지역)". */
+  if(!catalog||!hikeCategories.has(r.category||'personal')){report.certificationsIgnored+=peaks.length;continue;}
+  const region=str(r.region,200).replace(/\s+/g,' ');
+  for(const name of peaks){
+   const link=Array.isArray(r.bacLinks)?r.bacLinks.find(x=>x&&x.point===name&&typeof x.id==='string'&&x.id.startsWith(catalog[0]+':')):null;
+   const nameKey=catalog[0]+'|'+name,known=peakNames.get(nameKey);
+   let key;
+   if(link)key=catalog[0]+'|id:'+link.id;
+   else{
+    /* A record without a region adds no region of its own (old app), so it never makes a second peak of a known name;
+       and a name seen only without a region absorbs the first region given for it. */
+    if(!region){if(known)continue;key=nameKey+'@';}
+    else{key=nameKey+'@'+region;if(known&&!peakKeys.has(key)&&known.size===1&&known.has(nameKey+'@')){known.delete(nameKey+'@');known.add(key);peakKeys.add(key);continue;}}
+   }
+   if(peakKeys.has(key))continue;
+   const names=known||new Set();
+   const area=link?.id.slice(catalog[0].length+1).match(/\(([^)]+)\)$/)?.[1]||region.split(' ').slice(0,2).join(' ');
+   const targetId=names.size===0?name:name+'('+(area||names.size+1)+')';
+   names.add(key);peakNames.set(nameKey,names);peakKeys.add(key);
    const cid=moilyLegacyCertificationId(catalog[0],targetId);
    if(certs.has(cid))continue;
    certs.set(cid,{id:cid,schemaVersion:2,catalogId:catalog[0],targetId,status:'valid',activityId,certifiedAt:completedAt,clubId});

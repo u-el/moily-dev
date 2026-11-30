@@ -92,6 +92,25 @@ ok(()=>assert.equal(c1.status,'valid'));
 ok(()=>assert.equal(byId('certifications','island__관악산').clubId,'legacy-personal'));
 ok(()=>assert.equal(moilyLegacyCertificationId('classic','북한산 백운대'),'classic__북한산_백운대'));
 
+// ---------- Peak identity as the old app counted it (user report: 100대 명산 97 instead of 100) ----------
+{
+ const peaks=moilyLegacyBackup({version:1,records:[
+  {id:uuid(101),category:'club-hike',name:'가야산 경상',region:'경북 성주',start:'2025-01-01',status:'done',certificationType:'classic',certified:['가야산']},
+  {id:uuid(102),category:'personal',name:'가야산 충남',region:'충남 서산',start:'2025-02-01',status:'done',certificationType:'classic',certified:['가야산']},
+  {id:uuid(103),category:'personal',name:'가야산 다시',region:'경북 성주',start:'2025-03-01',status:'done',certificationType:'classic',certified:['가야산']},
+  {id:uuid(104),category:'personal',name:'지역 없음',start:'2025-04-01',status:'done',certificationType:'classic',certified:['가야산','덕유산']},
+  {id:uuid(105),category:'personal',name:'덕유산 지역',region:'전북 무주',start:'2025-05-01',status:'done',certificationType:'classic',certified:['덕유산']},
+  {id:uuid(106),category:'club-hike',name:'연결 1',region:'서울',start:'2025-06-01',status:'done',certificationType:'classic',certified:['백운대'],bacLinks:[{point:'백운대',id:'classic:북한산'}]},
+  {id:uuid(107),category:'club-hike',name:'연결 2',region:'경기',start:'2025-07-01',status:'done',certificationType:'classic',certified:['북한산'],bacLinks:[{point:'북한산',id:'classic:북한산'}]},
+  {id:uuid(108),category:'food',name:'먹벙',region:'서울',start:'2025-08-01',status:'done',certificationType:'classic',certified:['남산']}
+ ]});
+ const ids=peaks.data.certifications.map(c=>c.id).sort();
+ ok(()=>assert.deepEqual(ids,['classic__가야산','classic__가야산(충남_서산)','classic__덕유산','classic__백운대'])); // 4 peaks, as the old app counts
+ ok(()=>assert.equal(peaks.data.certifications.find(c=>c.id==='classic__가야산(충남_서산)').targetId,'가야산(충남 서산)'));
+ ok(()=>assert.equal(peaks.report.certificationsIgnored,1)); // 먹벙 is not a hike category
+ ok(()=>assert.equal(peaks.data.schedulesV2.find(s=>s.title==='지역 없음').customValues.certificationTarget,'가야산 · 덕유산')); // certified list when peakNames is empty
+}
+
 // ---------- Duration parsing ----------
 ok(()=>assert.deepEqual(['5:30','5시간 30분','5시간','90분','6','반나절',''].map(moilyLegacyMinutes),[330,330,300,90,null,null,null]));
 
