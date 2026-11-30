@@ -28,3 +28,6 @@ User reported 22/22 integration checks passed: basic information/activity types 
 
 ## 2026-11-30 — STEP 11-8-1
 Monthly calendar implemented in shell (399638243cd922166ddb4f57613691b68e9a3ee1), responsive CSS and cache version updated. User reported 15/15 acceptance checks passed. Actual populated schedule markers, multi-day events and visual fidelity remain unverified. Next: weekly, list and annual views.
+
+## 2026-11-30 — STEP 11-8-2
+Weekly, monthly list and annual views implemented (078cbb670ae95e57204a0b308d995f1f077e9b4d). User reported 19/19 acceptance checks passed. Week starts Sunday; list is monthly; annual view shows monthly counts. Populated schedule sorting/counts and visual fidelity remain unverified. Next: STEP 11-8-3 club and activity type filters.
