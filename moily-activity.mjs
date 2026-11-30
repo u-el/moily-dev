@@ -1,4 +1,5 @@
 import {button} from './moily-components.mjs';
+import {renderGoals,renderGoalsPanel} from './moily-goals.mjs?v=11-9-4';
 
 /* 11-9-1 activity records, following Figma V2/07 (activity) and V2/14 (activity completion). */
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n;};
@@ -45,6 +46,7 @@ export function renderActivity(data,state,refresh,api){
  if(data.errors?.activities||data.errors?.clubs){root.append(el('p','moily-panel','활동 기록을 불러오지 못했어요. 연결 상태를 확인해 주세요.'));return root;}
  if(!ready){root.append(el('p','moily-caption','활동 기록을 불러오는 중…'));return root;}
  if(state.creating)return renderForm(data,clubs,state,refresh,api,null);
+ if(state.goals)return renderGoals(data,state,refresh,api);
  if(state.trash)return renderTrash(data,state,refresh,api);
  if(state.detailId){
   const a=data.activities.find(x=>x.id===state.detailId&&!x.deletedAt);
@@ -68,7 +70,7 @@ export function renderActivity(data,state,refresh,api){
  const hero=el('section','schedule-detail-hero moily-stack activity-hero');
  hero.append(el('h3','','작은 발걸음, 커다란 성취.'),el('p','','활동 '+rows.length+' · 목표 '+goals.length));
  hero.append(el('p','activity-hero-month','이번 달 '+monthly.length+'회'+(distance?' · '+formatNumber(Math.round(distance*10)/10)+'km':'')+(minutes?' · '+formatDuration(minutes):'')));
- root.append(hero,monthlyChart(rows));
+ root.append(hero,monthlyChart(rows),renderGoalsPanel(data,state,refresh));
 
  if(state.message){const m=el('p','moily-caption',state.message);m.setAttribute('role','status');root.append(m);}
 

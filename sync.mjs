@@ -531,6 +531,39 @@ async function changeMoilyActivity(uid,id,expectedVersion,certificationIds,opera
 export function trashMoilyActivity(uid,id,expectedVersion,certificationIds=[]){return changeMoilyActivity(uid,id,expectedVersion,certificationIds,'trash');}
 export function restoreMoilyActivity(uid,id,expectedVersion,certificationIds=[]){return changeMoilyActivity(uid,id,expectedVersion,certificationIds,'restore');}
 
+/* 11-9-4 goals. metricType: count | distance | duration | cert-classic | cert-plus | cert-island; unit is the display unit. Progress is computed on the client from activities and certifications. */
+export const moilyGoalMetrics=Object.freeze({count:'회',distance:'km',duration:'시간','cert-classic':'개','cert-plus':'개','cert-island':'개'});
+export async function saveMoilyGoal(uid,draft,expectedVersion=null){
+ const id=draft.id,title=String(draft.title||'').trim(),metricType=draft.metricType,period=draft.period,clubId=draft.clubId||null;
+ const targetValue=Number(draft.targetValue),baseline=draft.baseline===''||draft.baseline==null?0:Number(draft.baseline);
+ if(auth.currentUser?.uid!==uid||typeof id!=='string'||!/^[-\w]+$/.test(id)||!title||title.length>200||!Object.hasOwn(moilyGoalMetrics,metricType)||!['month','year','all'].includes(period)
+  ||!Number.isFinite(targetValue)||targetValue<=0||targetValue>1000000||!Number.isFinite(baseline)||baseline<0||baseline>1000000||(clubId!==null&&(typeof clubId!=='string'||!/^[-\w]+$/.test(clubId)))
+  ||(expectedVersion!==null&&(!Number.isSafeInteger(expectedVersion)||expectedVersion<1)))throw new Error('Invalid goal');
+ const fields={clubId,title,targetValue,baseline,metricType,unit:moilyGoalMetrics[metricType],period,displayType:metricType.startsWith('cert-')?'ring':'bar'};
+ const ref=doc(db,'accounts',uid,'goals',id);
+ return runTransaction(db,async tx=>{
+  const [old,club]=await Promise.all([tx.get(ref),clubId?tx.get(doc(db,'accounts',uid,'clubs',clubId)):null]);
+  if(auth.currentUser?.uid!==uid||(club&&(club.data()?.status!=='active'||club.data()?.deletedAt)))throw new Error('Invalid club');
+  if(expectedVersion===null){
+   if(old.exists())throw new Error('Goal exists');
+   tx.set(ref,{id,...fields,status:'active',achievedAt:null,achievementSnapshot:null,schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null});
+   return;
+  }
+  const d=old.data();
+  if(!d||d.deletedAt||d.version!==expectedVersion)throw new Error('Goal changed');
+  tx.update(ref,{...fields,updatedAt:serverTimestamp(),version:d.version+1});
+ });
+}
+export async function trashMoilyGoal(uid,id,expectedVersion){
+ if(auth.currentUser?.uid!==uid||typeof id!=='string'||!/^[-\w]+$/.test(id)||!Number.isSafeInteger(expectedVersion)||expectedVersion<1)throw new Error('Invalid goal');
+ const ref=doc(db,'accounts',uid,'goals',id);
+ return runTransaction(db,async tx=>{
+  const d=(await tx.get(ref)).data();
+  if(!d||d.deletedAt||d.version!==expectedVersion)throw new Error('Goal changed');
+  tx.update(ref,{deletedAt:serverTimestamp(),updatedAt:serverTimestamp(),version:d.version+1});
+ });
+}
+
 /* Scoped recurrence lifecycle: all reads precede writes. */
 export async function changeMoilyRecurrence(uid,selected,scope,operation,versions){
  if(auth.currentUser?.uid!==uid||!['one','future','all'].includes(scope)||!['trash','restore'].includes(operation))throw Error('Invalid operation');

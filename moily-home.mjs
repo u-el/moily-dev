@@ -29,7 +29,7 @@ export function renderHome(data,templates,layout,calendarState={}){
  if(!root.childElementCount)root.append(el('p','moily-panel','모든 홈 카드가 숨겨져 있어요. 레이아웃 설정에서 다시 표시할 수 있어요.'));
  const quick=el('section','moily-panel moily-stack home-quick');quick.append(el('h2','moily-card-title','빠른 등록'));
  const grid=el('div','home-quick-grid');
- for(const [label,route,intent] of [['일정 등록','calendar','schedule'],['활동 기록','activity','activity'],['동호회 추가','clubs','club'],['목표 추가','activity','']]){const a=el('a','moily-button moily-button-secondary',label);a.href='#'+route;if(intent)a.dataset.intent=intent;else a.setAttribute('aria-label',label+' 메뉴로 이동 (목표 등록은 준비 중)');grid.append(a);}
+ for(const [label,route,intent] of [['일정 등록','calendar','schedule'],['활동 기록','activity','activity'],['동호회 추가','clubs','club'],['목표 추가','activity','goal']]){const a=el('a','moily-button moily-button-secondary',label);a.href='#'+route;if(intent)a.dataset.intent=intent;else a.setAttribute('aria-label',label+' 메뉴로 이동 (목표 등록은 준비 중)');grid.append(a);}
  quick.append(grid);root.append(quick);return root;
 }
 

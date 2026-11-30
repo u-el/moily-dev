@@ -100,3 +100,6 @@ Activity tab: list, summary card, six-month chart, manual entry (ce59d25, Figma 
 
 ## 2026-11-30 — STEP 11-9-2 schedule completion
 Schedule completion to activity with certification selection (378f334): one transaction creates the linked activity, marks the schedule completed and adds deterministic-id certifications. User reported all 8 acceptance checks passed. Next: 11-9-3 activity edit, trash and restore.
+
+## 2026-11-30 — STEP 11-9-3 activity edit, trash, restore
+Activity detail/edit/trash/restore with linked schedule and certification reversal (4ed27cc, rules deployed). Fixes: calendar tab no longer reopens last schedule detail and home quick actions open forms (028d9e7); certification type is now a select of 100대 명산/100플러스 명산/섬앤산 (0bd975a). User reported all checks passed. Next: 11-9-4 goals.
