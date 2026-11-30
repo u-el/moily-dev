@@ -1,7 +1,7 @@
 /* Moily foundations — scoped opt-in; legacy UI remains unchanged. */
 .moily {
   --moily-forest:#183C2B; --moily-green:#2F6B4F; --moily-soft:#8BB99B;
-  --moily-light:#E1EDE4; --moily-cloud:#F3F6F4; --moily-white:#FFFFFF;
+  --moily-light:#E1EDE4; --moily-cloud:#F2F6F2; --moily-white:#FFFFFF; --moily-brand:#32866C;
   --moily-text:var(--moily-forest); --moily-action:var(--moily-green);
   --moily-page:var(--moily-cloud); --moily-card:var(--moily-white);
   --moily-selected:var(--moily-light); --moily-on-action:#FFFFFF;
@@ -16,12 +16,12 @@
 }
 .moily[data-theme="dark"] {
   color-scheme:dark; --moily-text:#E5EEE8; --moily-page:#151D18; --moily-card:#232F27;
-  --moily-selected:#34483A; --moily-border:#758F7C; --moily-error:#FFB4AB; --moily-hiking:#8BB99B;
+  --moily-selected:#34483A; --moily-border:#758F7C; --moily-error:#FFB4AB; --moily-hiking:#8BB99B; --moily-brand:#6DB896;
 }
 @media(prefers-color-scheme:dark) {
  .moily[data-theme="system"] {
   color-scheme:dark; --moily-text:#E5EEE8; --moily-page:#151D18; --moily-card:#232F27;
-  --moily-selected:#34483A; --moily-border:#758F7C; --moily-error:#FFB4AB; --moily-hiking:#8BB99B;
+  --moily-selected:#34483A; --moily-border:#758F7C; --moily-error:#FFB4AB; --moily-hiking:#8BB99B; --moily-brand:#6DB896;
  }
 }
 .moily .moily-display{font-size:2rem;font-weight:700;line-height:1.5}

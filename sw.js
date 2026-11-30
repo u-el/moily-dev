@@ -7,7 +7,7 @@
 // - Firebase SDK, Pretendard·Manrope 글꼴: 버전이 주소에 들어 있어 저장본 우선
 // - 일정 데이터, 로그인, 날씨 요청은 건드리지 않음
 
-const CACHE = 'moily-dev-offline-v3';
+const CACHE = 'moily-dev-offline-v4';
 const CORE = [
   './',
   './index.html',
@@ -21,7 +21,7 @@ const CORE = [
   './moily-shell.html',
   './moily-login.html',
   './moily-share.html',
-  './moily-design.css',
+  './moily-design.css?v=11-13-1a',
   './moily.webmanifest',
   './moily-icon-192.png',
   './moily-icon-512.png',

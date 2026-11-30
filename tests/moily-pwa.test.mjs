@@ -27,8 +27,12 @@ await ok(()=>assert.ok(manifest.icons.some(i=>i.sizes==='512x512'&&i.purpose==='
 for(const f of ['moily-shell.html','moily-login.html','moily-share.html'])await ok(()=>{const h=readFileSync(f,'utf8');
  assert.ok(h.includes('rel="manifest" href="moily.webmanifest"')&&h.includes('moily-pwa.mjs?v=')&&h.includes('apple-touch-icon'),f);});
 const sw=readFileSync('sw.js','utf8');
-for(const f of ['moily-shell.html','moily-login.html','moily-design.css','moily.webmanifest',...manifest.icons.filter(i=>i.purpose==='any').map(i=>i.src)])
- await ok(()=>assert.ok(sw.includes("'./"+f+"'"),'sw precaches '+f));
+for(const f of ['moily-shell.html','moily-login.html','moily-design.css?v=','moily.webmanifest',...manifest.icons.filter(i=>i.purpose==='any').map(i=>i.src)])
+ await ok(()=>assert.ok(sw.includes("'./"+f),'sw precaches '+f));
+// The design CSS precached by the worker is the version the pages link.
+await ok(()=>{const v=sw.match(/moily-design\.css\?v=([\w-]+)/)[1];for(const f of ['moily-shell.html','moily-login.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-design.css?v='+v),f);});
+// Brand colours (user, 2026-11-30).
+await ok(()=>{assert.equal(manifest.theme_color,'#F2F6F2');assert.equal(manifest.background_color,'#F2F6F2');assert.equal(manifest.description,'우리의 모든 모임, 모일리.');assert.ok(readFileSync('moily-design.css','utf8').includes('--moily-brand:#32866C'));});
 
 console.log(n+' pwa assertions passed');
 process.exit(0);
