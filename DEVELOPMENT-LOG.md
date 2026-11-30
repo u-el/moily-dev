@@ -13,3 +13,12 @@
 - 커밋: 89f6e44cda54ed997982bfe63e19246a22b364c7, 66b86088354c2d9390e9d30b13491be0f855f434, 5dbc2ba1fdabaf83df345b4865383cefcb85525f.
 - 사용자 테스트 대기. 실제 Firebase 보안 규칙 허용 여부 및 브라우저 동작 미검증. Figma 재조회 미완료, 기존 입력 UI 재사용.
 - 활동 유형, 대표, 즐겨찾기, 보관/복원, 삭제는 미구현.
+
+
+## 2026-11-30 — STEP 11-7-4
+- A: edit controls and toggle fixed; full checklist pending.
+- B: activity type management implemented; full checklist pending.
+- C: primary/favorites — user reported 11/11 pass.
+- D: archive/restore — user reported 14/14 pass.
+- E: reversible trash — user reported 16/16 pass.
+- STEP 11-7-5 integration verification pending. Concurrent primary selection, cross-account security, responsive layout and Figma fidelity not independently verified.
