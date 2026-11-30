@@ -1,4 +1,6 @@
 import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
+import {moilyShareIdPattern,moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyShare,moilyShareTokenKind,moilyDecodeLegacyToken} from './moily-share-core.mjs?v=11-10-5';
+export {moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyToken,moilyShareTokenPattern} from './moily-share-core.mjs?v=11-10-5';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, OAuthProvider, onAuthStateChanged, signInWithPopup, linkWithPopup, reload, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence, collection, doc, getDoc, getDocFromServer, getDocs, query, where, writeBatch, serverTimestamp, onSnapshot, runTransaction, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
@@ -394,7 +396,7 @@ async function writeMoilySchedule(uid,draft,expectedVersion,group=null){
  const startAt=draft.startTime?new Date(startDate+'T'+draft.startTime):null,endAt=draft.endTime?new Date(endDate+'T'+draft.endTime):null;
  const extra={};for(const k of ['meetingPlace','organizer','lodging','lodgingType','certificationType','certificationTarget','goalId','distance','duration','route','court']){extra[k]=String(draft[k]||'').trim();if(extra[k].length>300)throw new Error('Invalid detail');}if(!validTime(draft.meetingTime))throw new Error('Invalid meeting time');extra.meetingTime=draft.meetingTime||'';const participants=String(draft.participants||'').trim(),transport=String(draft.transport||'').trim(),gear=String(draft.gear||'').trim(),budget=draft.budget==null||draft.budget===''?null:Number(draft.budget);if(participants.length>1000||transport.length>100||gear.length>3000||(budget!==null&&(!Number.isSafeInteger(budget)||budget<0||budget>1000000000)))throw new Error('Invalid detail');
  const record={id,clubId,activityTypeId,title,status,startDate,endDate,startAt,endAt,location,memo,participants,transport,gear,budget,customValues:{...extra,startTime:draft.startTime||'',endTime:draft.endTime||''},schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null};
- if(expectedVersion===null&&draft.sourceId!=null){if(typeof draft.sourceId!=='string'||!(shareIdPattern.test(draft.sourceId)||/^legacy:[a-f0-9-]{36}$/.test(draft.sourceId)))throw new Error('Invalid source');record.sourceId=draft.sourceId;}
+ if(expectedVersion===null&&draft.sourceId!=null){if(typeof draft.sourceId!=='string'||!(moilyShareIdPattern.test(draft.sourceId)||/^legacy:[a-f0-9-]{36}$/.test(draft.sourceId)))throw new Error('Invalid source');record.sourceId=draft.sourceId;}
  if(draft.sourceVersion!=null){if(!Number.isSafeInteger(draft.sourceVersion)||draft.sourceVersion<1)throw new Error('Invalid source version');record.customValues.sourceVersion=draft.sourceVersion;}
  return runTransaction(db,async tx=>{
  const [existing,c,t]=await Promise.all([tx.get(ref),tx.get(doc(db,'accounts',uid,'clubs',clubId)),tx.get(doc(db,'accounts',uid,'activityTypes',activityTypeId))]);
@@ -606,12 +608,7 @@ export async function changeMoilyRecurrence(uid,selected,scope,operation,version
  });
 }
 /* 11-10 schedule share links: a random 43-char id; the owner map (shareOwnersV2) and public snapshot (sharesV2) are written in one batch. Participants, budget and gear are never shared. */
-const shareIdPattern=/^[A-Za-z0-9_-]{32,64}$/;
 function moilyShareId(){const b=crypto.getRandomValues(new Uint8Array(32));return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
-export function moilyShareSnapshot(schedule,typeName,includeMemo){
- const cv=schedule.customValues||{},s=(v,n)=>String(v??'').trim().slice(0,n);
- return {title:s(schedule.title,200),startDate:schedule.startDate,endDate:schedule.endDate&&schedule.endDate>=schedule.startDate?schedule.endDate:schedule.startDate,startTime:s(cv.startTime,5),endTime:s(cv.endTime,5),location:s(schedule.location,300),meetingTime:s(cv.meetingTime,5),meetingPlace:s(cv.meetingPlace,300),transport:s(schedule.transport,100),memo:includeMemo?s(schedule.memo,3000):'',activityTypeName:s(typeName,200)};
-}
 export async function createMoilyShare(uid,scheduleId,snapshot,fromName){
  if(auth.currentUser?.uid!==uid||typeof scheduleId!=='string'||!/^[-\w]+$/.test(scheduleId)||!snapshot?.title)throw new Error('Invalid share');
  const id=moilyShareId(),batch=writeBatch(db);
@@ -627,7 +624,7 @@ export async function listMoilyShares(uid,scheduleId){
  return rows.filter(Boolean).sort((x,y)=>(y.createdAt?.toMillis?.()||0)-(x.createdAt?.toMillis?.()||0));
 }
 export async function revokeMoilyShare(uid,id){
- if(auth.currentUser?.uid!==uid||typeof id!=='string'||!shareIdPattern.test(id))throw new Error('Invalid share');
+ if(auth.currentUser?.uid!==uid||typeof id!=='string'||!moilyShareIdPattern.test(id))throw new Error('Invalid share');
  const shareRef=doc(db,'sharesV2',id),ownerRef=doc(db,'shareOwnersV2',id);
  return runTransaction(db,async tx=>{
   const [share,owner]=await Promise.all([tx.get(shareRef),tx.get(ownerRef)]);
@@ -638,7 +635,7 @@ export async function revokeMoilyShare(uid,id){
 }
 /* Public read: works signed out. Revoked, expired or unknown links resolve to null. */
 export async function getMoilyShare(id){
- if(typeof id!=='string'||!shareIdPattern.test(id))return null;
+ if(typeof id!=='string'||!moilyShareIdPattern.test(id))return null;
  try{const s=await getDocFromServer(doc(db,'sharesV2',id));return s.exists()?s.data():null;}
  catch(e){if(e?.code==='permission-denied'||e?.code==='not-found')return null;throw e;}
 }
@@ -653,11 +650,8 @@ export async function importMoilySharedSchedule(uid,token,{clubId,activityTypeId
  return id;
 }
 /* 11-10-3 owner side: keep active share snapshots in step with the schedule. includeMemo is stored on the share (older links: inferred from a non-empty memo). */
-const shareFields=['title','startDate','endDate','startTime','endTime','location','meetingTime','meetingPlace','transport','memo','activityTypeName'];
-export const moilyShareChanged=(a,b)=>shareFields.some(k=>(a?.[k]??'')!==(b?.[k]??''));
-export const moilyShareIncludesMemo=share=>typeof share?.includeMemo==='boolean'?share.includeMemo:!!share?.snapshot?.memo;
 export async function updateMoilyShareSnapshot(uid,id,schedule,typeName){
- if(auth.currentUser?.uid!==uid||typeof id!=='string'||!shareIdPattern.test(id))throw new Error('Invalid share');
+ if(auth.currentUser?.uid!==uid||typeof id!=='string'||!moilyShareIdPattern.test(id))throw new Error('Invalid share');
  const ref=doc(db,'sharesV2',id);
  return runTransaction(db,async tx=>{
   const share=(await tx.get(ref)).data();
@@ -682,11 +676,6 @@ export async function refreshMoilyShares(uid,scheduleIds){
 }
 /* 11-10-3 recipient side: customValues.sourceVersion is the share version the copy last took (or dismissed). Apply copies shared fields; a shared memo only replaces mine when it is non-empty. */
 const moilyScheduleExtras=['meetingPlace','organizer','lodging','lodgingType','certificationType','certificationTarget','goalId','distance','duration','route','court','meetingTime'];
-const moilyTime=x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x||'');
-export function moilySharedFields(s){
- const startTime=moilyTime(s.startTime)?s.startTime:'',endTime=startTime&&moilyTime(s.endTime)&&!(s.startDate===s.endDate&&s.endTime<startTime)?s.endTime:'';
- return {title:s.title,startDate:s.startDate,endDate:s.endDate,startTime,endTime,location:s.location||'',meetingTime:moilyTime(s.meetingTime)?s.meetingTime:'',meetingPlace:s.meetingPlace||'',transport:s.transport||'',...(s.memo?{memo:s.memo}:{})};
-}
 export async function syncMoilySharedSchedule(uid,scheduleId,expectedVersion,mode){
  if(auth.currentUser?.uid!==uid||!['apply','dismiss'].includes(mode)||typeof scheduleId!=='string'||!/^[-\w]+$/.test(scheduleId))throw new Error('Invalid sync');
  const old=(await getDoc(doc(db,'accounts',uid,'schedulesV2',scheduleId))).data();
@@ -702,31 +691,12 @@ export async function syncMoilySharedSchedule(uid,scheduleId,expectedVersion,mod
 }
 /* 11-10-4 legacy links from the old calendar: short (#s=<10 chars>, shares/{id}), packed (#s=<base64url JSON>) or #schedule=<JSON>.
    Tokens: 10 chars = legacy short, 32-64 = V2 share id, longer = packed legacy payload. Legacy copies use sourceId legacy:<uuid> and never receive updates. */
-const legacyCategories={personal:'개인 산행','club-hike':'오르내림 산행',backpacking:'오르내림 백패킹',food:'오르내림 먹벙',play:'오르내림 놀이벙','club-other':'오르내림 기타'};
-const legacyCertifications={classic:'100대 명산',plus:'100플러스 명산',island:'섬앤산'};
-const legacyDetails=[['type','일정 유형'],['trailhead','들머리'],['waypoints','경유지'],['summit','정상'],['trailEnd','날머리'],['routeType','코스 유형'],['distance','거리 (km)'],['estimatedTime','예상 소요시간'],['plannedAscent','예상 상승고도 (m)'],['difficulty','난이도'],['parking','주차장'],['vehiclePickup','차량 회수'],['mapUrl','지도 링크']];
-export const moilyShareTokenPattern=/^[A-Za-z0-9_-]{10,6500}$/;
-function legacyBase64(value){const b=atob(value.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((value.length+3)%4));return new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)));}
-export function moilyLegacyToken(json){const bytes=new TextEncoder().encode(json);let b='';for(let i=0;i<bytes.length;i+=0x8000)b+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
-function legacyShare(data){
- if(data?.v!==1||typeof data.id!=='string'||!/^[a-f0-9-]{36}$/.test(data.id)||!data.record||typeof data.record!=='object')return null;
- const r=data.record,str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'',date=v=>{const x=str(v,10);return /^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x?x:'';};
- const title=str(r.name,200);if(!title)return null;
- const startDate=date(r.start),end=date(r.end),endDate=startDate&&end>=startDate?end:startDate;
- const memo=legacyDetails.map(([k,label])=>str(r[k],600)?label+': '+str(r[k],600):'').filter(Boolean).join('\n').slice(0,3000);
- const certificationType=legacyCertifications[r.certificationType]||'';
- return {kind:'legacy',sourceId:'legacy:'+data.id,version:null,fromName:typeof data.from==='string'?data.from.normalize('NFC').replace(/\s+/g,' ').trim().slice(0,20):'',
-  snapshot:{title,startDate,endDate,startTime:'',endTime:'',location:str(r.region,300),meetingTime:/^([01]\d|2[0-3]):[0-5]\d$/.test(str(r.meetingTime,5))?str(r.meetingTime,5):'',meetingPlace:str(r.meetingPlace,300),transport:str(r.transport,100),memo,activityTypeName:legacyCategories[r.category]||''},
-  extra:{gear:Array.isArray(r.gear)?r.gear.map(g=>str(g?.label,80)).filter(Boolean).slice(0,25).join(', '):'',certificationType,certificationTarget:certificationType?str(r.peakNames,300):''}};
-}
 export async function resolveMoilyShare(token){
- if(typeof token!=='string'||!moilyShareTokenPattern.test(token))return null;
- if(token.length>=32&&token.length<=64){const s=await getMoilyShare(token);return s?.snapshot?{kind:'v2',sourceId:token,version:s.version,fromName:s.fromName||'',snapshot:s.snapshot,extra:{}}:null;}
- if(token.length===10){
-  if(!/^[A-Za-z0-9]{10}$/.test(token))return null;
-  try{const s=await getDocFromServer(doc(db,'shares',token));return s.exists()?legacyShare(s.data()):null;}
+ const kind=moilyShareTokenKind(token);
+ if(kind==='v2'){const s=await getMoilyShare(token);return s?.snapshot?{kind:'v2',sourceId:token,version:s.version,fromName:s.fromName||'',snapshot:s.snapshot,extra:{}}:null;}
+ if(kind==='legacy-short'){
+  try{const s=await getDocFromServer(doc(db,'shares',token));return s.exists()?moilyLegacyShare(s.data()):null;}
   catch(e){if(e?.code==='permission-denied'||e?.code==='not-found')return null;throw e;}
  }
- if(token.length<=64)return null;
- try{return legacyShare(JSON.parse(legacyBase64(token)));}catch{return null;}
+ return kind==='legacy-packed'?moilyDecodeLegacyToken(token):null;
 }

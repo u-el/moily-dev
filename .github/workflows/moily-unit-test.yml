@@ -1,0 +1,24 @@
+name: Moily unit tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '*.mjs'
+      - tests/**
+      - .github/workflows/moily-unit-test.yml
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recurrence
+        run: node moily-recurrence.test.mjs
+      - name: Share links
+        run: node tests/moily-share.test.mjs
