@@ -85,9 +85,9 @@
 .home-calendar-grid .moily-day{width:100%;min-width:0;height:48px;padding:4px}
 .home-calendar-grid .moily-day[aria-current=date]{outline:1px solid var(--moily-action);outline-offset:-2px}
 .home-calendar-grid .moily-marker{width:8px;height:8px;border-radius:2px}
-/* Home calendar fills its card: moily-stack caps width at 320px and does not stretch children. */
-.moily .moily-home .home-calendar{width:100%}
-.moily .moily-home .home-calendar>*{align-self:stretch}
+/* Home cards fill the column: moily-stack caps width at 320px and does not stretch children. */
+.moily .moily-home .moily-stack{width:100%}
+.moily .moily-home>.moily-stack>*{align-self:stretch}
 .moily .moily-home .home-calendar-grid{gap:6px}
 .moily .moily-home .home-calendar-grid .moily-day{height:auto;aspect-ratio:4/3;min-height:48px;max-height:80px;font-size:14px;justify-content:center}
 .moily .moily-home[data-card-size=compact] .home-calendar-grid .moily-day{min-height:44px;max-height:56px}
