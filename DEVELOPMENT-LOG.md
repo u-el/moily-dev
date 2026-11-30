@@ -46,3 +46,6 @@ Detailed schedule entry implemented (sync 8994007ebd73ad21488e08ec107e19240f35f3
 
 ## 2026-11-30 — STEP 11-8-4-C
 Quick/detailed entry switching implemented (c6d5394baaf4ad48011c0e85b637e9fdca5013bc). User reported 22/22 acceptance checks passed; cumulative calendar-stage checks 138/138. Quick mode is default; previously entered details are retained and submitted. Draft recovery, detailed field readback, independent security testing and visual fidelity remain pending. Next: STEP 11-8-4-D previous schedule reuse and draft saving.
+
+## 2026-11-30 — STEP 11-8-4-C
+Quick/detailed entry switching implemented (c6d5394baaf4ad48011c0e85b637e9fdca5013bc). User reported 22/22 acceptance checks passed; cumulative calendar-stage checks 138/138. Quick mode is default; entered detail values are retained and submitted even after switching to quick mode. Draft recovery, detailed field readback, independent security tests and visual fidelity remain pending. Next: STEP 11-8-4-D previous schedule reuse and draft saving.
