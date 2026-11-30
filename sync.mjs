@@ -353,3 +353,13 @@ export async function setMoilyClubPreference(uid,id,kind,expectedVersion,primary
  });
  });
 }
+
+export async function setMoilyClubArchived(uid,id,archived,version){
+ if(auth.currentUser?.uid!==uid||!/^[-\w]+$/.test(id)||typeof archived!=='boolean')throw new Error('Invalid club');
+ const ref=doc(db,'accounts',uid,'clubs',id);
+ return runTransaction(db,async tx=>{
+ const old=(await tx.get(ref)).data();
+ if(auth.currentUser?.uid!==uid||!old||old.deletedAt||old.version!==version||old.status!==(archived?'active':'archived'))throw new Error('Club changed');
+ tx.update(ref,{status:archived?'archived':'active',isPrimary:false,version:old.version+1,updatedAt:serverTimestamp()});
+ });
+}
