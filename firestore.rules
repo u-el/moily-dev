@@ -134,7 +134,8 @@ service cloud.firestore {
     match /accounts/{uid}/schedulesV2/{id} {
       function valid() {
         let d = request.resource.data;
-        return d.keys().hasOnly(["clubId","activityTypeId","title","status","startAt","endAt","startDate","endDate","location","participants","transport","budget","memo","gear","customValues","recurrence","sourceId","id","schemaVersion","version","createdAt","updatedAt","deletedAt"]) && shortText(d.clubId, 200) && shortText(d.activityTypeId, 200) && shortText(d.title, 200) && d.status in ['interested','undecided','planned','completed','cancelled'];
+        return d.keys().hasOnly(["clubId","activityTypeId","title","status","startAt","endAt","startDate","endDate","location","participants","transport","budget","memo","gear","customValues","recurrence","sourceId","id","schemaVersion","version","createdAt","updatedAt","deletedAt"]) && shortText(d.clubId, 200) && shortText(d.activityTypeId, 200) && shortText(d.title, 200) && d.status in ['interested','undecided','planned','completed','cancelled']
+          && (!('sourceId' in d) || (d.sourceId is string && d.sourceId.matches('^[-A-Za-z0-9_:.]{1,200}$')));
       }
       function validRecurrence(d) {
         let r = d.recurrence;
@@ -163,7 +164,8 @@ service cloud.firestore {
       allow create: if owner(uid) && initial(id) && valid()
         && (!('recurrence' in request.resource.data) || (validRecurrence(request.resource.data)
           && (request.resource.data.recurrence.index == 1 ? id == request.resource.data.recurrence.groupId : id == request.resource.data.recurrence.groupId + '_' + request.resource.data.startDate)));
-      allow update: if owner(uid) && valid() && request.resource.data.get('recurrence', null) == resource.data.get('recurrence', null) && (
+      allow update: if owner(uid) && valid() && request.resource.data.get('recurrence', null) == resource.data.get('recurrence', null)
+        && request.resource.data.get('sourceId', null) == resource.data.get('sourceId', null) && (
         (resource.data.deletedAt == null && revision(id) &&
           (request.resource.data.deletedAt == null ||
             (request.resource.data.deletedAt == request.time &&

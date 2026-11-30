@@ -1,5 +1,5 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp, Timestamp, writeBatch, query, where } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp, Timestamp, writeBatch, query, where, deleteField } from 'firebase/firestore';
 import { readFileSync } from 'node:fs';
 const env = await initializeTestEnvironment({projectId:'demo-moily',firestore:{rules:readFileSync('firestore.rules','utf8')}});
 try {
@@ -225,6 +225,24 @@ try {
  await assertFails(updateDoc(doc(a,'shareOwnersV2',link),{revokedAt:null}));
  await assertFails(deleteDoc(doc(a,'sharesV2',link)));
  await assertFails(deleteDoc(doc(a,'shareOwnersV2',link)));
+ // 11-10-2: importing a share creates a schedule in the recipient's account with sourceId = share id; sourceId is fixed afterwards.
+ const link2='M'.repeat(43);
+ await assertSucceeds(setDoc(doc(b,'accounts/bob/clubs/bc1'),{...base('bc1'),name:'B',status:'active'}));
+ await assertSucceeds(pair(a,link2,shareDoc(),ownerDoc()));
+ await assertSucceeds(getDoc(doc(b,'sharesV2',link2)));
+ const imported='accounts/bob/schedulesV2/imp1', importDoc={...base('imp1'),clubId:'bc1',activityTypeId:'bt1',title:snap.title,status:'planned',startDate:snap.startDate,endDate:snap.endDate,location:snap.location,memo:'',transport:snap.transport,sourceId:link2};
+ await assertFails(setDoc(doc(b,imported),{...importDoc,sourceId:'bad/id'}));
+ await assertFails(setDoc(doc(b,imported),{...importDoc,sourceId:42}));
+ await assertFails(setDoc(doc(b,imported),{...importDoc,sourceId:''}));
+ await assertFails(setDoc(doc(a,imported),importDoc));
+ await assertSucceeds(setDoc(doc(b,imported),importDoc));
+ await assertFails(getDoc(doc(a,imported)));
+ await assertSucceeds(getDocs(query(collection(b,'accounts/bob/schedulesV2'),where('sourceId','==',link2))));
+ await assertFails(updateDoc(doc(b,imported),{sourceId:'N'.repeat(43),...rev(2)}));
+ await assertFails(updateDoc(doc(b,imported),{sourceId:deleteField(),...rev(2)}));
+ await assertSucceeds(updateDoc(doc(b,imported),{title:'내 북한산',...rev(2)}));
+ await assertSucceeds(updateDoc(doc(b,imported),{deletedAt:serverTimestamp(),...rev(3)}));
+ await assertSucceeds(updateDoc(doc(b,imported),{deletedAt:null,...rev(4)}));
  if((await getDoc(doc(a,desktop))).data().calendarView!=='week'||(await getDoc(doc(a,common))).data().theme!=='dark')throw new Error('Preference isolation failed');
  console.log('All rules assertions and preference isolation checks passed');
 } finally { await env.cleanup(); }

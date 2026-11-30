@@ -68,3 +68,45 @@ export function renderShareManager(x,{state,typeName,fromName,api,onBack,refresh
  root.append(list);
  return root;
 }
+/* 11-10-2 import screen. state: {id, share (undefined = loading, null = unavailable), loadError, clubId, typeId, status, busy, message}. */
+export function renderShareImport(state,{clubs,types,existing,api,refresh,onCancel,onOpen}){
+ const root=el('section','moily-stack share-manager share-import');
+ root.append(button('‹ 캘린더',{variant:'secondary',onClick:onCancel}),el('h2','moily-heading','공유 일정 가져오기'));
+ if(state.share===undefined){
+  root.append(el('p','moily-caption','공유 일정을 불러오는 중…'));
+  if(!state.loading){state.loading=true;api.get(state.id).then(s=>{state.share=s;state.loadError=false;},()=>{state.loadError=true;}).finally(()=>{state.loading=false;if(state.loadError)state.share=null;refresh();});}
+  return root;
+ }
+ if(!state.share?.snapshot){
+  root.append(el('p','moily-panel',state.loadError?'공유 일정을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.':'공유가 중지되었거나 없는 링크예요.'));
+  if(state.loadError)root.append(button('다시 시도',{variant:'secondary',onClick:()=>{state.share=undefined;state.loadError=false;refresh();}}));
+  return root;
+ }
+ root.append(shareCard(state.share.snapshot,state.share.fromName));
+ if(existing){
+  root.append(el('p','moily-panel','이미 내 캘린더로 가져온 일정이에요.'),button('가져온 일정 보기',{onClick:()=>onOpen(existing.id)}));
+  return root;
+ }
+ if(!clubs){root.append(el('p','moily-caption','내 동호회를 확인하는 중…'));return root;}
+ if(!clubs.length){root.append(el('p','moily-panel','일정을 넣을 동호회가 없어요. 동호회를 먼저 만들어 주세요.'));return root;}
+ if(!clubs.some(c=>c.id===state.clubId))state.clubId=clubs[0].id;
+ const clubTypes=types.filter(t=>t.clubId===state.clubId);
+ if(!clubTypes.some(t=>t.id===state.typeId))state.typeId=clubTypes[0]?.id||'';
+ state.status??='planned';
+ const form=el('form','moily-panel moily-stack share-import-form');form.noValidate=true;
+ const field=(label,options,value,onChange)=>{const wrap=el('label','moily-field'),select=el('select','moily-input');wrap.append(el('span','moily-caption',label),select);for(const [v,text] of options){const o=el('option','',text);o.value=v;select.append(o);}select.value=value;select.disabled=!!state.busy;select.onchange=()=>onChange(select.value);return wrap;};
+ form.append(el('h3','moily-card-title','어디에 넣을까요?'),
+  field('동호회',clubs.map(c=>[c.id,c.name]),state.clubId,v=>{state.clubId=v;state.typeId='';refresh();}),
+  clubTypes.length?field('활동 유형',clubTypes.map(t=>[t.id,t.name]),state.typeId,v=>{state.typeId=v;}):el('p','moily-caption','이 동호회에 사용할 수 있는 활동 유형이 없어요. 동호회 관리에서 활동 유형을 추가해 주세요.'),
+  field('일정 상태',[['planned','예정'],['interested','관심'],['undecided','미정']],state.status,v=>{state.status=v;}));
+ const status=el('p','moily-caption share-status',state.message||'');status.setAttribute('role','status');
+ const submit=button(state.busy?'추가하는 중…':'내 캘린더에 추가',{onClick:async()=>{
+  if(state.busy||!state.typeId)return;state.busy=true;state.message='';refresh();
+  try{const id=await api.import(state.id,{clubId:state.clubId,activityTypeId:state.typeId,status:state.status});state.busy=false;onOpen(id,true);return;}
+  catch(e){state.message=e?.message==='Share unavailable'?'공유가 중지되어 가져올 수 없어요.':'가져오지 못했어요. 연결 상태를 확인한 뒤 다시 시도해 주세요.';}
+  state.busy=false;refresh();
+ }});submit.disabled=!!state.busy||!state.typeId;
+ form.append(el('p','moily-caption','가져온 일정은 내 일정으로 저장되어 자유롭게 수정할 수 있어요.'),submit,status);
+ root.append(form);
+ return root;
+}

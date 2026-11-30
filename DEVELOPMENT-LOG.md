@@ -119,3 +119,6 @@ User reported the integrated checklist passed; home calendar and other home card
 ## 2026-11-30 — STEP 11-10-1 share links and public preview
 Plan for 11-10 (no original detail plan found): 11-10-1 share link create/revoke + public preview, 11-10-2 import into own calendar, 11-10-3 update propagation, 11-10-4 legacy link compatibility, 11-10-5 integrated tests.
 Rules: client-created links via shareOwnersV2 (owner map, owner-only read/list) + sharesV2 (public snapshot, no owner uid) in one batch; owner refresh/revoke; emulator tests added and passing; rules deployed. UI: schedule detail 일정 공유 screen (preview, optional memo, create/copy/share, active link list, stop), public page moily-share.html. Pending user acceptance.
+
+## 2026-11-30 — STEP 11-10-1 acceptance / 11-10-2 import
+User reported 11-10-1 checks passed. 11-10-2: public page "내 캘린더로 가져오기" opens moily-shell.html#share/<id>; the shell login redirect now keeps the hash so the link survives sign-in. Import screen (club, activity type, status) re-reads the share from the server and creates a one-off schedulesV2 with sourceId = share id; already-imported shares show "가져온 일정 보기". Rules: sourceId validated and immutable; emulator tests added and passing; rules deployed. Pending user acceptance.

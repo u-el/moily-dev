@@ -394,6 +394,7 @@ async function writeMoilySchedule(uid,draft,expectedVersion,group=null){
  const startAt=draft.startTime?new Date(startDate+'T'+draft.startTime):null,endAt=draft.endTime?new Date(endDate+'T'+draft.endTime):null;
  const extra={};for(const k of ['meetingPlace','organizer','lodging','lodgingType','certificationType','certificationTarget','goalId','distance','duration','route','court']){extra[k]=String(draft[k]||'').trim();if(extra[k].length>300)throw new Error('Invalid detail');}if(!validTime(draft.meetingTime))throw new Error('Invalid meeting time');extra.meetingTime=draft.meetingTime||'';const participants=String(draft.participants||'').trim(),transport=String(draft.transport||'').trim(),gear=String(draft.gear||'').trim(),budget=draft.budget==null||draft.budget===''?null:Number(draft.budget);if(participants.length>1000||transport.length>100||gear.length>3000||(budget!==null&&(!Number.isSafeInteger(budget)||budget<0||budget>1000000000)))throw new Error('Invalid detail');
  const record={id,clubId,activityTypeId,title,status,startDate,endDate,startAt,endAt,location,memo,participants,transport,gear,budget,customValues:{...extra,startTime:draft.startTime||'',endTime:draft.endTime||''},schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null};
+ if(expectedVersion===null&&draft.sourceId!=null){if(typeof draft.sourceId!=='string'||!shareIdPattern.test(draft.sourceId))throw new Error('Invalid source');record.sourceId=draft.sourceId;}
  return runTransaction(db,async tx=>{
  const [existing,c,t]=await Promise.all([tx.get(ref),tx.get(doc(db,'accounts',uid,'clubs',clubId)),tx.get(doc(db,'accounts',uid,'activityTypes',activityTypeId))]);
  if(auth.currentUser?.uid!==uid||c.data()?.status!=='active'||c.data()?.deletedAt||!t.exists()||t.data().clubId!==clubId||t.data().isHidden||t.data().deletedAt)throw new Error('Invalid club or activity');
@@ -639,4 +640,14 @@ export async function getMoilyShare(id){
  if(typeof id!=='string'||!shareIdPattern.test(id))return null;
  try{const s=await getDocFromServer(doc(db,'sharesV2',id));return s.exists()?s.data():null;}
  catch(e){if(e?.code==='permission-denied'||e?.code==='not-found')return null;throw e;}
+}
+/* 11-10-2 import: re-reads the share from the server and creates a one-off schedule with sourceId = share id. */
+export async function importMoilySharedSchedule(uid,shareId,{clubId,activityTypeId,status}){
+ if(auth.currentUser?.uid!==uid||!['planned','interested','undecided'].includes(status))throw new Error('Invalid import');
+ const share=await getMoilyShare(shareId),s=share?.snapshot;
+ if(!s)throw new Error('Share unavailable');
+ const startTime=/^([01]\d|2[0-3]):[0-5]\d$/.test(s.startTime)?s.startTime:'',endTime=startTime&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s.endTime)&&!(s.startDate===s.endDate&&s.endTime<startTime)?s.endTime:'';
+ const id=crypto.randomUUID();
+ await writeMoilySchedule(uid,{id,clubId,activityTypeId,status,title:s.title,startDate:s.startDate,endDate:s.endDate,startTime,endTime,location:s.location,memo:s.memo,transport:s.transport,meetingPlace:s.meetingPlace,meetingTime:/^([01]\d|2[0-3]):[0-5]\d$/.test(s.meetingTime)?s.meetingTime:'',sourceId:shareId,repeatFrequency:'none'},null);
+ return id;
 }
