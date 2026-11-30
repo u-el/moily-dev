@@ -6,7 +6,8 @@ import {goalAchievementChanges} from './moily-goals.mjs?v=11-9-5';
 import {renderActivity,renderCompletion} from './moily-activity.mjs?v=11-11-5a';
 import {renderShareManager,renderShareImport,renderSourcePanel} from './moily-share.mjs?v=11-10-5';
 import {navigation} from './moily-components.mjs';
-import {renderMy} from './moily-my.mjs?v=11-12-5';
+import {renderMy} from './moily-my.mjs?v=11-13-2';
+import {moilyInstallInfo,moilyPromptInstall} from './moily-pwa.mjs?v=11-13-2';
 const settingsNode=document.getElementById('shell-settings');
 const $=id=>document.getElementById(id)||settingsNode?.querySelector('#'+id)||null;
 const routes={home:'홈',clubs:'동호회',calendar:'캘린더',activity:'활동 기록',my:'마이'};
@@ -43,8 +44,8 @@ function refreshActivity(){if(uid&&current==='activity')$('shell-content').repla
 let myState={};
 const myIntents={'clubs-favorite':'clubs','clubs-archived':'clubs','clubs-trashed':'clubs','schedule-trash':'calendar','activity-trash':'activity'};
 /* My sub-views live at #my/<view> so the browser/phone back button and reloads land on the same screen. */
-const myViews=['account','display','export','backup','legacy','trash'];
-function openMyView(v){myState.view=v;myState.message='';if(v==='account')myState.account=null;if(v==='export')myState.exportMsg='';if(v==='backup')myState.backup=null;if(v==='legacy')myState.legacy=null;}
+const myViews=['account','display','install','export','backup','legacy','trash'];
+function openMyView(v){myState.view=v;myState.message='';if(v==='account')myState.account=null;if(v==='export')myState.exportMsg='';if(v==='backup')myState.backup=null;if(v==='legacy')myState.legacy=null;if(v==='install'){myState.installMsg='';myState.installing=false;}}
 let myGoingBack=false;
 function syncMyHash(){if(current!=='my'||myGoingBack)return;const v=myViews.includes(myState.view)?myState.view:null,want='#my'+(v?'/'+v:'');if(location.hash===want)return;if(v&&location.hash==='#my')history.pushState({moilyMy:true},'',want);else if(!v&&history.state?.moilyMy){myGoingBack=true;history.back();}else history.replaceState(history.state,'',want);}
 /* Lists opened from My (휴지통 hub, 보관함/즐겨찾기 chips) return there instead of staying in their own tab. */
@@ -60,8 +61,8 @@ function goMy(intent){
 let legacyAccount=null,legacyLoading=null;
 function loadLegacyAccount(){if(legacyAccount||legacyLoading)return;legacyLoading=import('./moily-legacy-account.mjs?v=11-12-3').then(m=>{legacyAccount=m;refreshMy();}).catch(()=>{legacyLoading=null;});}
 function legacyApi(){return legacyAccount?{prepareLegacyAccount:legacyAccount.prepareLegacyAccount,readLegacyAccount:legacyAccount.readLegacyAccount,readLegacyLocalRecords:legacyAccount.readLegacyLocalRecords}:{};}
-function refreshMy(){if(!uid||current!=='my'||!themeApi)return;syncMyHash();if(myState.view==='legacy')loadLegacyAccount();$('shell-content').replaceChildren(renderMy(homeData,myState,{online:navigator.onLine,go:goMy,refresh:refreshMy,onLogout:()=>themeApi.logout(),version:'11-13-1a',settings:settingsNode,api:{backup:()=>themeApi.exportMoilyBackup(uid),...legacyApi(),planRestore:parsed=>themeApi.planMoilyRestore(uid,parsed),restore:(plan,progress)=>themeApi.restoreMoilyBackup(uid,plan,progress),info:()=>themeApi.getMoilyAccountInfo(uid),consent:()=>themeApi.getMoilyConsent(uid),saveProfile:(nick,list)=>themeApi.updateMoilyProfile(uid,nick,list),setMarketing:v=>themeApi.setMoilyMarketing(uid,v),link:kind=>themeApi.linkMoilyLogin(uid,kind)}}));}
-for(const e of ['online','offline'])window.addEventListener(e,refreshMy);
+function refreshMy(){if(!uid||current!=='my'||!themeApi)return;syncMyHash();if(myState.view==='legacy')loadLegacyAccount();$('shell-content').replaceChildren(renderMy(homeData,myState,{online:navigator.onLine,go:goMy,refresh:refreshMy,onLogout:()=>themeApi.logout(),version:'11-13-2',settings:settingsNode,install:{info:moilyInstallInfo,prompt:moilyPromptInstall},api:{backup:()=>themeApi.exportMoilyBackup(uid),...legacyApi(),planRestore:parsed=>themeApi.planMoilyRestore(uid,parsed),restore:(plan,progress)=>themeApi.restoreMoilyBackup(uid,plan,progress),info:()=>themeApi.getMoilyAccountInfo(uid),consent:()=>themeApi.getMoilyConsent(uid),saveProfile:(nick,list)=>themeApi.updateMoilyProfile(uid,nick,list),setMarketing:v=>themeApi.setMoilyMarketing(uid,v),link:kind=>themeApi.linkMoilyLogin(uid,kind)}}));}
+for(const e of ['online','offline','moily-install'])window.addEventListener(e,refreshMy);
 let pendingDetail=null;
 function refreshHome(){if(uid&&current==='home')$('shell-content').replaceChildren(renderHome(homeData,homeTemplates,savedHomeLayout,calendarState,id=>{pendingDetail=id;}));}
 const scrolls=new Map();let current=null,uid=null,generation=0;

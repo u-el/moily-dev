@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const {moilyRegisterServiceWorker,moilyNewerVersion}=await import('../moily-pwa.mjs');
+const {moilyRegisterServiceWorker,moilyNewerVersion,moilyInstallState,moilyPromptInstall}=await import('../moily-pwa.mjs');
 let n=0;const ok=async f=>{await f();n++;};
 const page=v=>({ok:true,text:async()=>'<script type="module" src="moily-shell.mjs?v='+v+'"></script>'});
 
@@ -18,6 +18,22 @@ await ok(()=>{const calls=[];const nav={serviceWorker:{register:u=>{calls.push(u
 await ok(()=>{const calls=[];const nav={serviceWorker:{register:u=>{calls.push(u);return Promise.resolve({});}}};
  assert.equal(moilyRegisterServiceWorker(nav,{protocol:'http:',hostname:'example.com'}),null);assert.equal(calls.length,0);});
 await ok(()=>assert.equal(moilyRegisterServiceWorker({},{protocol:'https:',hostname:'x'}),null));
+
+// ---------- Install (11-13-2) ----------
+const iphone='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+const iphoneChrome=iphone.replace('Version/18.0','CriOS/131.0');
+const ipad='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
+const android='Mozilla/5.0 (Linux; Android 15; SM-S928N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
+const pc='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+await ok(()=>assert.deepEqual(moilyInstallState({ua:iphone}),{installed:false,canPrompt:false,platform:'ios',iosSafari:true}));
+await ok(()=>assert.equal(moilyInstallState({ua:iphoneChrome}).iosSafari,false));
+await ok(()=>assert.equal(moilyInstallState({ua:ipad,maxTouchPoints:5}).platform,'ios')); // iPadOS reports a Mac
+await ok(()=>assert.equal(moilyInstallState({ua:ipad,maxTouchPoints:0}).platform,'desktop'));
+await ok(()=>assert.deepEqual(moilyInstallState({ua:android,canPrompt:true}),{installed:false,canPrompt:true,platform:'android',iosSafari:false}));
+await ok(()=>assert.equal(moilyInstallState({ua:pc}).platform,'desktop'));
+await ok(()=>{const s=moilyInstallState({ua:android,standalone:true,canPrompt:true});assert.equal(s.installed,true);assert.equal(s.canPrompt,false);});
+await ok(()=>assert.equal(moilyInstallState({ua:pc,installedNow:true}).installed,true));
+await ok(async()=>assert.equal(await moilyPromptInstall(),'unavailable')); // no beforeinstallprompt seen
 
 // ---------- Manifest and page wiring ----------
 const manifest=JSON.parse(readFileSync('moily.webmanifest','utf8'));

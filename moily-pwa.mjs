@@ -39,7 +39,33 @@ export function moilyWatchUpdates(doc=document){
  setInterval(check,30*60000);
 }
 
+/* 11-13-2 install. Chrome/Edge/Samsung fire beforeinstallprompt (kept here, since it can come before the app
+   modules load); iPhone/iPad Safari has no prompt, so the My screen shows the Share → 홈 화면에 추가 steps. */
+let deferredPrompt=null,installedNow=false;
+const notifyInstall=()=>{try{dispatchEvent(new Event('moily-install'));}catch{}};
+/* Pure: what the install screen should offer for this browser. */
+export function moilyInstallState({ua='',standalone=false,canPrompt=false,installedNow=false,maxTouchPoints=0}={}){
+ const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&maxTouchPoints>1);
+ const platform=ios?'ios':/Android/.test(ua)?'android':'desktop';
+ const installed=!!(standalone||installedNow);
+ return {installed,canPrompt:!installed&&!!canPrompt,platform,iosSafari:ios&&!/CriOS|FxiOS|EdgiOS/.test(ua)};
+}
+export function moilyInstallInfo(){
+ const standalone=!!(globalThis.matchMedia?.('(display-mode: standalone)').matches||globalThis.navigator?.standalone);
+ return moilyInstallState({ua:globalThis.navigator?.userAgent||'',standalone,canPrompt:!!deferredPrompt,installedNow,maxTouchPoints:globalThis.navigator?.maxTouchPoints||0});
+}
+/* Shows the browser's own install dialog. Resolves 'accepted', 'dismissed' or 'unavailable'. */
+export async function moilyPromptInstall(){
+ const e=deferredPrompt;if(!e)return 'unavailable';
+ deferredPrompt=null;
+ try{await e.prompt();const {outcome}=await e.userChoice;if(outcome==='accepted')installedNow=true;return outcome==='accepted'?'accepted':'dismissed';}
+ catch{return 'unavailable';}
+ finally{notifyInstall();}
+}
+
 if(typeof document!=='undefined'){
  moilyRegisterServiceWorker();
  moilyWatchUpdates();
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;notifyInstall();});
+ addEventListener('appinstalled',()=>{deferredPrompt=null;installedNow=true;notifyInstall();});
 }

@@ -170,5 +170,22 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
   assert.ok(ac.text().includes('불러온 곳: 이 브라우저의 예전 기록 · 기록 1개'));assert.deepEqual(last().schedulesV2.map(s=>s.title),['브라우저 기록']);});
 }
 
+// ---------- Install as an app (11-13-2) ----------
+{
+ const mountWith=install=>{const state={},host=new FakeNode('main');const refresh=()=>host.replaceChildren(renderMy(data,state,{online:true,go:()=>{},refresh,onLogout:()=>{},version:'test',api:{},settings:null,install}));refresh();return {host,state,refresh,btn:t=>host.byText('button',t),text:()=>host.textContent};};
+ await ok(()=>assert.equal(mount({data}).btn('앱으로 설치'),null)); // no install helper → no menu row
+ let prompts=0,answer='accepted',info={installed:false,canPrompt:true,platform:'android',iosSafari:false};
+ const v=mountWith({info:()=>info,prompt:async()=>{prompts++;return answer;}});
+ await v.btn('앱으로 설치').click();
+ await ok(()=>{assert.equal(v.state.view,'install');assert.ok(v.btn('앱 설치하기'));assert.ok(v.text().includes('버튼이 안 되면'));});
+ await ok(async()=>{answer='dismissed';await v.btn('앱 설치하기').click();await tick();assert.equal(prompts,1);assert.ok(v.text().includes('설치를 취소했어요'));});
+ await ok(async()=>{answer='accepted';await v.btn('앱 설치하기').click();await tick();assert.ok(v.text().includes('설치했어요'));});
+ await ok(()=>{info={installed:false,canPrompt:false,platform:'ios',iosSafari:true};v.refresh();assert.equal(v.btn('앱 설치하기'),null);assert.ok(v.text().includes('iPhone·iPad에서 설치하기')&&v.text().includes('홈 화면에 추가'));});
+ await ok(()=>{info={installed:false,canPrompt:false,platform:'ios',iosSafari:false};v.refresh();assert.ok(v.text().includes('Safari에서 이 주소를 열어'));});
+ await ok(()=>{info={installed:false,canPrompt:false,platform:'desktop',iosSafari:false};v.refresh();assert.ok(v.text().includes('컴퓨터에서 설치하기')&&v.text().includes('Dock에 추가'));});
+ await ok(async()=>{info={installed:true,canPrompt:false,platform:'android',iosSafari:false};v.refresh();assert.ok(v.text().includes('이미 앱으로 설치되어 있어요.'));
+  await v.btn('‹ 마이페이지').click();assert.ok(v.btn('앱으로 설치').textContent.includes('설치됨'));});
+}
+
 console.log(n+' my-page assertions passed');
 process.exit(0);

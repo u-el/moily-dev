@@ -43,7 +43,8 @@ function renderTrash(data,state,{go,refresh}){
  ]));
  return root;
 }
-export function renderMy(data,state,{online,go,refresh,onLogout,version,api,settings}){
+export function renderMy(data,state,{online,go,refresh,onLogout,version,api,settings,install}){
+ if(state.view==='install'&&install)return renderInstall(state,{refresh,install});
  if(state.view==='display')return renderDisplay(state,{refresh,settings});
  if(state.view==='export')return renderExport(data,state,{refresh});
  if(state.view==='backup')return renderBackup(data,state,{refresh,api,online});
@@ -67,7 +68,10 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  const sync=mySyncStatus(data,online),card=el('section','moily-panel my-sync my-sync-'+sync.tone);card.setAttribute('role','status');
  const head=el('div','my-sync-head');head.append(icon('sync'),el('h3','',sync.title));card.append(head,el('p','moily-caption',sync.text));
  root.append(card);
- root.append(group('계정 및 개인화',[row('user','계정 관리',()=>{state.view='account';state.account=null;refresh();}),row('monitor','화면 및 테마',()=>{state.view='display';refresh();}),row('bell','알림 설정',null)]));
+ const personal=[row('user','계정 관리',()=>{state.view='account';state.account=null;refresh();}),row('monitor','화면 및 테마',()=>{state.view='display';refresh();})];
+ if(install)personal.push(row('download','앱으로 설치',()=>{state.view='install';state.installMsg='';refresh();},install.info().installed?'설치됨':''));
+ personal.push(row('bell','알림 설정',null));
+ root.append(group('계정 및 개인화',personal));
  root.append(group('데이터 관리',[row('calendar','외부 캘린더',()=>{state.view='export';state.exportMsg='';refresh();}),row('download','백업 및 복원',()=>{state.view='backup';state.backup=null;refresh();}),row('sync','기존 기록 가져오기',()=>{state.view='legacy';state.legacy=null;refresh();}),row('trash','휴지통',()=>{state.view='trash';refresh();})]));
  const support=el('section','moily-panel my-group');
  support.append(el('h3','moily-card-title','개인정보 · 고객 지원'),el('p','moily-caption','약관, 개인정보 처리방침, 문의 창구는 정식 출시 전에 연결돼요.'),el('p','moily-caption','moily. 개발 버전 '+version));
@@ -161,6 +165,35 @@ export function renderAccount(data,state,{api,refresh}){
  facts.append(row('shield','회원 탈퇴',null));
  root.append(facts);
  if(a.loadError)root.append(button('다시 불러오기',{variant:'secondary',onClick:()=>{a.loadError=false;a.info=undefined;a.consent=undefined;refresh();}}));
+ return root;
+}
+/* 11-13-2 install as an app: the browser's own dialog where it exists (Chrome, Edge, Samsung Internet),
+   otherwise the steps for that platform (iPhone/iPad: Share → 홈 화면에 추가). */
+function renderInstall(state,{refresh,install}){
+ const root=el('section','moily-stack my-page my-install');
+ root.append(button('‹ 마이페이지',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','앱으로 설치'));
+ const info=install.info(),panel=el('section','moily-panel moily-stack my-form');
+ panel.append(el('p','moily-caption','홈 화면에 moily. 아이콘을 두고 앱처럼 열 수 있어요. 주소창 없이 전체 화면으로 열리고, 인터넷이 끊겨도 마지막으로 불러온 일정과 기록을 볼 수 있어요.'));
+ if(info.installed){panel.append(el('p','my-export-count','이미 앱으로 설치되어 있어요.'),el('p','moily-caption','홈 화면이나 앱 목록의 moily. 아이콘으로 열면 돼요.'));}
+ else if(info.canPrompt){
+  const b=button(state.installing?'설치 창 여는 중…':'앱 설치하기',{onClick:async()=>{
+   if(state.installing)return;state.installing=true;state.installMsg='';refresh();
+   const r=await install.prompt();state.installing=false;
+   state.installMsg=r==='accepted'?'설치했어요. 홈 화면이나 앱 목록에서 moily.를 열어 보세요.':r==='dismissed'?'설치를 취소했어요. 언제든 다시 설치할 수 있어요.':'지금은 설치 창을 열 수 없어요. 아래 방법으로 설치해 주세요.';
+   refresh();
+  }});b.disabled=!!state.installing;panel.append(b);
+ }
+ const steps=info.platform==='ios'?(info.iosSafari?['화면 아래(아이패드는 위)의 공유 버튼을 눌러요.','"홈 화면에 추가"를 눌러요. 안 보이면 목록을 위로 밀어요.','오른쪽 위 "추가"를 누르면 홈 화면에 moily.가 생겨요.']
+   :['주소창 옆이나 메뉴의 공유 버튼을 눌러요.','"홈 화면에 추가"를 눌러요. 목록에 없으면 Safari에서 이 주소를 열어 주세요.','"추가"를 누르면 홈 화면에 moily.가 생겨요.'])
+  :info.platform==='android'?['브라우저 오른쪽 위 메뉴(⋮)를 눌러요.','"앱 설치" 또는 "홈 화면에 추가"를 눌러요.','"설치"를 누르면 홈 화면과 앱 목록에 moily.가 생겨요.']
+  :['Chrome·Edge: 주소창 오른쪽의 설치 아이콘을 누르거나, 메뉴 → "앱 설치"(또는 "앱 → 이 사이트를 앱으로 설치")를 눌러요.','Mac Safari: 메뉴 막대의 파일 → "Dock에 추가"를 눌러요.','설치한 뒤에는 앱 목록이나 Dock에서 moily.를 열 수 있어요.'];
+ if(!info.installed){
+  const how=el('section','moily-panel moily-stack my-form');
+  how.append(el('h3','moily-card-title',info.canPrompt?'버튼이 안 되면':(info.platform==='ios'?'iPhone·iPad에서 설치하기':info.platform==='android'?'Android에서 설치하기':'컴퓨터에서 설치하기')));
+  const ol=el('ol','my-install-steps');for(const s of steps)ol.append(el('li','',s));how.append(ol);
+  root.append(panel,how);
+ }else root.append(panel);
+ root.append(status(state.installMsg));
  return root;
 }
 /* 11-11-3 display settings: the shell's live theme and per-device layout controls are mounted here (handlers stay in the shell). */
