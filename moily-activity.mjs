@@ -31,16 +31,27 @@ function monthlyChart(rows){
  panel.append(chart);return panel;
 }
 
-export function renderActivity(data,state,refresh,create){
+const clubNameOf=(data,id)=>(data.clubs||[]).find(c=>c.id===id)?.name||'동호회 미정';
+const typeNameOf=(data,a)=>(data.activityTypes||[]).find(t=>t.id===a.activityTypeId&&t.clubId===a.clubId)?.name||'활동';
+const factsOf=a=>[Number.isFinite(a.actualDistance)&&formatNumber(a.actualDistance)+'km',Number.isFinite(a.actualDuration)&&formatDuration(a.actualDuration),Number.isFinite(a.actualCost)&&formatNumber(a.actualCost)+'원'].filter(Boolean);
+const shortDate=d=>Number(d.slice(5,7))+'월 '+Number(d.slice(8,10))+'일';
+const certsOf=(data,id)=>(data.certifications||[]).filter(c=>c.activityId===id&&!c.deletedAt);
+
+/* api: {create(draft), update(id,version,draft), trash(id,version,certIds), restore(id,version,certIds)} */
+export function renderActivity(data,state,refresh,api){
  const root=el('section','moily-stack activity-page');
  const clubs=Array.isArray(data.clubs)?data.clubs.filter(c=>c.status==='active'&&!c.deletedAt):null;
  const ready=clubs&&Array.isArray(data.activities)&&Array.isArray(data.activityTypes);
  if(data.errors?.activities||data.errors?.clubs){root.append(el('p','moily-panel','활동 기록을 불러오지 못했어요. 연결 상태를 확인해 주세요.'));return root;}
  if(!ready){root.append(el('p','moily-caption','활동 기록을 불러오는 중…'));return root;}
- if(state.creating)return renderForm(data,clubs,state,refresh,create);
+ if(state.creating)return renderForm(data,clubs,state,refresh,api,null);
+ if(state.trash)return renderTrash(data,state,refresh,api);
+ if(state.detailId){
+  const a=data.activities.find(x=>x.id===state.detailId&&!x.deletedAt);
+  if(a)return state.editing?renderForm(data,clubs,state,refresh,api,a):renderDetail(data,a,state,refresh,api);
+  state.detailId=null;state.editing=false;
+ }
 
- const clubName=id=>(data.clubs||[]).find(c=>c.id===id)?.name||'동호회 미정';
- const typeName=a=>(data.activityTypes||[]).find(t=>t.id===a.activityTypeId&&t.clubId===a.clubId)?.name||'활동';
  if(state.clubFilter&&!clubs.some(c=>c.id===state.clubFilter))state.clubFilter='';
  const rows=data.activities.filter(a=>!a.deletedAt&&a.status!=='cancelled'&&(!state.clubFilter||a.clubId===state.clubFilter))
   .map(a=>({...a,date:activityDate(a)})).filter(a=>a.date).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
@@ -64,11 +75,12 @@ export function renderActivity(data,state,refresh,create){
  const recent=el('section','moily-panel moily-stack');recent.append(el('h3','moily-card-title','최근 활동'));
  if(!rows.length)recent.append(el('p','moily-caption','아직 기록한 활동이 없어요.'));
  for(const a of state.showAll?rows:rows.slice(0,RECENT)){
-  const item=el('article','activity-item moily-stack');
-  item.append(el('p','activity-item-title',clubName(a.clubId)+' · '+typeName(a)));const linked=a.scheduleId&&(data.schedules||[]).find(s=>s.id===a.scheduleId);if(linked)item.append(el('p','',linked.title));
-  const facts=[Number.isFinite(a.actualDistance)&&formatNumber(a.actualDistance)+'km',Number.isFinite(a.actualDuration)&&formatDuration(a.actualDuration),Number.isFinite(a.actualCost)&&formatNumber(a.actualCost)+'원'].filter(Boolean);
-  item.append(el('p','moily-caption',[a.date.slice(5).replace('-','월 ').replace(/^0/,'')+'일',...facts].join(' · ')));
-  if(a.review)item.append(el('p','activity-review',a.review));
+  const item=el('button','activity-item');item.type='button';
+  item.append(el('span','activity-item-title',clubNameOf(data,a.clubId)+' · '+typeNameOf(data,a)));
+  const linked=a.scheduleId&&(data.schedules||[]).find(s=>s.id===a.scheduleId);if(linked)item.append(el('span','',linked.title));
+  item.append(el('span','moily-caption',[shortDate(a.date),...factsOf(a)].join(' · ')));
+  if(a.review)item.append(el('span','activity-review',a.review));
+  item.onclick=()=>{state.detailId=a.id;state.editing=false;state.message='';refresh();window.scrollTo(0,0);};
   recent.append(item);
  }
  if(rows.length>RECENT)recent.append(button(state.showAll?'접기':'전체 '+rows.length+'개 보기',{variant:'secondary',onClick:()=>{state.showAll=!state.showAll;refresh();}}));
@@ -76,44 +88,104 @@ export function renderActivity(data,state,refresh,create){
 
  root.append(button('활동 기록하기',{variant:'primary',disabled:!clubs.length,onClick:()=>{state.creating=true;state.message='';refresh();}}));
  if(!clubs.length)root.append(el('p','moily-caption','활동을 기록하려면 먼저 동호회를 만들어 주세요.'));
+ const trashed=data.activities.filter(a=>a.deletedAt).length;
+ root.append(button('휴지통'+(trashed?' ('+trashed+')':''),{variant:'secondary',onClick:()=>{state.trash=true;state.message='';refresh();window.scrollTo(0,0);}}));
  return root;
 }
 
-function renderForm(data,clubs,state,refresh,create){
+function renderDetail(data,a,state,refresh,api){
+ const root=el('section','moily-stack activity-form activity-detail'),date=activityDate(a);
+ root.append(button('‹ 활동 기록',{variant:'secondary',onClick:()=>{if(state.busy)return;state.detailId=null;refresh();}}),el('h2','moily-heading','기록 상세'));
+ const hero=el('section','schedule-detail-hero moily-stack');hero.append(el('h3','',clubNameOf(data,a.clubId)+' · '+typeNameOf(data,a)),el('p','',date+(factsOf(a).length?' · '+factsOf(a).join(' · '):'')));root.append(hero);
+ const info=el('section','moily-panel moily-stack');
+ const row=(label,value)=>{const r=el('div','schedule-detail-row');r.append(el('span','moily-caption',label),el('p','',value));info.append(r);};
+ const linked=a.scheduleId&&(data.schedules||[]).find(s=>s.id===a.scheduleId);
+ if(a.scheduleId)row('연결된 일정',linked?linked.title+(linked.deletedAt?' (휴지통)':''):'삭제된 일정');
+ const certs=certsOf(data,a.id).filter(c=>c.status==='valid');
+ if(certs.length)row('인증',certs.map(c=>c.targetId).join(', '));
+ row('후기',a.review||'없음');
+ root.append(info);
+ const msg=el('p','moily-caption');msg.setAttribute('role','status');
+ const edit=button('기록 수정',{variant:'secondary',onClick:()=>{if(state.busy)return;state.editing=true;refresh();}});
+ const trash=button('기록 삭제',{variant:'secondary',onClick:async()=>{
+  if(state.busy)return;
+  const notes=[a.scheduleId&&linked?.status==='completed'&&'연결된 일정은 다시 "예정"으로 바뀌어요.',certs.length&&'이 기록으로 추가한 인증 '+certs.length+'개가 취소돼요.'].filter(Boolean);
+  if(!confirm('이 활동 기록을 삭제하시겠어요?\n'+[...notes,'휴지통에서 복구할 수 있어요.'].join('\n')))return;
+  state.busy=true;edit.disabled=trash.disabled=true;msg.textContent='삭제 중…';
+  try{await api.trash(a.id,a.version,certsOf(data,a.id).map(c=>c.id));state.busy=false;state.detailId=null;state.message='활동 기록을 휴지통으로 옮겼어요.';refresh();}
+  catch{state.busy=false;edit.disabled=trash.disabled=false;msg.textContent='삭제하지 못했어요. 다른 기기에서 변경되었거나 연결 상태에 문제가 있을 수 있어요.';}
+ }});
+ trash.classList.add('schedule-trash-button');root.append(edit,trash,msg);
+ return root;
+}
+
+function renderTrash(data,state,refresh,api){
+ const root=el('section','moily-stack activity-form');
+ root.append(button('‹ 활동 기록',{variant:'secondary',onClick:()=>{if(state.busy)return;state.trash=false;refresh();}}),el('h2','moily-heading','활동 기록 휴지통'));
+ const rows=data.activities.filter(a=>a.deletedAt).map(a=>({...a,date:activityDate(a)})).sort((a,b)=>b.date.localeCompare(a.date));
+ if(!rows.length)root.append(el('p','moily-panel','휴지통이 비어 있어요.'));
+ for(const a of rows){
+  const card=el('article','moily-panel moily-stack');
+  card.append(el('p','activity-item-title',clubNameOf(data,a.clubId)+' · '+typeNameOf(data,a)),el('p','moily-caption',[a.date,...factsOf(a)].join(' · ')));
+  const club=(data.clubs||[]).find(c=>c.id===a.clubId),active=club?.status==='active'&&!club.deletedAt;
+  if(!active)card.append(el('p','moily-caption','동호회를 먼저 복구해야 기록을 복구할 수 있어요.'));
+  const msg=el('p','moily-caption');msg.setAttribute('role','status');
+  const restore=button('복구하기',{variant:'secondary',disabled:!active,onClick:async()=>{
+   if(state.busy||!confirm('이 활동 기록을 복구하시겠어요?'))return;
+   state.busy=true;restore.disabled=true;msg.textContent='복구 중…';
+   try{await api.restore(a.id,a.version,certsOf(data,a.id).map(c=>c.id));state.busy=false;state.message='활동 기록을 복구했어요.';refresh();}
+   catch{state.busy=false;restore.disabled=false;msg.textContent='복구하지 못했어요. 연결 상태와 동호회 상태를 확인해 주세요.';}
+  }});
+  card.append(restore,msg);root.append(card);
+ }
+ return root;
+}
+
+function renderForm(data,clubs,state,refresh,api,edit){
  const root=el('section','moily-stack activity-form');
  const form=el('form','moily-stack');
- root.append(button('‹ 활동 기록',{variant:'secondary',onClick:()=>{if(state.busy)return;state.creating=false;refresh();}}),el('h2','moily-heading','활동 기록하기'),form);
+ const leave=()=>{if(state.busy)return;if(edit)state.editing=false;else state.creating=false;refresh();};
+ root.append(button(edit?'‹ 기록 상세':'‹ 활동 기록',{variant:'secondary',onClick:leave}),el('h2','moily-heading',edit?'기록 수정':'활동 기록하기'),form);
  const basic=el('section','moily-panel moily-stack');form.append(basic);
- const club=field(basic,'동호회 *','clubId','select','',true),type=field(basic,'활동 유형 *','activityTypeId','select','',true);
- options(club,clubs.map(c=>[c.id,c.name]));if(state.clubFilter&&clubs.some(c=>c.id===state.clubFilter))club.value=state.clubFilter;
- const updateTypes=()=>options(type,(data.activityTypes||[]).filter(t=>t.clubId===club.value&&!t.isHidden&&!t.deletedAt).sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0)).map(t=>[t.id,t.name]));
- club.onchange=updateTypes;updateTypes();
+ let club=null,type=null;
+ if(edit)basic.append(el('p','activity-item-title',clubNameOf(data,edit.clubId)+' · '+typeNameOf(data,edit)));
+ else{
+  club=field(basic,'동호회 *','clubId','select','',true);type=field(basic,'활동 유형 *','activityTypeId','select','',true);
+  options(club,clubs.map(c=>[c.id,c.name]));if(state.clubFilter&&clubs.some(c=>c.id===state.clubFilter))club.value=state.clubFilter;
+  const updateTypes=()=>options(type,(data.activityTypes||[]).filter(t=>t.clubId===club.value&&!t.isHidden&&!t.deletedAt).sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0)).map(t=>[t.id,t.name]));
+  club.onchange=updateTypes;updateTypes();
+ }
  const today=localDate(new Date());
- const date=field(basic,'활동 날짜 *','completedDate','date',today,true);date.max=today;
+ const date=field(basic,'활동 날짜 *','completedDate','date',edit?activityDate(edit):today,true);date.max=today;
 
  const measure=el('section','moily-panel moily-stack');form.append(measure);
- const distance=field(measure,'이동 거리 (km)','actualDistance','number');distance.min='0';distance.max='100000';distance.step='0.01';distance.placeholder='km';
+ const v=x=>x==null?'':String(x);
+ const distance=field(measure,'이동 거리 (km)','actualDistance','number',v(edit?.actualDistance));distance.min='0';distance.max='100000';distance.step='0.01';distance.placeholder='km';
  const time=el('fieldset','activity-duration');time.append(el('legend','','소요 시간'));measure.append(time);
- const hours=field(time,'시간','durationHours','number');hours.min='0';hours.max='166';hours.step='1';hours.placeholder='시간';
- const mins=field(time,'분','durationMinutes','number');mins.min='0';mins.max='59';mins.step='1';mins.placeholder='분';
+ const d=edit&&Number.isFinite(edit.actualDuration)?edit.actualDuration:null;
+ const hours=field(time,'시간','durationHours','number',d===null?'':String(Math.floor(d/60)));hours.min='0';hours.max='166';hours.step='1';hours.placeholder='시간';
+ const mins=field(time,'분','durationMinutes','number',d===null?'':String(d%60));mins.min='0';mins.max='59';mins.step='1';mins.placeholder='분';
 
- const more=el('details','moily-panel moily-stack');more.append(el('summary','','후기 · 경비'));form.append(more);
- const review=field(more,'후기','review','textarea');review.maxLength=3000;
- const cost=field(more,'경비 (원)','actualCost','number');cost.min='0';cost.max='1000000000';cost.step='1';
+ const more=el('details','moily-panel moily-stack');more.append(el('summary','','후기 · 경비'));form.append(more);if(edit&&(edit.review||edit.actualCost!=null))more.open=true;
+ const review=field(more,'후기','review','textarea',edit?.review||'');review.maxLength=3000;
+ const cost=field(more,'경비 (원)','actualCost','number',v(edit?.actualCost));cost.min='0';cost.max='1000000000';cost.step='1';
 
  const msg=el('p','');msg.setAttribute('role','status');
- const save=button('기록 저장',{variant:'primary'});save.type='submit';form.append(msg,save);
- const id=crypto.randomUUID();
+ const save=button(edit?'변경사항 저장':'기록 저장',{variant:'primary'});save.type='submit';form.append(msg,save);
+ const id=edit?edit.id:crypto.randomUUID();
  form.onsubmit=async e=>{
   e.preventDefault();if(state.busy)return;
-  if(!type.value){msg.textContent='활동 유형을 선택해 주세요. 동호회에 활동 유형이 없다면 동호회 관리에서 추가해 주세요.';return;}
+  if(type&&!type.value){msg.textContent='활동 유형을 선택해 주세요. 동호회에 활동 유형이 없다면 동호회 관리에서 추가해 주세요.';return;}
   if(date.value>today){msg.textContent='오늘 이후 날짜는 기록할 수 없어요.';return;}
   const {durationHours,durationMinutes,...values}=Object.fromEntries(new FormData(form));
   const total=durationHours===''&&durationMinutes===''?'':Number(durationHours||0)*60+Number(durationMinutes||0);
   const draft={...values,actualDuration:total,id};
   state.busy=true;save.disabled=true;msg.textContent='저장 중…';
-  try{await create(draft);state.busy=false;state.creating=false;state.showAll=false;state.message='활동을 기록했어요.';if(state.clubFilter&&state.clubFilter!==draft.clubId)state.clubFilter='';refresh();}
-  catch{state.busy=false;save.disabled=false;msg.textContent='저장하지 못했어요. 입력값과 연결 상태를 확인해 주세요.';}
+  try{
+   if(edit){await api.update(edit.id,edit.version,draft);state.busy=false;state.editing=false;state.message='';}
+   else{await api.create(draft);state.busy=false;state.creating=false;state.showAll=false;state.message='활동을 기록했어요.';if(state.clubFilter&&state.clubFilter!==draft.clubId)state.clubFilter='';}
+   refresh();
+  }catch{state.busy=false;save.disabled=false;msg.textContent=edit?'저장하지 못했어요. 다른 기기에서 변경되었거나 입력값·연결 상태에 문제가 있을 수 있어요.':'저장하지 못했어요. 입력값과 연결 상태를 확인해 주세요.';}
  };
  return root;
 }

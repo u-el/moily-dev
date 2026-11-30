@@ -182,7 +182,18 @@ service cloud.firestore {
       }
       allow read: if owner(uid);
       allow create: if owner(uid) && initial(id) && valid();
-      allow update: if owner(uid) && revision(id) && valid();
+      // Edits keep the owning club and linked schedule; trash and restore touch only deletedAt/updatedAt/version.
+      allow update: if owner(uid) && valid()
+        && request.resource.data.clubId == resource.data.clubId
+        && request.resource.data.get('scheduleId', null) == resource.data.get('scheduleId', null) && (
+        (resource.data.deletedAt == null && revision(id) &&
+          (request.resource.data.deletedAt == null ||
+            (request.resource.data.deletedAt == request.time &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deletedAt','updatedAt','version']))))
+        || (resource.data.deletedAt is timestamp && request.resource.data.deletedAt == null
+          && common(id) && request.resource.data.version == resource.data.version + 1
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deletedAt','updatedAt','version']))
+      );
       allow delete: if false;
     }
 

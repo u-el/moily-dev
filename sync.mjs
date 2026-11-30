@@ -485,13 +485,51 @@ export async function completeMoilySchedule(uid,scheduleId,expectedVersion,draft
   tx.update(scheduleRef,{status:'completed',updatedAt:serverTimestamp(),version:old.version+1});
   const added=[];
   for(const [i,x] of certRefs.entries()){
-   if(certDocs[i].exists())continue;
+   const prev=certDocs[i].data();
+   if(prev&&prev.status==='revoked'&&!prev.deletedAt){tx.update(x.ref,{status:'valid',activityId:record.id,certifiedAt:record.completedAt,clubId:record.clubId,updatedAt:serverTimestamp(),version:prev.version+1});added.push(x.id);continue;}
+   if(prev)continue;
    tx.set(x.ref,{id:x.id,catalogId:x.catalogId,targetId:x.targetId,status:'valid',activityId:record.id,certifiedAt:record.completedAt,clubId:record.clubId,schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null});
    added.push(x.id);
   }
   return {activityId:record.id,certifications:added};
  });
 }
+
+/* 11-9-3 activity lifecycle. Trash revokes certifications this activity created and returns a linked completed schedule to planned; restore reverses both where nothing else has changed them. */
+function activityIdOk(id){return typeof id==='string'&&/^[-\w]+$/.test(id);}
+export async function updateMoilyActivity(uid,id,expectedVersion,draft){
+ if(!activityIdOk(id)||!Number.isSafeInteger(expectedVersion)||expectedVersion<1)throw new Error('Invalid activity');
+ const ref=doc(db,'accounts',uid,'activities',id);
+ return runTransaction(db,async tx=>{
+  const old=(await tx.get(ref)).data();
+  if(auth.currentUser?.uid!==uid||!old||old.deletedAt||old.version!==expectedVersion)throw new Error('Activity changed');
+  const next=moilyActivityRecord(uid,{...draft,id,clubId:old.clubId,activityTypeId:old.activityTypeId},old.scheduleId??null);
+  tx.update(ref,{completedAt:next.completedAt,actualDistance:next.actualDistance,actualDuration:next.actualDuration,actualCost:next.actualCost,review:next.review,customValues:{...(old.customValues||{}),completedDate:next.customValues.completedDate},updatedAt:serverTimestamp(),version:old.version+1});
+ });
+}
+async function changeMoilyActivity(uid,id,expectedVersion,certificationIds,operation){
+ if(!activityIdOk(id)||!Number.isSafeInteger(expectedVersion)||expectedVersion<1||!Array.isArray(certificationIds)||certificationIds.length>50||certificationIds.some(x=>typeof x!=='string'||!x||x.includes('/')))throw new Error('Invalid activity');
+ const ref=doc(db,'accounts',uid,'activities',id);
+ return runTransaction(db,async tx=>{
+  const old=(await tx.get(ref)).data();
+  const restoring=operation==='restore';
+  if(auth.currentUser?.uid!==uid||!old||old.version!==expectedVersion||(restoring?!old.deletedAt:!!old.deletedAt))throw new Error('Activity changed');
+  const scheduleRef=old.scheduleId?doc(db,'accounts',uid,'schedulesV2',old.scheduleId):null;
+  const certRefs=[...new Set(certificationIds)].map(x=>doc(db,'accounts',uid,'certifications',x));
+  const [schedule,club,...certs]=await Promise.all([scheduleRef?tx.get(scheduleRef):null,restoring?tx.get(doc(db,'accounts',uid,'clubs',old.clubId)):null,...certRefs.map(x=>tx.get(x))]);
+  if(restoring&&(club.data()?.status!=='active'||club.data()?.deletedAt))throw new Error('Restore club first');
+  tx.update(ref,{deletedAt:restoring?null:serverTimestamp(),updatedAt:serverTimestamp(),version:old.version+1});
+  for(const [i,c] of certs.entries()){
+   const d=c.data();
+   if(!d||d.deletedAt||d.activityId!==id||d.status!==(restoring?'revoked':'valid'))continue;
+   tx.update(certRefs[i],{status:restoring?'valid':'revoked',updatedAt:serverTimestamp(),version:d.version+1});
+  }
+  const s=schedule?.data();
+  if(s&&!s.deletedAt&&s.status===(restoring?'planned':'completed'))tx.update(scheduleRef,{status:restoring?'completed':'planned',updatedAt:serverTimestamp(),version:s.version+1});
+ });
+}
+export function trashMoilyActivity(uid,id,expectedVersion,certificationIds=[]){return changeMoilyActivity(uid,id,expectedVersion,certificationIds,'trash');}
+export function restoreMoilyActivity(uid,id,expectedVersion,certificationIds=[]){return changeMoilyActivity(uid,id,expectedVersion,certificationIds,'restore');}
 
 /* Scoped recurrence lifecycle: all reads precede writes. */
 export async function changeMoilyRecurrence(uid,selected,scope,operation,versions){
