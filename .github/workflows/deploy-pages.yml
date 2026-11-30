@@ -3,24 +3,32 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+# Same shape as GitHub's Pages starter workflow: a deployment already running is allowed to finish
+# (cancelling it mid-way can leave the next run without its artifact).
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 permissions:
   contents: read
   pages: write
   id-token: write
 jobs:
-  deploy:
+  # 2026-12-01: upload and deploy run as separate jobs. In one job, deploy-pages sometimes looked up the
+  # artifact before it was registered ("No artifacts named github-pages were found"), four times so far.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - uses: actions/deploy-pages@v4
         id: deployment
