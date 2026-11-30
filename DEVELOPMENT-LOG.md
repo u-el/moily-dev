@@ -76,3 +76,6 @@ Integrated schedule lifecycle acceptance: rules 2923db7ce909a10b27e1c8e66ac87d92
 
 ## 2026-11-30 — STEP 11-8-7-A
 Recurrence settings UI implemented in d33a34f13c97ef4a2c0c89c9c122a393b7e5c05d. Fixed click event incorrectly entering edit mode in 5a82217bb278b65bbd0db8fbfca3ac7e32ab6e5a. User reported 30/30 acceptance checks passed; cumulative calendar 423/423. Recurrence generation and persistence intentionally not implemented yet. Dedicated Figma recurrence design and independent browser/security verification remain pending. Next: recurrence rule and generation logic.
+
+## 2026-11-30 — STEP 11-8-7-A weekday UI refinement
+Selected weekdays highlighted green in a seven-column grid (shell 0e2522aa682533564d7347902da0b6912da7801d, CSS 0e30f9d9efc9262fd12ab3626aec0e9f9ce7427f). User reported 5/5 checks passed; A total 35/35, cumulative calendar 428/428. Independent visual verification remains pending. Next: B recurrence generation logic.
