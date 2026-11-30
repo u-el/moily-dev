@@ -1,5 +1,5 @@
 import {button,calendarDay,scheduleCard} from './moily-components.mjs';
-import {renderClubs} from './moily-clubs.mjs?v=11-7-4g';
+import {renderClubs} from './moily-clubs.mjs?v=11-8-4a-fix';
 import {renderHome} from './moily-home.mjs';
 import {navigation} from './moily-components.mjs';
 const $=id=>document.getElementById(id);
