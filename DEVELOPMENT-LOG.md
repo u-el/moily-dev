@@ -52,3 +52,6 @@ Quick/detailed entry switching implemented (c6d5394baaf4ad48011c0e85b637e9fdca50
 
 ## 2026-11-30 — STEP 11-8-4-D
 Previous schedule reuse and local draft saving implemented (97a997dd96a85332382850369ade1e1e047f55b1). User reported 25/25 acceptance checks passed; cumulative calendar-stage checks 163/163. Drafts are manual, one per account per browser, not cloud-synced. Copy retains current dates and resets status to planned. Independent security, detailed field readback and Figma visual fidelity remain unverified. Next: STEP 11-8-4-E integrated schedule entry acceptance.
+
+## 2026-11-30 — STEP 11-8-4-E
+User reported all 28 integrated acceptance checks passed; cumulative 191/191. Schedule registration acceptance complete. Independent security and visual verification remain pending. Next: schedule detail.
