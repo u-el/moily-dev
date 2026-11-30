@@ -295,6 +295,40 @@ try {
   const other=writeBatch(b);other.set(doc(b,'accounts/alice/clubs/rc2'),{...fresh('rc2'),name:'남의 계정',status:'active'});
   await assertFails(other.commit());
  }
+ // 11-12 legacy import: 오르내림 캘린더 records converted by moily-legacy-core and written the way restoreMoilyBackup
+ // writes them (create-only batch) pass the create rules, into new legacy clubs and into an existing club; a second import is refused.
+ {
+  const {moilyLegacyBackup}=await import('../moily-legacy-core.mjs');
+  const {moilyParseBackup,moilyFromJson,moilyBackupCollections}=await import('../moily-data-core.mjs');
+  const u=k=>'00000000-0000-4000-8000-'+String(k).padStart(12,'0');
+  const records=[
+   {id:u(1),category:'club-hike',name:'북한산 정기 산행',region:'서울',start:'2026-03-14',status:'certified',certificationType:'classic',certified:['북한산 백운대'],
+    people:'8명',budget:'30,000원',meetingTime:'7:30',host:'산대장',actualDistance:'10.2',actualTime:'5:40',gear:[{label:'등산화'}],hikePhoto:'data:image/jpeg;base64,AA'},
+   {id:u(2),category:'backpacking',name:'굴업도',start:'2026-05-02',end:'2026-05-03',status:'done',certified:['굴업도']},
+   {id:u(3),name:'혼산',start:'2026-06-01',status:'planned'},
+   {id:u(4),category:'food',name:'뒤풀이',start:'2026-06-02',status:'planned'}];
+  const write=async(db,uid,backup)=>{
+   const parsed=moilyParseBackup(JSON.parse(JSON.stringify(backup)));const batch=writeBatch(db);
+   for(const c of moilyBackupCollections)for(const d of parsed.data[c])
+    batch.set(doc(db,'accounts',uid,c,d.id),{...moilyFromJson(d,x=>Timestamp.fromDate(x)),id:d.id,schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null});
+   return batch.commit();
+  };
+  const fresh=moilyLegacyBackup({version:1,records});
+  await assertSucceeds(write(a,'alice',fresh));
+  const s=(await getDoc(doc(a,'accounts/alice/schedulesV2/legacy-'+u(1)))).data();
+  if(s.sourceId!=='legacy:'+u(1)||s.clubId!=='legacy-oreunaerim'||s.status!=='completed')throw new Error('Legacy schedule mismatch');
+  if(!(await getDoc(doc(a,'accounts/alice/certifications/classic__북한산_백운대'))).exists())throw new Error('Legacy certification missing');
+  // Same records again: every id already exists, so the batch is an update and is refused (the app plans it away first).
+  await assertFails(write(a,'alice',moilyLegacyBackup({version:1,records})));
+  await assertFails(write(b,'alice',moilyLegacyBackup({version:1,records:[{id:u(9),name:'남의 계정',start:'2026-01-01'}]})));
+  // Into an existing club: reuse its 산행 type, create the missing ones under it.
+  await env.withSecurityRulesDisabled(async ctx=>{const db=ctx.firestore();
+   await setDoc(doc(db,'accounts/alice/clubs/my-club'),{id:'my-club',name:'오르내림',status:'active',schemaVersion:2,version:1,deletedAt:null});
+   await setDoc(doc(db,'accounts/alice/activityTypes/my-club-0'),{id:'my-club-0',clubId:'my-club',name:'산행',schemaVersion:2,version:1,deletedAt:null});});
+  const into=moilyLegacyBackup({version:1,records:records.map(r=>({...r,id:r.id.replace(/^0/,'1')}))},{targets:{oreunaerim:{clubId:'my-club',types:{hike:'my-club-0'}},personal:{clubId:'my-club',types:{hike:'my-club-0'}}}});
+  await assertSucceeds(write(a,'alice',{...into,data:{...into.data,certifications:[]}}));
+  if((await getDoc(doc(a,'accounts/alice/activityTypes/my-club-food'))).data()?.clubId!=='my-club')throw new Error('Legacy type not created in existing club');
+ }
  // Trash → permanent delete.
  {
   const P='accounts/alice/';const gone=Timestamp.now();
