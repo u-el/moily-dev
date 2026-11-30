@@ -55,3 +55,6 @@ Previous schedule reuse and local draft saving implemented (97a997dd96a853323828
 
 ## 2026-11-30 — STEP 11-8-4-E
 User reported all 28 integrated acceptance checks passed; cumulative 191/191. Schedule registration acceptance complete. Independent security and visual verification remain pending. Next: schedule detail.
+
+## 2026-11-30 — STEP 11-8-5
+Read-only schedule detail implemented (61fde8d92f80520166bfebd8416c968eb01e0e53). User reported 28/28 acceptance checks passed; cumulative calendar checks 219/219. Detailed field readback accepted. Edit/delete, sharing, favorites, completion and gear checklist remain pending. Independent security and rendered Figma fidelity verification remain pending. Next: STEP 11-8-6 schedule edit/delete.
