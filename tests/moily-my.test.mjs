@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict';
+import {installFakeDom,tick} from './fake-dom.mjs';
+const {downloads,FakeNode}=installFakeDom();
+const {renderMy,mySyncStatus}=await import('../moily-my.mjs');
+let n=0;const ok=async f=>{await f();n++;};
+
+// ---------- Sync status ----------
+await ok(()=>assert.equal(mySyncStatus({sync:{syncedAt:1}},false).tone,'offline'));
+await ok(()=>assert.equal(mySyncStatus({sync:{pending:true,syncedAt:1}},true).title,'동기화 중'));
+await ok(()=>assert.equal(mySyncStatus({sync:{fromCache:true,syncedAt:1}},true).title,'동기화 확인 중'));
+await ok(()=>assert.equal(mySyncStatus({},true).tone,'pending'));
+await ok(()=>{const s=mySyncStatus({sync:{syncedAt:new Date(2026,10,30,9,5).getTime()}},true);assert.equal(s.tone,'done');assert.ok(s.text.endsWith('09:05'));});
+
+// ---------- Harness: a mounted My page that re-renders on refresh ----------
+const today=new Date(),day=k=>{const d=new Date(today);d.setDate(d.getDate()+k);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+function mount({data,online=true,api={},settings=null}){
+ const state={},calls={go:[],logout:0},host=new FakeNode('main');
+ const refresh=()=>host.replaceChildren(renderMy(data,state,{online,go:x=>calls.go.push(x),refresh,onLogout:()=>{calls.logout++;},version:'test',api,settings}));
+ refresh();
+ return {host,state,calls,refresh,btn:t=>host.byText('button',t),text:()=>host.textContent};
+}
+const data={
+ profile:{nickname:'오르미',interests:['hiking'],createdAt:{toDate:()=>new Date(2026,9,2)}},
+ clubs:[{id:'c1',name:'북한산 모임',status:'active'},{id:'c2',name:'옛 모임',status:'trashed'}],
+ activityTypes:[{id:'t1',clubId:'c1',name:'등산'}],
+ schedules:[{id:'s1',clubId:'c1',activityTypeId:'t1',title:'정기 산행',startDate:day(3),endDate:day(3),status:'planned',customValues:{startTime:'08:00'}},
+  {id:'s2',clubId:'c1',title:'지난 산행',startDate:day(-10),endDate:day(-10),status:'completed'},
+  {id:'s3',clubId:'c1',title:'버린 일정',startDate:day(5),status:'planned',deletedAt:{seconds:1}}],
+ activities:[{id:'a1',clubId:'c1'},{id:'a2',clubId:'c1',deletedAt:{seconds:1}}],
+ certifications:[{id:'x',status:'valid'},{id:'y',status:'revoked'}],
+ sync:{syncedAt:Date.now()}
+};
+
+// ---------- Home ----------
+const home=mount({data});
+await ok(()=>assert.ok(home.text().includes('오르미님')));
+await ok(()=>assert.ok(home.text().includes('동호회 1 · 활동 1 · 인증 1')));
+await ok(()=>assert.equal(home.btn('알림 설정').disabled,true));
+await ok(()=>assert.equal(home.btn('알림').disabled,true));
+await ok(async()=>{await home.btn('보관함').click();assert.deepEqual(home.calls.go,['clubs-archived']);});
+await ok(async()=>{let asked='';globalThis.confirm=m=>{asked=m;return false;};await home.btn('로그아웃').click();assert.equal(home.calls.logout,0);assert.ok(asked.includes('로그아웃'));globalThis.confirm=()=>true;});
+await ok(async()=>{await home.btn('로그아웃').click();await tick();assert.equal(home.calls.logout,1);});
+
+// ---------- Trash hub ----------
+const trash=mount({data});
+await trash.btn('휴지통').click();
+await ok(()=>assert.equal(trash.state.view,'trash'));
+await ok(()=>{const t=trash.text();assert.ok(t.includes('동호회1개')&&t.includes('일정1개')&&t.includes('활동 기록1개'));});
+await ok(async()=>{await trash.btn('활동 기록').click();assert.deepEqual(trash.calls.go,['activity-trash']);});
+await ok(async()=>{await trash.btn('‹ 마이페이지').click();assert.equal(trash.state.view,null);assert.ok(trash.text().includes('나의 모일리'));});
+
+// ---------- Account ----------
+let resolveInfo;const saved=[],marketing=[],links=[];
+const accountApi={
+ info:()=>new Promise(r=>{resolveInfo=r;}),
+ consent:async()=>({termsAccepted:true,privacyAccepted:true,marketingAccepted:false}),
+ saveProfile:async(nick,list)=>{saved.push([nick,list]);},
+ setMarketing:async v=>{marketing.push(v);},
+ link:async kind=>{links.push(kind);if(kind==='kakao'&&links.length===1)throw Object.assign(new Error('x'),{code:'auth/credential-already-in-use'});}
+};
+const acc=mount({data,api:accountApi});
+await acc.btn('계정 관리').click();
+await ok(()=>assert.equal(acc.state.view,'account'));
+await ok(()=>assert.ok(acc.text().includes('확인 중')));
+resolveInfo({providers:[{id:'google.com',email:'me@example.com'}],createdAt:'',lastSignInAt:new Date().toUTCString()});await tick();
+await ok(()=>assert.ok(acc.text().includes('연결됨 · me@example.com')));
+await ok(()=>assert.ok(acc.btn('카카오 연결')&&!acc.btn('Google 연결')));
+await ok(()=>assert.ok(acc.text().includes('2026년 10월 2일')));
+await ok(()=>assert.equal(acc.btn('회원 탈퇴').disabled,true));
+// Profile: blank name refused, trimmed name and interests saved.
+const nameInput=()=>acc.host.find(x=>x.tagName==='INPUT'&&x.maxLength===20);
+await ok(async()=>{const i=nameInput();i.value='   ';i.oninput();await acc.btn('프로필 저장').click();await tick();assert.equal(saved.length,0);assert.ok(acc.text().includes('1~20자'));});
+await ok(async()=>{const i=nameInput();i.value='  새 이름 ';i.oninput();const run=acc.host.find(x=>x.tagName==='LABEL'&&x.textContent==='러닝').children[0];run.checked=true;run.onchange();
+ await acc.btn('프로필 저장').click();await tick();assert.deepEqual(saved,[['새 이름',['hiking','running']]]);assert.ok(acc.text().includes('프로필을 저장했어요.'));});
+// Marketing toggle.
+await ok(async()=>{const box=acc.host.find(x=>x.tagName==='LABEL'&&x.textContent.includes('이벤트·혜택')).children[0];box.checked=true;await box.onchange();await tick();assert.deepEqual(marketing,[true]);assert.ok(acc.text().includes('수신에 동의했어요'));});
+// Linking: a provider used by another account is refused with a clear message; retry succeeds.
+await ok(async()=>{await acc.btn('카카오 연결').click();await tick();assert.ok(acc.text().includes('이미 다른 모일리 계정에 연결되어 있어요'));});
+await ok(async()=>{resolveInfo=null;accountApi.info=async()=>({providers:[{id:'google.com'},{id:'oidc.kakao',email:'k@example.com'}]});await acc.btn('카카오 연결').click();await tick();assert.deepEqual(links,['kakao','kakao']);assert.ok(acc.text().includes('카카오 연결이 완료됐어요.'));});
+
+// ---------- Display settings ----------
+const settings=new FakeNode('div');settings.append('테마 설정 패널');
+const disp=mount({data,settings});
+await disp.btn('화면 및 테마').click();
+await ok(()=>assert.ok(disp.host.find(x=>x===settings)));
+await ok(()=>assert.ok(disp.text().includes('알림 설정')));
+await ok(async()=>{const d2=mount({data});await d2.btn('화면 및 테마').click();assert.ok(d2.text().includes('설정을 불러오지 못했어요'));});
+
+// ---------- Calendar export ----------
+const exp=mount({data});
+await exp.btn('외부 캘린더').click();
+await ok(()=>assert.ok(exp.text().includes('1개 일정')));
+await ok(async()=>{const scope=exp.host.find(x=>x.tagName==='SELECT');scope.value='all';scope.onchange();assert.ok(exp.text().includes('2개 일정'));});
+await ok(async()=>{await exp.btn('.ics 파일 내려받기').click();const ics=await downloads.at(-1).text();assert.ok(ics.startsWith('BEGIN:VCALENDAR'));assert.equal((ics.match(/BEGIN:VEVENT/g)||[]).length,2);assert.ok(!ics.includes('버린 일정'));});
+await ok(async()=>{const empty=mount({data:{...data,schedules:[]}});await empty.btn('외부 캘린더').click();assert.equal(empty.btn('.ics 파일 내려받기').disabled,true);});
+
+// ---------- Backup and restore ----------
+const restored=[];
+const backupApi={
+ backup:async()=>({app:'moily',kind:'backup',format:1,counts:{clubs:2,schedulesV2:3,activities:0}}),
+ planRestore:async parsed=>({create:parsed.data,counts:{clubs:parsed.data.clubs.length,schedulesV2:0},existing:{clubs:0},orphans:{}}),
+ restore:async(plan,progress)=>{progress(1,1);restored.push(plan);}
+};
+const bk=mount({data,api:backupApi});
+await bk.btn('백업 및 복원').click();
+await ok(async()=>{await bk.btn('백업 파일 내려받기').click();await tick();const file=JSON.parse(await downloads.at(-1).text());assert.equal(file.app,'moily');assert.ok(bk.text().includes('백업 완료: 동호회 2, 일정 3'));});
+const fileInput=()=>bk.host.find(x=>x.tagName==='INPUT'&&x.type==='file');
+await ok(async()=>{const i=fileInput();i.files=[{size:10,text:async()=>'{"app":"other"}'}];await i.onchange();await tick();assert.ok(bk.text().includes('모일리 백업 파일이 아니에요.'));});
+await ok(async()=>{const i=fileInput();i.files=[{size:10,text:async()=>'not json'}];await i.onchange();await tick();assert.ok(bk.text().includes('모일리 백업 파일이 아니에요.'));});
+const good=JSON.stringify({app:'moily',kind:'backup',format:1,exportedAt:'2026-11-29T10:00:00Z',data:{clubs:[{id:'c9',schemaVersion:2,name:'복원',status:'active'}]}});
+await ok(async()=>{const i=fileInput();i.files=[{size:good.length,text:async()=>good}];await i.onchange();await tick();assert.ok(bk.text().includes('추가될 항목 1개'));assert.ok(bk.text().includes('동호회 1개'));});
+await ok(async()=>{await bk.btn('복원하기').click();await tick();assert.equal(restored.length,1);assert.deepEqual(restored[0].create.clubs.map(c=>c.id),['c9']);assert.ok(bk.text().includes('1개 항목을 복원했어요.'));});
+await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.btn('백업 및 복원').click();assert.equal(off.btn('백업 파일 내려받기').disabled,true);assert.equal(fileInput.call(null)===null,false);assert.ok(off.text().includes('오프라인에서는 백업할 수 없어요.'));assert.equal(off.host.find(x=>x.type==='file').disabled,true);});
+
+console.log(n+' my-page assertions passed');
+process.exit(0);

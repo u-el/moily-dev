@@ -24,3 +24,5 @@ jobs:
         run: node tests/moily-share.test.mjs
       - name: Data export and backup
         run: node tests/moily-data.test.mjs
+      - name: My page views
+        run: node tests/moily-my.test.mjs
