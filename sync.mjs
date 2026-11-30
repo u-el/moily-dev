@@ -38,13 +38,26 @@ export function login() {
   return signInWithPopup(auth, provider);
 }
 
+// 11-13-4: 같은 브라우저의 다른 moily 탭에도 로그아웃을 알려, 그 탭들이 기기 저장본을 놓아야 지울 수 있음
+const sessionChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('moily-session'):null;
+if(sessionChannel)sessionChannel.onmessage=async event=>{
+  if(event.data!=='logout')return;
+  try{await terminate(db);}catch{}
+  location.replace(new URL('moily-login.html',location.href).href);
+};
+/* moily keys this browser keeps for the signed-in person (schedule drafts); the old calendar's own keys are left alone. */
+export function moilyDeviceKeys(keys){return keys.filter(k=>typeof k==='string'&&k.startsWith('moily.scheduleDraft.'));}
+
 export async function logout() {
+  sessionChannel?.postMessage('logout');
   await signOut(auth);
   // 같이 쓰는 기기에 계정 일정이 남지 않도록 기기 저장본을 지움
-  try {
-    await terminate(db);
-    await clearIndexedDbPersistence(db);
-  } catch {}
+  try{const keys=[];for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));for(const k of moilyDeviceKeys(keys))localStorage.removeItem(k);}catch{}
+  try{await terminate(db);}catch{}
+  // 다른 탭이 저장본을 놓을 때까지 잠깐 기다리며 다시 시도
+  for(let attempt=0;attempt<6;attempt++){
+    try{await clearIndexedDbPersistence(db);break;}catch{await new Promise(r=>setTimeout(r,300));}
+  }
   location.reload();
 }
 

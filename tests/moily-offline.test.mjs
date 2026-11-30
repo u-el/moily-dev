@@ -33,5 +33,11 @@ await ok(()=>assert.ok(shell.includes("addEventListener('moily-offline-write-fai
 await ok(()=>assert.match(sync,/expectedVersion===null&&record\.sourceId==null&&moilyOffline\(\)/));
 await ok(()=>assert.match(sync,/export async function createMoilyActivity[\s\S]{0,200}if\(moilyOffline\(\)\)/));
 
+// ---------- Sign-out on a shared device (11-13-4) ----------
+// Other moily tabs are told to let go of the device copy, schedule drafts are removed, and clearing is retried.
+await ok(()=>assert.ok(sync.includes("new BroadcastChannel('moily-session')")&&sync.includes("postMessage('logout')")));
+await ok(()=>assert.match(sync,/export async function logout\(\)[\s\S]{0,700}moilyDeviceKeys\(keys\)[\s\S]{0,300}clearIndexedDbPersistence/));
+// The draft key the schedule form writes is one logout removes.
+await ok(()=>{const prefix=sync.match(/k\.startsWith\('([^']+)'\)/)[1];const key=shell.match(/const draftKey='([^']+)'/)[1];assert.ok(key.startsWith(prefix),key+' vs '+prefix);});
 console.log(n+' offline assertions passed');
 process.exit(0);
