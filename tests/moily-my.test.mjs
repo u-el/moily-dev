@@ -187,5 +187,26 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
   await v.btn('‹ 마이페이지').click();assert.ok(v.btn('앱으로 설치').textContent.includes('설치됨'));});
 }
 
+// ---------- Notification settings (11-13-5) ----------
+{
+ let prefs={enabled:false,lead:1440},support={system:true,permission:'default',reason:''},asked=0,tests=0;
+ const notify={leads:[[1440,'하루 전'],[180,'3시간 전'],[60,'1시간 전']],prefs:()=>prefs,save:p=>{prefs={...p};},support:()=>support,
+  ask:async()=>{asked++;support={...support,permission:'granted'};return 'granted';},test:async()=>{tests++;}};
+ const state={},host=new FakeNode('main');
+ const refresh=()=>host.replaceChildren(renderMy(data,state,{online:true,go:()=>{},refresh,onLogout:()=>{},version:'test',api:{},settings:null,notify}));refresh();
+ const btn=t=>host.byText('button',t),text=()=>host.textContent;
+ await ok(()=>assert.equal(mount({data}).btn('알림 설정').disabled,true)); // without the helper it stays 준비 중
+ await btn('알림 설정').click();
+ await ok(()=>{assert.equal(state.view,'notify');assert.ok(text().includes('앱이 완전히 꺼져 있을 때는 오지 않아요'));});
+ // Turning it on asks for the device permission in the same tap.
+ await ok(async()=>{const box=host.find(x=>x.tagName==='LABEL'&&x.textContent==='알림 받기').children[0];box.checked=true;await box.onchange();await tick();
+  assert.equal(prefs.enabled,true);assert.equal(asked,1);assert.ok(text().includes('휴대폰 알림으로 받아요'));assert.ok(text().includes('알림이 허용되어 있어요'));});
+ await ok(()=>{const sel=host.find(x=>x.tagName==='SELECT');sel.value='60';sel.onchange();assert.equal(prefs.lead,60);});
+ await ok(async()=>{await btn('알림 미리 보기').click();await tick();assert.equal(tests,1);});
+ await ok(()=>{support={system:false,permission:'unsupported',reason:'ios-browser'};refresh();assert.ok(text().includes('홈 화면에 추가한 moily. 앱에서만'));assert.ok(btn('앱으로 설치 안내 보기'));});
+ await ok(()=>{support={system:true,permission:'denied',reason:''};refresh();assert.ok(text().includes('알림이 꺼져 있어요'));});
+ await ok(async()=>{await btn('‹ 마이페이지').click();assert.ok(btn('알림 설정').textContent.includes('켜짐'));assert.equal(btn('알림').disabled,false);});
+}
+
 console.log(n+' my-page assertions passed');
 process.exit(0);

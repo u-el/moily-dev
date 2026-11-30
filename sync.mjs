@@ -46,7 +46,7 @@ if(sessionChannel)sessionChannel.onmessage=async event=>{
   location.replace(new URL('moily-login.html',location.href).href);
 };
 /* moily keys this browser keeps for the signed-in person (schedule drafts); the old calendar's own keys are left alone. */
-export function moilyDeviceKeys(keys){return keys.filter(k=>typeof k==='string'&&k.startsWith('moily.scheduleDraft.'));}
+export function moilyDeviceKeys(keys){return keys.filter(k=>typeof k==='string'&&(k.startsWith('moily.scheduleDraft.')||k.startsWith('moily.notified.')));}
 
 export async function logout() {
   sessionChannel?.postMessage('logout');

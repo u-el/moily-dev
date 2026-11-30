@@ -7,7 +7,7 @@
 // - Firebase SDK, Pretendard·Manrope 글꼴: 버전이 주소에 들어 있어 저장본 우선
 // - 일정 데이터, 로그인, 날씨 요청은 건드리지 않음
 
-const CACHE = 'moily-dev-offline-v5';
+const CACHE = 'moily-dev-offline-v6';
 const CORE = [
   './',
   './index.html',
@@ -70,4 +70,15 @@ self.addEventListener('fetch',event=>{
  if(url.origin===self.location.origin && url.href.startsWith(self.registration.scope)){
   if(!url.pathname.endsWith('/sw.js'))event.respondWith(fresh(request));
  }else if((url.hostname===SDK_HOST&&url.pathname.startsWith('/firebasejs/'))||FONT_PREFIXES.some(p=>request.url.startsWith(p)))event.respondWith(sdk(request));
+});
+
+// 11-13-5 일정 알림을 누르면 열려 있는 moily. 창을 앞으로 가져오고(없으면 새로 열고) 알림에 담긴 화면으로 이동
+self.addEventListener('notificationclick',event=>{
+ event.notification.close();
+ const target=new URL(event.notification.data?.url||'./moily-shell.html#home',self.registration.scope).href;
+ event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
+  const open=list.find(c=>c.url.startsWith(self.registration.scope)&&c.url.includes('moily-shell.html'));
+  if(open)return open.focus().then(c=>c&&c.navigate?c.navigate(target).catch(()=>c):c);
+  return self.clients.openWindow(target);
+ }));
 });

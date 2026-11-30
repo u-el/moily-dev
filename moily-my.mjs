@@ -43,8 +43,9 @@ function renderTrash(data,state,{go,refresh}){
  ]));
  return root;
 }
-export function renderMy(data,state,{online,go,refresh,onLogout,version,api,settings,install}){
+export function renderMy(data,state,{online,go,refresh,onLogout,version,api,settings,install,notify}){
  if(state.view==='install'&&install)return renderInstall(state,{refresh,install});
+ if(state.view==='notify'&&notify)return renderNotify(state,{refresh,notify});
  if(state.view==='display')return renderDisplay(state,{refresh,settings});
  if(state.view==='export')return renderExport(data,state,{refresh});
  if(state.view==='backup')return renderBackup(data,state,{refresh,api,online});
@@ -61,7 +62,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
   el('p','my-hero-stats',clubs===null||activities===null?'확인 중…':'동호회 '+clubs+' · 활동 '+activities+(certs?' · 인증 '+certs:'')));
  root.append(hero);
  const chips=el('nav','moily-panel my-chips');chips.setAttribute('aria-label','바로가기');
- for(const [label,target] of [['즐겨찾기','clubs-favorite'],['테마','theme'],['알림',null],['보관함','clubs-archived']]){
+ for(const [label,target] of [['즐겨찾기','clubs-favorite'],['테마','theme'],['알림',notify?'notify':null],['보관함','clubs-archived']]){
   const b=el('button','my-chip',label);b.type='button';if(target)b.onclick=()=>go(target);else{b.disabled=true;b.title='준비 중';}chips.append(b);
  }
  root.append(chips);
@@ -70,7 +71,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  root.append(card);
  const personal=[row('user','계정 관리',()=>{state.view='account';state.account=null;refresh();}),row('monitor','화면 및 테마',()=>{state.view='display';refresh();})];
  if(install)personal.push(row('download','앱으로 설치',()=>{state.view='install';state.installMsg='';refresh();},install.info().installed?'설치됨':''));
- personal.push(row('bell','알림 설정',null));
+ personal.push(notify?row('bell','알림 설정',()=>{state.view='notify';state.notifyMsg='';refresh();},notify.prefs().enabled?'켜짐':''):row('bell','알림 설정',null));
  root.append(group('계정 및 개인화',personal));
  root.append(group('데이터 관리',[row('calendar','외부 캘린더',()=>{state.view='export';state.exportMsg='';refresh();}),row('download','백업 및 복원',()=>{state.view='backup';state.backup=null;refresh();}),row('sync','기존 기록 가져오기',()=>{state.view='legacy';state.legacy=null;refresh();}),row('trash','휴지통',()=>{state.view='trash';refresh();})]));
  const support=el('section','moily-panel my-group');
@@ -167,6 +168,37 @@ export function renderAccount(data,state,{api,refresh}){
  if(a.loadError)root.append(button('다시 불러오기',{variant:'secondary',onClick:()=>{a.loadError=false;a.info=undefined;a.consent=undefined;refresh();}}));
  return root;
 }
+/* 11-13-5 schedule reminders (no server): on/off and lead time for this device, and the device's notification
+   permission. Reminders come while the app is open or when it is opened again; never while it is closed. */
+function renderNotify(state,{refresh,notify}){
+ const root=el('section','moily-stack my-page my-notify');
+ root.append(button('‹ 마이페이지',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','알림 설정'));
+ const prefs=notify.prefs(),support=notify.support();
+ const panel=el('section','moily-panel moily-stack my-form');
+ panel.append(el('h3','moily-card-title','다가오는 일정 알림'),
+  el('p','moily-caption','예정 일정이 다가오면 알려 줘요. 앱을 열어 둔 동안이나 다시 열 때 확인해서 알려 주고, 앱이 완전히 꺼져 있을 때는 오지 않아요.'));
+ const on=el('label','my-check'),box=document.createElement('input');box.type='checkbox';box.checked=prefs.enabled;
+ box.onchange=async()=>{
+  notify.save({...prefs,enabled:box.checked});state.notifyMsg=box.checked?'일정 알림을 켰어요.':'일정 알림을 껐어요.';
+  if(box.checked&&support.system&&support.permission==='default'){const p=await notify.ask();state.notifyMsg=p==='granted'?'일정 알림을 켰어요. 휴대폰 알림으로 받아요.':'일정 알림을 켰어요. 휴대폰 알림이 허용되지 않아 앱 안에서 알려 줘요.';}
+  refresh();
+ };
+ on.append(box,el('span','','알림 받기'));panel.append(on);
+ panel.append(labeledSelect('알림 시점',notify.leads.map(([m,t])=>[String(m),t]),String(prefs.lead),v=>{notify.save({...prefs,lead:Number(v)});state.notifyMsg='알림 시점을 바꿨어요.';refresh();}));
+ panel.append(el('p','moily-caption','시간을 정하지 않은 일정은 그날 오전 9시를 기준으로 알려 줘요. 예정 상태인 일정만 알려 줘요.'));
+ root.append(panel);
+ const device=el('section','moily-panel moily-stack my-form');device.append(el('h3','moily-card-title','이 기기의 알림'));
+ if(support.reason==='ios-browser'){
+  device.append(el('p','moily-caption','iPhone·iPad는 홈 화면에 추가한 moily. 앱에서만 휴대폰 알림을 받을 수 있어요. 지금은 앱 안에서만 알려 줘요.'));
+  device.append(button('앱으로 설치 안내 보기',{variant:'secondary',onClick:()=>{state.view='install';state.installMsg='';refresh();}}));
+ }else if(!support.system)device.append(el('p','moily-caption','이 브라우저는 휴대폰·컴퓨터 알림을 지원하지 않아요. 앱 안에서 알려 줘요.'));
+ else if(support.permission==='granted')device.append(el('p','','휴대폰·컴퓨터 알림이 허용되어 있어요.'));
+ else if(support.permission==='denied')device.append(el('p','moily-caption','이 기기에서 moily. 알림이 꺼져 있어요. 기기나 브라우저 설정에서 알림을 허용하면 받을 수 있고, 그 전까지는 앱 안에서 알려 줘요.'));
+ else device.append(el('p','moily-caption','알림을 허용하면 다른 앱을 보고 있을 때도 알림이 떠요.'),button('알림 허용하기',{variant:'secondary',onClick:async()=>{const p=await notify.ask();state.notifyMsg=p==='granted'?'알림을 허용했어요.':'알림이 허용되지 않았어요.';refresh();}}));
+ device.append(button('알림 미리 보기',{variant:'secondary',onClick:async()=>{await notify.test();state.notifyMsg='미리 보기 알림을 보냈어요.';refresh();}}));
+ root.append(device,status(state.notifyMsg));
+ return root;
+}
 /* 11-13-2 install as an app: the browser's own dialog where it exists (Chrome, Edge, Samsung Internet),
    otherwise the steps for that platform (iPhone/iPad: Share → 홈 화면에 추가). */
 function renderInstall(state,{refresh,install}){
@@ -201,7 +233,7 @@ function renderDisplay(state,{refresh,settings}){
  const root=el('section','moily-stack my-page my-display');
  root.append(button('‹ 마이페이지',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','화면 및 테마'));
  if(settings)root.append(settings);else root.append(el('p','moily-caption','설정을 불러오지 못했어요. 새로고침해 주세요.'));
- const notice=el('section','moily-panel moily-stack my-form');notice.append(el('h3','moily-card-title','알림'),el('p','moily-caption','일정 알림은 앱 설치(PWA) 단계에서 함께 제공될 예정이에요.'),row('bell','알림 설정',null));
+ const notice=el('section','moily-panel moily-stack my-form');notice.append(el('h3','moily-card-title','알림'),el('p','moily-caption','다가오는 일정 알림은 마이 → 알림 설정에서 켤 수 있어요.'),row('bell','알림 설정',()=>{state.view='notify';state.notifyMsg='';refresh();}));
  root.append(notice);
  return root;
 }

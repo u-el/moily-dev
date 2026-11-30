@@ -34,3 +34,5 @@ jobs:
         run: node tests/moily-pwa.test.mjs
       - name: Offline behaviour
         run: node tests/moily-offline.test.mjs
+      - name: Schedule reminders
+        run: node tests/moily-notify.test.mjs
