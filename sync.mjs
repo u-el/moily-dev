@@ -289,11 +289,15 @@ export function saveMoilyLayout(uid,device,layout){
 export function observeMoilyHome(uid,onData,onError){
  if(auth.currentUser?.uid!==uid)throw new Error('Account mismatch');
  const state={clubs:null,schedules:null};const stops=[];
+ // 11-11: per-listener metadata → sync status (pending local writes, cache-only data, last time everything was server-confirmed).
+ const pending=new Set(),cached=new Set();let syncedAt=null;
  let active=true;
  const watch=(key,path,isCollection)=>onSnapshot(isCollection?collection(db,'accounts',uid,...path):doc(db,'accounts',uid,...path),{includeMetadataChanges:true},snap=>{
  if(!active||auth.currentUser?.uid!==uid)return;
  state[key]=isCollection?snap.docs.map(d=>({...d.data(),id:d.id})):snap.data()||{};
- onData({...state});
+ snap.metadata.hasPendingWrites?pending.add(key):pending.delete(key);snap.metadata.fromCache?cached.add(key):cached.delete(key);
+ if(!pending.size&&!cached.size)syncedAt=Date.now();
+ onData({...state,sync:{pending:pending.size>0,fromCache:cached.size>0,syncedAt}});
  },error=>{if(active&&auth.currentUser?.uid===uid)onError(key,error);});
  try{for(const [key,path,isCollection] of [['clubs',['clubs'],true],['schedules',['schedulesV2'],true],['profile',['settings','moilyProfile'],false],['activityTypes',['activityTypes'],true],['goals',['goals'],true],['activities',['activities'],true],['certifications',['certifications'],true],['preferences',['preferences','common'],false]])stops.push(watch(key,path,isCollection));}
  catch(error){active=false;stops.forEach(stop=>stop());throw error;}

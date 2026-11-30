@@ -131,3 +131,8 @@ User reported 11-10-3 checks passed. 11-10-4: index.html share links (#s=<10-cha
 
 ## 2026-11-30 — STEP 11-10-4 acceptance / 11-10-5 integrated tests
 User reported 11-10-4 checks passed. 11-10-5: pure share logic (snapshot, change detection, memo inference, recipient fields, legacy decoding, token kinds, hash parsing) moved to moily-share-core.mjs (no Firebase) and covered by tests/moily-share.test.mjs (49 assertions). New CI workflow "Moily unit tests" runs recurrence and share unit tests on push; rules emulator suite covers share links, imports, refresh and legacy sources. Pending user integrated acceptance.
+
+## 2026-11-30 — STEP 11-10 complete / 11-11-1 my page home
+User reported the 11-10 integrated checklist passed; roadmap 11-10 marked complete.
+11-11 plan (Figma V2 / 08 / 마이): 11-11-1 my page home, 11-11-2 account management (profile, login links, marketing consent), 11-11-3 display/theme/notification settings (move aside theme/layout here), 11-11-4 data management (external calendar export, backup/restore, trash), 11-11-5 integrated tests.
+11-11-1: moily-my.mjs — summary card (nickname, clubs, activities, certifications), shortcut chips (favorites/theme/archive; notifications pending), sync status from snapshot metadata (pending writes, cache, last server-confirmed time, offline), menus (account → moily-account.html, display → aside settings, trash hub → club/schedule/activity trash), support placeholder, logout with confirm. Pending user acceptance.
