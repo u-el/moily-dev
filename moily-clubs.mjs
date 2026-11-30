@@ -15,8 +15,6 @@ export function renderClubs(data,templates,state,redraw,create,update,saveType,s
  const b=el('button','moily-button moily-button--secondary',label);b.type='button';b.disabled=!!state.preferenceBusy||(kind==='primary'&&!!c.isPrimary);b.setAttribute('aria-pressed',String(kind==='primary'?!!c.isPrimary:!!c.isFavorite));b.onclick=async()=>{if(state.preferenceBusy)return;state.preferenceBusy=true;state.preferenceError='';redraw();try{await setPreference(c.id,kind,c.version,data.clubs.filter(x=>x.status==='active'&&!x.deletedAt&&x.isPrimary).map(x=>x.id));}catch{state.preferenceError='설정 저장 실패. 다시 시도해 주세요.';}finally{state.preferenceBusy=false;redraw();}};actions.append(b);}
  }if(c.status!=='trashed')actions.append(archiveButton(c,state,redraw,setArchived));actions.append(trashButton(c,state,redraw,setTrashed));card.append(actions);root.append(card);}
  if(state.preferenceError)root.append(el('p','moily-caption',state.preferenceError));
- const ids=new Set(clubs.map(c=>c.id)),upcoming=(data.errors?.schedules?[]:data.schedules||[]).filter(s=>!s.deletedAt&&s.status==='planned'&&ids.has(s.clubId)&&typeof s.startDate==='string'&&s.startDate>=new Date().toLocaleDateString('sv-SE')).sort((a,b)=>a.startDate.localeCompare(b.startDate))[0];
- if(upcoming&&filter!=='archived'&&filter!=='trashed'){const card=el('article','moily-panel');card.append(el('p','moily-caption',upcoming.startDate),el('h3','moily-card-title',upcoming.title),el('p','moily-caption',clubs.find(c=>c.id===upcoming.clubId)?.name||''),el('p','moily-caption','예정'));root.append(card);}
  const add=el('button','moily-button','동호회 추가');add.onclick=()=>{state.creating=true;redraw();};root.append(add);return root;
 }
 
