@@ -54,6 +54,8 @@ await ok(()=>{assert.equal(moilyIsBookmarked(data,'schedule','s1'),true);assert.
 const shell=readFileSync('moily-shell.mjs','utf8'),sync=readFileSync('sync.mjs','utf8'),rules=readFileSync('firestore.rules','utf8').replace(/\s+/g,' ');
 await ok(()=>{assert.ok(shell.includes("const pageRoutes={search:'검색',bookmarks:'북마크'};"));assert.ok(shell.includes("moilyBookmarkButton(homeData,'schedule',x.id,"));assert.ok(shell.includes("from==='bookmarks'?'‹ 북마크'"));});
 await ok(()=>assert.ok(readFileSync('moily-shell.html','utf8').includes('<a class="shell-tool" href="#bookmarks">북마크</a>')));
+// The id check in setMoilyBookmark must accept ordinary ids (2026-12-01: a lost backslash made it /^[-w]…$/ and refused every id).
+await ok(()=>{const re=new RegExp(sync.match(/!\/(\^\[[^\]]*\]\{1,200\}\$)\/\.test\(targetId\)/)[1]);for(const id of ['legacy-00000000-0000-4000-8000-000000000001','abc_DEF-9'])assert.ok(re.test(id),id);assert.ok(!re.test('a/b'));});
 await ok(()=>{assert.ok(sync.includes("['bookmarks',['bookmarks'],true]"));assert.ok(sync.includes("moilyWithdrawCollections=Object.freeze(['bookmarks',"));});
 await ok(()=>assert.ok(rules.includes('match /accounts/{uid}/bookmarks/{id} { allow read: if owner(uid);')));
 // The rules file is whole (2026-12-01: a $' in a replacement string once pasted the file into itself).

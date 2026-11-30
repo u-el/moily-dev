@@ -535,7 +535,7 @@ function queueOffline(batch,kind,title){
 }
 /* 11-14-4 bookmarks (account, every device). Offline the write is queued and sent on reconnect, like the offline creates. */
 export async function setMoilyBookmark(uid,kind,targetId,on){
- if(auth.currentUser?.uid!==uid||!['schedule','activity'].includes(kind)||typeof targetId!=='string'||!/^[-w]{1,200}$/.test(targetId))throw new Error('Invalid bookmark');
+ if(auth.currentUser?.uid!==uid||!['schedule','activity'].includes(kind)||typeof targetId!=='string'||!/^[-\w]{1,200}$/.test(targetId))throw new Error('Invalid bookmark');
  const batch=writeBatch(db),ref=doc(db,'accounts',uid,'bookmarks',kind+'_'+targetId);
  if(on)batch.set(ref,{kind,targetId,createdAt:serverTimestamp()});else batch.delete(ref);
  if(moilyOffline()){queueOffline(batch,'bookmark','');return;}
