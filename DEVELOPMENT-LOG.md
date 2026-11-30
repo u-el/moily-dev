@@ -73,3 +73,6 @@ Schedule trash and restore: rules 62f1f6f1d9149bbdc5f95e0d764706837ad291bd, sync
 
 ## 2026-11-30 — STEP 11-8-6-E
 Integrated schedule lifecycle acceptance: rules 2923db7ce909a10b27e1c8e66ac87d92f1bcae1b, shell 87954d4ae9420e5634c1b45716bb269ddf4884cf. User reported 41/41 passed; STEP 11-8-6 total 174/174, cumulative calendar 393/393. User functional acceptance complete. Independent rules emulator and browser tests, detailed server-side validation and Figma fidelity review remain pending. Next: STEP 11-8-7 recurrence.
+
+## 2026-11-30 — STEP 11-8-7-A
+Recurrence settings UI implemented in d33a34f13c97ef4a2c0c89c9c122a393b7e5c05d. Fixed click event incorrectly entering edit mode in 5a82217bb278b65bbd0db8fbfca3ac7e32ab6e5a. User reported 30/30 acceptance checks passed; cumulative calendar 423/423. Recurrence generation and persistence intentionally not implemented yet. Dedicated Figma recurrence design and independent browser/security verification remain pending. Next: recurrence rule and generation logic.
