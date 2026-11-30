@@ -79,3 +79,6 @@ Recurrence settings UI implemented in d33a34f13c97ef4a2c0c89c9c122a393b7e5c05d. 
 
 ## 2026-11-30 — STEP 11-8-7-A weekday UI refinement
 Selected weekdays highlighted green in a seven-column grid (shell 0e2522aa682533564d7347902da0b6912da7801d, CSS 0e30f9d9efc9262fd12ab3626aec0e9f9ce7427f). User reported 5/5 checks passed; A total 35/35, cumulative calendar 428/428. Independent visual verification remains pending. Next: B recurrence generation logic.
+
+## 2026-11-30 — STEP 11-8-7-B recurrence generation
+Implemented bounded recurrence date generation (ab727a2e4a0e2e03b8eee87c3e872dcefddcf3e6), test file (ed8d0b32fc7a71c0657dfd2a69144acfa858c5bc), and UI preview (9e20299ee7409e05e18a13b975dc6ba44916487e). Equivalent JavaScript assertions passed 14/14; Node test file not independently run. User acceptance 32/32, cumulative calendar user checks 460/460. Original weekday geometry restored with selected green styling. Month-end clamping, inclusive end date, duration preservation, preview capped at ten. Firebase persistence, cross-request deduplication, unbounded series policy and independent security verification pending. Next: C Firebase persistence and calendar integration.
