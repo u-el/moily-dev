@@ -434,3 +434,29 @@ export async function restoreMoilySchedule(uid,id,expectedVersion){
   tx.update(ref,{deletedAt:null,updatedAt:serverTimestamp(),version:old.version+1});
  });
 }
+
+/* Scoped recurrence lifecycle: all reads precede writes. */
+export async function changeMoilyRecurrence(uid,selected,scope,operation,versions){
+ if(auth.currentUser?.uid!==uid||!['one','future','all'].includes(scope)||!['trash','restore'].includes(operation))throw Error('Invalid operation');
+ const ref=id=>doc(db,'accounts',uid,'schedulesV2',id);
+ return runTransaction(db,async tx=>{
+ const anchor=(await tx.get(ref(selected.id))).data();
+ if(!anchor||anchor.version!==selected.version)throw Error('Schedule changed');
+ const r=anchor.recurrence;
+ let ids=[anchor.id];
+ if(r&&scope!=='one'){
+ const rows=generateOccurrences({startDate:r.anchorStart,endDate:r.anchorEnd,...r},r.generatedCount).occurrences;
+ if(rows.length!==r.generatedCount)throw Error('Invalid group');
+ ids=rows.map((row,i)=>({id:i===0?r.groupId:r.groupId+'_'+row.startDate,index:i+1})).filter(x=>scope==='all'||x.index>=r.index).map(x=>x.id);
+ }
+ const records=await Promise.all(ids.map(async id=>({id,data:(await tx.get(ref(id))).data()})));
+ if(auth.currentUser?.uid!==uid||records.some(({id,data})=>!data||data.version!==versions[id]||(r&&data.recurrence?.groupId!==r.groupId)))throw Error('Schedule changed');
+ const targets=records.filter(({data})=>operation==='restore'?!!data.deletedAt:!data.deletedAt);
+ if(operation==='restore'){
+ const clubs=await Promise.all([...new Set(targets.map(x=>x.data.clubId))].map(id=>tx.get(doc(db,'accounts',uid,'clubs',id))));
+ if(clubs.some(c=>c.data()?.status!=='active'||c.data()?.deletedAt))throw Error('Restore club first');
+ }
+ for(const {id,data} of targets)tx.update(ref(id),{deletedAt:operation==='restore'?null:serverTimestamp(),updatedAt:serverTimestamp(),version:data.version+1});
+ return targets.map(({id,data})=>({id,version:data.version}));
+ });
+}
