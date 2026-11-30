@@ -75,7 +75,7 @@ function renderDetail(data,templates,state,redraw,update,saveType,setPreference,
  if(active==='home'||active==='schedules')section('schedules',active==='home'?'다가오는 일정':'일정','등록된 일정이 없어요.',schedule,active==='home'?s=>s.status==='planned'&&(s.endDate||s.startDate||'')>=today:()=>true,active==='home'?3:Infinity);
  if(active==='activities')section('activities','활동 기록','등록된 활동 기록이 없어요.',a=>{const card=el('article','moily-panel moily-stack'),type=(data.activityTypes||[]).find(t=>t.id===a.activityTypeId&&t.clubId===a.clubId),linked=a.scheduleId&&(data.schedules||[]).find(s=>s.id===a.scheduleId);card.append(el('h4','moily-card-title',linked?.title||type?.name||'활동 기록'),el('p','moily-caption',[activityDate(a),Number.isFinite(a.actualDistance)&&a.actualDistance+'km'].filter(Boolean).join(' · ')));return card;});
  if(active==='home'||active==='goals')section('goals','목표','등록된 목표가 없어요.',goal);
- if(c.status==='active'&&(active==='home'||active==='schedules')){const add=el('button','moily-button','+ 일정 등록 (준비 중)');add.disabled=true;root.append(add);}
+ if(c.status==='active'&&(active==='home'||active==='schedules')){/* 11-14-1: opens the calendar's new-schedule form with this club chosen */const add=el('a','moily-button','+ 일정 등록');add.href='#calendar';add.dataset.intent='schedule';add.dataset.club=c.id;add.setAttribute('aria-label',c.name+' 일정 등록');root.append(add);}
  return root;
 }
 

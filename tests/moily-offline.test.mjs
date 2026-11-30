@@ -39,5 +39,8 @@ await ok(()=>assert.ok(sync.includes("new BroadcastChannel('moily-session')")&&s
 await ok(()=>assert.match(sync,/export async function logout\(\)[\s\S]{0,700}moilyDeviceKeys\(keys\)[\s\S]{0,300}clearIndexedDbPersistence/));
 // The draft key the schedule form writes is one logout removes.
 await ok(()=>{const prefix=sync.match(/k\.startsWith\('([^']+)'\)/)[1];const key=shell.match(/const draftKey='([^']+)'/)[1];assert.ok(key.startsWith(prefix),key+' vs '+prefix);});
+// 11-14-1: a link's data-club rides along with its intent into the new-schedule form.
+await ok(()=>{assert.ok(shell.includes("pendingClub=a.dataset.club||null"));assert.ok(shell.includes('openScheduleForm(null,clubIntent)'));assert.ok(shell.includes('presetClub&&clubs.some(c=>c.id===presetClub)'));});
+
 console.log(n+' offline assertions passed');
 process.exit(0);

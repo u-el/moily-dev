@@ -16,7 +16,7 @@ export function renderHome(data,templates,layout,calendarState={},onOpenSchedule
  const section=el('section','home-clubs');section.append(el('h2','moily-card-title','내 동호회'));
  if((data.errors?.clubs||data.errors?.schedules))section.append(el('p','moily-caption','일부 데이터를 불러오지 못했어요. 새로고침해 주세요.'));
  if(!Array.isArray(data.clubs))section.append(el('p','moily-caption','동호회 확인 중…'));
- else if(!summary.clubs.length){const empty=el('div','moily-panel moily-stack');empty.append(el('p','','아직 등록된 동호회가 없어요.'),el('p','moily-caption','동호회 등록 기능은 다음 개발 단계에서 제공됩니다.'));section.append(empty);}
+ else if(!summary.clubs.length){const empty=el('div','moily-panel moily-stack');const add=el('a','moily-button','동호회 추가');add.href='#clubs';add.dataset.intent='club';empty.append(el('p','','아직 등록된 동호회가 없어요.'),el('p','moily-caption','첫 동호회를 추가하고 일정을 모아 보세요.'),add);section.append(empty);}
  else{const others=el('div','home-other-clubs');summary.clubs.forEach((c,i)=>{
  const count=summary.upcoming.filter(s=>s.clubId===c.id).length;
  const card=clubCard({type:i===0?(c.isPrimary?'대표 동호회':'내 동호회'):(Object.hasOwn(templates,c.category)?templates[c.category].label:'기타'),title:c.name,summary:(ready&&!(data.errors?.clubs||data.errors?.schedules)?'예정 일정 '+count+'개':'일정 확인 중…')+' · 바로가기'});
