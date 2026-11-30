@@ -1,3 +1,4 @@
+import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, OAuthProvider, onAuthStateChanged, signInWithPopup, linkWithPopup, reload, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence, collection, doc, getDoc, serverTimestamp, onSnapshot, runTransaction, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
@@ -382,6 +383,10 @@ async function writeMoilySchedule(uid,draft,expectedVersion){
  const validDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
  const validTime=x=>!x||/^([01]\d|2[0-3]):[0-5]\d$/.test(x);
  if(auth.currentUser?.uid!==uid||![id,clubId,activityTypeId].every(x=>typeof x==='string'&&/^[-\w]+$/.test(x))||!title||title.length>200||!validDate(startDate)||!validDate(endDate)||endDate<startDate||!validTime(draft.startTime)||!validTime(draft.endTime)||(!draft.startTime&&draft.endTime)||(startDate===endDate&&draft.startTime&&draft.endTime&&draft.endTime<draft.startTime)||!['planned','undecided','interested',...(expectedVersion!==null?['completed']:[])].includes(status)||location.length>300||memo.length>3000)throw new Error('Invalid schedule');
+ const repeating=expectedVersion===null&&draft.repeatFrequency&&draft.repeatFrequency!=='none';
+ const rule=repeating?{frequency:draft.repeatFrequency,interval:Number(draft.repeatInterval),days:draft.repeatFrequency==='weekly'?[...new Set(String(draft.repeatDays||'').split(',').filter(Boolean).map(Number))].sort((a,b)=>a-b):[],ending:draft.repeatEnding,until:draft.repeatEnding==='date'?draft.repeatUntil:null,count:draft.repeatEnding==='count'?Number(draft.repeatCount):null}:null;
+ const generated=rule?generateOccurrences({startDate,endDate,...rule},rule.ending==='never'?100:400):null;
+ if(generated&&(!generated.occurrences.length||(rule.ending!=='never'&&generated.hasMore)))throw Error('반복 일정은 한 번에 최대 400개까지 저장할 수 있어요.');
  const ref=doc(db,'accounts',uid,'schedulesV2',id);
  const startAt=draft.startTime?new Date(startDate+'T'+draft.startTime):null,endAt=draft.endTime?new Date(endDate+'T'+draft.endTime):null;
  const extra={};for(const k of ['meetingPlace','organizer','lodging','lodgingType','certificationType','certificationTarget','goalId','distance','duration','route','court']){extra[k]=String(draft[k]||'').trim();if(extra[k].length>300)throw new Error('Invalid detail');}if(!validTime(draft.meetingTime))throw new Error('Invalid meeting time');extra.meetingTime=draft.meetingTime||'';const participants=String(draft.participants||'').trim(),transport=String(draft.transport||'').trim(),gear=String(draft.gear||'').trim(),budget=draft.budget==null||draft.budget===''?null:Number(draft.budget);if(participants.length>1000||transport.length>100||gear.length>3000||(budget!==null&&(!Number.isSafeInteger(budget)||budget<0||budget>1000000000)))throw new Error('Invalid detail');
@@ -390,7 +395,16 @@ async function writeMoilySchedule(uid,draft,expectedVersion){
  const [existing,c,t]=await Promise.all([tx.get(ref),tx.get(doc(db,'accounts',uid,'clubs',clubId)),tx.get(doc(db,'accounts',uid,'activityTypes',activityTypeId))]);
  if(auth.currentUser?.uid!==uid||c.data()?.status!=='active'||c.data()?.deletedAt||!t.exists()||t.data().clubId!==clubId||t.data().isHidden||t.data().deletedAt)throw new Error('Invalid club or activity');
  if(extra.goalId){const goal=(await tx.get(doc(db,'accounts',uid,'goals',extra.goalId))).data();if(!goal||goal.deletedAt||goal.clubId!==clubId)throw new Error('Invalid goal');}
- if(expectedVersion===null){if(existing.exists())throw new Error('Schedule already exists');tx.set(ref,record);return;}
+ if(expectedVersion===null){
+ if(existing.exists())throw new Error('Schedule already exists');
+ if(!rule){tx.set(ref,record);return;}
+ const rows=generated.occurrences;
+ const refs=rows.map((row,i)=>i===0?ref:doc(db,'accounts',uid,'schedulesV2',id+'_'+row.startDate));
+ const others=await Promise.all(refs.slice(1).map(x=>tx.get(x)));
+ if(others.some(x=>x.exists()))throw Error('Schedule already exists');
+ for(const [i,row] of rows.entries()){const occurrenceId=refs[i].id;tx.set(refs[i],{...record,...row,id:occurrenceId,startAt:draft.startTime?new Date(row.startDate+'T'+draft.startTime):null,endAt:draft.endTime?new Date(row.endDate+'T'+draft.endTime):null,recurrence:{...rule,groupId:id,anchorStart:startDate,anchorEnd:endDate,index:i+1,generatedCount:rows.length,generatedThrough:rows[rows.length-1].startDate}});}
+ return;
+ }
  const old=existing.data();if(!old||old.deletedAt||old.status==='cancelled'||old.version!==expectedVersion)throw new Error('Schedule changed');
  if(status==='completed'&&old.status!=='completed')throw new Error('Invalid completion');
  const {createdAt,deletedAt,schemaVersion,id:recordId,version,...changes}=record;
