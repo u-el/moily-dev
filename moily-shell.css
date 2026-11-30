@@ -116,3 +116,5 @@
 .schedule-detail-hero{background:#183c2b;color:white;padding:20px;border-radius:16px;overflow-wrap:anywhere}.schedule-detail-hero h3{font-size:20px;margin:0}.schedule-detail-row{display:grid;grid-template-columns:minmax(80px,1fr) minmax(0,2fr);gap:12px;align-items:start}.schedule-detail-row p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 
 .schedule-trash-button{color:#b42318;border-color:currentColor} [data-theme=dark] .schedule-trash-button{color:#fca5a5}
+
+.repeat-weekdays{min-width:0;margin:0;padding:0;border:0}.repeat-weekday-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.moily .repeat-weekday-grid .moily-button{width:100%;min-width:0;min-height:44px;padding:8px 0;border-radius:10px;background:var(--moily-card);color:var(--moily-text);border:1px solid var(--moily-border)}.moily .repeat-weekday-grid .moily-button[aria-pressed=true]{background:#2F6B4F;color:#fff;border-color:#2F6B4F}.moily .repeat-weekday-grid .moily-button:focus-visible{outline:2px solid var(--moily-text);outline-offset:2px}
