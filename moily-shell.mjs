@@ -2,7 +2,7 @@ import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
 import {button,calendarDay,scheduleCard} from './moily-components.mjs';
 import {renderClubs} from './moily-clubs.mjs?v=11-8-4a-fix';
 import {renderHome} from './moily-home.mjs';
-import {renderActivity} from './moily-activity.mjs?v=11-9-1';
+import {renderActivity} from './moily-activity.mjs?v=11-9-1b';
 import {navigation} from './moily-components.mjs';
 const $=id=>document.getElementById(id);
 const routes={home:'홈',clubs:'동호회',calendar:'캘린더',activity:'활동 기록',my:'마이'};
