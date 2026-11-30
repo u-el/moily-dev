@@ -43,3 +43,6 @@ Removed standalone upcoming schedule card from club list (1080fc0a8186c14f311c16
 
 ## 2026-11-30 — STEP 11-8-4-B
 Detailed schedule entry implemented (sync 8994007ebd73ad21488e08ec107e19240f35f3eb; shell 71645685d6e35af7ef74b0dec9d316e996b1012a). User reported 27/27 acceptance checks passed; cumulative calendar-stage checks 116/116. Category-specific fields use club template; certification and gear are text inputs. Detailed field readback, independent security tests and visual fidelity remain unverified. Next: STEP 11-8-4-C quick/detailed entry switching.
+
+## 2026-11-30 — STEP 11-8-4-C
+Quick/detailed entry switching implemented (c6d5394baaf4ad48011c0e85b637e9fdca5013bc). User reported 22/22 acceptance checks passed; cumulative calendar-stage checks 138/138. Quick mode is default; previously entered details are retained and submitted. Draft recovery, detailed field readback, independent security testing and visual fidelity remain pending. Next: STEP 11-8-4-D previous schedule reuse and draft saving.
