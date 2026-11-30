@@ -138,3 +138,4 @@ a.goal-card{text-decoration:none}.home-goal-featured.goal-card .moily-progress{a
 .share-link{display:grid;gap:8px;min-width:0}.share-link .moily-input{width:100%;min-width:0;font-size:13px}.share-link-actions{display:flex;flex-wrap:wrap;gap:8px}.share-link-actions .moily-button{flex:1 1 120px;min-width:0}
 .share-list-item{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--moily-border)}.share-list-item p{margin:0}.share-list-item .share-stop{justify-self:start}.share-status:empty{display:none}
 .share-import-form>*{align-self:stretch}.share-import-form .moily-field{display:grid;gap:4px}
+.share-stale{margin:0;font-size:13px;color:#c27a2c}.moily .moily-panel.share-source-changed{border-color:#d9a25b;background:color-mix(in srgb,#d9a25b 14%,var(--moily-card))}.share-source>*{align-self:stretch}.share-source p{margin:0}

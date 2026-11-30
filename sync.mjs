@@ -395,6 +395,7 @@ async function writeMoilySchedule(uid,draft,expectedVersion,group=null){
  const extra={};for(const k of ['meetingPlace','organizer','lodging','lodgingType','certificationType','certificationTarget','goalId','distance','duration','route','court']){extra[k]=String(draft[k]||'').trim();if(extra[k].length>300)throw new Error('Invalid detail');}if(!validTime(draft.meetingTime))throw new Error('Invalid meeting time');extra.meetingTime=draft.meetingTime||'';const participants=String(draft.participants||'').trim(),transport=String(draft.transport||'').trim(),gear=String(draft.gear||'').trim(),budget=draft.budget==null||draft.budget===''?null:Number(draft.budget);if(participants.length>1000||transport.length>100||gear.length>3000||(budget!==null&&(!Number.isSafeInteger(budget)||budget<0||budget>1000000000)))throw new Error('Invalid detail');
  const record={id,clubId,activityTypeId,title,status,startDate,endDate,startAt,endAt,location,memo,participants,transport,gear,budget,customValues:{...extra,startTime:draft.startTime||'',endTime:draft.endTime||''},schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null};
  if(expectedVersion===null&&draft.sourceId!=null){if(typeof draft.sourceId!=='string'||!shareIdPattern.test(draft.sourceId))throw new Error('Invalid source');record.sourceId=draft.sourceId;}
+ if(draft.sourceVersion!=null){if(!Number.isSafeInteger(draft.sourceVersion)||draft.sourceVersion<1)throw new Error('Invalid source version');record.customValues.sourceVersion=draft.sourceVersion;}
  return runTransaction(db,async tx=>{
  const [existing,c,t]=await Promise.all([tx.get(ref),tx.get(doc(db,'accounts',uid,'clubs',clubId)),tx.get(doc(db,'accounts',uid,'activityTypes',activityTypeId))]);
  if(auth.currentUser?.uid!==uid||c.data()?.status!=='active'||c.data()?.deletedAt||!t.exists()||t.data().clubId!==clubId||t.data().isHidden||t.data().deletedAt)throw new Error('Invalid club or activity');
@@ -614,7 +615,7 @@ export function moilyShareSnapshot(schedule,typeName,includeMemo){
 export async function createMoilyShare(uid,scheduleId,snapshot,fromName){
  if(auth.currentUser?.uid!==uid||typeof scheduleId!=='string'||!/^[-\w]+$/.test(scheduleId)||!snapshot?.title)throw new Error('Invalid share');
  const id=moilyShareId(),batch=writeBatch(db);
- batch.set(doc(db,'sharesV2',id),{schemaVersion:2,snapshot,fromName:String(fromName||'').trim().slice(0,20),createdAt:serverTimestamp(),updatedAt:serverTimestamp(),revokedAt:null,expiresAt:null,version:1});
+ batch.set(doc(db,'sharesV2',id),{schemaVersion:2,snapshot,includeMemo:!!snapshot.memo,fromName:String(fromName||'').trim().slice(0,20),createdAt:serverTimestamp(),updatedAt:serverTimestamp(),revokedAt:null,expiresAt:null,version:1});
  batch.set(doc(db,'shareOwnersV2',id),{ownerId:uid,scheduleId,createdAt:serverTimestamp(),revokedAt:null});
  await batch.commit();
  return id;
@@ -648,6 +649,54 @@ export async function importMoilySharedSchedule(uid,shareId,{clubId,activityType
  if(!s)throw new Error('Share unavailable');
  const startTime=/^([01]\d|2[0-3]):[0-5]\d$/.test(s.startTime)?s.startTime:'',endTime=startTime&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s.endTime)&&!(s.startDate===s.endDate&&s.endTime<startTime)?s.endTime:'';
  const id=crypto.randomUUID();
- await writeMoilySchedule(uid,{id,clubId,activityTypeId,status,title:s.title,startDate:s.startDate,endDate:s.endDate,startTime,endTime,location:s.location,memo:s.memo,transport:s.transport,meetingPlace:s.meetingPlace,meetingTime:/^([01]\d|2[0-3]):[0-5]\d$/.test(s.meetingTime)?s.meetingTime:'',sourceId:shareId,repeatFrequency:'none'},null);
+ await writeMoilySchedule(uid,{id,clubId,activityTypeId,status,title:s.title,startDate:s.startDate,endDate:s.endDate,startTime,endTime,location:s.location,memo:s.memo,transport:s.transport,meetingPlace:s.meetingPlace,meetingTime:/^([01]\d|2[0-3]):[0-5]\d$/.test(s.meetingTime)?s.meetingTime:'',sourceId:shareId,sourceVersion:Number.isSafeInteger(share.version)&&share.version>0?share.version:1,repeatFrequency:'none'},null);
  return id;
+}
+/* 11-10-3 owner side: keep active share snapshots in step with the schedule. includeMemo is stored on the share (older links: inferred from a non-empty memo). */
+const shareFields=['title','startDate','endDate','startTime','endTime','location','meetingTime','meetingPlace','transport','memo','activityTypeName'];
+export const moilyShareChanged=(a,b)=>shareFields.some(k=>(a?.[k]??'')!==(b?.[k]??''));
+export const moilyShareIncludesMemo=share=>typeof share?.includeMemo==='boolean'?share.includeMemo:!!share?.snapshot?.memo;
+export async function updateMoilyShareSnapshot(uid,id,schedule,typeName){
+ if(auth.currentUser?.uid!==uid||typeof id!=='string'||!shareIdPattern.test(id))throw new Error('Invalid share');
+ const ref=doc(db,'sharesV2',id);
+ return runTransaction(db,async tx=>{
+  const share=(await tx.get(ref)).data();
+  if(auth.currentUser?.uid!==uid||!share||share.revokedAt!=null)throw new Error('Share changed');
+  const includeMemo=moilyShareIncludesMemo(share),snapshot=moilyShareSnapshot(schedule,typeName,includeMemo);
+  if(!moilyShareChanged(share.snapshot,snapshot))return false;
+  tx.update(ref,{snapshot,includeMemo,updatedAt:serverTimestamp(),version:share.version+1});
+  return true;
+ });
+}
+export async function refreshMoilyShares(uid,scheduleIds){
+ if(auth.currentUser?.uid!==uid)throw new Error('Account mismatch');
+ for(const scheduleId of new Set(scheduleIds)){
+  if(typeof scheduleId!=='string'||!/^[-\w]+$/.test(scheduleId))continue;
+  const owners=(await getDocs(query(collection(db,'shareOwnersV2'),where('ownerId','==',uid),where('scheduleId','==',scheduleId)))).docs.filter(d=>d.data().revokedAt==null);
+  if(!owners.length)continue;
+  const schedule=(await getDoc(doc(db,'accounts',uid,'schedulesV2',scheduleId))).data();
+  if(!schedule||schedule.deletedAt)continue;
+  const typeName=(await getDoc(doc(db,'accounts',uid,'activityTypes',schedule.activityTypeId))).data()?.name||'';
+  for(const owner of owners)await updateMoilyShareSnapshot(uid,owner.id,schedule,typeName).catch(()=>false);
+ }
+}
+/* 11-10-3 recipient side: customValues.sourceVersion is the share version the copy last took (or dismissed). Apply copies shared fields; a shared memo only replaces mine when it is non-empty. */
+const moilyScheduleExtras=['meetingPlace','organizer','lodging','lodgingType','certificationType','certificationTarget','goalId','distance','duration','route','court','meetingTime'];
+const moilyTime=x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x||'');
+export function moilySharedFields(s){
+ const startTime=moilyTime(s.startTime)?s.startTime:'',endTime=startTime&&moilyTime(s.endTime)&&!(s.startDate===s.endDate&&s.endTime<startTime)?s.endTime:'';
+ return {title:s.title,startDate:s.startDate,endDate:s.endDate,startTime,endTime,location:s.location||'',meetingTime:moilyTime(s.meetingTime)?s.meetingTime:'',meetingPlace:s.meetingPlace||'',transport:s.transport||'',...(s.memo?{memo:s.memo}:{})};
+}
+export async function syncMoilySharedSchedule(uid,scheduleId,expectedVersion,mode){
+ if(auth.currentUser?.uid!==uid||!['apply','dismiss'].includes(mode)||typeof scheduleId!=='string'||!/^[-\w]+$/.test(scheduleId))throw new Error('Invalid sync');
+ const old=(await getDoc(doc(db,'accounts',uid,'schedulesV2',scheduleId))).data();
+ if(!old?.sourceId||old.deletedAt||old.version!==expectedVersion||old.recurrence)throw new Error('Schedule changed');
+ const share=await getMoilyShare(old.sourceId);
+ if(!share?.snapshot)throw new Error('Share unavailable');
+ const cv=old.customValues||{};
+ const draft={id:old.id,clubId:old.clubId,activityTypeId:old.activityTypeId,status:old.status,title:old.title,startDate:old.startDate,endDate:old.endDate,startTime:cv.startTime||'',endTime:cv.endTime||'',location:old.location||'',memo:old.memo||'',participants:old.participants||'',transport:old.transport||'',gear:old.gear||'',budget:old.budget??null,sourceVersion:share.version};
+ for(const k of moilyScheduleExtras)draft[k]=cv[k]||'';
+ if(mode==='apply')Object.assign(draft,moilySharedFields(share.snapshot));
+ await writeMoilySchedule(uid,draft,expectedVersion);
+ return share.version;
 }

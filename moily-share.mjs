@@ -56,7 +56,17 @@ export function renderShareManager(x,{state,typeName,fromName,api,onBack,refresh
  else if(!state.list.length)list.append(el('p','moily-caption','공유 중인 링크가 없어요.'));
  else for(const item of state.list){
   const row=el('div','share-list-item'),created=item.createdAt?.toDate?.();
-  row.append(el('p','moily-caption',(created?created.toLocaleDateString('ko-KR')+' 만듦':'방금 만듦')+(item.snapshot?.memo?' · 메모 포함':'')),linkBox(item.id,item.snapshot?.title||snapshot.title,setMessage));
+  const withMemo=api.includesMemo(item),stale=api.changed(item.snapshot,api.snapshot(x,typeName,withMemo));
+  row.append(el('p','moily-caption',(created?created.toLocaleDateString('ko-KR')+' 만듦':'방금 만듦')+(withMemo?' · 메모 포함':'')),linkBox(item.id,item.snapshot?.title||snapshot.title,setMessage));
+  if(stale){
+   const update=button('최신 내용으로 업데이트',{onClick:async()=>{
+    if(update.disabled)return;update.disabled=true;
+    try{await api.update(item.id);state.list=null;state.message='공유 내용을 최신 일정으로 바꿨어요.';}
+    catch{state.message='공유 내용을 바꾸지 못했어요. 다시 시도해 주세요.';update.disabled=false;}
+    refresh();
+   }});
+   row.append(el('p','share-stale','일정이 바뀌어 이 링크에는 예전 내용이 보이고 있어요.'),update);
+  }
   const stop=button('공유 중지',{variant:'secondary',onClick:async()=>{
    if(stop.disabled||!confirm('이 링크로 더 이상 일정을 볼 수 없게 할까요?\n중지한 링크는 다시 켤 수 없어요.'))return;
    stop.disabled=true;
@@ -109,4 +119,34 @@ export function renderShareImport(state,{clubs,types,existing,api,refresh,onCanc
  form.append(el('p','moily-caption','가져온 일정은 내 일정으로 저장되어 자유롭게 수정할 수 있어요.'),submit,status);
  root.append(form);
  return root;
+}
+/* 11-10-3 recipient panel on an imported schedule. state: {scheduleId, share (undefined = loading, null = unavailable), error, loadedAt, busy, message}. */
+export function renderSourcePanel(x,state,{api,refresh}){
+ const panel=el('section','moily-panel moily-stack share-source');panel.append(el('h3','moily-card-title','공유받은 일정'));
+ const load=()=>{if(state.loading)return;state.loading=true;api.get(x.sourceId).then(s=>{state.share=s;state.error=false;},()=>{state.error=true;state.share=null;}).finally(()=>{state.loading=false;state.loadedAt=Date.now();refresh();});};
+ if(state.share===undefined){panel.append(el('p','moily-caption','원본 일정을 확인하는 중…'));load();return panel;}
+ if(state.error){panel.append(el('p','moily-caption','원본 일정을 확인하지 못했어요.'),button('다시 확인',{variant:'secondary',onClick:()=>{state.share=undefined;state.error=false;refresh();}}));return panel;}
+ if(!state.share?.snapshot){panel.append(el('p','moily-caption','원본 공유가 중지되어 더 이상 변경 사항을 받을 수 없어요.'));return panel;}
+ const share=state.share,cv=x.customValues||{},seen=Number.isSafeInteger(cv.sourceVersion)?cv.sourceVersion:1,next=api.fields(share.snapshot);
+ const dates=(a,b)=>a+(b&&b!==a?' ~ '+b:'');
+ const mine={title:x.title,date:dates(x.startDate,x.endDate),startTime:cv.startTime||'',endTime:cv.endTime||'',location:x.location||'',meetingTime:cv.meetingTime||'',meetingPlace:cv.meetingPlace||'',transport:x.transport||'',memo:x.memo||''};
+ const theirs={...next,date:dates(next.startDate,next.endDate)};
+ const diffs=[['title','제목'],['date','날짜'],['startTime','시작 시간'],['endTime','종료 시간'],['location','장소'],['meetingTime','집결 시간'],['meetingPlace','집결 장소'],['transport','교통'],['memo','메모']].filter(([k])=>k in theirs&&(theirs[k]||'')!==(mine[k]||''));
+ const from=share.fromName?share.fromName+'님이 공유한 일정을 가져왔어요.':'공유 링크에서 가져온 일정이에요.';
+ if(share.version<=seen||!diffs.length){panel.append(el('p','moily-caption',from+(state.message?' '+state.message:'')));return panel;}
+ panel.classList.add('share-source-changed');
+ panel.append(el('p','',(share.fromName?share.fromName+'님이 ':'')+'원본 일정을 바꿨어요.'));
+ for(const [k,label] of diffs){const row=el('div','schedule-detail-row');row.append(el('span','moily-caption',label),el('p','',(mine[k]||'없음')+' → '+(theirs[k]||'없음')));panel.append(row);}
+ const status=el('p','moily-caption share-status',state.message||'');status.setAttribute('role','status');
+ const run=mode=>async()=>{
+  if(state.busy)return;state.busy=true;state.message='';refresh();
+  try{await api.sync(mode);state.message=mode==='apply'?'변경 사항을 반영했어요.':'이번 변경은 반영하지 않았어요.';}
+  catch(e){state.message=e?.message==='Share unavailable'?'원본 공유가 중지되었어요.':'저장하지 못했어요. 일정이 바뀌었거나 연결 상태에 문제가 있을 수 있어요.';if(e?.message==='Share unavailable')state.share=null;}
+  state.busy=false;refresh();
+ };
+ const apply=button(state.busy?'반영하는 중…':'변경 사항 반영',{onClick:run('apply')}),skip=button('이번 변경 무시',{variant:'secondary',onClick:run('dismiss')});
+ apply.disabled=skip.disabled=!!state.busy;
+ const actions=el('div','share-link-actions');actions.append(apply,skip);
+ panel.append(el('p','moily-caption','반영하면 위 항목만 바뀌고 동행, 예산, 준비물 같은 내 정보는 그대로예요.'),actions,status);
+ return panel;
 }

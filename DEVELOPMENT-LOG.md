@@ -122,3 +122,6 @@ Rules: client-created links via shareOwnersV2 (owner map, owner-only read/list) 
 
 ## 2026-11-30 — STEP 11-10-1 acceptance / 11-10-2 import
 User reported 11-10-1 checks passed. 11-10-2: public page "내 캘린더로 가져오기" opens moily-shell.html#share/<id>; the shell login redirect now keeps the hash so the link survives sign-in. Import screen (club, activity type, status) re-reads the share from the server and creates a one-off schedulesV2 with sourceId = share id; already-imported shares show "가져온 일정 보기". Rules: sourceId validated and immutable; emulator tests added and passing; rules deployed. Pending user acceptance.
+
+## 2026-11-30 — STEP 11-10-2 acceptance / 11-10-3 change propagation
+User reported 11-10-2 checks passed. 11-10-3 owner side: after a schedule edit (single or group) active share snapshots for the changed schedules are refreshed (refreshMoilyShares); share screen marks stale links with "최신 내용으로 업데이트". includeMemo stored on shares (older links inferred from a non-empty memo). Recipient side: imports store customValues.sourceVersion; schedule detail shows a 공유받은 일정 panel and, when the share version is newer and fields differ, a diff with 변경 사항 반영 / 이번 변경 무시 (participants, budget, gear kept; shared memo only replaces when non-empty). Rules: includeMemo bool; tests added and passing; rules deployed. Pending user acceptance.

@@ -243,6 +243,16 @@ try {
  await assertSucceeds(updateDoc(doc(b,imported),{title:'내 북한산',...rev(2)}));
  await assertSucceeds(updateDoc(doc(b,imported),{deletedAt:serverTimestamp(),...rev(3)}));
  await assertSucceeds(updateDoc(doc(b,imported),{deletedAt:null,...rev(4)}));
+ // 11-10-3: owner refreshes a live snapshot (includeMemo kept); recipient records the share version it took.
+ await assertFails(updateDoc(doc(a,'sharesV2',link2),{snapshot:{...snap,title:'토요 북한산'},includeMemo:'yes',updatedAt:serverTimestamp(),version:2}));
+ await assertSucceeds(updateDoc(doc(a,'sharesV2',link2),{snapshot:{...snap,title:'토요 북한산',startDate:'2026-12-06',endDate:'2026-12-06'},includeMemo:false,updatedAt:serverTimestamp(),version:2}));
+ await assertFails(updateDoc(doc(b,'sharesV2',link2),{snapshot:{...snap,title:'bob'},includeMemo:false,updatedAt:serverTimestamp(),version:3}));
+ if((await getDoc(doc(b,'sharesV2',link2))).data().version!==2)throw new Error('Share refresh not visible to recipient');
+ await assertSucceeds(updateDoc(doc(b,imported),{title:'토요 북한산',startDate:'2026-12-06',endDate:'2026-12-06','customValues.sourceVersion':2,...rev(5)}));
+ await assertFails(updateDoc(doc(b,imported),{sourceId:link,...rev(6)}));
+ const link3='P'.repeat(43);
+ await assertSucceeds(pair(a,link3,shareDoc({includeMemo:true,snapshot:{...snap,memo:'아이젠'}}),ownerDoc()));
+ await assertFails(pair(a,'Q'.repeat(43),shareDoc({includeMemo:1}),ownerDoc()));
  if((await getDoc(doc(a,desktop))).data().calendarView!=='week'||(await getDoc(doc(a,common))).data().theme!=='dark')throw new Error('Preference isolation failed');
  console.log('All rules assertions and preference isolation checks passed');
 } finally { await env.cleanup(); }
