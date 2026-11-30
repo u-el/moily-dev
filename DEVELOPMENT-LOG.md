@@ -25,3 +25,6 @@
 
 ## 2026-11-30 — STEP 11-7-5
 User reported 22/22 integration checks passed: basic information/activity types 6/6, feature integration 7/7, synchronization/account isolation 3/3, responsive UI/themes 6/6. STEP 11-7 user acceptance complete. Independent automated security tests, concurrent primary selection and Figma fidelity review remain outstanding. Next planned phase: STEP 11-8 calendar and schedule management.
+
+## 2026-11-30 — STEP 11-8-1
+Monthly calendar implemented in shell (399638243cd922166ddb4f57613691b68e9a3ee1), responsive CSS and cache version updated. User reported 15/15 acceptance checks passed. Actual populated schedule markers, multi-day events and visual fidelity remain unverified. Next: weekly, list and annual views.
