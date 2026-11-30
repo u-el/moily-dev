@@ -22,3 +22,6 @@
 - D: archive/restore — user reported 14/14 pass.
 - E: reversible trash — user reported 16/16 pass.
 - STEP 11-7-5 integration verification pending. Concurrent primary selection, cross-account security, responsive layout and Figma fidelity not independently verified.
+
+## 2026-11-30 — STEP 11-7-5
+User reported 22/22 integration checks passed: basic information/activity types 6/6, feature integration 7/7, synchronization/account isolation 3/3, responsive UI/themes 6/6. STEP 11-7 user acceptance complete. Independent automated security tests, concurrent primary selection and Figma fidelity review remain outstanding. Next planned phase: STEP 11-8 calendar and schedule management.
