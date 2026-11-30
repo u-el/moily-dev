@@ -118,3 +118,5 @@
 .schedule-trash-button{color:#b42318;border-color:currentColor} [data-theme=dark] .schedule-trash-button{color:#fca5a5}
 
 .moily .repeat-weekday-selection .moily-button[aria-pressed=true]{background:#2F6B4F;color:#fff;border-color:#2F6B4F}
+
+.activity-review{white-space:pre-line;overflow-wrap:anywhere}.activity-summary p{font-size:20px;font-weight:600}

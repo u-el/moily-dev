@@ -91,3 +91,6 @@ firestore.rules had failed to compile since f6d80b571899f9697848b71766a13b887df8
 
 ## 2026-11-30 — STEP 11-8-7-D recurrence scoped edit/delete/restore
 Scoped trash/restore (0262aee8bb37120096ddd1f993b58d41cb0a2a7d, 137668c187aad0574c655886abce86d6121a16c8) and scoped edit (5e7dcf6): this only / this and following / all. Group edits apply shared fields in one transaction and keep each occurrence's dates and status; trashed or cancelled occurrences are skipped. moily-shell.mjs cache version bumped to 11-8-7e. User reported all acceptance checks passed (7 scenarios). Independent emulator security tests and Figma visual verification remain pending. GitHub Pages now deploys automatically on push to main.
+
+## 2026-11-30 — Recurrence extension decision
+User decided not to implement automatic extension of no-end recurrence series (first 100 occurrences only). Moving to STEP 11-9.
