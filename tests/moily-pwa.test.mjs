@@ -1,16 +1,24 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const {moilyRegisterServiceWorker,moilyNewerVersion,moilyInstallState,moilyPromptInstall}=await import('../moily-pwa.mjs');
+const {moilyRegisterServiceWorker,moilyNewerVersion,moilyInstallState,moilyPromptInstall,moilyAssetSignature}=await import('../moily-pwa.mjs');
 let n=0;const ok=async f=>{await f();n++;};
-const page=v=>({ok:true,text:async()=>'<script type="module" src="moily-shell.mjs?v='+v+'"></script>'});
+const html=(js,css)=>'<link rel="stylesheet" href="https://cdn.example/pretendard.css"><link rel="stylesheet" href="moily-shell.css?v='+css+'"><script type="module" src="moily-shell.mjs?v='+js+'"></script>';
+const page=(js,css='c1')=>({ok:true,text:async()=>html(js,css)});
+/* What the running page sees: absolute URLs of its scripts and stylesheets. */
+const running=moilyAssetSignature('https://u-el.github.io/moily-dev/moily-shell.mjs?v=11-13-1 https://u-el.github.io/moily-dev/moily-shell.css?v=c1 https://cdn.example/pretendard.css');
 
-// ---------- New version check ----------
-await ok(async()=>assert.equal(await moilyNewerVersion('11-13-1',async()=>page('11-13-2')),'11-13-2'));
-await ok(async()=>assert.equal(await moilyNewerVersion('11-13-1',async()=>page('11-13-1')),''));
-await ok(async()=>assert.equal(await moilyNewerVersion('11-13-1',async()=>{throw new TypeError('offline');}),''));
-await ok(async()=>assert.equal(await moilyNewerVersion('11-13-1',async()=>({ok:false,text:async()=>''})),''));
-await ok(async()=>assert.equal(await moilyNewerVersion('11-13-1',async()=>({ok:true,text:async()=>'<html></html>'})),''));
+// ---------- New version check: any versioned moily script or stylesheet ----------
+await ok(()=>assert.equal(running,'moily-shell.css?v=c1 moily-shell.mjs?v=11-13-1'));
+await ok(()=>assert.equal(moilyAssetSignature(html('11-13-1','c1')),running)); // same files → same signature (page markup vs. URLs)
+await ok(async()=>assert.ok(await moilyNewerVersion(running,async()=>page('11-13-2'))));          // new code
+await ok(async()=>assert.ok(await moilyNewerVersion(running,async()=>page('11-13-1','c2'))));     // style-only release (user report)
+await ok(async()=>assert.equal(await moilyNewerVersion(running,async()=>page('11-13-1','c1')),''));
+await ok(async()=>assert.equal(await moilyNewerVersion(running,async()=>{throw new TypeError('offline');}),''));
+await ok(async()=>assert.equal(await moilyNewerVersion(running,async()=>({ok:false,text:async()=>''})),''));
+await ok(async()=>assert.equal(await moilyNewerVersion(running,async()=>({ok:true,text:async()=>'<html></html>'})),''));
 await ok(async()=>assert.equal(await moilyNewerVersion('',async()=>page('x')),''));
+// The deployed app page itself: its markup signature covers its scripts and stylesheets.
+await ok(()=>{const s=moilyAssetSignature(readFileSync('moily-shell.html','utf8'));for(const f of ['moily-shell.mjs?v=','moily-shell.css?v=','moily-design.css?v=','moily-pwa.mjs?v='])assert.ok(s.includes(f),f);});
 
 // ---------- Service worker registration ----------
 await ok(()=>{const calls=[];const nav={serviceWorker:{register:u=>{calls.push(u);return Promise.resolve({});}}};
@@ -58,5 +66,8 @@ await ok(()=>{assert.equal(manifest.theme_color,'#F2F6F2');assert.equal(manifest
  await ok(()=>assert.ok(outside.includes('#shell-main .moily-stack,#shell-main .moily-field{width:100%;max-width:100%}')));
  await ok(()=>assert.ok(outside.includes('#shell-main:focus,#shell-main:focus-visible{outline:none}')));
 }
+// The page's script tag and the shell's import must be the same URL, or the browser loads two copies and the
+// install prompt caught by one is invisible to the other.
+await ok(()=>{const page=readFileSync('moily-shell.html','utf8').match(/moily-pwa\.mjs\?v=[\w-]+/)[0];const imp=readFileSync('moily-shell.mjs','utf8').match(/moily-pwa\.mjs\?v=[\w-]+/)[0];assert.equal(imp,page);});
 console.log(n+' pwa assertions passed');
 process.exit(0);

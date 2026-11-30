@@ -1,17 +1,18 @@
 /* 11-13-1 moily. as an installable, offline-capable web app.
    Registers the shared service worker (sw.js, scope ./) and, on the main app page, tells the user when a newer
-   version has been deployed: the page's own moily-shell.mjs?v=… is compared with the one in a fresh moily-shell.html. */
-const shellVersion=html=>(String(html).match(/moily-shell\.mjs\?v=([\w.-]+)/)||[])[1]||'';
+   version has been deployed: every versioned moily file the page links (scripts and stylesheets, "name?v=…") is compared
+   with a fresh moily-shell.html, so a style-only release is noticed too (11-13-4b; before, only moily-shell.mjs counted). */
+export function moilyAssetSignature(text){return [...new Set(String(text).match(/moily[\w.-]*\.(?:mjs|css)\?v=[\w.-]+/g)||[])].sort().join(' ');}
 
 export function moilyRegisterServiceWorker(nav=globalThis.navigator,loc=globalThis.location){
  if(!nav?.serviceWorker||!(loc?.protocol==='https:'||loc?.hostname==='localhost'))return null;
  return nav.serviceWorker.register('./sw.js').catch(()=>null);
 }
 
-/* Returns the deployed version when it differs from the running one, else ''. Offline (or the cached copy) → ''. */
+/* current = signature of the running page. Returns the deployed signature when it differs, else ''. Offline (or the cached copy) → ''. */
 export async function moilyNewerVersion(current,fetchPage=()=>fetch('moily-shell.html',{cache:'no-store'})){
  if(!current)return '';
- try{const r=await fetchPage();if(!r.ok)return '';const v=shellVersion(await r.text());return v&&v!==current?v:'';}catch{return '';}
+ try{const r=await fetchPage();if(!r.ok)return '';const v=moilyAssetSignature(await r.text());return v&&v!==current?v:'';}catch{return '';}
 }
 
 function showUpdate(doc=document){
@@ -29,8 +30,8 @@ function showUpdate(doc=document){
 }
 
 export function moilyWatchUpdates(doc=document){
- const script=[...doc.scripts].find(s=>/moily-shell\.mjs\?v=/.test(s.src));
- const current=script?shellVersion(script.src):'';
+ if(![...doc.scripts].some(s=>/moily-shell\.mjs\?v=/.test(s.src)))return; // app page only
+ const current=moilyAssetSignature([...doc.scripts].map(s=>s.src).concat([...doc.querySelectorAll('link[rel="stylesheet"]')].map(l=>l.href)).join(' '));
  if(!current)return;
  let last=0;
  const check=async()=>{if(Date.now()-last<60000)return;last=Date.now();if(await moilyNewerVersion(current))showUpdate(doc);};
