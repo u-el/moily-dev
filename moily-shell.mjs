@@ -4,7 +4,7 @@ import {renderClubs} from './moily-clubs.mjs?v=11-9-5';
 import {renderHome} from './moily-home.mjs?v=11-9-5';
 import {goalAchievementChanges} from './moily-goals.mjs?v=11-9-5';
 import {renderActivity,renderCompletion} from './moily-activity.mjs?v=11-9-5';
-import {renderShareManager,renderShareImport,renderSourcePanel} from './moily-share.mjs?v=11-10-3';
+import {renderShareManager,renderShareImport,renderSourcePanel} from './moily-share.mjs?v=11-10-3a';
 import {navigation} from './moily-components.mjs';
 const $=id=>document.getElementById(id);
 const routes={home:'홈',clubs:'동호회',calendar:'캘린더',activity:'활동 기록',my:'마이'};

@@ -40,7 +40,7 @@ export function renderShareManager(x,{state,typeName,fromName,api,onBack,refresh
  root.append(el('p','moily-caption','링크를 받은 사람은 로그인하지 않아도 위 내용을 볼 수 있어요. 동행, 예산, 준비물, 동호회 이름은 공유되지 않아요.'));
  const status=el('p','moily-caption share-status',state.message||'');status.setAttribute('role','status');
  const setMessage=text=>{state.message=text;status.textContent=text;};
- const load=()=>{if(state.loading)return;state.loading=true;api.list().then(list=>{state.list=list;state.listError=false;},()=>{state.listError=true;state.list=[];}).finally(()=>{state.loading=false;refresh();});};
+ const load=()=>{if(state.loading)return;state.loading=true;api.list().then(list=>{state.list=Array.isArray(list)?list:[];state.listError=false;},()=>{state.listError=true;state.list=[];}).finally(()=>{state.loading=false;refresh();});};
  const create=button(state.busy?'만드는 중…':'공유 링크 만들기',{onClick:async()=>{
   if(state.busy)return;state.busy=true;state.message='';refresh();
   try{state.created=await api.create(snapshot);state.message='공유 링크를 만들었어요. 복사하거나 바로 공유해 보세요.';state.list=null;}
@@ -84,7 +84,7 @@ export function renderShareImport(state,{clubs,types,existing,api,refresh,onCanc
  root.append(button('‹ 캘린더',{variant:'secondary',onClick:onCancel}),el('h2','moily-heading','공유 일정 가져오기'));
  if(state.share===undefined){
   root.append(el('p','moily-caption','공유 일정을 불러오는 중…'));
-  if(!state.loading){state.loading=true;api.get(state.id).then(s=>{state.share=s;state.loadError=false;},()=>{state.loadError=true;}).finally(()=>{state.loading=false;if(state.loadError)state.share=null;refresh();});}
+  if(!state.loading){state.loading=true;api.get(state.id).then(s=>{state.share=s??null;state.loadError=false;},()=>{state.loadError=true;}).finally(()=>{state.loading=false;if(state.loadError)state.share=null;refresh();});}
   return root;
  }
  if(!state.share?.snapshot){
@@ -123,7 +123,7 @@ export function renderShareImport(state,{clubs,types,existing,api,refresh,onCanc
 /* 11-10-3 recipient panel on an imported schedule. state: {scheduleId, share (undefined = loading, null = unavailable), error, loadedAt, busy, message}. */
 export function renderSourcePanel(x,state,{api,refresh}){
  const panel=el('section','moily-panel moily-stack share-source');panel.append(el('h3','moily-card-title','공유받은 일정'));
- const load=()=>{if(state.loading)return;state.loading=true;api.get(x.sourceId).then(s=>{state.share=s;state.error=false;},()=>{state.error=true;state.share=null;}).finally(()=>{state.loading=false;state.loadedAt=Date.now();refresh();});};
+ const load=()=>{if(state.loading)return;state.loading=true;api.get(x.sourceId).then(s=>{state.share=s??null;state.error=false;},()=>{state.error=true;state.share=null;}).finally(()=>{state.loading=false;state.loadedAt=Date.now();refresh();});};
  if(state.share===undefined){panel.append(el('p','moily-caption','원본 일정을 확인하는 중…'));load();return panel;}
  if(state.error){panel.append(el('p','moily-caption','원본 일정을 확인하지 못했어요.'),button('다시 확인',{variant:'secondary',onClick:()=>{state.share=undefined;state.error=false;refresh();}}));return panel;}
  if(!state.share?.snapshot){panel.append(el('p','moily-caption','원본 공유가 중지되어 더 이상 변경 사항을 받을 수 없어요.'));return panel;}
