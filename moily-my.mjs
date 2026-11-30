@@ -41,7 +41,8 @@ function renderTrash(data,state,{go,refresh}){
  ]));
  return root;
 }
-export function renderMy(data,state,{online,go,refresh,onLogout,version,api}){
+export function renderMy(data,state,{online,go,refresh,onLogout,version,api,settings}){
+ if(state.view==='display')return renderDisplay(state,{refresh,settings});
  if(state.view==='trash')return renderTrash(data,state,{go,refresh});
  if(state.view==='account')return renderAccount(data,state,{api,refresh});
  const root=el('section','moily-stack my-page');
@@ -61,7 +62,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api}){
  const sync=mySyncStatus(data,online),card=el('section','moily-panel my-sync my-sync-'+sync.tone);card.setAttribute('role','status');
  const head=el('div','my-sync-head');head.append(icon('sync'),el('h3','',sync.title));card.append(head,el('p','moily-caption',sync.text));
  root.append(card);
- root.append(group('계정 및 개인화',[row('user','계정 관리',()=>{state.view='account';state.account=null;refresh();}),row('monitor','화면 및 테마',()=>go('theme')),row('bell','알림 설정',null)]));
+ root.append(group('계정 및 개인화',[row('user','계정 관리',()=>{state.view='account';state.account=null;refresh();}),row('monitor','화면 및 테마',()=>{state.view='display';refresh();}),row('bell','알림 설정',null)]));
  root.append(group('데이터 관리',[row('calendar','외부 캘린더',null),row('download','백업 및 복원',null),row('trash','휴지통',()=>{state.view='trash';refresh();})]));
  const support=el('section','moily-panel my-group');
  support.append(el('h3','moily-card-title','개인정보 · 고객 지원'),el('p','moily-caption','약관, 개인정보 처리방침, 문의 창구는 정식 출시 전에 연결돼요.'),el('p','moily-caption','moily. 개발 버전 '+version));
@@ -155,5 +156,14 @@ export function renderAccount(data,state,{api,refresh}){
  facts.append(row('shield','회원 탈퇴',null));
  root.append(facts);
  if(a.loadError)root.append(button('다시 불러오기',{variant:'secondary',onClick:()=>{a.loadError=false;a.info=undefined;a.consent=undefined;refresh();}}));
+ return root;
+}
+/* 11-11-3 display settings: the shell's live theme and per-device layout controls are mounted here (handlers stay in the shell). */
+function renderDisplay(state,{refresh,settings}){
+ const root=el('section','moily-stack my-page my-display');
+ root.append(button('‹ 마이페이지',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','화면 및 테마'));
+ if(settings)root.append(settings);else root.append(el('p','moily-caption','설정을 불러오지 못했어요. 새로고침해 주세요.'));
+ const notice=el('section','moily-panel moily-stack my-form');notice.append(el('h3','moily-card-title','알림'),el('p','moily-caption','일정 알림은 앱 설치(PWA) 단계에서 함께 제공될 예정이에요.'),row('bell','알림 설정',null));
+ root.append(notice);
  return root;
 }

@@ -152,3 +152,15 @@ a.goal-card{text-decoration:none}.home-goal-featured.goal-card .moily-progress{a
 .my-interests{display:flex;flex-wrap:wrap;gap:4px 16px;border:0;padding:0;margin:0;min-width:0}.my-interests legend{padding:0;margin-bottom:6px}
 .my-check{display:flex;align-items:center;gap:8px;min-height:44px}.my-check input{width:20px;height:20px;accent-color:#2F6B4F;flex:none}
 .my-login{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:48px;padding:8px 0;border-top:1px solid var(--moily-border)}.my-login:first-of-type{border-top:0}.my-login-name{font-weight:600;min-width:56px}.my-login .moily-caption{flex:1;min-width:0;overflow-wrap:anywhere}
+/* 11-11-3 settings moved into My: the aside column is gone, main takes the space */
+#shell{grid-template-areas:"header" "main" "nav"}
+@media(min-width:768px){#shell{grid-template-columns:minmax(0,1fr);grid-template-areas:"header" "main" "nav"}}
+@media(max-width:767px){#shell{grid-template-areas:"header" "main"}}
+@media(min-width:1200px){#shell{grid-template-columns:224px minmax(0,1fr);grid-template-areas:"nav header" "nav main"}}
+.my-display>button:first-child{align-self:flex-start}.my-settings{width:100%}.my-settings>*{align-self:stretch}
+.my-settings .moily-field{display:grid;gap:4px}.my-settings .moily-field .moily-input{width:100%}
+.my-settings #layout-fields{border:0;padding:0;gap:12px}.my-settings #layout-fields legend{padding:0;margin-bottom:6px}
+.my-settings #layout-cards>div{min-height:48px;padding:4px 0;border-top:1px solid var(--moily-border)}.my-settings #layout-cards>div:first-child{border-top:0}
+.my-settings #layout-cards label{display:flex;align-items:center;gap:8px}.my-settings #layout-cards input{width:20px;height:20px;accent-color:#2F6B4F}
+.my-settings-actions{display:flex;flex-wrap:wrap;gap:8px}.my-settings-actions .moily-button{flex:1 1 140px}
+.my-settings #shell-device{display:none}
