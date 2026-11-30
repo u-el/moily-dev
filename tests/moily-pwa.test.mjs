@@ -50,5 +50,13 @@ await ok(()=>{const v=sw.match(/moily-design\.css\?v=([\w-]+)/)[1];for(const f o
 // Brand colours (user, 2026-11-30).
 await ok(()=>{assert.equal(manifest.theme_color,'#F2F6F2');assert.equal(manifest.background_color,'#F2F6F2');assert.equal(manifest.description,'우리의 모든 모임, 모일리.');assert.ok(readFileSync('moily-design.css','utf8').includes('--moily-brand:#32866C'));});
 
+// ---------- Phone layout (user report 2026-11-30: right-side gap and a green frame on iPhone) ----------
+{
+ const css=readFileSync('moily-shell.css','utf8');
+ // The full-width rule must not sit only inside the tablet/desktop media queries.
+ const outside=css.replace(/@media[^{]*\{(?:[^{}]*\{[^}]*\})*[^{}]*\}/g,'');
+ await ok(()=>assert.ok(outside.includes('#shell-main .moily-stack,#shell-main .moily-field{width:100%;max-width:100%}')));
+ await ok(()=>assert.ok(outside.includes('#shell-main:focus,#shell-main:focus-visible{outline:none}')));
+}
 console.log(n+' pwa assertions passed');
 process.exit(0);

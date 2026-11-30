@@ -4,7 +4,11 @@
 #shell{display:grid;grid-template-areas:"header" "main" "aside" "nav";gap:24px;max-width:1440px;margin:auto;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));min-width:0}
 .shell-header{grid-area:header;min-width:0}.shell-header p{margin:0}
 #shell-nav{grid-area:nav;min-width:0}#shell-nav .moily-nav{width:100%;max-width:none}
-#shell-main{grid-area:main;min-width:0}#shell-main h1{margin:0 0 16px}.shell-content{display:grid;gap:16px;min-width:0}.shell-content h2,.shell-aside h2{margin:0}.shell-content a{color:var(--moily-text);display:inline-flex;align-items:center;min-height:44px}.shell-aside{grid-area:aside;min-width:0}
+#shell-main{grid-area:main;min-width:0}
+/* Phones too (was tablet/desktop only): stacks fill the column instead of stopping at moily-stack's 320px cap. */
+#shell-main .moily-stack,#shell-main .moily-field{width:100%;max-width:100%}
+/* #shell-main is focused on every route change (tabindex -1) for screen readers; iOS Safari drew that as a frame. */
+#shell-main:focus,#shell-main:focus-visible{outline:none}#shell-main h1{margin:0 0 16px}.shell-content{display:grid;gap:16px;min-width:0}.shell-content h2,.shell-aside h2{margin:0}.shell-content a{color:var(--moily-text);display:inline-flex;align-items:center;min-height:44px}.shell-aside{grid-area:aside;min-width:0}
 @media(min-width:768px){#shell{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"header header" "main aside" "nav nav";padding:24px;gap:16px}}
 @media(min-width:1200px){#shell{grid-template-columns:224px minmax(0,1fr) minmax(0,310px);grid-template-areas:"header header header" "nav main aside";gap:24px}#shell-nav .moily-nav{grid-template-columns:1fr}}
 
