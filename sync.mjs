@@ -53,7 +53,7 @@ export function moilyDeviceKeys(keys){return keys.filter(k=>typeof k==='string'&
    2 write settings/moilyWithdrawal (the rules then let the owner delete everything under the account),
    3 delete share links, every record and setting, then the marker, 4 drop this device's copy, 5 delete the sign-in account.
    A failure before step 5 can simply be retried: the marker stays, and documents already gone are skipped. */
-export const moilyWithdrawCollections=Object.freeze(['certifications','activities','schedulesV2','goals','customFields','activityTypes','clubs','preferences','schedules','attachments','migration','backups']);
+export const moilyWithdrawCollections=Object.freeze(['bookmarks','certifications','activities','schedulesV2','goals','customFields','activityTypes','clubs','preferences','schedules','attachments','migration','backups']);
 export const moilyWithdrawSettings=Object.freeze(['moilyProfile','moilyConsent','profile','gearSets']);
 export async function withdrawMoilyAccount(uid,onProgress=()=>{}){
  const user=auth.currentUser;
@@ -347,7 +347,7 @@ export function observeMoilyHome(uid,onData,onError){
  if(!pending.size&&!cached.size)syncedAt=Date.now();
  onData({...state,sync:{pending:pending.size>0,fromCache:cached.size>0,syncedAt}});
  },error=>{if(active&&auth.currentUser?.uid===uid)onError(key,error);});
- try{for(const [key,path,isCollection] of [['clubs',['clubs'],true],['schedules',['schedulesV2'],true],['profile',['settings','moilyProfile'],false],['activityTypes',['activityTypes'],true],['goals',['goals'],true],['activities',['activities'],true],['certifications',['certifications'],true],['preferences',['preferences','common'],false]])stops.push(watch(key,path,isCollection));}
+ try{for(const [key,path,isCollection] of [['clubs',['clubs'],true],['schedules',['schedulesV2'],true],['profile',['settings','moilyProfile'],false],['activityTypes',['activityTypes'],true],['goals',['goals'],true],['activities',['activities'],true],['certifications',['certifications'],true],['preferences',['preferences','common'],false],['bookmarks',['bookmarks'],true]])stops.push(watch(key,path,isCollection));}
  catch(error){active=false;stops.forEach(stop=>stop());throw error;}
  return ()=>{active=false;stops.forEach(stop=>stop());};
 }
@@ -532,6 +532,14 @@ export function moilyOffline(){return typeof navigator!=='undefined'&&navigator.
 async function cached(ref){try{const s=await getDocFromCache(ref);return s.exists()?s.data():null;}catch{return null;}}
 function queueOffline(batch,kind,title){
  batch.commit().catch(()=>{try{dispatchEvent(new CustomEvent('moily-offline-write-failed',{detail:{kind,title}}));}catch{}});
+}
+/* 11-14-4 bookmarks (account, every device). Offline the write is queued and sent on reconnect, like the offline creates. */
+export async function setMoilyBookmark(uid,kind,targetId,on){
+ if(auth.currentUser?.uid!==uid||!['schedule','activity'].includes(kind)||typeof targetId!=='string'||!/^[-w]{1,200}$/.test(targetId))throw new Error('Invalid bookmark');
+ const batch=writeBatch(db),ref=doc(db,'accounts',uid,'bookmarks',kind+'_'+targetId);
+ if(on)batch.set(ref,{kind,targetId,createdAt:serverTimestamp()});else batch.delete(ref);
+ if(moilyOffline()){queueOffline(batch,'bookmark','');return;}
+ return batch.commit();
 }
 export async function createMoilyActivity(uid,draft){
  const record=moilyActivityRecord(uid,draft,null);

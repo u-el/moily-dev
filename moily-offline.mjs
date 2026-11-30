@@ -3,7 +3,7 @@
    so it is stopped at once with one clear message instead of each screen waiting for a server transaction to fail. */
 
 /* Writes that keep working offline: the two creates above, plus theme/layout settings (plain writes Firestore queues). */
-export const moilyOfflineWrites=Object.freeze(['createMoilySchedule','createMoilyActivity','saveMoilyTheme','saveMoilyLayout']);
+export const moilyOfflineWrites=Object.freeze(['createMoilySchedule','createMoilyActivity','saveMoilyTheme','saveMoilyLayout','setMoilyBookmark']);
 export const moilyIsWrite=name=>/^(change|complete|create|import|link|purge|restore|revoke|save|set|sync|trash|update|refresh)Moily/.test(name);
 export const moilyOfflineMessage='오프라인에서는 저장할 수 없어요. 인터넷에 연결된 뒤 다시 시도해 주세요.';
 

@@ -412,5 +412,21 @@ try {
   await env.withSecurityRulesDisabled(async ctx=>{await setDoc(doc(ctx.firestore(),P+'schedulesV2/ws2'),{id:'ws2',clubId:'wc9',title:'t',status:'planned',schemaVersion:2,version:1,deletedAt:null});await setDoc(doc(ctx.firestore(),P+'clubs/wc9'),{id:'wc9',name:'x',status:'active',schemaVersion:2,version:1,deletedAt:null});});
   await assertFails(deleteDoc(doc(c,P+'schedulesV2/ws2')));
  }
+ // 11-14-4 bookmarks: owner creates "<kind>_<targetId>" with server time, may delete, never edits; others cannot touch them.
+ {
+  const P='accounts/alice/bookmarks/';
+  await assertSucceeds(setDoc(doc(a,P+'schedule_s1'),{kind:'schedule',targetId:'s1',createdAt:serverTimestamp()}));
+  await assertSucceeds(setDoc(doc(a,P+'activity_a-1'),{kind:'activity',targetId:'a-1',createdAt:serverTimestamp()}));
+  await assertSucceeds(getDocs(collection(a,'accounts/alice/bookmarks')));
+  await assertFails(getDocs(collection(b,'accounts/alice/bookmarks')));
+  await assertFails(setDoc(doc(a,P+'schedule_s1'),{kind:'schedule',targetId:'s1',createdAt:serverTimestamp()})); // no edit
+  await assertFails(setDoc(doc(a,P+'schedule_s2'),{kind:'schedule',targetId:'s9',createdAt:serverTimestamp()})); // id must match
+  await assertFails(setDoc(doc(a,P+'club_c1'),{kind:'club',targetId:'c1',createdAt:serverTimestamp()}));
+  await assertFails(setDoc(doc(a,P+'schedule_s3'),{kind:'schedule',targetId:'s3',createdAt:serverTimestamp(),note:'x'}));
+  await assertFails(setDoc(doc(a,P+'schedule_s4'),{kind:'schedule',targetId:'s4',createdAt:Timestamp.fromMillis(1)}));
+  await assertFails(setDoc(doc(b,P+'schedule_s5'),{kind:'schedule',targetId:'s5',createdAt:serverTimestamp()}));
+  await assertFails(deleteDoc(doc(b,P+'schedule_s1')));
+  await assertSucceeds(deleteDoc(doc(a,P+'schedule_s1')));
+ }
  console.log('All rules assertions and preference isolation checks passed');
 } finally { await env.cleanup(); }

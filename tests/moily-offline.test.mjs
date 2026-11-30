@@ -6,7 +6,7 @@ let n=0;const ok=async f=>{await f();n++;};
 // ---------- Which calls are writes ----------
 await ok(()=>assert.ok(['updateMoilyClub','trashMoilySchedule','completeMoilySchedule','saveMoilyGoal','setMoilyClubArchived','purgeMoilyClub','restoreMoilyBackup','importMoilySharedSchedule','linkMoilyLogin','createMoilyShare','changeMoilyRecurrence'].every(moilyIsWrite)));
 await ok(()=>assert.ok(!['observeMoilyHome','ensureMoilyProfile','logout','getMoilyAccountInfo','planMoilyRestore','exportMoilyBackup','defaultMoilyLayout','moilyShareSnapshot'].some(moilyIsWrite)));
-await ok(()=>assert.deepEqual([...moilyOfflineWrites].sort(),['createMoilyActivity','createMoilySchedule','saveMoilyLayout','saveMoilyTheme']));
+await ok(()=>assert.deepEqual([...moilyOfflineWrites].sort(),['createMoilyActivity','createMoilySchedule','saveMoilyLayout','saveMoilyTheme','setMoilyBookmark']));
 
 // ---------- Guard ----------
 let online=false;const blocked=[],calls=[];
@@ -57,7 +57,7 @@ await ok(()=>{assert.ok(shell.includes("pendingClub=a.dataset.club||null"));asse
 }
 
 // ---------- 11-14-3 search wiring ----------
-await ok(()=>{assert.ok(shell.includes("const pageRoutes={search:'검색'}"));assert.ok(shell.includes("else if(next==='search')refreshSearch();"));
+await ok(()=>{assert.match(shell,/const pageRoutes={search:'검색'[,}]/);assert.ok(shell.includes("else if(next==='search')refreshSearch();"));
  assert.ok(shell.includes("refreshMy();refreshSearch();")); // results follow live data
  assert.ok(shell.includes("if(detailIntent){monthView.detailId=detailIntent;monthView.detailFrom=detailFrom;}"));
  assert.ok(shell.includes("from==='search'?'‹ 검색'"));

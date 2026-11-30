@@ -1,5 +1,6 @@
 import {button} from './moily-components.mjs';
 import {renderGoals,renderGoalsPanel} from './moily-goals.mjs?v=11-9-5';
+import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-14-4';
 
 /* 11-9-1 activity records, following Figma V2/07 (activity) and V2/14 (activity completion). */
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n;};
@@ -98,7 +99,7 @@ export function renderActivity(data,state,refresh,api){
 function renderDetail(data,a,state,refresh,api){
  const root=el('section','moily-stack activity-form activity-detail'),date=activityDate(a);
  root.append(button('‹ 활동 기록',{variant:'secondary',onClick:()=>{if(state.busy)return;state.detailId=null;refresh();}}),el('h2','moily-heading','기록 상세'));
- const hero=el('section','schedule-detail-hero moily-stack');hero.append(el('h3','',clubNameOf(data,a.clubId)+' · '+typeNameOf(data,a)),el('p','',date+(factsOf(a).length?' · '+factsOf(a).join(' · '):'')));root.append(hero);
+ const hero=el('section','schedule-detail-hero moily-stack');hero.append(el('h3','',clubNameOf(data,a.clubId)+' · '+typeNameOf(data,a)),el('p','',date+(factsOf(a).length?' · '+factsOf(a).join(' · '):'')));root.append(hero);if(api.bookmark)root.append(moilyBookmarkButton(data,'activity',a.id,on=>api.bookmark('activity',a.id,on)));
  const info=el('section','moily-panel moily-stack');
  const row=(label,value)=>{const r=el('div','schedule-detail-row');r.append(el('span','moily-caption',label),el('p','',value));info.append(r);};
  const linked=a.scheduleId&&(data.schedules||[]).find(s=>s.id===a.scheduleId);

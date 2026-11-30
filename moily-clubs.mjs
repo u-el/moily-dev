@@ -1,6 +1,6 @@
 import {scheduleCard,goalCard} from './moily-components.mjs';
 import {goalProgressCard} from './moily-goals.mjs?v=11-9-5';
-import {activityDate} from './moily-activity.mjs?v=11-11-5a';
+import {activityDate} from './moily-activity.mjs?v=11-14-4';
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;};
 export function renderClubs(data,templates,state,redraw,create,update,saveType,setPreference,setArchived,setTrashed,purge=null){
  if(state.selectedId&&!state.creating)return renderDetail(data,templates,state,redraw,update,saveType,setPreference,setArchived,setTrashed,purge);

@@ -38,3 +38,5 @@ jobs:
         run: node tests/moily-notify.test.mjs
       - name: Search
         run: node tests/moily-search.test.mjs
+      - name: Bookmarks
+        run: node tests/moily-bookmarks.test.mjs
