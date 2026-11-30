@@ -222,3 +222,6 @@ With the user signed in on the laptop, Claude renamed the account data in the ap
 
 ## 2026-12-01 — STEP 11-12 and 11-13 accepted
 f63d033 deployed (all three workflows green). On the site the root address opens moily-shell.html#home, a root #s=… link opens moily-share.html, and dev-calendar.html serves the old development calendar. User reported all remaining checks confirmed: the 11-12-5 legacy import checklist, the 11-13-5 reminders on the phone and the 11-13 integrated check (11-13-7). Roadmap 11-12 and 11-13 marked 완료; every roadmap stage 11-1 to 11-13 is now complete. Next is the launch-prep list in the roadmap (production Firebase etc., deferred to just before launch) or new feature planning.
+
+## 2026-12-01 — STEP 11-14 plan (new features)
+User chose new feature planning over launch prep, and from the remaining placeholders picked 회원 탈퇴, 검색, 알림함·북마크 (photo attachments left out: Storage needs the pay-as-you-go plan). Investigation and a draft plan with four decisions are in the roadmap (withdrawal needs rules changes and re-authentication; search can run on the data the app already holds; bookmarks need a new collection to sync). Not agreed yet.
