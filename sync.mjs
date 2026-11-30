@@ -373,3 +373,20 @@ export async function setMoilyClubTrashed(uid,id,trash,version,confirmation){
  tx.update(ref,{status:trash?'trashed':'archived',isPrimary:false,version:old.version+1,updatedAt:serverTimestamp()});
  });
 }
+
+export async function createMoilySchedule(uid,draft){
+ const {id,clubId,activityTypeId,startDate,endDate,status}=draft;
+ const title=String(draft.title||'').trim(),location=String(draft.location||'').trim(),memo=String(draft.memo||'').trim();
+ const validDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+ const validTime=x=>!x||/^([01]\d|2[0-3]):[0-5]\d$/.test(x);
+ if(auth.currentUser?.uid!==uid||![id,clubId,activityTypeId].every(x=>typeof x==='string'&&/^[-\w]+$/.test(x))||!title||title.length>200||!validDate(startDate)||!validDate(endDate)||endDate<startDate||!validTime(draft.startTime)||!validTime(draft.endTime)||(!draft.startTime&&draft.endTime)||(startDate===endDate&&draft.startTime&&draft.endTime&&draft.endTime<draft.startTime)||!['planned','undecided','interested'].includes(status)||location.length>300||memo.length>3000)throw new Error('Invalid schedule');
+ const ref=doc(db,'accounts',uid,'schedulesV2',id);
+ const startAt=draft.startTime?new Date(startDate+'T'+draft.startTime):null,endAt=draft.endTime?new Date(endDate+'T'+draft.endTime):null;
+ const record={id,clubId,activityTypeId,title,status,startDate,endDate,startAt,endAt,location,memo,customValues:{startTime:draft.startTime||'',endTime:draft.endTime||''},schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null};
+ return runTransaction(db,async tx=>{
+ const [existing,c,t]=await Promise.all([tx.get(ref),tx.get(doc(db,'accounts',uid,'clubs',clubId)),tx.get(doc(db,'accounts',uid,'activityTypes',activityTypeId))]);
+ if(auth.currentUser?.uid!==uid||c.data()?.status!=='active'||c.data()?.deletedAt||!t.exists()||t.data().clubId!==clubId||t.data().isHidden||t.data().deletedAt)throw new Error('Invalid club or activity');
+ if(existing.exists())throw new Error('Schedule already exists');
+ tx.set(ref,record);
+ });
+}
