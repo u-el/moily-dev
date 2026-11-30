@@ -326,3 +326,15 @@ export async function updateMoilyClub(uid,id,changes){
  tx.update(ref,{name,description,color,icon,version:old.version+1,updatedAt:serverTimestamp()});
  });
 }
+
+export async function saveMoilyActivityType(uid,clubId,draft){
+ const name=String(draft.name||'').trim(),id=draft.id;
+ if(auth.currentUser?.uid!==uid||!name||name.length>40||!/^[-\w]+$/.test(clubId)||!/^[-\w]+$/.test(id)||typeof draft.isHidden!=='boolean')throw new Error('Invalid activity type');
+ const clubRef=doc(db,'accounts',uid,'clubs',clubId),ref=doc(db,'accounts',uid,'activityTypes',id);
+ return runTransaction(db,async tx=>{
+ const [clubSnap,snap]=await Promise.all([tx.get(clubRef),tx.get(ref)]),club=clubSnap.data(),old=snap.data();
+ if(auth.currentUser?.uid!==uid||!club||club.deletedAt||club.status!=='active')throw new Error('Invalid club');
+ if(old){if(old.clubId!==clubId||old.deletedAt||old.version!==draft.version)throw new Error('Activity changed');tx.update(ref,{name,isHidden:draft.isHidden,version:old.version+1,updatedAt:serverTimestamp()});}
+ else{if(draft.version!=null)throw new Error('Activity missing');tx.set(ref,{id,clubId,name,color:club.color,icon:club.icon,templateId:club.category,sortOrder:Date.now(),isHidden:false,schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null});}
+ });
+}
