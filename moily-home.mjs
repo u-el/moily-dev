@@ -8,7 +8,7 @@ export function homeSummary(data,now=new Date()){
  const records=(data.schedules||[]).filter(s=>s.deletedAt==null&&ids.has(s.clubId)&&['planned','completed'].includes(s.status)&&validDate(s.startDate));
  return {clubs,records,monthly:records.filter(s=>s.startDate.startsWith(month)).length,upcoming:records.filter(s=>s.status==='planned'&&endDate(s)>=today)};
 }
-export function renderHome(data,templates,layout,calendarState={}){
+export function renderHome(data,templates,layout,calendarState={},onOpenSchedule=null){
  const root=el('div','moily-home'),summary=homeSummary(data),ready=Array.isArray(data.clubs)&&Array.isArray(data.schedules);
  const hero=el('section','moily-panel moily-stack home-hero');
  hero.append(el('p','moily-caption',(data.profile?.nickname||'회원')+'님, 안녕하세요!'),el('h2','moily-heading','함께하는 오늘,\n설레는 내일.'),el('p','moily-caption','이번 달 모임'),el('p','moily-number',(data.errors?.clubs||data.errors?.schedules)?'확인 필요':ready?summary.monthly+'개':'확인 중…'));
@@ -23,7 +23,7 @@ export function renderHome(data,templates,layout,calendarState={}){
  const link=el('a','home-club-link');link.href='#clubs/'+encodeURIComponent(c.id);link.setAttribute('aria-label',c.name+' · 상세 보기');link.append(card);
  if(i===0){card.classList.add('home-featured');section.append(link);}else others.append(link);
  });if(others.childElementCount)section.append(others);}
- const cards={hero,clubs:section,calendar:homeCalendar(data,summary,calendarState),upcoming:homeUpcoming(data,summary),goals:homeGoals(data)};
+ const cards={hero,clubs:section,calendar:homeCalendar(data,summary,calendarState),upcoming:homeUpcoming(data,summary,onOpenSchedule),goals:homeGoals(data)};
  const h=layout?.homeLayout,order=[...new Set([...(h?.order||[]),...Object.keys(cards)])].filter(k=>Object.hasOwn(cards,k));
  root.dataset.cardSize=['compact','standard','large'].includes(h?.cardSize)?h.cardSize:'standard';
  for(const key of order){if(!h?.hidden?.includes(key)){cards[key].dataset.homeCard=key;root.append(cards[key]);}}
@@ -59,12 +59,14 @@ function homeCalendar(data,summary,calendarState){
  else{const list=matches(selected);if(!list.length)panel.append(el('p','moily-caption','등록된 일정이 없어요.'));else list.forEach(s=>panel.append(el('p','',s.title+' · '+clubName(summary,s))));}
  };draw();return panel;
 }
-function homeUpcoming(data,summary){
+function homeUpcoming(data,summary,onOpen){
  const section=el('section','moily-stack');section.append(el('h2','moily-card-title','다가오는 일정'));
  if((data.errors?.clubs||data.errors?.schedules)||!Array.isArray(data.schedules)||!Array.isArray(data.clubs)){section.append(el('p','moily-caption','일정 확인 중 또는 조회 실패'));return section;}
  const today=dateKey(new Date()),list=[...summary.upcoming].sort((a,b)=>a.startDate.localeCompare(b.startDate)||a.id.localeCompare(b.id)).slice(0,3);
  if(!list.length)section.append(el('p','moily-panel','다가오는 일정이 없어요.'));
- for(const s of list){const d=dayNumber(s.startDate)-dayNumber(today),label=d<0?'진행 중':d===0?'D-day':'D-'+d;const card=scheduleCard({date:[clubName(summary,s),typeName(data,s)].filter(Boolean).join(' · '),title:s.title,subtitle:dateLabel(s.startDate)+' · '+label+(typeof s.location==='string'?' · '+s.location:''),status:'예정'});section.append(card);}
+ for(const s of list){const d=dayNumber(s.startDate)-dayNumber(today),label=d<0?'진행 중':d===0?'D-day':'D-'+d;const card=scheduleCard({date:[clubName(summary,s),typeName(data,s)].filter(Boolean).join(' · '),title:s.title,subtitle:dateLabel(s.startDate)+' · '+label+(typeof s.location==='string'?' · '+s.location:''),status:'예정'});
+  // Tap an upcoming schedule to open its detail in the calendar tab.
+  if(onOpen){const link=el('a','home-upcoming-link');link.href='#calendar';link.setAttribute('aria-label',s.title+' 일정 상세 보기');link.onclick=()=>onOpen(s.id);link.append(card);section.append(link);}else section.append(card);}
  return section;
 }
 function homeGoals(data){

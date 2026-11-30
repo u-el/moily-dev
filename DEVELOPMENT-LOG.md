@@ -142,3 +142,6 @@ User reported 11-11-1 checks passed. 11-11-2: 계정 관리 now opens inside My 
 
 ## 2026-11-30 — STEP 11-11-2 acceptance / 11-11-3 display settings
 User reported 11-11-2 checks passed. 11-11-3: the dev-only aside (theme + per-device home layout) is gone from the page; its live controls now mount inside My → 화면 및 테마 (theme for all devices, home card order/visibility/size and default calendar view for this device, save / restore defaults). Shell handlers unchanged; element lookups fall back to the settings node while it is outside the document. The 테마 chip opens the same view. Without the aside column the main area now spans the full width on tablet and desktop. 알림 설정 stays 준비 중 (planned with PWA in 11-13). No rules change. Pending user acceptance.
+
+## 2026-11-30 — Home upcoming schedules open detail (user request)
+Tapping a schedule in the home 다가오는 일정 card opens that schedule's detail in the calendar tab (scrolled to top); the back button there reads "‹ 홈" and returns home. Opening detail from the calendar itself is unchanged. 11-11-3 acceptance still pending.
