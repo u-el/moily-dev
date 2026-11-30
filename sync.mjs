@@ -3,7 +3,7 @@ import {moilyShareIdPattern,moilyShareSnapshot,moilyShareChanged,moilyShareInclu
 import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data-core.mjs?v=11-11-4';
 export {moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyToken,moilyShareTokenPattern} from './moily-share-core.mjs?v=11-10-5';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, OAuthProvider, onAuthStateChanged, signInWithPopup, linkWithPopup, reload, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, OAuthProvider, onAuthStateChanged, signInWithPopup, linkWithPopup, reauthenticateWithPopup, deleteUser, reload, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence, collection, doc, getDoc, getDocFromCache, getDocFromServer, getDocs, getDocsFromServer, query, where, writeBatch, serverTimestamp, Timestamp, onSnapshot, runTransaction, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const app = initializeApp({
@@ -47,6 +47,40 @@ if(sessionChannel)sessionChannel.onmessage=async event=>{
 };
 /* moily keys this browser keeps for the signed-in person (schedule drafts); the old calendar's own keys are left alone. */
 export function moilyDeviceKeys(keys){return keys.filter(k=>typeof k==='string'&&(k.startsWith('moily.scheduleDraft.')||k.startsWith('moily.notified.')));}
+
+/* 11-14-2 회원 탈퇴 (decision: delete at once). Order matters:
+   1 sign in again (deleting the sign-in account needs a recent login; the popup must open straight from the tap),
+   2 write settings/moilyWithdrawal (the rules then let the owner delete everything under the account),
+   3 delete share links, every record and setting, then the marker, 4 drop this device's copy, 5 delete the sign-in account.
+   A failure before step 5 can simply be retried: the marker stays, and documents already gone are skipped. */
+export const moilyWithdrawCollections=Object.freeze(['certifications','activities','schedulesV2','goals','customFields','activityTypes','clubs','preferences','schedules','attachments','migration','backups']);
+export const moilyWithdrawSettings=Object.freeze(['moilyProfile','moilyConsent','profile','gearSets']);
+export async function withdrawMoilyAccount(uid,onProgress=()=>{}){
+ const user=auth.currentUser;
+ if(!user||user.uid!==uid)throw new Error('Account mismatch');
+ const ids=user.providerData.map(p=>p.providerId);
+ const provider=ids.includes('google.com')?new GoogleAuthProvider():ids.find(p=>p.startsWith('oidc.'))?new OAuthProvider(ids.find(p=>p.startsWith('oidc.'))):null;
+ if(!provider)throw Object.assign(new Error('No sign-in method'),{code:'moily/no-provider'});
+ await reauthenticateWithPopup(user,provider);
+ if(auth.currentUser?.uid!==uid)throw new Error('Account changed');
+ onProgress('start',0,0);
+ await setDoc(doc(db,'accounts',uid,'settings','moilyWithdrawal'),{requestedAt:serverTimestamp()});
+ const owners=await getDocsFromServer(query(collection(db,'shareOwnersV2'),where('ownerId','==',uid)));
+ await deleteMoilyRefs(owners.docs.flatMap(d=>[doc(db,'sharesV2',d.id),doc(db,'shareOwnersV2',d.id)]));
+ const refs=[];
+ for(const c of moilyWithdrawCollections){const snap=await getDocsFromServer(collection(db,'accounts',uid,c));refs.push(...snap.docs.map(d=>d.ref));}
+ refs.push(...moilyWithdrawSettings.map(id=>doc(db,'accounts',uid,'settings',id)));
+ await deleteMoilyRefs(refs,(done,all)=>onProgress('data',done,all));
+ await deleteMoilyRefs([doc(db,'accounts',uid,'settings','moilyWithdrawal')]);
+ onProgress('device',0,0);
+ sessionChannel?.postMessage('logout');
+ try{await terminate(db);}catch{}
+ for(let attempt=0;attempt<6;attempt++){try{await clearIndexedDbPersistence(db);break;}catch{await new Promise(r=>setTimeout(r,300));}}
+ try{const keys=[];for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));for(const k of keys)if(typeof k==='string'&&k.startsWith('moily.'))localStorage.removeItem(k);}catch{}
+ onProgress('account',0,0);
+ await deleteUser(user);
+ return refs.length;
+}
 
 export async function logout() {
   sessionChannel?.postMessage('logout');

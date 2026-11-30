@@ -376,5 +376,41 @@ try {
   if((await getDoc(doc(a,P+'schedulesV2/pm0'))).exists())throw new Error('Cascade delete failed');
  }
  if((await getDoc(doc(a,desktop))).data().calendarView!=='week'||(await getDoc(doc(a,common))).data().theme!=='dark')throw new Error('Preference isolation failed');
+ // 11-14-2 회원 탈퇴: only with the owner's settings/moilyWithdrawal marker can live records, settings and share links be deleted.
+ {
+  const c=env.authenticatedContext('carol').firestore(),P='accounts/carol/';
+  await env.withSecurityRulesDisabled(async ctx=>{const db=ctx.firestore();const put=(p,d)=>setDoc(doc(db,p),d);
+   await put(P+'clubs/wc1',{id:'wc1',name:'탈퇴 동호회',status:'active',schemaVersion:2,version:1,deletedAt:null});
+   await put(P+'schedulesV2/ws1',{id:'ws1',clubId:'wc1',title:'살아 있는 일정',status:'planned',schemaVersion:2,version:1,deletedAt:null});
+   await put(P+'settings/moilyProfile',{nickname:'캐럴',onboardingCompleted:true});
+   await put(P+'settings/moilyConsent',{termsAccepted:true});
+   await put(P+'preferences/common',{theme:'dark'});
+   await put('shareOwnersV2/'+'w'.repeat(32),{ownerId:'carol',scheduleId:'ws1',revokedAt:null});
+   await put('sharesV2/'+'w'.repeat(32),{snapshot:{title:'t'},revokedAt:null,expiresAt:null});
+   await put('shareOwnersV2/'+'x'.repeat(32),{ownerId:'alice',scheduleId:'s',revokedAt:null});
+  });
+  // Without the marker nothing live can go.
+  await assertFails(deleteDoc(doc(c,P+'schedulesV2/ws1')));
+  await assertFails(deleteDoc(doc(c,P+'settings/moilyProfile')));
+  await assertFails(deleteDoc(doc(c,'sharesV2/'+'w'.repeat(32))));
+  // The marker: owner only, server time, nothing else.
+  await assertFails(setDoc(doc(b,P+'settings/moilyWithdrawal'),{requestedAt:serverTimestamp()}));
+  await assertFails(setDoc(doc(c,P+'settings/moilyWithdrawal'),{requestedAt:serverTimestamp(),extra:1}));
+  await assertSucceeds(setDoc(doc(c,P+'settings/moilyWithdrawal'),{requestedAt:serverTimestamp()}));
+  await assertFails(setDoc(doc(c,P+'settings/moilyWithdrawal'),{requestedAt:serverTimestamp()})); // no update
+  // Another person still cannot delete carol's data, nor carol someone else's link.
+  await assertFails(deleteDoc(doc(b,P+'schedulesV2/ws1')));
+  await assertFails(deleteDoc(doc(c,'shareOwnersV2/'+'x'.repeat(32))));
+  await assertFails(deleteDoc(doc(a,'accounts/alice/clubs/rc1')));
+  // With the marker the owner deletes everything, share links first (as the app does), the marker last.
+  const wipe=writeBatch(c);
+  wipe.delete(doc(c,'sharesV2/'+'w'.repeat(32)));wipe.delete(doc(c,'shareOwnersV2/'+'w'.repeat(32)));
+  for(const p of ['schedulesV2/ws1','clubs/wc1','settings/moilyProfile','settings/moilyConsent','preferences/common','settings/profile','schedules/none'])wipe.delete(doc(c,P+p));
+  await assertSucceeds(wipe.commit());
+  await assertSucceeds(deleteDoc(doc(c,P+'settings/moilyWithdrawal')));
+  // Marker gone: deleting live records is refused again.
+  await env.withSecurityRulesDisabled(async ctx=>{await setDoc(doc(ctx.firestore(),P+'schedulesV2/ws2'),{id:'ws2',clubId:'wc9',title:'t',status:'planned',schemaVersion:2,version:1,deletedAt:null});await setDoc(doc(ctx.firestore(),P+'clubs/wc9'),{id:'wc9',name:'x',status:'active',schemaVersion:2,version:1,deletedAt:null});});
+  await assertFails(deleteDoc(doc(c,P+'schedulesV2/ws2')));
+ }
  console.log('All rules assertions and preference isolation checks passed');
 } finally { await env.cleanup(); }

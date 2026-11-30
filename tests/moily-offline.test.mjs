@@ -42,5 +42,19 @@ await ok(()=>{const prefix=sync.match(/k\.startsWith\('([^']+)'\)/)[1];const key
 // 11-14-1: a link's data-club rides along with its intent into the new-schedule form.
 await ok(()=>{assert.ok(shell.includes("pendingClub=a.dataset.club||null"));assert.ok(shell.includes('openScheduleForm(null,clubIntent)'));assert.ok(shell.includes('presetClub&&clubs.some(c=>c.id===presetClub)'));});
 
+// ---------- 11-14-2 회원 탈퇴: steps happen in this order ----------
+{
+ const fn=sync.slice(sync.indexOf('export async function withdrawMoilyAccount'));
+ const at=s=>{const i=fn.indexOf(s);assert.ok(i>=0,s);return i;};
+ await ok(()=>{const order=['reauthenticateWithPopup(user,provider)',"setDoc(doc(db,'accounts',uid,'settings','moilyWithdrawal')","doc(db,'sharesV2',d.id)","deleteMoilyRefs(refs","deleteMoilyRefs([doc(db,'accounts',uid,'settings','moilyWithdrawal')])",'clearIndexedDbPersistence(db)','await deleteUser(user)'].map(at);
+  assert.deepEqual([...order].sort((a,b)=>a-b),order);});
+ // Nothing is awaited before the sign-in popup (it must open straight from the tap).
+ await ok(()=>assert.ok(!fn.slice(0,fn.indexOf('await reauthenticateWithPopup')).includes('await ')));
+ await ok(()=>assert.ok(shell.includes("withdraw:progress=>themeApi.withdrawMoilyAccount(uid,")&&shell.includes("#withdrawn")));
+ await ok(()=>assert.ok(readFileSync('moily-login.mjs','utf8').includes("location.hash==='#withdrawn'")));
+ const rules=readFileSync('firestore.rules','utf8');
+ await ok(()=>assert.ok(rules.replace(/\s+/g,' ').includes('match /accounts/{uid}/{document=**} { allow delete: if withdrawing(uid); }')));
+}
+
 console.log(n+' offline assertions passed');
 process.exit(0);

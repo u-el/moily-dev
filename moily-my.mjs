@@ -52,6 +52,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  if(state.view==='trash')return renderTrash(data,state,{go,refresh});
  if(state.view==='legacy')return renderLegacy(data,state,{refresh,api,online});
  if(state.view==='account')return renderAccount(data,state,{api,refresh});
+ if(state.view==='withdraw'&&api?.withdraw)return renderWithdraw(data,state,{api,refresh,online});
  const root=el('section','moily-stack my-page');
  root.append(el('p','moily-caption my-subtitle','계정 · 설정 · 데이터'));
  const clubs=Array.isArray(data.clubs)?data.clubs.filter(c=>live(c)&&c.status==='active').length:null;
@@ -163,9 +164,48 @@ export function renderAccount(data,state,{api,refresh}){
  for(const [label,value] of [['가입일',dateText(profile?.createdAt||a.info?.createdAt)],['최근 로그인',a.info?dateText(a.info.lastSignInAt):'확인 중']]){
   const r=el('div','schedule-detail-row');r.append(el('span','moily-caption',label),el('p','',value));facts.append(r);
  }
- facts.append(row('shield','회원 탈퇴',null));
+ facts.append(api.withdraw?row('shield','회원 탈퇴',()=>{state.view='withdraw';state.withdraw=null;refresh();}):row('shield','회원 탈퇴',null));
  root.append(facts);
  if(a.loadError)root.append(button('다시 불러오기',{variant:'secondary',onClick:()=>{a.loadError=false;a.info=undefined;a.consent=undefined;refresh();}}));
+ return root;
+}
+/* 11-14-2 회원 탈퇴 (decision: delete at once). Says what goes and what stays, offers a backup first, and needs
+   "탈퇴" typed; the tap then opens the sign-in popup (a recent sign-in is required), so there is no confirm() in between. */
+const withdrawSteps={start:'기록을 지울 준비를 하고 있어요…',data:'기록을 지우는 중…',device:'이 기기에 저장된 데이터를 정리하는 중…',account:'로그인 계정을 삭제하는 중…'};
+function renderWithdraw(data,state,{api,refresh,online}){
+ const w=state.withdraw||={typed:'',busy:false,msg:'',done:false};
+ const root=el('section','moily-stack my-page my-withdraw');
+ root.append(button('‹ 계정 관리',{variant:'secondary',onClick:()=>{if(w.busy)return;state.view='account';state.account=null;refresh();}}),el('h2','moily-heading','회원 탈퇴'));
+ if(w.done){const p=el('section','moily-panel moily-stack my-form');p.append(el('p','','탈퇴가 끝났어요. 그동안 moily.를 이용해 주셔서 고마워요.'),el('p','moily-caption','잠시 후 첫 화면으로 이동해요.'));root.append(p);return root;}
+ const count=list=>Array.isArray(list)?list.length:0; // everything is deleted, the trash included
+ const gone=el('section','moily-panel moily-stack my-form');
+ gone.append(el('h3','moily-card-title','탈퇴하면 지워지는 것'));
+ const ul=el('ul','my-install-steps');
+ for(const t of ['동호회 '+count(data.clubs)+'개, 일정 '+count(data.schedules)+'개, 활동 기록 '+count(data.activities)+'개, 목표 '+count(data.goals)+'개, 인증 '+count(data.certifications)+'개 (휴지통 포함 전부)','프로필, 동의 내역, 화면·알림 설정','내가 만든 공유 링크 (받은 사람도 더 이상 볼 수 없어요)','moily. 로그인 계정 (Google·카카오 연결)'])ul.append(el('li','',t));
+ gone.append(ul,el('p','','지운 기록은 되돌릴 수 없어요.'));
+ const stay=el('section','moily-panel moily-stack my-form');
+ stay.append(el('h3','moily-card-title','지워지지 않는 것'),el('p','moily-caption','예전 오르내림 캘린더의 기록(별도 서비스), 이미 내려받은 백업 파일과 캘린더(.ics) 파일, Google·카카오 계정 자체.'));
+ const backup=button(w.saving?'백업 파일 만드는 중…':'백업 파일 먼저 받기',{variant:'secondary',onClick:async()=>{
+  if(w.saving||w.busy)return;w.saving=true;w.msg='';refresh();
+  try{const file=await api.backup();saveFile('moily-backup-'+localDay().replace(/-/g,'')+'.json',JSON.stringify(file,null,1),'application/json');w.msg='백업 파일을 받았어요.';}
+  catch{w.msg='백업 파일을 만들지 못했어요. 연결 상태를 확인해 주세요.';}
+  w.saving=false;refresh();
+ }});backup.disabled=!!w.saving||!!w.busy||!online;stay.append(backup);
+ const confirmBox=el('section','moily-panel moily-stack my-form');
+ const l=el('label','moily-field'),input=document.createElement('input');input.className='moily-input';input.value=w.typed;input.maxLength=10;input.setAttribute('autocomplete','off');input.disabled=!!w.busy;
+ l.append(el('span','moily-caption','확인을 위해 "탈퇴"를 입력해 주세요.'),input);
+ const go=button(w.busy?(w.step||'진행 중…'):'탈퇴하기',{onClick:async()=>{
+  if(w.busy||w.typed.trim()!=='탈퇴'||!online)return;
+  w.busy=true;w.msg='';w.step='다시 로그인해 주세요…';refresh();
+  try{await api.withdraw((step,done,all)=>{w.step=(withdrawSteps[step]||'진행 중…')+(all?' '+done+'/'+all:'');refresh();});w.done=true;w.busy=false;refresh();setTimeout(()=>api.withdrawn?.(),2500);}
+  catch(e){w.busy=false;w.msg=e?.code==='auth/popup-closed-by-user'||e?.code==='auth/cancelled-popup-request'||e?.code==='auth/user-mismatch'?(e.code==='auth/user-mismatch'?'지금 로그인한 계정과 다른 계정을 골랐어요. 같은 계정으로 다시 시도해 주세요.':'로그인을 취소해 탈퇴하지 않았어요.')
+   :e?.code==='auth/popup-blocked'?'로그인 창이 차단됐어요. 팝업을 허용한 뒤 다시 눌러 주세요.'
+   :'탈퇴를 마치지 못했어요. 다시 누르면 남은 항목부터 이어서 지워요.';refresh();}
+ }});
+ go.classList.add('my-logout');go.disabled=!!w.busy||!online||w.typed.trim()!=='탈퇴';
+ input.oninput=()=>{w.typed=input.value;go.disabled=!!w.busy||!online||w.typed.trim()!=='탈퇴';};
+ confirmBox.append(l,go);if(!online)confirmBox.append(el('p','moily-caption','오프라인에서는 탈퇴할 수 없어요.'));
+ root.append(gone,stay,confirmBox,status(w.msg));
  return root;
 }
 /* 11-13-5 schedule reminders (no server): on/off and lead time for this device, and the device's notification

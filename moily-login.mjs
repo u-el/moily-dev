@@ -1,7 +1,10 @@
 import {button} from './moily-components.mjs';
 const $=id=>document.getElementById(id);
 let api, busy=false, account=null, ready=false, generation=0, leaving=false;
-const home=new URL('./moily-shell.html',location.href);home.hash=location.hash;
+const withdrawn=location.hash==='#withdrawn';
+const home=new URL('./moily-shell.html',location.href);home.hash=withdrawn?'#home':location.hash;
+/* 11-14-2: arriving here right after 회원 탈퇴 */
+if(withdrawn){const note=document.createElement('p');note.className='moily-panel';note.setAttribute('role','status');note.textContent='탈퇴가 끝났어요. 계정과 모든 기록을 지웠어요. 그동안 moily.를 이용해 주셔서 고마워요.';document.querySelector('.social')?.before(note);}
 $('welcome-start').href=home.href;
 $('login-retry').onclick=()=>location.reload();
 function goHome(){if(leaving)return;leaving=true;location.replace(home.href);}

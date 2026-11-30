@@ -208,5 +208,27 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
  await ok(async()=>{await btn('‹ 마이페이지').click();assert.ok(btn('알림 설정').textContent.includes('켜짐'));assert.equal(btn('알림').disabled,false);});
 }
 
+// ---------- 회원 탈퇴 (11-14-2) ----------
+{
+ const steps=[];let withdrawn=0,fail=null,backups=0;
+ const wApi={info:async()=>({providers:[{id:'google.com'}]}),consent:async()=>({marketingAccepted:false}),backup:async()=>{backups++;return {app:'moily',counts:{}};},
+  withdraw:async progress=>{if(fail)throw fail;progress('start',0,0);progress('data',5,10);steps.push('done');},withdrawn:()=>{withdrawn++;}};
+ const w=mount({data,api:wApi});
+ await w.btn('계정 관리').click();await tick();
+ await ok(()=>assert.equal(mount({data}).state.view,undefined)); // (sanity) fresh mount is on My home
+ await w.btn('회원 탈퇴').click();
+ await ok(()=>{assert.equal(w.state.view,'withdraw');const t=w.text();assert.ok(t.includes('동호회 2개, 일정 3개, 활동 기록 2개'));assert.ok(t.includes('지운 기록은 되돌릴 수 없어요.'));assert.ok(t.includes('예전 오르내림 캘린더의 기록'));});
+ const go=()=>w.btn('탈퇴하기'),input=()=>w.host.find(x=>x.tagName==='INPUT'&&x.maxLength===10);
+ await ok(()=>assert.equal(go().disabled,true)); // nothing typed
+ await ok(async()=>{const i=input();i.value='탈 퇴';i.oninput();assert.equal(go().disabled,true);await go().click();assert.equal(steps.length,0);});
+ await ok(async()=>{await w.btn('백업 파일 먼저 받기').click();await tick();assert.equal(backups,1);assert.ok(w.text().includes('백업 파일을 받았어요.'));});
+ // The sign-in popup was closed: nothing deleted, clear message, can try again.
+ await ok(async()=>{fail=Object.assign(new Error('x'),{code:'auth/popup-closed-by-user'});const i=input();i.value='탈퇴';i.oninput();await go().click();await tick();
+  assert.ok(w.text().includes('로그인을 취소해 탈퇴하지 않았어요.'));assert.equal(go().disabled,false);});
+ await ok(async()=>{fail=new Error('network');await go().click();await tick();assert.ok(w.text().includes('남은 항목부터 이어서 지워요'));});
+ await ok(async()=>{fail=null;await go().click();await tick();assert.deepEqual(steps,['done']);assert.ok(w.text().includes('탈퇴가 끝났어요'));});
+ await ok(()=>assert.ok(!mount({data,api:{}}).host.textContent.includes('탈퇴하기')));
+}
+
 console.log(n+' my-page assertions passed');
 process.exit(0);
