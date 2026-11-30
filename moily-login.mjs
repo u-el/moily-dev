@@ -1,7 +1,7 @@
 import {button} from './moily-components.mjs';
 const $=id=>document.getElementById(id);
 let api, busy=false, account=null, ready=false, generation=0, leaving=false;
-const home=new URL('./',location.href);home.hash=location.hash;
+const home=new URL('./moily-shell.html',location.href);home.hash=location.hash;
 $('welcome-start').href=home.href;
 $('login-retry').onclick=()=>location.reload();
 function goHome(){if(leaving)return;leaving=true;location.replace(home.href);}
