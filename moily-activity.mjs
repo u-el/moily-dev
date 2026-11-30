@@ -1,5 +1,5 @@
 import {button} from './moily-components.mjs';
-import {renderGoals,renderGoalsPanel} from './moily-goals.mjs?v=11-9-4';
+import {renderGoals,renderGoalsPanel} from './moily-goals.mjs?v=11-9-5';
 
 /* 11-9-1 activity records, following Figma V2/07 (activity) and V2/14 (activity completion). */
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n;};

@@ -1,4 +1,5 @@
 import {clubCard,calendarDay,scheduleCard,goalCard} from './moily-components.mjs';
+import {goalProgressCard,sortGoals} from './moily-goals.mjs?v=11-9-5';
 const el=(tag,cls,value)=>{const n=document.createElement(tag);n.className=cls;if(value!=null)n.textContent=value;return n;};
 const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 export function homeSummary(data,now=new Date()){
@@ -69,8 +70,8 @@ function homeUpcoming(data,summary){
 function homeGoals(data){
  const section=el('section','moily-stack');section.append(el('h2','moily-card-title','나의 목표'));
  if(data.errors?.goals||!Array.isArray(data.goals)){section.append(el('p','moily-caption','목표 확인 중 또는 조회 실패'));return section;}
- const goals=data.goals.filter(g=>g.deletedAt==null&&Number.isFinite(g.targetValue)&&g.targetValue>0).sort((a,b)=>Number(b.id===data.preferences?.primaryGoalId)-Number(a.id===data.preferences?.primaryGoalId)||a.id.localeCompare(b.id));
+ const goals=sortGoals(data.goals.filter(g=>g.deletedAt==null&&g.status!=='archived'&&Number.isFinite(g.targetValue)&&g.targetValue>0),data).slice(0,3);
  if(!goals.length)section.append(el('p','moily-panel','아직 등록된 목표가 없어요.'));
- goals.forEach((g,i)=>{const card=el('article','moily-panel moily-stack'+(i===0?' home-goal-featured':''));if(i===0)card.append(el('p','moily-caption',g.id===data.preferences?.primaryGoalId?'대표 목표':'나의 목표'));card.append(el('h3','moily-card-title',g.title),el('p','moily-number','목표 '+g.targetValue+(typeof g.unit==='string'?g.unit:'')),el('p','moily-caption','진행률은 활동 기록 연동 후 표시됩니다.'));section.append(card);});
+ goals.forEach((g,i)=>{const card=goalProgressCard(g,data,{caption:i===0?(g.id===data.preferences?.primaryGoalId?'대표 목표':'나의 목표'):'',href:'#activity'});if(i===0)card.classList.add('home-goal-featured');section.append(card);});
  return section;
 }

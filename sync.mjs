@@ -397,7 +397,7 @@ async function writeMoilySchedule(uid,draft,expectedVersion,group=null){
  return runTransaction(db,async tx=>{
  const [existing,c,t]=await Promise.all([tx.get(ref),tx.get(doc(db,'accounts',uid,'clubs',clubId)),tx.get(doc(db,'accounts',uid,'activityTypes',activityTypeId))]);
  if(auth.currentUser?.uid!==uid||c.data()?.status!=='active'||c.data()?.deletedAt||!t.exists()||t.data().clubId!==clubId||t.data().isHidden||t.data().deletedAt)throw new Error('Invalid club or activity');
- if(extra.goalId){const goal=(await tx.get(doc(db,'accounts',uid,'goals',extra.goalId))).data();if(!goal||goal.deletedAt||goal.clubId!==clubId)throw new Error('Invalid goal');}
+ if(extra.goalId){const goal=(await tx.get(doc(db,'accounts',uid,'goals',extra.goalId))).data();if(!goal||goal.deletedAt||(goal.clubId&&goal.clubId!==clubId))throw new Error('Invalid goal');}
  if(expectedVersion===null){
  if(existing.exists())throw new Error('Schedule already exists');
  if(!rule){tx.set(ref,record);return;}
@@ -561,6 +561,22 @@ export async function trashMoilyGoal(uid,id,expectedVersion){
   const d=(await tx.get(ref)).data();
   if(!d||d.deletedAt||d.version!==expectedVersion)throw new Error('Goal changed');
   tx.update(ref,{deletedAt:serverTimestamp(),updatedAt:serverTimestamp(),version:d.version+1});
+ });
+}
+
+/* 11-9-5: primary goal lives in preferences/common; achievement is recorded when computed progress reaches the target and cleared if it falls back. */
+export function setMoilyPrimaryGoal(uid,goalId){
+ if(auth.currentUser?.uid!==uid||(goalId!==null&&(typeof goalId!=='string'||!/^[-\w]+$/.test(goalId))))throw new Error('Invalid goal');
+ return setDoc(doc(db,'accounts',uid,'preferences','common'),{primaryGoalId:goalId,updatedAt:serverTimestamp()},{merge:true});
+}
+export async function setMoilyGoalAchievement(uid,id,expectedVersion,snapshot){
+ if(auth.currentUser?.uid!==uid||typeof id!=='string'||!/^[-\w]+$/.test(id)||!Number.isSafeInteger(expectedVersion)||expectedVersion<1)throw new Error('Invalid goal');
+ if(snapshot!==null&&!(snapshot&&Number.isFinite(snapshot.value)&&Number.isFinite(snapshot.target)&&typeof snapshot.label==='string'&&snapshot.label.length<=200))throw new Error('Invalid snapshot');
+ const ref=doc(db,'accounts',uid,'goals',id);
+ return runTransaction(db,async tx=>{
+  const d=(await tx.get(ref)).data();
+  if(auth.currentUser?.uid!==uid||!d||d.deletedAt||d.version!==expectedVersion||(snapshot===null)===(d.achievedAt==null))throw new Error('Goal changed');
+  tx.update(ref,{achievedAt:snapshot?serverTimestamp():null,achievementSnapshot:snapshot?{value:snapshot.value,target:snapshot.target,label:snapshot.label}:null,updatedAt:serverTimestamp(),version:d.version+1});
  });
 }
 
