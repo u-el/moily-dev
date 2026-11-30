@@ -6,7 +6,8 @@ export function renderClubs(data,templates,state,redraw,create,update,saveType,s
  if(state.selectedId&&!state.creating)return renderDetail(data,templates,state,redraw,update,saveType,setPreference,setArchived,setTrashed,purge);
  if(state.creating)return renderCreate(templates,state,redraw,create);
  const root=el('section','moily-clubs-view');
- if(state.trashBack&&state.filter==='trashed'){const back=el('button','moily-button moily-button--secondary','‹ 휴지통');back.type='button';back.onclick=()=>{const go=state.trashBack;state.trashBack=null;go();};root.append(back);}
+ /* Opened from My (보관함/즐겨찾기 chips or 휴지통 hub): offer the way back while that filter is shown. */
+ if(state.myBack&&state.filter===state.myBack.filter){const back=el('button','moily-button moily-button--secondary',state.myBack.label);back.type='button';back.onclick=()=>{const go=state.myBack.go;state.myBack=null;go();};root.append(back);}
  root.append(el('h2','moily-heading','내 동호회'));
  const filters=el('div','clubs-filters');filters.setAttribute('role','group');filters.setAttribute('aria-label','동호회 필터');
  for(const [key,label] of [['all','전체'],['favorite','즐겨찾기'],['archived','보관함'],['trashed','휴지통']]){const b=el('button','moily-button',label);b.type='button';b.setAttribute('aria-pressed',String((state.filter||'all')===key));b.onclick=()=>{state.filter=key;redraw();};filters.append(b);}root.append(filters);
