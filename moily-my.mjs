@@ -328,7 +328,7 @@ export function renderLegacy(data,state,{refresh,api,online}){
   if(orphan)sum.append(el('p','moily-caption','동호회가 없어 연결할 수 없는 '+orphan+'개는 건너뛰어요.'));
   const s=r.skipped,skips=[[s.deleted,'삭제된 기록'],[s.noDate,'날짜가 없는 기록'],[s.noTitle,'이름이 없는 기록'],[s.duplicate,'중복된 기록'],[s.invalid,'읽을 수 없는 기록']].filter(([n])=>n);
   if(skips.length)sum.append(el('p','moily-caption','가져오지 않는 기록: '+skips.map(([n,t])=>t+' '+n+'개').join(', ')));
-  if(r.photos||r.tracks)sum.append(el('p','moily-caption','사진 '+r.photos+'장과 GPS 경로 '+r.tracks+'개는 가져오지 않아요. 해당 일정 메모에 표시해 둘게요.'));
+  if(r.photos||r.tracks)sum.append(el('p','moily-caption',[r.photos&&'사진 '+r.photos+'장',r.tracks&&'GPS 경로 '+r.tracks+'개'].filter(Boolean).join(', ')+(r.tracks?'는':'은')+' 가져오지 않아요. 해당 일정 메모에 표시해 둘게요.'));
   if(r.certificationsIgnored)sum.append(el('p','moily-caption','완료되지 않았거나 인증 종류가 미정인 기록의 봉우리 '+r.certificationsIgnored+'개는 인증으로 넣지 않아요.'));
   if(total){const go=button(l.busy?'가져오는 중… '+(l.progress||''):'가져오기',{onClick:async()=>{
    if(l.busy||!confirm(total+'개 항목을 지금 계정에 추가할까요? 기존 기록은 바뀌지 않아요.'))return;
