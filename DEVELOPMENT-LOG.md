@@ -34,3 +34,6 @@ Weekly, monthly list and annual views implemented (078cbb670ae95e57204a0b308d995
 
 ## 2026-11-30 — STEP 11-8-3
 Club and activity type filters implemented across all four calendar views (2874a68457f34c6bd7605353895a7ec95dadc664). User reported 20/20 acceptance checks passed; cumulative calendar acceptance 54/54. Single selection per filter, activity selection resets on club change, filters persist during navigation but reset on reload. Populated schedule filtering and visual fidelity remain unverified. Next: STEP 11-8-4 schedule creation.
+
+## 2026-11-30 — STEP 11-8-4-A
+Basic schedule creation implemented (sync 49eac3db0de33dc5bfc64113b893d57270a4ea9c; shell 51dd812280c6a509f79f08e07f1a3ce0b31f7d73). User reported 30/30 acceptance checks passed, including populated calendar markers, multi-day schedules, filters, sorting, annual counts, persistence and account isolation. Calendar cumulative acceptance 84/84. Independent security tests and visual fidelity remain unverified. Detailed entry, companions, organizer, transport, lodging, goals/certification, gear, budget, previous schedule reuse and draft saving remain pending. Next: detailed schedule entry.
