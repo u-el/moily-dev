@@ -36,3 +36,5 @@ jobs:
         run: node tests/moily-offline.test.mjs
       - name: Schedule reminders
         run: node tests/moily-notify.test.mjs
+      - name: Search
+        run: node tests/moily-search.test.mjs

@@ -60,6 +60,13 @@
 .shell-home-link{color:inherit;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}.shell-header .shell-home-link{color:var(--moily-brand)}
 .shell-header-tools{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .shell-header-tools button{font:inherit;font-size:12px;min-height:44px;padding:8px;border:1px solid var(--moily-border);border-radius:8px;background:var(--moily-card);color:var(--moily-text);opacity:.65;cursor:not-allowed}
+/* 11-14 header tools that work (search, then bookmarks and inbox) */
+.shell-header-tools .shell-tool{font:inherit;font-size:12px;min-height:44px;padding:8px;border:1px solid var(--moily-border);border-radius:8px;background:var(--moily-card);color:var(--moily-text);display:inline-flex;align-items:center;text-decoration:none}
+.shell-header-tools .shell-tool[aria-current=page]{border-color:var(--moily-brand,#32866C);color:var(--moily-brand,#32866C)}
+.search-item{display:grid;gap:2px;width:100%;text-align:left;font:inherit;padding:12px 0;border:0;border-top:1px solid var(--moily-border);background:transparent;color:var(--moily-text);cursor:pointer}
+.search-item-title{font-weight:600;display:flex;gap:8px;align-items:center}
+.search-item-badge{font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;background:var(--moily-selected)}
+.search-field input{width:100%}
 @media(min-width:1200px){.shell-header-row{justify-content:flex-end}.shell-desktop-brand .shell-home-link:focus-visible{outline-color:#fff}}
 
 /* Temporary layout settings panel */

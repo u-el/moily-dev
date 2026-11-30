@@ -56,5 +56,13 @@ await ok(()=>{assert.ok(shell.includes("pendingClub=a.dataset.club||null"));asse
  await ok(()=>assert.ok(rules.replace(/\s+/g,' ').includes('match /accounts/{uid}/{document=**} { allow delete: if withdrawing(uid); }')));
 }
 
+// ---------- 11-14-3 search wiring ----------
+await ok(()=>{assert.ok(shell.includes("const pageRoutes={search:'검색'}"));assert.ok(shell.includes("else if(next==='search')refreshSearch();"));
+ assert.ok(shell.includes("refreshMy();refreshSearch();")); // results follow live data
+ assert.ok(shell.includes("if(detailIntent){monthView.detailId=detailIntent;monthView.detailFrom=detailFrom;}"));
+ assert.ok(shell.includes("from==='search'?'‹ 검색'"));
+ assert.ok(shell.includes("if(activityIntent&&next==='activity')activityState.detailId=activityIntent;"));});
+await ok(()=>{const html=readFileSync('moily-shell.html','utf8');assert.ok(html.includes('<a class="shell-tool" href="#search">검색</a>'));assert.ok(!html.includes('<button disabled>검색</button>'));});
+
 console.log(n+' offline assertions passed');
 process.exit(0);
