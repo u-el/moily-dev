@@ -1,7 +1,7 @@
 import {scheduleCard,goalCard} from './moily-components.mjs';
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;};
-export function renderClubs(data,templates,state,redraw,create,update){
- if(state.selectedId&&!state.creating)return renderDetail(data,templates,state,redraw,update);
+export function renderClubs(data,templates,state,redraw,create,update,saveType){
+ if(state.selectedId&&!state.creating)return renderDetail(data,templates,state,redraw,update,saveType);
  if(state.creating)return renderCreate(templates,state,redraw,create);
  const root=el('section','moily-clubs-view');root.append(el('h2','moily-heading','내 동호회'));
  const filters=el('div','clubs-filters');filters.setAttribute('role','group');filters.setAttribute('aria-label','동호회 필터');
@@ -38,7 +38,7 @@ function renderCreate(templates,state,redraw,create){
  root.append(form);return root;
 }
 
-function renderDetail(data,templates,state,redraw,update){
+function renderDetail(data,templates,state,redraw,update,saveType){
  const root=el('section','moily-clubs-view');
  const back=el('a','moily-button moily-button--secondary','‹ 동호회 목록');back.href='#clubs';back.onclick=e=>{if(location.hash==='#clubs'){e.preventDefault();state.selectedId=null;state.edit=null;redraw();}};root.append(back);
  if(data.errors?.clubs||!Array.isArray(data.clubs)){root.append(el('p','moily-panel',data.errors?.clubs?'동호회 조회 실패':'동호회 확인 중…'));return root;}
@@ -49,6 +49,8 @@ function renderDetail(data,templates,state,redraw,update){
  hero.append(el('p','moily-caption',(templates[c.category]?.label||'기타')+' 동호회'),el('h2','moily-heading',(icons[c.icon]||'◆')+' '+c.name),el('p','',c.description||'우리의 모임 기록'));root.append(hero);
  if(c.status==='active'){
  const edit=el('button','moily-button moily-button--secondary','동호회 정보 수정');edit.type='button';edit.onclick=()=>{state.edit={id:c.id,name:c.name,description:c.description||'',color:c.color,icon:c.icon,version:c.version};state.editError='';redraw();};root.append(edit);
+ const manage=el('button','moily-button moily-button--secondary','활동 유형 관리');manage.onclick=()=>{state.manageTypes=!state.manageTypes;redraw();};root.append(manage);
+ if(state.manageTypes&&!state.edit){root.append(renderTypes(data,c,state,redraw,saveType));return root;}
  if(state.edit?.id===c.id){root.append(renderEdit(state,templates,redraw,update));return root;}
  }
  const tabs=el('div','clubs-filters');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','동호회 상세 메뉴');
@@ -79,4 +81,15 @@ function renderEdit(state,templates,redraw,update){
  const msg=el('p','moily-caption',state.editError||'');msg.setAttribute('role','status');form.append(msg);
  form.onsubmit=async e=>{e.preventDefault();if(state.editBusy)return;if(!draft.name.trim()){msg.textContent='동호회 이름을 입력해 주세요.';return;}state.editBusy=true;state.editError='';redraw();try{await update(draft.id,{...draft});state.edit=null;}catch{state.editError='저장 실패. 연결 상태 또는 다른 기기의 변경 사항을 확인해 주세요.';}finally{state.editBusy=false;redraw();}};
  return form;
+}
+
+function renderTypes(data,c,state,redraw,saveType){
+ const panel=el('section','moily-panel moily-stack');panel.append(el('h3','moily-card-title','활동 유형 관리'));
+ if(!Array.isArray(data.activityTypes)||data.errors?.activityTypes){panel.append(el('p','moily-caption','활동 유형을 불러오는 중이거나 조회에 실패했어요.'));return panel;}
+ const types=data.activityTypes.filter(t=>t.clubId===c.id&&!t.deletedAt).sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
+ const msg=el('p','moily-caption','');msg.setAttribute('role','status');
+ function row(t){const form=el('form','moily-stack'),input=el('input','moily-input'),save=el('button','moily-button','저장');input.value=t.name;input.placeholder='활동 유형 이름';input.setAttribute('aria-label','활동 유형 이름');input.required=true;input.maxLength=40;save.type='submit';form.append(input,save);
+ async function persist(hidden){if(state.typeBusy)return;const name=input.value.trim();if(!name||types.some(x=>x.id!==t.id&&x.name===name)){msg.textContent='이름을 입력하고 중복 여부를 확인해 주세요.';return;}state.typeBusy=true;try{await saveType(c.id,{...t,name,isHidden:hidden});redraw();}catch{msg.textContent='저장 실패. 다시 시도해 주세요.';}finally{state.typeBusy=false;}}
+ form.onsubmit=e=>{e.preventDefault();persist(!!t.isHidden);};if(t.version!=null){const toggle=el('button','moily-button moily-button--secondary',t.isHidden?'다시 표시':'숨기기');toggle.type='button';toggle.onclick=()=>persist(!t.isHidden);form.append(toggle);}return form;}
+ types.forEach(t=>panel.append(row(t)));panel.append(el('h4','moily-card-title','새 활동 유형'),row({id:crypto.randomUUID(),name:'',isHidden:false}),msg);return panel;
 }
