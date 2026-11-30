@@ -58,3 +58,6 @@ User reported all 28 integrated acceptance checks passed; cumulative 191/191. Sc
 
 ## 2026-11-30 — STEP 11-8-5
 Read-only schedule detail implemented (61fde8d92f80520166bfebd8416c968eb01e0e53). User reported 28/28 acceptance checks passed; cumulative calendar checks 219/219. Detailed field readback accepted. Edit/delete, sharing, favorites, completion and gear checklist remain pending. Independent security and rendered Figma fidelity verification remain pending. Next: STEP 11-8-6 schedule edit/delete.
+
+## 2026-11-30 — STEP 11-8-6-A
+Schedule edit form preview (3f128cabd7b7ed4c9ddc5cfba90ad76d981fe0b3): user reported 25/25 acceptance checks passed; cumulative calendar checks 244/244. Existing field prefill and cancellation accepted. Firebase update intentionally disabled until B. Independent security and Figma visual verification pending.
