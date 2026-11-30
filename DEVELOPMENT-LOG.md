@@ -40,3 +40,6 @@ Basic schedule creation implemented (sync 49eac3db0de33dc5bfc64113b893d57270a4ea
 
 ## 2026-11-30 — Club list regression fix
 Removed standalone upcoming schedule card from club list (1080fc0a8186c14f311c166140a46fbc1f74e89f). Retained club schedule counts and detail schedule tabs. User reported 5/5 regression checks passed; cumulative calendar-stage checks 89/89. Next: STEP 11-8-4-B detailed schedule entry.
+
+## 2026-11-30 — STEP 11-8-4-B
+Detailed schedule entry implemented (sync 8994007ebd73ad21488e08ec107e19240f35f3eb; shell 71645685d6e35af7ef74b0dec9d316e996b1012a). User reported 27/27 acceptance checks passed; cumulative calendar-stage checks 116/116. Category-specific fields use club template; certification and gear are text inputs. Detailed field readback, independent security tests and visual fidelity remain unverified. Next: STEP 11-8-4-C quick/detailed entry switching.
