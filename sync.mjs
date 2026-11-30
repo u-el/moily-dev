@@ -293,7 +293,7 @@ export function observeMoilyHome(uid,onData,onError){
  state[key]=isCollection?snap.docs.map(d=>({...d.data(),id:d.id})):snap.data()||{};
  onData({...state});
  },error=>{if(active&&auth.currentUser?.uid===uid)onError(key,error);});
- try{for(const [key,path,isCollection] of [['clubs',['clubs'],true],['schedules',['schedulesV2'],true],['profile',['settings','moilyProfile'],false],['activityTypes',['activityTypes'],true],['goals',['goals'],true],['activities',['activities'],true],['preferences',['preferences','common'],false]])stops.push(watch(key,path,isCollection));}
+ try{for(const [key,path,isCollection] of [['clubs',['clubs'],true],['schedules',['schedulesV2'],true],['profile',['settings','moilyProfile'],false],['activityTypes',['activityTypes'],true],['goals',['goals'],true],['activities',['activities'],true],['certifications',['certifications'],true],['preferences',['preferences','common'],false]])stops.push(watch(key,path,isCollection));}
  catch(error){active=false;stops.forEach(stop=>stop());throw error;}
  return ()=>{active=false;stops.forEach(stop=>stop());};
 }
@@ -448,18 +448,48 @@ export async function restoreMoilySchedule(uid,id,expectedVersion){
 }
 
 /* Activity records (11-9). completedDate keeps the user's local calendar date; completedAt is noon local time for ordering. */
-export async function createMoilyActivity(uid,draft){
+function moilyActivityRecord(uid,draft,scheduleId){
  const {id,clubId,activityTypeId,completedDate}=draft;
  const validDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
  const num=(v,max,int)=>{if(v==null||v==='')return null;const n=Number(v);if(!Number.isFinite(n)||n<0||n>max||(int&&!Number.isSafeInteger(n)))throw new Error('Invalid activity');return int?n:Math.round(n*100)/100;};
  const review=String(draft.review||'').trim();
  if(auth.currentUser?.uid!==uid||![id,clubId,activityTypeId].every(x=>typeof x==='string'&&/^[-\w]+$/.test(x))||!validDate(completedDate)||review.length>3000)throw new Error('Invalid activity');
- const record={id,clubId,activityTypeId,completedAt:new Date(completedDate+'T12:00:00'),scheduleId:null,actualDistance:num(draft.actualDistance,100000,false),actualDuration:num(draft.actualDuration,10000,true),actualCost:num(draft.actualCost,1000000000,true),review,attachmentIds:[],customValues:{completedDate},status:'completed',schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null};
- const ref=doc(db,'accounts',uid,'activities',id);
+ return {id,clubId,activityTypeId,completedAt:new Date(completedDate+'T12:00:00'),scheduleId,actualDistance:num(draft.actualDistance,100000,false),actualDuration:num(draft.actualDuration,10000,true),actualCost:num(draft.actualCost,1000000000,true),review,attachmentIds:[],customValues:{completedDate},status:'completed',schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null};
+}
+function validActivityTarget(c,t,clubId){return c.data()?.status==='active'&&!c.data()?.deletedAt&&t.exists()&&t.data().clubId===clubId&&!t.data().isHidden&&!t.data().deletedAt;}
+export async function createMoilyActivity(uid,draft){
+ const record=moilyActivityRecord(uid,draft,null);
+ const ref=doc(db,'accounts',uid,'activities',record.id);
  return runTransaction(db,async tx=>{
-  const [existing,c,t]=await Promise.all([tx.get(ref),tx.get(doc(db,'accounts',uid,'clubs',clubId)),tx.get(doc(db,'accounts',uid,'activityTypes',activityTypeId))]);
-  if(auth.currentUser?.uid!==uid||existing.exists()||c.data()?.status!=='active'||c.data()?.deletedAt||!t.exists()||t.data().clubId!==clubId||t.data().isHidden||t.data().deletedAt)throw new Error('Invalid club or activity');
+  const [existing,c,t]=await Promise.all([tx.get(ref),tx.get(doc(db,'accounts',uid,'clubs',record.clubId)),tx.get(doc(db,'accounts',uid,'activityTypes',record.activityTypeId))]);
+  if(auth.currentUser?.uid!==uid||existing.exists()||!validActivityTarget(c,t,record.clubId))throw new Error('Invalid club or activity');
   tx.set(ref,record);
+ });
+}
+/* Certification ids are deterministic per catalog and target, so certifying the same peak twice keeps one record. */
+export function moilyCertificationId(catalogId,targetId){return (catalogId+'__'+targetId).replace(/[\/\s]+/g,'_').slice(0,300);}
+/* 11-9-2: complete a schedule. One transaction creates the linked activity, marks the schedule completed and adds new certifications. */
+export async function completeMoilySchedule(uid,scheduleId,expectedVersion,draft,certifications=[]){
+ if(typeof scheduleId!=='string'||!/^[-\w]+$/.test(scheduleId)||!Number.isSafeInteger(expectedVersion)||expectedVersion<1||!Array.isArray(certifications)||certifications.length>50)throw new Error('Invalid schedule');
+ const certs=certifications.map(x=>({catalogId:String(x.catalogId||'').trim(),targetId:String(x.targetId||'').trim()}));
+ if(certs.some(x=>!x.catalogId||!x.targetId||x.catalogId.length>200||x.targetId.length>200))throw new Error('Invalid certification');
+ const record=moilyActivityRecord(uid,draft,scheduleId);
+ const scheduleRef=doc(db,'accounts',uid,'schedulesV2',scheduleId),activityRef=doc(db,'accounts',uid,'activities',record.id);
+ const certRefs=[...new Map(certs.map(x=>[moilyCertificationId(x.catalogId,x.targetId),x])).entries()].map(([id,x])=>({...x,id,ref:doc(db,'accounts',uid,'certifications',id)}));
+ return runTransaction(db,async tx=>{
+  const [schedule,existing,c,t]=await Promise.all([tx.get(scheduleRef),tx.get(activityRef),tx.get(doc(db,'accounts',uid,'clubs',record.clubId)),tx.get(doc(db,'accounts',uid,'activityTypes',record.activityTypeId))]);
+  const old=schedule.data();
+  if(auth.currentUser?.uid!==uid||!old||old.deletedAt||old.version!==expectedVersion||['completed','cancelled'].includes(old.status)||old.clubId!==record.clubId||existing.exists()||!validActivityTarget(c,t,record.clubId))throw new Error('Schedule changed');
+  const certDocs=await Promise.all(certRefs.map(x=>tx.get(x.ref)));
+  tx.set(activityRef,record);
+  tx.update(scheduleRef,{status:'completed',updatedAt:serverTimestamp(),version:old.version+1});
+  const added=[];
+  for(const [i,x] of certRefs.entries()){
+   if(certDocs[i].exists())continue;
+   tx.set(x.ref,{id:x.id,catalogId:x.catalogId,targetId:x.targetId,status:'valid',activityId:record.id,certifiedAt:record.completedAt,clubId:record.clubId,schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null});
+   added.push(x.id);
+  }
+  return {activityId:record.id,certifications:added};
  });
 }
 

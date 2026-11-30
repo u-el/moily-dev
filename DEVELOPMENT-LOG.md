@@ -94,3 +94,6 @@ Scoped trash/restore (0262aee8bb37120096ddd1f993b58d41cb0a2a7d, 137668c187aad057
 
 ## 2026-11-30 — Recurrence extension decision
 User decided not to implement automatic extension of no-end recurrence series (first 100 occurrences only). Moving to STEP 11-9.
+
+## 2026-11-30 — STEP 11-9-1 activity records
+Activity tab: list, summary card, six-month chart, manual entry (ce59d25, Figma alignment bb03917/0c0e2ba). Initial saves failed because escaped regexes were stripped in createMoilyActivity; fixed in 6f201dc. User reported saving works after the fix. Goals/album/expense/analysis tabs and certification selection deferred.
