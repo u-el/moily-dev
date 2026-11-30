@@ -1,6 +1,6 @@
 import {button} from './moily-components.mjs';
 import {moilyIcs,moilyExportSchedules,moilyParseBackup} from './moily-data-core.mjs?v=11-11-4';
-import {moilyLegacyBackup,moilyLegacyClubs} from './moily-legacy-core.mjs?v=11-12-5';
+import {moilyLegacyBackup,moilyLegacyClubs} from './moily-legacy-core.mjs?v=11-13-5a';
 /* 11-11 My page (Figma V2 / 08 / 마이): summary, shortcuts, sync status, settings menus, trash hub and logout. */
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 const paths={
@@ -347,7 +347,7 @@ export function renderLegacy(data,state,{refresh,api,online}){
  const l=state.legacy||={};
  const root=backBar(state,refresh,'기존 기록 가져오기','my-legacy');
  const clubs=(data.clubs||[]).filter(c=>c.status==='active'&&!c.deletedAt);
- if(!l.choice){const named=n=>clubs.find(c=>c.name.trim()===n)?.id||'new';l.choice={oreunaerim:named('오르내림'),personal:named('개인 산행')};}
+ if(!l.choice){const named=n=>clubs.find(c=>c.name.trim()===n)?.id||'new';l.choice={oreunaerim:named('오르내림'),personal:named('개인 일정')};}
  for(const key of legacyClubKeys)if(l.choice[key]!=='new'&&!clubs.some(c=>c.id===l.choice[key]))l.choice[key]='new';
  const plan=async()=>{
   const backup=moilyLegacyBackup(l.json,{targets:legacyTargets(data,l.choice)});

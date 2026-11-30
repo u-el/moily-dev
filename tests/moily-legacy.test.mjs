@@ -45,7 +45,8 @@ ok(()=>assert.equal(out.report.tracks,1));
 ok(()=>assert.equal(out.report.certificationsIgnored,2)); // planned 남산 + undecided 도봉산
 
 // ---------- Clubs and activity types: only what is used ----------
-ok(()=>assert.deepEqual(d.clubs.map(c=>[c.id,c.name]),[['legacy-personal','개인 산행'],['legacy-oreunaerim','오르내림']]));
+ok(()=>assert.deepEqual(d.clubs.map(c=>[c.id,c.name]),[['legacy-personal','개인 일정'],['legacy-oreunaerim','오르내림']]));
+ok(()=>assert.equal(d.activityTypes.find(x=>x.id==='legacy-personal-hike').name,'등산'));
 ok(()=>assert.deepEqual(d.activityTypes.map(t=>t.id).sort(),['legacy-oreunaerim-backpacking','legacy-oreunaerim-food','legacy-oreunaerim-hike','legacy-oreunaerim-other','legacy-oreunaerim-play','legacy-personal-hike']));
 ok(()=>assert.ok(d.clubs.every(c=>c.status==='active'&&c.category==='hiking'&&/^#[0-9A-F]{6}$/i.test(c.color))));
 
@@ -68,7 +69,7 @@ ok(()=>assert.equal(s2.budget,null));
 ok(()=>assert.ok(s2.memo.includes('예산: 미정')));
 ok(()=>assert.equal(s2.endDate,'2026-05-03'));
 ok(()=>assert.equal(byId('schedulesV2','legacy-'+uuid(4)).endDate,'2026-06-01')); // end before start → one day
-ok(()=>assert.equal(byId('schedulesV2','legacy-'+uuid(6)).clubId,'legacy-personal')); // no category → 개인 산행
+ok(()=>assert.equal(byId('schedulesV2','legacy-'+uuid(6)).clubId,'legacy-personal')); // no category → 개인 일정
 ok(()=>assert.equal(byId('schedulesV2','legacy-'+uuid(5)).activityTypeId,'legacy-oreunaerim-other'));
 
 // ---------- Activities ----------

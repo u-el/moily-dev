@@ -141,7 +141,7 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
  await ok(()=>{const s=last().schedulesV2.find(x=>x.title==='북한산');assert.equal(s.clubId,'c-or');assert.equal(s.activityTypeId,'t-hike');});
  await ok(()=>assert.equal(last().schedulesV2.find(x=>x.title==='뒤풀이').activityTypeId,'c-or-food'));
  await ok(()=>assert.deepEqual(last().clubs.map(c=>c.id),['legacy-personal']));
- await ok(()=>{const t=lg.text();assert.ok(t.includes('오르내림 기록 2개')&&t.includes('개인 산행 기록 1개'));assert.ok(t.includes('추가될 항목'));assert.ok(t.includes('삭제된 기록 1개'));assert.ok(t.includes('사진 1장'));});
+ await ok(()=>{const t=lg.text();assert.ok(t.includes('오르내림 기록 2개')&&t.includes('개인 일정 기록 1개'));assert.ok(t.includes('추가될 항목'));assert.ok(t.includes('삭제된 기록 1개'));assert.ok(t.includes('사진 1장'));});
  await ok(()=>assert.ok(!lg.host.all(x=>x.tagName==='OPTION').some(o=>o.textContent==='옛 모임'))); // archived clubs are not offered
  // Switching to a new club re-plans with legacy-oreunaerim.
  await ok(async()=>{const sel=lg.host.find(x=>x.tagName==='SELECT');sel.value='new';await sel.onchange();await tick();

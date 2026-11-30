@@ -4,7 +4,7 @@
    can write it: only missing documents are created, and every id is derived from the legacy record id,
    so importing the same file again adds nothing.
    Decisions (roadmap 11-12, 2026-11-30): file upload first; photos/GPS tracks are not imported (memo notes how many);
-   club "오르내림" with 산행·백패킹·먹벙·놀이벙·기타 plus a separate "개인 산행" club; completed records also get
+   club "오르내림" with 산행·백패킹·먹벙·놀이벙·기타 plus a separate "개인 일정" club (type 등산; renamed from 개인 산행/산행 at the user's request, 2026-12-01); completed records also get
    an activity record and their certified peaks; gear sets are not imported. */
 
 const dateRe=/^\d{4}-\d{2}-\d{2}$/;
@@ -20,8 +20,8 @@ export const moilyLegacyCategories=Object.freeze({
 export const moilyLegacyClubs=Object.freeze({
  oreunaerim:{name:'오르내림',description:'오르내림 캘린더에서 가져온 기록',color:'#2F6B4F',
   types:{hike:['산행','#2F6B4F'],backpacking:['백패킹','#BCA8E8'],food:['먹벙','#F4D36A'],play:['놀이벙','#A5D8F3'],other:['기타','#9A83C7']}},
- personal:{name:'개인 산행',description:'오르내림 캘린더에서 가져온 개인 산행 기록',color:'#629FC7',
-  types:{hike:['산행','#629FC7']}}
+ personal:{name:'개인 일정',description:'오르내림 캘린더에서 가져온 개인 일정',color:'#629FC7',
+  types:{hike:['등산','#629FC7']}}
 });
 const typeOrder=['hike','backpacking','food','play','other'];
 /* The old app counted certifications only for hike categories (개인 산행, 오르내림 산행, 백패킹). */
