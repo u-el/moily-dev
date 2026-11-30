@@ -277,6 +277,24 @@ try {
  await assertFails(updateDoc(doc(b,consent),{marketingAccepted:true,marketingUpdatedAt:serverTimestamp()}));
  await assertFails(updateDoc(doc(guest,consent),{marketingAccepted:true,marketingUpdatedAt:serverTimestamp()}));
  if((await getDoc(doc(a,consent))).data().termsAccepted!==true)throw new Error('Consent changed');
+ // 11-11-4 restore: backup documents recreated as new version-1 documents in one batch pass the create rules.
+ {
+  const when=Timestamp.fromDate(new Date('2026-10-01T00:00:00Z'));
+  const fresh=id=>({id,schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null});
+  const restore=writeBatch(a);
+  restore.set(doc(a,'accounts/alice/clubs/rc1'),{...fresh('rc1'),name:'복원 산악회',status:'active',description:'',category:'hiking',color:'#2F6B4F',icon:'mountain',isPrimary:false,isFavorite:false,sortOrder:1});
+  restore.set(doc(a,'accounts/alice/activityTypes/rc1-0'),{...fresh('rc1-0'),clubId:'rc1',name:'등산',color:'#2F6B4F',icon:'mountain',templateId:'hiking',sortOrder:0,isHidden:false});
+  restore.set(doc(a,'accounts/alice/schedulesV2/rs1'),{...schedule,...fresh('rs1'),clubId:'rc1',activityTypeId:'rc1-0'});
+  restore.set(doc(a,'accounts/alice/activities/ra1'),{...activity,...fresh('ra1'),clubId:'rc1',activityTypeId:'rc1-0',scheduleId:'rs1',completedAt:when});
+  restore.set(doc(a,'accounts/alice/goals/rg1'),{...goalData,...fresh('rg1')});
+  restore.set(doc(a,'accounts/alice/certifications/classic__관악산'),{...certification,...fresh('classic__관악산'),targetId:'관악산',activityId:'ra1',certifiedAt:when,clubId:'rc1'});
+  await assertSucceeds(restore.commit());
+  // Restoring over an existing document is an update and must fail (restore never overwrites).
+  const again=writeBatch(a);again.set(doc(a,'accounts/alice/clubs/rc1'),{...fresh('rc1'),name:'덮어쓰기',status:'active'});
+  await assertFails(again.commit());
+  const other=writeBatch(b);other.set(doc(b,'accounts/alice/clubs/rc2'),{...fresh('rc2'),name:'남의 계정',status:'active'});
+  await assertFails(other.commit());
+ }
  if((await getDoc(doc(a,desktop))).data().calendarView!=='week'||(await getDoc(doc(a,common))).data().theme!=='dark')throw new Error('Preference isolation failed');
  console.log('All rules assertions and preference isolation checks passed');
 } finally { await env.cleanup(); }

@@ -1,9 +1,10 @@
 import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
 import {moilyShareIdPattern,moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyShare,moilyShareTokenKind,moilyDecodeLegacyToken} from './moily-share-core.mjs?v=11-10-5';
+import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data-core.mjs?v=11-11-4';
 export {moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyToken,moilyShareTokenPattern} from './moily-share-core.mjs?v=11-10-5';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, OAuthProvider, onAuthStateChanged, signInWithPopup, linkWithPopup, reload, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence, collection, doc, getDoc, getDocFromServer, getDocs, query, where, writeBatch, serverTimestamp, onSnapshot, runTransaction, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence, collection, doc, getDoc, getDocFromServer, getDocs, query, where, writeBatch, serverTimestamp, Timestamp, onSnapshot, runTransaction, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const app = initializeApp({
   apiKey: "AIzaSyD4uA0-Pyc-Gs0Ek_ZAZ3tgEh4dSb7o8i8",
@@ -732,4 +733,44 @@ export async function getMoilyAccountInfo(uid){
  await reload(user);
  if(auth.currentUser!==user)throw new Error('Account changed');
  return {providers:user.providerData.map(p=>({id:p.providerId,email:p.email||'',name:p.displayName||''})),createdAt:user.metadata.creationTime||'',lastSignInAt:user.metadata.lastSignInTime||''};
+}
+
+/* 11-11-4 backup and restore. Restore only creates documents missing from the account (never updates or deletes). */
+export async function exportMoilyBackup(uid){
+ if(auth.currentUser?.uid!==uid)throw new Error('Account mismatch');
+ const docs={};
+ for(const c of moilyBackupCollections){const snap=await getDocs(collection(db,'accounts',uid,c));docs[c]=snap.docs.map(d=>({...d.data(),id:d.id}));}
+ const [profile,common]=await Promise.all([getDoc(doc(db,'accounts',uid,'settings','moilyProfile')),getDoc(doc(db,'accounts',uid,'preferences','common'))]);
+ if(auth.currentUser?.uid!==uid)throw new Error('Account changed');
+ return moilyBackupFile(docs,{profile:profile.data()||null,preferences:common.data()||null});
+}
+export async function planMoilyRestore(uid,parsed){
+ if(auth.currentUser?.uid!==uid)throw new Error('Account mismatch');
+ const have={};
+ for(const c of moilyBackupCollections){const snap=await getDocsFromServer(collection(db,'accounts',uid,c));have[c]=new Map(snap.docs.map(d=>[d.id,d.data()]));}
+ const create={},counts={},existing={},orphans={};
+ for(const c of moilyBackupCollections){create[c]=[];existing[c]=0;orphans[c]=0;}
+ const liveClubs=new Set([...have.clubs].filter(([,d])=>d.deletedAt==null).map(([id])=>id));
+ for(const c of moilyBackupCollections)for(const d of parsed.data[c]){
+  if(have[c].has(d.id)){existing[c]++;continue;}
+  if(c!=='clubs'&&d.clubId&&!liveClubs.has(d.clubId)&&!parsed.data.clubs.some(x=>x.id===d.clubId&&!have.clubs.has(x.id))){orphans[c]++;continue;}
+  create[c].push(d);
+ }
+ for(const c of moilyBackupCollections)counts[c]=create[c].length;
+ return {create,counts,existing,orphans};
+}
+export async function restoreMoilyBackup(uid,plan,onProgress=()=>{}){
+ if(auth.currentUser?.uid!==uid)throw new Error('Account mismatch');
+ const items=moilyBackupCollections.flatMap(c=>plan.create[c].map(d=>[c,d]));
+ let done=0;onProgress(0,items.length);
+ for(let i=0;i<items.length;i+=400){
+  if(auth.currentUser?.uid!==uid)throw new Error('Account changed');
+  const batch=writeBatch(db);
+  for(const [c,d] of items.slice(i,i+400)){
+   const value=moilyFromJson(d,date=>Timestamp.fromDate(date));
+   batch.set(doc(db,'accounts',uid,c,d.id),{...value,id:d.id,schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null});
+  }
+  await batch.commit();done=Math.min(items.length,i+400);onProgress(done,items.length);
+ }
+ return done;
 }

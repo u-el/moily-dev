@@ -22,3 +22,5 @@ jobs:
         run: node moily-recurrence.test.mjs
       - name: Share links
         run: node tests/moily-share.test.mjs
+      - name: Data export and backup
+        run: node tests/moily-data.test.mjs
