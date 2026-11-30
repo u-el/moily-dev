@@ -450,10 +450,10 @@ export async function restoreMoilySchedule(uid,id,expectedVersion){
 /* Activity records (11-9). completedDate keeps the user's local calendar date; completedAt is noon local time for ordering. */
 export async function createMoilyActivity(uid,draft){
  const {id,clubId,activityTypeId,completedDate}=draft;
- const validDate=x=>/^d{4}-d{2}-d{2}$/.test(x)&&!isNaN(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+ const validDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
  const num=(v,max,int)=>{if(v==null||v==='')return null;const n=Number(v);if(!Number.isFinite(n)||n<0||n>max||(int&&!Number.isSafeInteger(n)))throw new Error('Invalid activity');return int?n:Math.round(n*100)/100;};
  const review=String(draft.review||'').trim();
- if(auth.currentUser?.uid!==uid||![id,clubId,activityTypeId].every(x=>typeof x==='string'&&/^[-w]+$/.test(x))||!validDate(completedDate)||review.length>3000)throw new Error('Invalid activity');
+ if(auth.currentUser?.uid!==uid||![id,clubId,activityTypeId].every(x=>typeof x==='string'&&/^[-\w]+$/.test(x))||!validDate(completedDate)||review.length>3000)throw new Error('Invalid activity');
  const record={id,clubId,activityTypeId,completedAt:new Date(completedDate+'T12:00:00'),scheduleId:null,actualDistance:num(draft.actualDistance,100000,false),actualDuration:num(draft.actualDuration,10000,true),actualCost:num(draft.actualCost,1000000000,true),review,attachmentIds:[],customValues:{completedDate},status:'completed',schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null};
  const ref=doc(db,'accounts',uid,'activities',id);
  return runTransaction(db,async tx=>{
