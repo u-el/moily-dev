@@ -317,31 +317,7 @@ service cloud.firestore {
       allow create: if owner(uid)
         && request.resource.data.keys().hasOnly(['kind','targetId','createdAt'])
         && request.resource.data.kind in ['schedule','activity']
-        && request.resource.data.targetId is string && request.resource.data.targetId.matches('^[-A-Za-z0-9_]{1,200} the owner first writes settings/moilyWithdrawal; while it exists the owner may delete
-    // anything under their account (even live records and the profile/consent documents that are otherwise
-    // never deleted) and their own share links. The marker itself is deleted last, then the sign-in account.
-    function withdrawing(uid) {
-      return owner(uid) && exists(/databases/$(database)/documents/accounts/$(uid)/settings/moilyWithdrawal);
-    }
-    match /accounts/{uid}/settings/moilyWithdrawal {
-      allow get: if owner(uid);
-      allow create: if owner(uid) && request.resource.data.keys().hasOnly(['requestedAt'])
-        && request.resource.data.requestedAt == request.time;
-      allow delete: if owner(uid);
-    }
-    match /accounts/{uid}/{document=**} {
-      allow delete: if withdrawing(uid);
-    }
-    match /shareOwnersV2/{id} {
-      allow delete: if request.auth != null && resource.data.ownerId == request.auth.uid && withdrawing(request.auth.uid);
-    }
-    match /sharesV2/{id} {
-      allow delete: if request.auth != null && shareLinkId(id) && get(shareOwnerPath(id)).data.ownerId == request.auth.uid
-        && withdrawing(request.auth.uid);
-    }
-  }
-}
-)
+        && request.resource.data.targetId is string && request.resource.data.targetId.matches('^[-A-Za-z0-9_]{1,200}$')
         && id == request.resource.data.kind + '_' + request.resource.data.targetId
         && request.resource.data.createdAt == request.time;
       allow delete: if owner(uid);

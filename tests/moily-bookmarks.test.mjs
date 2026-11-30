@@ -56,6 +56,8 @@ await ok(()=>{assert.ok(shell.includes("const pageRoutes={search:'검색',bookma
 await ok(()=>assert.ok(readFileSync('moily-shell.html','utf8').includes('<a class="shell-tool" href="#bookmarks">북마크</a>')));
 await ok(()=>{assert.ok(sync.includes("['bookmarks',['bookmarks'],true]"));assert.ok(sync.includes("moilyWithdrawCollections=Object.freeze(['bookmarks',"));});
 await ok(()=>assert.ok(rules.includes('match /accounts/{uid}/bookmarks/{id} { allow read: if owner(uid);')));
+// The rules file is whole (2026-12-01: a $' in a replacement string once pasted the file into itself).
+await ok(()=>{for(const s of ['service cloud.firestore','function withdrawing(','match /accounts/{uid}/bookmarks/{id}'])assert.equal(rules.split(s).length-1,1,s);assert.equal((rules.match(/{/g)||[]).length,(rules.match(/}/g)||[]).length);});
 
 console.log(n+' bookmark assertions passed');
 process.exit(0);
