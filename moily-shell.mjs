@@ -216,7 +216,7 @@ function refreshCalendar(){
  root.append(panel,calEl('h3','moily-card-title',mode==='목록'?label+' 일정':mode==='연간'?year+'년 일정 현황':selected+' 일정'));
  if(!ready)root.append(calEl('p','moily-panel',homeData.errors?.clubs||homeData.errors?.schedules?'일정 조회 실패. 새로고침해 주세요.':'일정 확인 중…'));
  else{const events=mode==='목록'?range(first,last):mode==='연간'?range(calDate(new Date(year,0,1)),calDate(new Date(year,11,31))):onDay(selected);if(!events.length)root.append(calEl('p','moily-panel',(monthView.clubFilter||monthView.typeFilter?'선택한 조건의 일정이 없어요.':'등록된 일정이 없어요.')));for(const event of events){const card=scheduleCard({date:event.startDate,title:event.title,subtitle:clubs.get(event.clubId).name+' · '+(type(event)?.name||'활동'),status:({planned:'예정',completed:'완료',interested:'관심',undecided:'미정'})[event.status]||'미정'});card.append(button('일정 상세 보기',{variant:'secondary',onClick:()=>{monthView.detailId=event.id;refreshCalendar();}}));root.append(card);}}
- root.append(button('+ 일정 등록',{disabled:!ready||!Array.isArray(homeData.activityTypes)||!clubs.size,onClick:openScheduleForm}));$('shell-content').replaceChildren(root);
+ root.append(button('+ 일정 등록',{disabled:!ready||!Array.isArray(homeData.activityTypes)||!clubs.size,onClick:()=>openScheduleForm()}));$('shell-content').replaceChildren(root);
 }
 
 function render(){if(!uid)return;const next=route();if(current===next)return;if(current)scrolls.set(current,window.scrollY);current=next;monthView.creating=false;const base=next.startsWith('clubs/')?'clubs':next;clubState.selectedId=base==='clubs'&&next!==base?next.slice(6):null;clubState.detailTab='home';clubState.creating=false;clubState.edit=null;clubState.editError='';clubState.manageTypes=false;
