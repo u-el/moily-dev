@@ -377,7 +377,10 @@ export async function setMoilyClubTrashed(uid,id,trash,version,confirmation){
 
 export async function createMoilySchedule(uid,draft){return writeMoilySchedule(uid,draft,null);}
 export async function updateMoilySchedule(uid,draft,expectedVersion){if(!Number.isSafeInteger(expectedVersion)||expectedVersion<1)throw new Error('Invalid version');return writeMoilySchedule(uid,draft,expectedVersion);}
-async function writeMoilySchedule(uid,draft,expectedVersion){
+/* Scoped recurrence edit: 'one' may change dates and status; 'future'/'all' apply shared fields and keep each occurrence's dates and status. */
+export async function updateMoilyRecurrence(uid,draft,selected,scope,versions){if(scope==='one')return updateMoilySchedule(uid,draft,selected.version);if(!['future','all'].includes(scope)||!selected?.recurrence||!Number.isSafeInteger(selected.version)||selected.version<1)throw new Error('Invalid operation');return writeMoilySchedule(uid,draft,selected.version,{scope,versions:versions||{}});}
+function recurrenceIds(r,fromIndex){const rows=generateOccurrences({startDate:r.anchorStart,endDate:r.anchorEnd,...r},r.generatedCount).occurrences;if(rows.length!==r.generatedCount)throw Error('Invalid group');return rows.map((row,i)=>({id:i===0?r.groupId:r.groupId+'_'+row.startDate,index:i+1})).filter(x=>x.index>=fromIndex).map(x=>x.id);}
+async function writeMoilySchedule(uid,draft,expectedVersion,group=null){
  const {id,clubId,activityTypeId,startDate,endDate,status}=draft;
  const title=String(draft.title||'').trim(),location=String(draft.location||'').trim(),memo=String(draft.memo||'').trim();
  const validDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
@@ -407,6 +410,15 @@ async function writeMoilySchedule(uid,draft,expectedVersion){
  }
  const old=existing.data();if(!old||old.deletedAt||old.status==='cancelled'||old.version!==expectedVersion)throw new Error('Schedule changed');
  if(status==='completed'&&old.status!=='completed')throw new Error('Invalid completion');
+ if(group){
+  const r=old.recurrence;if(!r||startDate!==old.startDate||endDate!==old.endDate||status!==old.status)throw new Error('Group edit keeps dates and status');
+  const rows=await Promise.all(recurrenceIds(r,group.scope==='all'?1:r.index).map(async x=>({id:x,data:(await tx.get(doc(db,'accounts',uid,'schedulesV2',x))).data()})));
+  if(auth.currentUser?.uid!==uid||rows.some(({id,data})=>!data||data.recurrence?.groupId!==r.groupId||(id!==old.id&&data.version!==group.versions[id])))throw new Error('Schedule changed');
+  const {createdAt,deletedAt,schemaVersion,id:recordId,version,status:_status,startDate:_start,endDate:_end,startAt:_startAt,endAt:_endAt,...shared}=record;
+  const targets=rows.filter(({data})=>!data.deletedAt&&data.status!=='cancelled');
+  for(const {id,data} of targets)tx.update(doc(db,'accounts',uid,'schedulesV2',id),{...shared,startAt:draft.startTime?new Date(data.startDate+'T'+draft.startTime):null,endAt:draft.endTime?new Date(data.endDate+'T'+draft.endTime):null,customValues:{...(data.customValues||{}),...shared.customValues},version:data.version+1});
+  return targets.map(({id,data})=>({id,version:data.version}));
+ }
  const {createdAt,deletedAt,schemaVersion,id:recordId,version,...changes}=record;
  tx.update(ref,{...changes,customValues:{...(old.customValues||{}),...changes.customValues},version:old.version+1});
 
@@ -445,9 +457,7 @@ export async function changeMoilyRecurrence(uid,selected,scope,operation,version
  const r=anchor.recurrence;
  let ids=[anchor.id];
  if(r&&scope!=='one'){
- const rows=generateOccurrences({startDate:r.anchorStart,endDate:r.anchorEnd,...r},r.generatedCount).occurrences;
- if(rows.length!==r.generatedCount)throw Error('Invalid group');
- ids=rows.map((row,i)=>({id:i===0?r.groupId:r.groupId+'_'+row.startDate,index:i+1})).filter(x=>scope==='all'||x.index>=r.index).map(x=>x.id);
+ ids=recurrenceIds(r,scope==='all'?1:r.index);
  }
  const records=await Promise.all(ids.map(async id=>({id,data:(await tx.get(ref(id))).data()})));
  if(auth.currentUser?.uid!==uid||records.some(({id,data})=>!data||data.version!==versions[id]||(r&&data.recurrence?.groupId!==r.groupId)))throw Error('Schedule changed');
