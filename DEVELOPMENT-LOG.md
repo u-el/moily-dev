@@ -64,3 +64,6 @@ Schedule edit form preview (3f128cabd7b7ed4c9ddc5cfba90ad76d981fe0b3): user repo
 
 ## 2026-11-30 — STEP 11-8-6-B
 Transactional schedule update (9bf2f8cce05c7a431b388b2bb59c76aa4ee6a5dc, 64e234ab33503087708105a749ae540bd2bf8ad5). User reported 37/37 acceptance checks passed; cumulative calendar checks 281/281. User-reported conflict handling, cross-device sync, account isolation and failed-save protection accepted. Independent security tests, server-side detailed validation hardening and Figma visual comparison remain pending. Next: STEP 11-8-6-C soft deletion and confirmation.
+
+## 2026-11-30 — STEP 11-8-6-C
+Schedule soft deletion: sync ef7f7ffdb5ed4e43b74e82a8f2275aa2d15fc3fa; shell 6f4b31de11e00840d6bf6d0ffc4f5f472d0c26ea. User reported 31/31 acceptance checks passed; cumulative calendar checks 312/312. Cross-device deletion, cancellation, conflict handling and regression checks reported passed. Browser-native confirmation used because Figma detail design has no dedicated delete dialog. Independent security and visual verification pending. Restore requires schedule-specific rules change in D.
