@@ -248,3 +248,6 @@ Rules redeployed by the user (compiled successfully, Deploy complete). On the si
 
 ## 2026-12-01 — STEP 11-14 accepted
 1780700 deployed (all workflows green). On the site: the header tools 검색 · 북마크 · 알림 are all links now; #inbox listed 팔봉산 (4일 후, 오르내림 · 강원도 홍천) under 다가오는 일정 · 7일, showed how to turn reminders on (off in this browser), and opened the schedule with "‹ 알림". User reported the 11-14-6 checklist (12 items: withdrawal with a test account, search, bookmarks across devices, inbox badge and week, club-page schedule creation) all confirmed. Roadmap 11-14 marked 완료.
+
+## 2026-12-01 — STEP 11-15 plan (design, concept B)
+User shared design concepts A/B/C with a design-system sheet and a B-based home with main-banner examples; chose B and "screen look only" (no photo upload, shared clubs, member counts or ad management). Colours sampled from the concept image (WIC decode): #1F5D3E, #B2CFBA, #E5ECEA, white, tag #E5F1D2. The repository's crew-*.jpeg images are the old 오르내림 mascot with third-party marks and characters, so not usable. Plan and five decisions written to the roadmap; not agreed yet.
