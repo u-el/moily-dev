@@ -44,11 +44,11 @@ const calEl=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.class
 const calDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 let monthView={};
 
-function openScheduleForm(){
+function openScheduleForm(edit=null){
  const account=uid,g=generation,clubs=(homeData.clubs||[]).filter(c=>c.status==='active'&&!c.deletedAt),types=(homeData.activityTypes||[]).filter(t=>!t.isHidden&&!t.deletedAt);
  monthView.creating=true;
  const root=calEl('section','moily-stack'),form=calEl('form','moily-stack schedule-form'),basic=calEl('section','moily-panel moily-stack'),hero=calEl('article','moily-panel moily-club moily-stack'),heroText=calEl('p','','');
- root.append(button('‹ 캘린더',{variant:'secondary',onClick:()=>{if(!form.dataset.busy){monthView.creating=false;refreshCalendar();}}}),calEl('h2','moily-heading','새로운 일정'));
+ root.append(button(edit?'‹ 일정 상세':'‹ 캘린더',{variant:'secondary',onClick:()=>{if(!form.dataset.busy&&(!edit||confirm('수정 화면을 나갈까요? 변경 내용은 저장되지 않아요.'))){monthView.creating=false;refreshCalendar();}}}),calEl('h2','moily-heading',edit?'일정 수정':'새로운 일정'));
  hero.append(calEl('h3','moily-card-title','기본 정보'),heroText);root.append(hero,form);form.append(basic);basic.append(calEl('h3','moily-card-title','기본 정보'));
  function field(parent,label,name,kind,value='',required=false,max=0){const l=calEl('label','schedule-field'),n=calEl(kind==='select'?'select':kind==='textarea'?'textarea':'input','');if(kind!=='select'&&kind!=='textarea')n.type=kind;n.name=name;n.required=required;if(max)n.maxLength=max;n.value=value;l.append(calEl('span','',label),n);parent.append(l);return n;}
  function options(n,values){n.replaceChildren();for(const [v,label] of values){const o=calEl('option','',label);o.value=v;n.append(o);}}
@@ -93,6 +93,15 @@ function openScheduleForm(){
  const restore=button('임시 저장 불러오기',{variant:'secondary',onClick:()=>{if(form.dataset.busy)return;const d=safeRead();if(d?.values&&confirm('임시 저장 내용을 불러올까요?')&&applyValues(d.values,d.mode))msg.textContent='임시 저장 내용을 복구했어요.';}});
  const remove=button('임시 저장 삭제',{variant:'secondary',onClick:()=>{if(form.dataset.busy||!confirm('임시 저장 내용을 삭제할까요?'))return;try{localStorage.removeItem(draftKey);updateDraftButtons();msg.textContent='임시 저장 내용을 삭제했어요.';}catch{msg.textContent='삭제하지 못했어요.';}}});
  toolsPanel.append(calEl('h3','moily-card-title','이전 일정 · 임시 저장'),search,previous,copy,temp,restore,remove);form.insertBefore(toolsPanel,msg);updateDraftButtons();
+ if(edit){
+  if(edit.status==='completed'){const o=calEl('option','','완료');o.value='completed';status.append(o);}
+  const values={...(edit.customValues||{}),...edit};applyValues(values,'full');
+  for(const d of sections)d.open=true;
+  toolsPanel.remove();modes.remove();hint.textContent='기존 일정 정보를 확인하고 수정하세요. 저장 기능은 다음 단계에서 제공됩니다.';
+  save.textContent='변경사항 저장 (준비 중)';save.disabled=true;
+  form.onsubmit=e=>e.preventDefault();
+  $('shell-content').replaceChildren(root);return;
+ }
  const id=crypto.randomUUID();
  form.onsubmit=async e=>{e.preventDefault();if(form.dataset.busy||uid!==account||generation!==g)return;const draft={...Object.fromEntries(new FormData(form)),id};if(draft.endDate<draft.startDate||(!draft.startTime&&draft.endTime)||(draft.startDate===draft.endDate&&draft.startTime&&draft.endTime&&draft.endTime<draft.startTime)){msg.textContent='시작·종료 날짜와 시간을 확인해 주세요.';return;}form.dataset.busy='1';save.disabled=true;msg.textContent='저장 중…';try{await themeApi.createMoilySchedule(account,draft);try{localStorage.removeItem(draftKey);}catch{}if(g!==generation||uid!==account)return;const d=new Date(draft.startDate+'T12:00:00');Object.assign(monthView,{creating:false,selected:draft.startDate,year:d.getFullYear(),month:d.getMonth(),clubFilter:'',typeFilter:''});refreshCalendar();}catch{if(g===generation){msg.textContent='저장하지 못했어요. 입력값과 연결 상태를 확인해 주세요.';save.disabled=false;delete form.dataset.busy;}}};
  $('shell-content').replaceChildren(root);
@@ -103,7 +112,7 @@ function renderScheduleDetail(){
  const x=(homeData.schedules||[]).find(s=>s.id===monthView.detailId&&!s.deletedAt&&s.status!=='cancelled');const club=(homeData.clubs||[]).find(c=>c.id===x?.clubId&&c.status==='active'&&!c.deletedAt);
  if(!x||!club){root.append(calEl('p','moily-panel','일정을 확인할 수 없어요.'));$('shell-content').replaceChildren(root);return;}
  const cv=x.customValues||{},status=({planned:'예정',completed:'완료',interested:'관심',undecided:'미정'})[x.status]||'미정',date=x.startDate+(x.endDate&&x.endDate!==x.startDate?' ~ '+x.endDate:'');
- const hero=calEl('section','schedule-detail-hero moily-stack');hero.append(calEl('h3','',x.title),calEl('p','',date+' · '+status));root.append(hero);
+ const hero=calEl('section','schedule-detail-hero moily-stack');hero.append(calEl('h3','',x.title),calEl('p','',date+' · '+status));root.append(hero);root.append(button('일정 수정',{variant:'secondary',onClick:()=>openScheduleForm(x)}));
  const type=(homeData.activityTypes||[]).find(t=>t.clubId===x.clubId&&t.id===x.activityTypeId);
  function section(title,rows){const panel=calEl('section','moily-panel moily-stack');panel.append(calEl('h3','moily-card-title',title));for(const [label,value] of rows){const row=calEl('div','schedule-detail-row');row.append(calEl('span','moily-caption',label),calEl('p','',value===null||value===undefined||value===''?'미정':String(value)));panel.append(row);}root.append(panel);}
  section('기본 정보',[['동호회',club.name],['활동 유형',type?.name],['일정 상태',status],['날짜',date],['시작 시간',cv.startTime],['종료 시간',cv.endTime],['장소',x.location],['집결 시간',cv.meetingTime],['집결 장소',cv.meetingPlace]]);
