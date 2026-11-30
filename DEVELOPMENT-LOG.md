@@ -37,3 +37,6 @@ Club and activity type filters implemented across all four calendar views (2874a
 
 ## 2026-11-30 — STEP 11-8-4-A
 Basic schedule creation implemented (sync 49eac3db0de33dc5bfc64113b893d57270a4ea9c; shell 51dd812280c6a509f79f08e07f1a3ce0b31f7d73). User reported 30/30 acceptance checks passed, including populated calendar markers, multi-day schedules, filters, sorting, annual counts, persistence and account isolation. Calendar cumulative acceptance 84/84. Independent security tests and visual fidelity remain unverified. Detailed entry, companions, organizer, transport, lodging, goals/certification, gear, budget, previous schedule reuse and draft saving remain pending. Next: detailed schedule entry.
+
+## 2026-11-30 — Club list regression fix
+Removed standalone upcoming schedule card from club list (1080fc0a8186c14f311c166140a46fbc1f74e89f). Retained club schedule counts and detail schedule tabs. User reported 5/5 regression checks passed; cumulative calendar-stage checks 89/89. Next: STEP 11-8-4-B detailed schedule entry.
