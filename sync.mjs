@@ -338,3 +338,18 @@ export async function saveMoilyActivityType(uid,clubId,draft){
  else{if(draft.version!=null)throw new Error('Activity missing');tx.set(ref,{id,clubId,name,color:club.color,icon:club.icon,templateId:club.category,sortOrder:Date.now(),isHidden:false,schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null});}
  });
 }
+
+export async function setMoilyClubPreference(uid,id,kind,expectedVersion,primaryIds=[]){
+ if(auth.currentUser?.uid!==uid||!/^[-\w]+$/.test(id)||!['primary','favorite'].includes(kind))throw new Error('Invalid preference');
+ const ids=[...new Set([id,...(kind==='primary'?primaryIds:[])])];
+ if(ids.some(x=>!/^[-\w]+$/.test(x)))throw new Error('Invalid club');
+ const refs=ids.map(x=>doc(db,'accounts',uid,'clubs',x));
+ return runTransaction(db,async tx=>{
+ const snaps=await Promise.all(refs.map(r=>tx.get(r))),target=snaps[0].data();
+ if(auth.currentUser?.uid!==uid||!target||target.deletedAt||target.status!=='active'||target.version!==expectedVersion)throw new Error('Club changed');
+ snaps.forEach((snap,i)=>{const old=snap.data();if(!old||old.deletedAt||old.status!=='active')return;
+ const patch=kind==='favorite'?{isFavorite:!old.isFavorite}:{isPrimary:i===0};
+ if(Object.keys(patch).some(k=>old[k]!==patch[k]))tx.update(refs[i],{...patch,version:old.version+1,updatedAt:serverTimestamp()});
+ });
+ });
+}
