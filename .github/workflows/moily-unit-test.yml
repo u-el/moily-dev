@@ -28,3 +28,5 @@ jobs:
         run: node tests/moily-my.test.mjs
       - name: Trash back to My
         run: node tests/moily-trash-back.test.mjs
+      - name: Legacy import core
+        run: node tests/moily-legacy.test.mjs
