@@ -64,5 +64,8 @@ await ok(()=>{assert.match(shell,/const pageRoutes={search:'검색'[,}]/);assert
  assert.ok(shell.includes("if(activityIntent&&next==='activity')activityState.detailId=activityIntent;"));});
 await ok(()=>{const html=readFileSync('moily-shell.html','utf8');assert.ok(html.includes('<a class="shell-tool" href="#search">검색</a>'));assert.ok(!html.includes('<button disabled>검색</button>'));});
 
+// 11-14-4b: the reconnect banner needs an actual offline spell first (an online save is pending for a moment too).
+await ok(()=>assert.ok(shell.includes('pending:wasOffline&&!!homeData.sync?.pending')));
+
 console.log(n+' offline assertions passed');
 process.exit(0);
