@@ -65,7 +65,7 @@ export function moilyParseLegacyExport(json){
    clubs/types the account already has; a club or type not given is created with a legacy-… id. */
 export function moilyLegacyBackup(json,{now=new Date(),targets={}}={}){
  const records=moilyParseLegacyExport(json);
- const report={records:records.length,schedules:0,activities:0,certifications:0,
+ const report={records:records.length,schedules:0,activities:0,certifications:0,byClub:{oreunaerim:0,personal:0},
   skipped:{deleted:0,duplicate:0,invalid:0,noTitle:0,noDate:0},photos:0,tracks:0,certificationsIgnored:0};
  const data={clubs:[],activityTypes:[],customFields:[],goals:[],schedulesV2:[],activities:[],certifications:[]};
  const clubIds={},typeIds={},seen=new Set(),certs=new Map();
@@ -115,7 +115,7 @@ export function moilyLegacyBackup(json,{now=new Date(),targets={}}={}){
     lodging:str(r.lodging,300),lodgingType:'',certificationType:catalog&&r.certificationType?catalog[1]:'',certificationTarget:catalog&&r.certificationType?str(r.peakNames,300):'',
     goalId:'',distance:str(r.distance,300),duration:str(r.estimatedTime,300),route:str(r.routeType,300),court:''},
    sourceId:'legacy:'+r.id});
-  report.schedules++;
+  report.schedules++;report.byClub[clubKey]++;
   const peaks=Array.isArray(r.certified)?[...new Set(r.certified.map(p=>str(p,200)).filter(Boolean))]:[];
   if(!done){report.certificationsIgnored+=peaks.length;continue;}
   const activityId=id+'-done',completedAt={$time:new Date(endDate+'T12:00:00').toISOString()};

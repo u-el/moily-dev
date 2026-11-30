@@ -38,6 +38,7 @@ ok(()=>assert.equal(moilyLegacyBackup([]).report.schedules,0));
 // ---------- Report ----------
 ok(()=>assert.deepEqual(out.report.skipped,{deleted:1,duplicate:1,invalid:2,noTitle:1,noDate:1}));
 ok(()=>assert.equal(out.report.schedules,8));
+ok(()=>assert.deepEqual(out.report.byClub,{oreunaerim:6,personal:2}));
 ok(()=>assert.equal(out.report.activities,5)); // done/certified: records 1, 2, 6, 7, 11
 ok(()=>assert.equal(out.report.photos,2));
 ok(()=>assert.equal(out.report.tracks,1));

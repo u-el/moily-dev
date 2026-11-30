@@ -112,5 +112,45 @@ await ok(async()=>{const i=fileInput();i.files=[{size:good.length,text:async()=>
 await ok(async()=>{await bk.btn('복원하기').click();await tick();assert.equal(restored.length,1);assert.deepEqual(restored[0].create.clubs.map(c=>c.id),['c9']);assert.ok(bk.text().includes('1개 항목을 복원했어요.'));});
 await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.btn('백업 및 복원').click();assert.equal(off.btn('백업 파일 내려받기').disabled,true);assert.equal(fileInput.call(null)===null,false);assert.ok(off.text().includes('오프라인에서는 백업할 수 없어요.'));assert.equal(off.host.find(x=>x.type==='file').disabled,true);});
 
+// ---------- Legacy import (11-12-2) ----------
+{
+ const planned=[],written=[];
+ const legacyApi={
+  planRestore:async parsed=>{planned.push(parsed);const counts=Object.fromEntries(Object.entries(parsed.data).map(([c,l])=>[c,l.length]));
+   return {create:parsed.data,counts,existing:Object.fromEntries(Object.keys(counts).map(c=>[c,0])),orphans:Object.fromEntries(Object.keys(counts).map(c=>[c,0]))};},
+  restore:async(plan,progress)=>{progress(1,1);written.push(plan);}
+ };
+ const lData={...data,clubs:[{id:'c-or',name:'오르내림',status:'active'},{id:'c-old',name:'옛 모임',status:'archived'}],
+  activityTypes:[{id:'t-hike',clubId:'c-or',name:'산행'},{id:'t-food',clubId:'c-or',name:'먹벙',isHidden:true}]};
+ const u=k=>'00000000-0000-4000-8000-'+String(k).padStart(12,'0');
+ const legacyFile=JSON.stringify({version:1,records:[
+  {id:u(1),category:'club-hike',name:'북한산',start:'2026-03-14',status:'certified',certificationType:'classic',certified:['북한산'],hikePhoto:'data:image/jpeg;base64,AA'},
+  {id:u(2),category:'food',name:'뒤풀이',start:'2026-03-14',status:'planned'},
+  {id:u(3),name:'혼산',start:'2026-04-01',status:'planned'},
+  {id:u(4),category:'club-hike',name:'지운 것',start:'2026-04-02',deleted:true}]});
+ const lg=mount({data:lData,api:legacyApi});
+ const pick=async(text)=>{const i=lg.host.find(x=>x.tagName==='INPUT'&&x.type==='file');i.files=[{size:text.length,text:async()=>text}];await i.onchange();await tick();};
+ await lg.btn('기존 기록 가져오기').click();
+ await ok(()=>assert.equal(lg.state.view,'legacy'));
+ await ok(()=>assert.ok(lg.text().includes('백업 내보내기')));
+ await ok(async()=>{await pick('{"app":"moily"}');assert.ok(lg.text().includes('오르내림 캘린더 백업 파일이 아니에요.'));assert.equal(planned.length,0);});
+ await ok(async()=>{await pick('not json');assert.ok(lg.text().includes('오르내림 캘린더 백업 파일이 아니에요.'));});
+ await pick(legacyFile);
+ const last=()=>planned.at(-1).data;
+ // An active club named 오르내림 is picked by default; its visible 산행 type is reused, the hidden 먹벙 is not.
+ await ok(()=>{const s=last().schedulesV2.find(x=>x.title==='북한산');assert.equal(s.clubId,'c-or');assert.equal(s.activityTypeId,'t-hike');});
+ await ok(()=>assert.equal(last().schedulesV2.find(x=>x.title==='뒤풀이').activityTypeId,'c-or-food'));
+ await ok(()=>assert.deepEqual(last().clubs.map(c=>c.id),['legacy-personal']));
+ await ok(()=>{const t=lg.text();assert.ok(t.includes('오르내림 기록 2개')&&t.includes('개인 산행 기록 1개'));assert.ok(t.includes('추가될 항목'));assert.ok(t.includes('삭제된 기록 1개'));assert.ok(t.includes('사진 1장'));});
+ await ok(()=>assert.ok(!lg.host.all(x=>x.tagName==='OPTION').some(o=>o.textContent==='옛 모임'))); // archived clubs are not offered
+ // Switching to a new club re-plans with legacy-oreunaerim.
+ await ok(async()=>{const sel=lg.host.find(x=>x.tagName==='SELECT');sel.value='new';await sel.onchange();await tick();
+  assert.equal(last().schedulesV2.find(x=>x.title==='북한산').clubId,'legacy-oreunaerim');assert.ok(last().clubs.some(c=>c.id==='legacy-oreunaerim'));});
+ await ok(async()=>{await lg.btn('가져오기').click();await tick();assert.equal(written.length,1);assert.equal(written[0].counts.schedulesV2,3);
+  assert.ok(lg.text().includes('일정 3개, 활동 기록 1개, 인증 1개를 가져왔어요.'));assert.equal(lg.btn('가져오기'),null);});
+ await ok(async()=>{const off=mount({data:lData,online:false,api:legacyApi});await off.btn('기존 기록 가져오기').click();
+  assert.equal(off.host.find(x=>x.tagName==='INPUT'&&x.type==='file').disabled,true);assert.ok(off.text().includes('오프라인에서는 가져올 수 없어요.'));});
+}
+
 console.log(n+' my-page assertions passed');
 process.exit(0);

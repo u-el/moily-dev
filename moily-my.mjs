@@ -1,5 +1,6 @@
 import {button} from './moily-components.mjs';
 import {moilyIcs,moilyExportSchedules,moilyParseBackup} from './moily-data-core.mjs?v=11-11-4';
+import {moilyLegacyBackup,moilyLegacyClubs} from './moily-legacy-core.mjs?v=11-12-2';
 /* 11-11 My page (Figma V2 / 08 / 마이): summary, shortcuts, sync status, settings menus, trash hub and logout. */
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 const paths={
@@ -47,6 +48,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  if(state.view==='export')return renderExport(data,state,{refresh});
  if(state.view==='backup')return renderBackup(data,state,{refresh,api,online});
  if(state.view==='trash')return renderTrash(data,state,{go,refresh});
+ if(state.view==='legacy')return renderLegacy(data,state,{refresh,api,online});
  if(state.view==='account')return renderAccount(data,state,{api,refresh});
  const root=el('section','moily-stack my-page');
  root.append(el('p','moily-caption my-subtitle','계정 · 설정 · 데이터'));
@@ -66,7 +68,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  const head=el('div','my-sync-head');head.append(icon('sync'),el('h3','',sync.title));card.append(head,el('p','moily-caption',sync.text));
  root.append(card);
  root.append(group('계정 및 개인화',[row('user','계정 관리',()=>{state.view='account';state.account=null;refresh();}),row('monitor','화면 및 테마',()=>{state.view='display';refresh();}),row('bell','알림 설정',null)]));
- root.append(group('데이터 관리',[row('calendar','외부 캘린더',()=>{state.view='export';state.exportMsg='';refresh();}),row('download','백업 및 복원',()=>{state.view='backup';state.backup=null;refresh();}),row('trash','휴지통',()=>{state.view='trash';refresh();})]));
+ root.append(group('데이터 관리',[row('calendar','외부 캘린더',()=>{state.view='export';state.exportMsg='';refresh();}),row('download','백업 및 복원',()=>{state.view='backup';state.backup=null;refresh();}),row('sync','기존 기록 가져오기',()=>{state.view='legacy';state.legacy=null;refresh();}),row('trash','휴지통',()=>{state.view='trash';refresh();})]));
  const support=el('section','moily-panel my-group');
  support.append(el('h3','moily-card-title','개인정보 · 고객 지원'),el('p','moily-caption','약관, 개인정보 처리방침, 문의 창구는 정식 출시 전에 연결돼요.'),el('p','moily-caption','moily. 개발 버전 '+version));
  root.append(support);
@@ -259,5 +261,84 @@ export function renderBackup(data,state,{refresh,api,online}){
  }
  load.append(status(b.msg));
  root.append(load);
+ return root;
+}
+/* 11-12-2 import from 오르내림 캘린더: its "백업 내보내기" file is converted by moily-legacy-core into a moily backup
+   and written with the same create-only restore (ids come from the old record ids, so a second import adds nothing). */
+const legacyClubKeys=['oreunaerim','personal'];
+function legacyTargets(data,choice){
+ const targets={};
+ for(const key of legacyClubKeys){
+  const clubId=choice[key];if(!clubId||clubId==='new')continue;
+  const types={};
+  for(const [type,[name]] of Object.entries(moilyLegacyClubs[key].types)){
+   const t=(data.activityTypes||[]).find(x=>x.clubId===clubId&&x.name===name&&!x.deletedAt&&!x.isHidden);if(t)types[type]=t.id;
+  }
+  targets[key]={clubId,types};
+ }
+ return targets;
+}
+export function renderLegacy(data,state,{refresh,api,online}){
+ const l=state.legacy||={};
+ const root=backBar(state,refresh,'기존 기록 가져오기','my-legacy');
+ const clubs=(data.clubs||[]).filter(c=>c.status==='active'&&!c.deletedAt);
+ if(!l.choice){const named=n=>clubs.find(c=>c.name.trim()===n)?.id||'new';l.choice={oreunaerim:named('오르내림'),personal:named('개인 산행')};}
+ for(const key of legacyClubKeys)if(l.choice[key]!=='new'&&!clubs.some(c=>c.id===l.choice[key]))l.choice[key]='new';
+ const plan=async()=>{
+  const backup=moilyLegacyBackup(l.json,{targets:legacyTargets(data,l.choice)});
+  l.report=backup.report;l.plan=await api.planRestore(moilyParseBackup(backup));
+ };
+ const intro=el('section','moily-panel moily-stack my-form');
+ intro.append(el('h3','moily-card-title','오르내림 캘린더 기록'),
+  el('p','moily-caption','오르내림 캘린더 맨 아래의 "백업 내보내기"로 받은 파일(오르내림-캘린더-날짜.json)을 선택해 주세요.'),
+  el('p','moily-caption','일정과 완료 기록, 인증한 봉우리를 가져와요. 사진, GPS 경로, 장비 세트는 가져오지 않아요. 지금 계정에 있는 기록은 바꾸거나 지우지 않고, 같은 파일을 다시 가져와도 중복되지 않아요.'));
+ const pick=el('label','moily-field'),input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.className='moily-input';input.disabled=!!l.busy||!online;
+ input.onchange=async()=>{
+  const f=input.files?.[0];if(!f)return;l.json=null;l.plan=null;l.report=null;l.msg='';
+  if(f.size>50*1024*1024){l.msg='파일이 너무 커요.';refresh();return;}
+  l.busy=true;l.msg='파일 확인 중…';refresh();
+  try{l.json=JSON.parse(await f.text());await plan();l.msg='';}
+  catch(err){l.json=null;l.plan=null;l.report=null;l.msg=err?.message==='Not an oreunaerim backup'||err instanceof SyntaxError?'오르내림 캘린더 백업 파일이 아니에요.':err?.message==='Too many records'?'기록이 너무 많아요. (최대 5,000개)':'파일을 확인하지 못했어요. 다시 시도해 주세요.';}
+  l.busy=false;refresh();
+ };
+ pick.append(el('span','moily-caption','백업 파일 선택'),input);intro.append(pick);
+ if(!online)intro.append(status('오프라인에서는 가져올 수 없어요.'));
+ root.append(intro);
+ if(l.plan&&l.report){
+  const r=l.report,p=l.plan;
+  const where=el('section','moily-panel moily-stack my-form');
+  where.append(el('h3','moily-card-title','넣을 동호회'));
+  for(const key of legacyClubKeys){
+   if(!r.byClub[key])continue;
+   const c=moilyLegacyClubs[key];
+   where.append(labeledSelect(c.name+' 기록 '+r.byClub[key]+'개',[['new','새 동호회 「'+c.name+'」 만들기'],...clubs.map(x=>[x.id,x.name])],l.choice[key],async v=>{
+    if(l.busy)return;l.choice[key]=v;l.busy=true;refresh();
+    try{await plan();}catch{l.plan=null;l.msg='가져올 내용을 다시 계산하지 못했어요. 파일을 다시 선택해 주세요.';}
+    l.busy=false;refresh();
+   }));
+  }
+  where.append(el('p','moily-caption','기존 동호회를 고르면 이름이 같은 활동 종류(산행, 백패킹, 먹벙, 놀이벙, 기타)에 넣고, 없는 종류는 새로 만들어요.'));
+  root.append(where);
+  const total=Object.values(p.counts).reduce((a,n)=>a+n,0);
+  const sum=el('section','moily-panel moily-stack my-form my-restore-summary');
+  sum.append(el('h3','moily-card-title','가져올 내용'),el('p','my-export-count',total?'추가될 항목 '+total+'개':'추가할 항목이 없어요. 모두 이미 가져왔어요.'));
+  for(const [c,n] of Object.entries(p.counts))if(n)sum.append(el('p','moily-caption',collectionLabels[c]+' '+n+'개'));
+  const existing=Object.values(p.existing).reduce((a,n)=>a+n,0),orphan=Object.values(p.orphans).reduce((a,n)=>a+n,0);
+  if(existing)sum.append(el('p','moily-caption','이미 가져온 '+existing+'개는 건너뛰어요.'));
+  if(orphan)sum.append(el('p','moily-caption','동호회가 없어 연결할 수 없는 '+orphan+'개는 건너뛰어요.'));
+  const s=r.skipped,skips=[[s.deleted,'삭제된 기록'],[s.noDate,'날짜가 없는 기록'],[s.noTitle,'이름이 없는 기록'],[s.duplicate,'중복된 기록'],[s.invalid,'읽을 수 없는 기록']].filter(([n])=>n);
+  if(skips.length)sum.append(el('p','moily-caption','가져오지 않는 기록: '+skips.map(([n,t])=>t+' '+n+'개').join(', ')));
+  if(r.photos||r.tracks)sum.append(el('p','moily-caption','사진 '+r.photos+'장과 GPS 경로 '+r.tracks+'개는 가져오지 않아요. 해당 일정 메모에 표시해 둘게요.'));
+  if(r.certificationsIgnored)sum.append(el('p','moily-caption','완료되지 않았거나 인증 종류가 미정인 기록의 봉우리 '+r.certificationsIgnored+'개는 인증으로 넣지 않아요.'));
+  if(total){const go=button(l.busy?'가져오는 중… '+(l.progress||''):'가져오기',{onClick:async()=>{
+   if(l.busy||!confirm(total+'개 항목을 지금 계정에 추가할까요? 기존 기록은 바뀌지 않아요.'))return;
+   l.busy=true;l.msg='';refresh();
+   try{await api.restore(p,(done,all)=>{l.progress=done+'/'+all;refresh();});l.msg='일정 '+p.counts.schedulesV2+'개, 활동 기록 '+p.counts.activities+'개, 인증 '+p.counts.certifications+'개를 가져왔어요.';l.plan=null;l.report=null;l.json=null;}
+   catch{l.msg='일부만 가져왔을 수 있어요. 같은 파일을 다시 선택하면 남은 항목만 추가돼요.';}
+   l.busy=false;l.progress='';refresh();
+  }});go.disabled=!!l.busy||!online;sum.append(go);}
+  root.append(sum);
+ }
+ root.append(status(l.msg));
  return root;
 }
