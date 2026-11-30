@@ -4,7 +4,7 @@ import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data
 export {moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyToken,moilyShareTokenPattern} from './moily-share-core.mjs?v=11-10-5';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, OAuthProvider, onAuthStateChanged, signInWithPopup, linkWithPopup, reload, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence, collection, doc, getDoc, getDocFromServer, getDocs, query, where, writeBatch, serverTimestamp, Timestamp, onSnapshot, runTransaction, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence, collection, doc, getDoc, getDocFromServer, getDocs, getDocsFromServer, query, where, writeBatch, serverTimestamp, Timestamp, onSnapshot, runTransaction, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const app = initializeApp({
   apiKey: "AIzaSyD4uA0-Pyc-Gs0Ek_ZAZ3tgEh4dSb7o8i8",
@@ -422,9 +422,10 @@ async function writeMoilySchedule(uid,draft,expectedVersion,group=null){
  if(group){
   const r=old.recurrence;if(!r||startDate!==old.startDate||endDate!==old.endDate||status!==old.status)throw new Error('Group edit keeps dates and status');
   const rows=await Promise.all(recurrenceIds(r,group.scope==='all'?1:r.index).map(async x=>({id:x,data:(await tx.get(doc(db,'accounts',uid,'schedulesV2',x))).data()})));
-  if(auth.currentUser?.uid!==uid||rows.some(({id,data})=>!data||data.recurrence?.groupId!==r.groupId||(id!==old.id&&data.version!==group.versions[id])))throw new Error('Schedule changed');
+  const live=rows.filter(x=>x.data);
+  if(auth.currentUser?.uid!==uid||!live.some(x=>x.id===old.id)||live.some(({id,data})=>data.recurrence?.groupId!==r.groupId||(id!==old.id&&data.version!==group.versions[id])))throw new Error('Schedule changed');
   const {createdAt,deletedAt,schemaVersion,id:recordId,version,status:_status,startDate:_start,endDate:_end,startAt:_startAt,endAt:_endAt,...shared}=record;
-  const targets=rows.filter(({data})=>!data.deletedAt&&data.status!=='cancelled');
+  const targets=live.filter(({data})=>!data.deletedAt&&data.status!=='cancelled');
   for(const {id,data} of targets)tx.update(doc(db,'accounts',uid,'schedulesV2',id),{...shared,startAt:draft.startTime?new Date(data.startDate+'T'+draft.startTime):null,endAt:draft.endTime?new Date(data.endDate+'T'+draft.endTime):null,customValues:{...(data.customValues||{}),...shared.customValues},version:data.version+1});
   return targets.map(({id,data})=>({id,version:data.version}));
  }
@@ -601,8 +602,8 @@ export async function changeMoilyRecurrence(uid,selected,scope,operation,version
  if(r&&scope!=='one'){
  ids=recurrenceIds(r,scope==='all'?1:r.index);
  }
- const records=await Promise.all(ids.map(async id=>({id,data:(await tx.get(ref(id))).data()})));
- if(auth.currentUser?.uid!==uid||records.some(({id,data})=>!data||data.version!==versions[id]||(r&&data.recurrence?.groupId!==r.groupId)))throw Error('Schedule changed');
+ const records=(await Promise.all(ids.map(async id=>({id,data:(await tx.get(ref(id))).data()})))).filter(x=>x.data);
+ if(auth.currentUser?.uid!==uid||!records.some(x=>x.id===anchor.id)||records.some(({id,data})=>data.version!==versions[id]||(r&&data.recurrence?.groupId!==r.groupId)))throw Error('Schedule changed');
  const targets=records.filter(({data})=>operation==='restore'?!!data.deletedAt:!data.deletedAt);
  if(operation==='restore'){
  const clubs=await Promise.all([...new Set(targets.map(x=>x.data.clubId))].map(id=>tx.get(doc(db,'accounts',uid,'clubs',id))));
@@ -773,4 +774,57 @@ export async function restoreMoilyBackup(uid,plan,onProgress=()=>{}){
   await batch.commit();done=Math.min(items.length,i+400);onProgress(done,items.length);
  }
  return done;
+}
+
+/* Trash → permanent delete. Rules only allow deleting trashed records (or anything of a trashed club); share links of deleted schedules are revoked first. */
+async function revokeMoilySharesFor(uid,scheduleIds){
+ const ids=new Set(scheduleIds);if(!ids.size)return;
+ const owners=await getDocs(query(collection(db,'shareOwnersV2'),where('ownerId','==',uid)));
+ for(const d of owners.docs)if(ids.has(d.data().scheduleId)&&d.data().revokedAt==null)await revokeMoilyShare(uid,d.id).catch(()=>{});
+}
+async function deleteMoilyRefs(refs,onProgress=()=>{}){
+ for(let i=0;i<refs.length;i+=200){const batch=writeBatch(db);refs.slice(i,i+200).forEach(r=>batch.delete(r));await batch.commit();onProgress(Math.min(refs.length,i+200),refs.length);}
+}
+export async function purgeMoilySchedules(uid,ids){
+ if(auth.currentUser?.uid!==uid||!Array.isArray(ids)||!ids.length||ids.some(id=>typeof id!=='string'||!/^[-\w]+$/.test(id)))throw new Error('Invalid schedule');
+ const rows=await Promise.all([...new Set(ids)].map(id=>getDocFromServer(doc(db,'accounts',uid,'schedulesV2',id))));
+ const targets=rows.filter(s=>s.exists()&&s.data().deletedAt);
+ if(auth.currentUser?.uid!==uid)throw new Error('Account changed');
+ await revokeMoilySharesFor(uid,targets.map(s=>s.id));
+ await deleteMoilyRefs(targets.map(s=>s.ref));
+ return targets.length;
+}
+export async function purgeMoilyActivities(uid,ids){
+ if(auth.currentUser?.uid!==uid||!Array.isArray(ids)||!ids.length||ids.some(id=>!activityIdOk(id)))throw new Error('Invalid activity');
+ let count=0;
+ for(const id of new Set(ids)){
+  const a=await getDocFromServer(doc(db,'accounts',uid,'activities',id));
+  if(!a.exists()||!a.data().deletedAt)continue;
+  // Certifications this record had earned were revoked when it went to the trash; they go with it.
+  const certs=await getDocsFromServer(query(collection(db,'accounts',uid,'certifications'),where('activityId','==',id)));
+  if(auth.currentUser?.uid!==uid)throw new Error('Account changed');
+  const batch=writeBatch(db);batch.delete(a.ref);certs.docs.filter(c=>c.data().status==='revoked').forEach(c=>batch.delete(c.ref));
+  await batch.commit();count++;
+ }
+ return count;
+}
+/* Counts shown before deleting a trashed club for good. */
+export async function planMoilyClubPurge(uid,clubId){
+ if(auth.currentUser?.uid!==uid||typeof clubId!=='string'||!/^[-\w]+$/.test(clubId))throw new Error('Invalid club');
+ const club=await getDocFromServer(doc(db,'accounts',uid,'clubs',clubId));
+ if(!club.exists()||club.data().status!=='trashed')throw new Error('Club not in trash');
+ const parts={};
+ for(const c of ['activityTypes','customFields','schedulesV2','activities','certifications','goals']){const snap=await getDocsFromServer(query(collection(db,'accounts',uid,c),where('clubId','==',clubId)));parts[c]=snap.docs.map(d=>d.ref);}
+ return {club:club.ref,name:club.data().name,version:club.data().version,parts,counts:Object.fromEntries(Object.entries(parts).map(([c,r])=>[c,r.length]))};
+}
+export async function purgeMoilyClub(uid,plan,confirmation,onProgress=()=>{}){
+ if(auth.currentUser?.uid!==uid||!plan?.club||confirmation!==plan.name)throw new Error('Invalid club');
+ const club=await getDocFromServer(plan.club);
+ if(!club.exists()||club.data().status!=='trashed'||club.data().version!==plan.version)throw new Error('Club changed');
+ await revokeMoilySharesFor(uid,plan.parts.schedulesV2.map(r=>r.id));
+ // Children first and the club last, so a retry after a partial failure still finds the club in the trash.
+ const refs=['certifications','activities','schedulesV2','goals','customFields','activityTypes'].flatMap(c=>plan.parts[c]);
+ await deleteMoilyRefs(refs,onProgress);
+ const batch=writeBatch(db);batch.delete(plan.club);await batch.commit();
+ return refs.length+1;
 }

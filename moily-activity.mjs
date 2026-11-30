@@ -38,7 +38,7 @@ const factsOf=a=>[Number.isFinite(a.actualDistance)&&formatNumber(a.actualDistan
 const shortDate=d=>Number(d.slice(5,7))+'월 '+Number(d.slice(8,10))+'일';
 const certsOf=(data,id)=>(data.certifications||[]).filter(c=>c.activityId===id&&!c.deletedAt);
 
-/* api: {create(draft), update(id,version,draft), trash(id,version,certIds), restore(id,version,certIds)} */
+/* api: {create(draft), update(id,version,draft), trash(id,version,certIds), restore(id,version,certIds), purge(ids)} */
 export function renderActivity(data,state,refresh,api){
  const root=el('section','moily-stack activity-page');
  const clubs=Array.isArray(data.clubs)?data.clubs.filter(c=>c.status==='active'&&!c.deletedAt):null;
@@ -126,6 +126,16 @@ function renderTrash(data,state,refresh,api){
  root.append(button('‹ 활동 기록',{variant:'secondary',onClick:()=>{if(state.busy)return;state.trash=false;refresh();}}),el('h2','moily-heading','활동 기록 휴지통'));
  const rows=data.activities.filter(a=>a.deletedAt).map(a=>({...a,date:activityDate(a)})).sort((a,b)=>b.date.localeCompare(a.date));
  if(!rows.length)root.append(el('p','moily-panel','휴지통이 비어 있어요.'));
+ const top=el('p','moily-caption',state.trashMessage||'');top.setAttribute('role','status');
+ // Permanent delete: the record and the certifications it had earned are removed for good.
+ const purge=async(ids,label)=>{
+  if(state.busy||!api.purge||!confirm(label+'\n완전히 삭제한 기록은 되돌릴 수 없어요.'))return;
+  state.busy=true;state.trashMessage='삭제 중…';refresh();
+  try{const n=await api.purge(ids);state.trashMessage=n+'개 기록을 완전히 삭제했어요.';}catch{state.trashMessage='삭제하지 못했어요. 연결 상태를 확인해 주세요.';}
+  state.busy=false;refresh();
+ };
+ if(rows.length&&api.purge){const empty=button('휴지통 비우기 ('+rows.length+')',{variant:'secondary',disabled:!!state.busy,onClick:()=>purge(rows.map(a=>a.id),'휴지통의 활동 기록 '+rows.length+'개를 모두 완전히 삭제할까요?')});empty.classList.add('trash-purge');root.append(empty);}
+ root.append(top);
  for(const a of rows){
   const card=el('article','moily-panel moily-stack');
   card.append(el('p','activity-item-title',clubNameOf(data,a.clubId)+' · '+typeNameOf(data,a)),el('p','moily-caption',[a.date,...factsOf(a)].join(' · ')));
@@ -138,7 +148,8 @@ function renderTrash(data,state,refresh,api){
    try{await api.restore(a.id,a.version,certsOf(data,a.id).map(c=>c.id));state.busy=false;state.message='활동 기록을 복구했어요.';refresh();}
    catch{state.busy=false;restore.disabled=false;msg.textContent='복구하지 못했어요. 연결 상태와 동호회 상태를 확인해 주세요.';}
   }});
-  card.append(restore,msg);root.append(card);
+  const forever=api.purge?button('완전 삭제',{variant:'secondary',disabled:!!state.busy,onClick:()=>purge([a.id],'이 활동 기록을 완전히 삭제할까요?')}):null;if(forever)forever.classList.add('trash-purge');
+  card.append(...[restore,forever,msg].filter(Boolean));root.append(card);
  }
  return root;
 }

@@ -1,9 +1,9 @@
 import {scheduleCard,goalCard} from './moily-components.mjs';
 import {goalProgressCard} from './moily-goals.mjs?v=11-9-5';
-import {activityDate} from './moily-activity.mjs?v=11-9-5';
+import {activityDate} from './moily-activity.mjs?v=11-11-4b';
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;};
-export function renderClubs(data,templates,state,redraw,create,update,saveType,setPreference,setArchived,setTrashed){
- if(state.selectedId&&!state.creating)return renderDetail(data,templates,state,redraw,update,saveType,setPreference,setArchived,setTrashed);
+export function renderClubs(data,templates,state,redraw,create,update,saveType,setPreference,setArchived,setTrashed,purge=null){
+ if(state.selectedId&&!state.creating)return renderDetail(data,templates,state,redraw,update,saveType,setPreference,setArchived,setTrashed,purge);
  if(state.creating)return renderCreate(templates,state,redraw,create);
  const root=el('section','moily-clubs-view');root.append(el('h2','moily-heading','내 동호회'));
  const filters=el('div','clubs-filters');filters.setAttribute('role','group');filters.setAttribute('aria-label','동호회 필터');
@@ -15,7 +15,7 @@ export function renderClubs(data,templates,state,redraw,create,update,saveType,s
  for(const c of clubs){const primary=c.isPrimary&&filter!=='archived',card=el('article','moily-panel clubs-card'+(primary?' clubs-primary':''));const type=Object.hasOwn(templates,c.category)?templates[c.category].label:'기타';card.append(el('p','moily-caption',type+(primary?' · 대표 동호회':'')+(c.isFavorite?' · 즐겨찾기':'')),el('h3','moily-card-title',c.name));const planned=count('schedules',s=>s.clubId===c.id&&s.status==='planned');card.append(el('p',primary?'':'moily-caption','예정 '+planned+(primary?' · 활동 '+count('activities',s=>s.clubId===c.id)+' · 목표 '+count('goals',s=>s.clubId===c.id):'')));const open=el('button','moily-button moily-button--secondary','상세 보기');open.type='button';open.setAttribute('aria-label',c.name+' 상세 보기');open.onclick=()=>{location.hash='clubs/'+encodeURIComponent(c.id);};const actions=el('div','clubs-card-actions');actions.style.cssText='display:flex;flex-wrap:wrap;gap:12px;margin-top:12px';actions.append(open);if(c.status==='active'){const edit=el('button','moily-button moily-button--secondary','수정');edit.type='button';edit.setAttribute('aria-label',c.name+' 수정');edit.onclick=()=>{state.selectedId=c.id;state.edit={id:c.id,name:c.name,description:c.description||'',color:c.color,icon:c.icon,version:c.version};state.editError='';redraw();};actions.append(edit);
  for(const [kind,label] of [['primary',c.isPrimary?'대표 동호회':'대표 설정'],['favorite',c.isFavorite?'★ 즐겨찾기 해제':'☆ 즐겨찾기']]){
  const b=el('button','moily-button moily-button--secondary',label);b.type='button';b.disabled=!!state.preferenceBusy||(kind==='primary'&&!!c.isPrimary);b.setAttribute('aria-pressed',String(kind==='primary'?!!c.isPrimary:!!c.isFavorite));b.onclick=async()=>{if(state.preferenceBusy)return;state.preferenceBusy=true;state.preferenceError='';redraw();try{await setPreference(c.id,kind,c.version,data.clubs.filter(x=>x.status==='active'&&!x.deletedAt&&x.isPrimary).map(x=>x.id));}catch{state.preferenceError='설정 저장 실패. 다시 시도해 주세요.';}finally{state.preferenceBusy=false;redraw();}};actions.append(b);}
- }if(c.status!=='trashed')actions.append(archiveButton(c,state,redraw,setArchived));actions.append(trashButton(c,state,redraw,setTrashed));card.append(actions);root.append(card);}
+ }if(c.status!=='trashed')actions.append(archiveButton(c,state,redraw,setArchived));actions.append(trashButton(c,state,redraw,setTrashed));if(c.status==='trashed'&&purge)actions.append(purgeButton(c,state,redraw,purge));card.append(actions);root.append(card);}
  if(state.preferenceError)root.append(el('p','moily-caption',state.preferenceError));
  const add=el('button','moily-button','동호회 추가');add.onclick=()=>{state.creating=true;redraw();};root.append(add);return root;
 }
@@ -42,7 +42,7 @@ function renderCreate(templates,state,redraw,create){
  root.append(form);return root;
 }
 
-function renderDetail(data,templates,state,redraw,update,saveType,setPreference,setArchived,setTrashed){
+function renderDetail(data,templates,state,redraw,update,saveType,setPreference,setArchived,setTrashed,purge){
  const root=el('section','moily-clubs-view');
  const back=el('a','moily-button moily-button--secondary','‹ 동호회 목록');back.href='#clubs';back.onclick=e=>{if(location.hash==='#clubs'){e.preventDefault();state.selectedId=null;state.edit=null;redraw();}};root.append(back);
  if(data.errors?.clubs||!Array.isArray(data.clubs)){root.append(el('p','moily-panel',data.errors?.clubs?'동호회 조회 실패':'동호회 확인 중…'));return root;}
@@ -52,7 +52,7 @@ function renderDetail(data,templates,state,redraw,update,saveType,setPreference,
  const icons={mountain:'⛰️',footprints:'👟',bike:'🚲','circle-dot':'🎾',shapes:'◆'};
  hero.append(el('p','moily-caption',(templates[c.category]?.label||'기타')+' 동호회'),el('h2','moily-heading',(icons[c.icon]||'◆')+' '+c.name),el('p','',c.description||'우리의 모임 기록'));root.append(hero);
  if(c.status==='archived')root.append(el('p','moily-caption','보관된 동호회 · 기록은 유지됩니다.'));
- if(c.status!=='trashed')root.append(archiveButton(c,state,redraw,setArchived));else root.append(el('p','moily-caption','휴지통에 있는 동호회 · 기록은 유지됩니다.'));root.append(trashButton(c,state,redraw,setTrashed));if(state.preferenceError)root.append(el('p','moily-caption',state.preferenceError));
+ if(c.status!=='trashed')root.append(archiveButton(c,state,redraw,setArchived));else root.append(el('p','moily-caption','휴지통에 있는 동호회 · 기록은 유지됩니다.'));root.append(trashButton(c,state,redraw,setTrashed));if(c.status==='trashed'&&purge)root.append(purgeButton(c,state,redraw,purge));if(state.preferenceError)root.append(el('p','moily-caption',state.preferenceError));
  if(c.status==='active'){
  const edit=el('button','moily-button moily-button--secondary','동호회 정보 수정');edit.type='button';edit.disabled=!!state.editBusy;edit.setAttribute('aria-expanded',String(state.edit?.id===c.id));edit.onclick=()=>{if(state.editBusy)return;state.edit=state.edit?.id===c.id?null:{id:c.id,name:c.name,description:c.description||'',color:c.color,icon:c.icon,version:c.version};state.manageTypes=false;state.editError='';redraw();};root.append(edit);
  const manage=el('button','moily-button moily-button--secondary','활동 유형 관리');manage.disabled=!!state.editBusy||!!state.typeBusy;manage.setAttribute('aria-expanded',String(!!state.manageTypes));manage.onclick=()=>{state.manageTypes=!state.manageTypes;state.edit=null;state.editError='';redraw();};root.append(manage);
@@ -107,6 +107,25 @@ function archiveButton(c,state,redraw,setArchived){
  return b;
 }
 
+/* Permanent delete of a trashed club with everything recorded under it; the user sees the counts and types the club name. */
+const purgeLabels={schedulesV2:'일정',activities:'활동 기록',certifications:'인증',goals:'목표',activityTypes:'활동 유형',customFields:'사용자 항목'};
+function purgeButton(c,state,redraw,purge){
+ const b=el('button','moily-button moily-button--secondary trash-purge',state.purgeBusy===c.id?'삭제 중… '+(state.purgeProgress||''):'완전 삭제');b.type='button';b.disabled=!!state.purgeBusy||!!state.trashBusy;
+ b.onclick=async()=>{
+  if(state.purgeBusy)return;state.purgeBusy=c.id;state.preferenceError='';redraw();
+  try{
+   const plan=await purge.plan(c.id);
+   const parts=Object.entries(plan.counts).filter(([,n])=>n).map(([k,n])=>purgeLabels[k]+' '+n+'개');
+   const answer=window.prompt('「'+c.name+'」 동호회를 완전히 삭제합니다.\n'+(parts.length?'함께 삭제: '+parts.join(', ')+'\n':'')+'되돌릴 수 없어요. 계속하려면 동호회 이름을 정확히 입력하세요.');
+   if(answer===null){state.purgeBusy=null;redraw();return;}
+   if(answer!==c.name){window.alert('동호회 이름이 일치하지 않습니다.');state.purgeBusy=null;redraw();return;}
+   await purge.run(plan,answer,(done,all)=>{state.purgeProgress=done+'/'+all;redraw();});
+   state.selectedId=null;state.filter='trashed';state.preferenceError='';location.hash='clubs';
+  }catch{state.preferenceError='완전 삭제하지 못했어요. 다시 시도하면 남은 항목부터 이어서 삭제해요.';}
+  state.purgeBusy=null;state.purgeProgress='';redraw();
+ };
+ return b;
+}
 function trashButton(c,state,redraw,setTrashed){
  const trash=c.status!=='trashed',b=el('button','moily-button moily-button--secondary',trash?'삭제하기':'휴지통에서 복원');b.type='button';b.disabled=!!state.trashBusy||!!state.archiveBusy||!!state.editBusy||!!state.typeBusy||!!state.preferenceBusy;
  b.onclick=async()=>{if(state.trashBusy)return;let confirmation=null;

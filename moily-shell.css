@@ -169,3 +169,5 @@ a.goal-card{text-decoration:none}.home-goal-featured.goal-card .moily-progress{a
 /* 11-11-4 data management */
 .my-export>button:first-child,.my-backup>button:first-child{align-self:flex-start}.my-export-count{font-size:18px;font-weight:600}.my-restore-summary{display:grid;gap:4px;padding:12px;border-radius:12px;background:color-mix(in srgb,#2F6B4F 10%,var(--moily-card))}
 .my-form input[type=file].moily-input{padding:10px;min-height:48px}
+/* Trash permanent delete */
+.moily .moily-button.trash-purge{color:var(--moily-error,#c0392b);border-color:color-mix(in srgb,var(--moily-error,#c0392b) 45%,var(--moily-border))}.moily .moily-button.trash-purge:disabled{opacity:.5}

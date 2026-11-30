@@ -1,9 +1,9 @@
 import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
 import {button,calendarDay,scheduleCard} from './moily-components.mjs';
-import {renderClubs} from './moily-clubs.mjs?v=11-9-5';
+import {renderClubs} from './moily-clubs.mjs?v=11-11-4b';
 import {renderHome} from './moily-home.mjs?v=11-11-3a';
 import {goalAchievementChanges} from './moily-goals.mjs?v=11-9-5';
-import {renderActivity,renderCompletion} from './moily-activity.mjs?v=11-9-5';
+import {renderActivity,renderCompletion} from './moily-activity.mjs?v=11-11-4b';
 import {renderShareManager,renderShareImport,renderSourcePanel} from './moily-share.mjs?v=11-10-5';
 import {navigation} from './moily-components.mjs';
 import {renderMy} from './moily-my.mjs?v=11-11-4';
@@ -36,10 +36,10 @@ $('layout-calendar').onchange=()=>{if(layoutDraft){layoutDraft.calendarView=$('l
 $('layout-save').onclick=()=>persistLayout();
 $('layout-reset').onclick=()=>{if(confirm('현재 기기 레이아웃만 기본값으로 복원할까요?'))persistLayout(true);};
 let stopHome=()=>{},homeData={},homeTemplates={},calendarState={},clubState={};
-function refreshClubs(){if(uid&&(current==='clubs'||current?.startsWith('clubs/')))$('shell-content').replaceChildren(renderClubs(homeData,homeTemplates,clubState,refreshClubs,draft=>themeApi.createMoilyClub(uid,draft),(id,changes)=>themeApi.updateMoilyClub(uid,id,changes),(id,draft)=>themeApi.saveMoilyActivityType(uid,id,draft),(id,kind,version,ids)=>themeApi.setMoilyClubPreference(uid,id,kind,version,ids),(id,archived,version)=>themeApi.setMoilyClubArchived(uid,id,archived,version),(id,trash,version,confirmation)=>themeApi.setMoilyClubTrashed(uid,id,trash,version,confirmation)));}
+function refreshClubs(){if(uid&&(current==='clubs'||current?.startsWith('clubs/')))$('shell-content').replaceChildren(renderClubs(homeData,homeTemplates,clubState,refreshClubs,draft=>themeApi.createMoilyClub(uid,draft),(id,changes)=>themeApi.updateMoilyClub(uid,id,changes),(id,draft)=>themeApi.saveMoilyActivityType(uid,id,draft),(id,kind,version,ids)=>themeApi.setMoilyClubPreference(uid,id,kind,version,ids),(id,archived,version)=>themeApi.setMoilyClubArchived(uid,id,archived,version),(id,trash,version,confirmation)=>themeApi.setMoilyClubTrashed(uid,id,trash,version,confirmation),{plan:id=>themeApi.planMoilyClubPurge(uid,id),run:(plan,name,progress)=>themeApi.purgeMoilyClub(uid,plan,name,progress)}));}
 let activityState={};const goalWrites=new Set();
 function reconcileGoals(){if(!uid||!themeApi)return;const account=uid;for(const x of goalAchievementChanges(homeData)){const key=x.goal.id+':'+x.goal.version;if(goalWrites.has(key))continue;goalWrites.add(key);themeApi.setMoilyGoalAchievement(account,x.goal.id,x.goal.version,x.snapshot).catch(()=>{});}}
-function refreshActivity(){if(uid&&current==='activity')$('shell-content').replaceChildren(renderActivity(homeData,activityState,refreshActivity,{create:draft=>themeApi.createMoilyActivity(uid,draft),update:(id,version,draft)=>themeApi.updateMoilyActivity(uid,id,version,draft),trash:(id,version,certs)=>themeApi.trashMoilyActivity(uid,id,version,certs),restore:(id,version,certs)=>themeApi.restoreMoilyActivity(uid,id,version,certs),saveGoal:(draft,version)=>themeApi.saveMoilyGoal(uid,draft,version),trashGoal:(id,version)=>themeApi.trashMoilyGoal(uid,id,version),setPrimaryGoal:id=>themeApi.setMoilyPrimaryGoal(uid,id)}));}
+function refreshActivity(){if(uid&&current==='activity')$('shell-content').replaceChildren(renderActivity(homeData,activityState,refreshActivity,{create:draft=>themeApi.createMoilyActivity(uid,draft),update:(id,version,draft)=>themeApi.updateMoilyActivity(uid,id,version,draft),trash:(id,version,certs)=>themeApi.trashMoilyActivity(uid,id,version,certs),restore:(id,version,certs)=>themeApi.restoreMoilyActivity(uid,id,version,certs),purge:ids=>themeApi.purgeMoilyActivities(uid,ids),saveGoal:(draft,version)=>themeApi.saveMoilyGoal(uid,draft,version),trashGoal:(id,version)=>themeApi.trashMoilyGoal(uid,id,version),setPrimaryGoal:id=>themeApi.setMoilyPrimaryGoal(uid,id)}));}
 let myState={};
 const myIntents={'clubs-favorite':'clubs','clubs-archived':'clubs','clubs-trashed':'clubs','schedule-trash':'calendar','activity-trash':'activity'};
 function goMy(intent){
@@ -213,6 +213,16 @@ function renderScheduleTrash(){
  root.append(calEl('p','moily-panel','삭제된 일정 · 총 '+rows.length+'개'));
  if(!rows.length)root.append(calEl('p','moily-panel','휴지통이 비어 있어요.'));
  const account=uid,g=generation;
+ const top=calEl('p','moily-caption',monthView.purgeMessage||'');top.setAttribute('role','status');
+ const purge=async(ids,label)=>{
+  if(monthView.purging||monthView.restoring||uid!==account||generation!==g||!confirm(label+'\n완전히 삭제한 일정은 되돌릴 수 없고, 공유 링크도 함께 중지돼요.'))return;
+  monthView.purging=true;monthView.purgeMessage='삭제 중…';refreshCalendar();
+  try{const n=await themeApi.purgeMoilySchedules(account,ids);if(g!==generation||uid!==account)return;monthView.purgeMessage=n+'개 일정을 완전히 삭제했어요.';homeData.schedules=(homeData.schedules||[]).filter(s=>!(ids.includes(s.id)&&s.deletedAt));}
+  catch{if(g!==generation||uid!==account)return;monthView.purgeMessage='삭제하지 못했어요. 연결 상태를 확인해 주세요.';}
+  delete monthView.purging;refreshCalendar();refreshHome();
+ };
+ if(rows.length){const empty=button('휴지통 비우기 ('+rows.length+')',{variant:'secondary',disabled:!!monthView.purging,onClick:()=>purge(rows.map(s=>s.id),'휴지통의 일정 '+rows.length+'개를 모두 완전히 삭제할까요?')});empty.classList.add('trash-purge');root.append(empty);}
+ root.append(top);
  for(const x of rows){
   const club=(homeData.clubs||[]).find(c=>c.id===x.clubId),type=(homeData.activityTypes||[]).find(t=>t.id===x.activityTypeId&&t.clubId===x.clubId);
   const card=calEl('article','moily-panel moily-stack');card.append(calEl('p','moily-caption',(club?.name||'동호회 미정')+' · '+(type?.name||'활동')),calEl('h3','moily-card-title',x.title),calEl('p','','일정 날짜: '+x.startDate+(x.endDate&&x.endDate!==x.startDate?' ~ '+x.endDate:'')),calEl('p','moily-caption','삭제일: '+date(x.deletedAt)));
@@ -229,7 +239,11 @@ function renderScheduleTrash(){
    }catch{if(g!==generation||uid!==account)return;delete monthView.restoring;restore.disabled=false;notice.textContent='복구하지 못했어요. 연결 상태와 동호회 상태를 확인해 주세요.';}
   }});
   if(!active)notice.textContent='동호회를 먼저 활성화해 주세요.';
-  card.append(restore,notice);root.append(card);
+  const forever=button('완전 삭제',{variant:'secondary',disabled:!!monthView.purging,onClick:()=>{
+   const r=x.recurrence,ids=r&&scope.value!=='one'?rows.filter(s=>s.recurrence?.groupId===r.groupId&&(scope.value==='all'||s.recurrence.index>=r.index)).map(s=>s.id):[x.id];
+   purge(ids,'「'+x.title+'」 '+(ids.length>1?'휴지통에 있는 '+ids.length+'개 일정을':'일정을')+' 완전히 삭제할까요?');
+  }});forever.classList.add('trash-purge');
+  card.append(restore,forever,notice);root.append(card);
  }
  $('shell-content').replaceChildren(root);
 }
@@ -296,6 +310,6 @@ document.querySelector('.shell-skip').addEventListener('click',event=>{event.pre
 for(const link of document.querySelectorAll('.shell-home-link'))link.addEventListener('click',event=>{if(uid&&current==='home'){event.preventDefault();$('shell-main').focus({preventScroll:true});window.scrollTo(0,0);}});
 $('shell-retry').onclick=()=>location.reload();
 function fail(){ $('shell').hidden=true;$('shell-status').hidden=false;$('shell-message').textContent='계정 확인에 실패했어요.';$('shell-retry').hidden=false;}
-try{const api=await import('./sync.mjs?v=11-11-4');api.observeAccount(async user=>{const g=++generation;stopHome();stopHome=()=>{};homeData={};calendarState={};clubState={};monthView={};activityState={};myState={};$('shell-content').replaceChildren();resetTheme();resetLayout();layoutDrafts.clear();$('shell').hidden=true;$('shell-status').hidden=false;$('shell-message').textContent='계정 확인 중…';$('shell-retry').hidden=true;uid=null;current=null;scrolls.clear();if(!user){location.replace('moily-login.html'+location.hash);return;}try{const p=await api.ensureMoilyProfile(user.uid);if(g!==generation)return;if(!p.onboardingCompleted){location.replace('moily-login.html'+location.hash);return;}uid=user.uid;homeData={profile:p};homeTemplates=api.moilyClubTemplates;$('shell-status').hidden=true;$('shell').hidden=false;render();watchTheme(api,uid,g);watchLayout(api,uid,g);stopHome=api.observeMoilyHome(uid,data=>{if(g!==generation)return;homeData={...homeData,...data};reconcileGoals();refreshHome();refreshCalendar();refreshMy();if(!activityState.creating&&!activityState.editing&&!activityState.goalCreating&&!activityState.goalEdit)refreshActivity();if(!clubState.creating&&!clubState.edit&&!clubState.manageTypes)refreshClubs();},(key)=>{if(g!==generation)return;homeData.errors={...homeData.errors,[key]:true};homeData[key]=null;refreshHome();refreshCalendar();refreshClubs();refreshActivity();});}catch{if(g===generation)fail();}});}catch{fail();}
+try{const api=await import('./sync.mjs?v=11-11-4b');api.observeAccount(async user=>{const g=++generation;stopHome();stopHome=()=>{};homeData={};calendarState={};clubState={};monthView={};activityState={};myState={};$('shell-content').replaceChildren();resetTheme();resetLayout();layoutDrafts.clear();$('shell').hidden=true;$('shell-status').hidden=false;$('shell-message').textContent='계정 확인 중…';$('shell-retry').hidden=true;uid=null;current=null;scrolls.clear();if(!user){location.replace('moily-login.html'+location.hash);return;}try{const p=await api.ensureMoilyProfile(user.uid);if(g!==generation)return;if(!p.onboardingCompleted){location.replace('moily-login.html'+location.hash);return;}uid=user.uid;homeData={profile:p};homeTemplates=api.moilyClubTemplates;$('shell-status').hidden=true;$('shell').hidden=false;render();watchTheme(api,uid,g);watchLayout(api,uid,g);stopHome=api.observeMoilyHome(uid,data=>{if(g!==generation)return;homeData={...homeData,...data};reconcileGoals();refreshHome();refreshCalendar();refreshMy();if(!activityState.creating&&!activityState.editing&&!activityState.goalCreating&&!activityState.goalEdit)refreshActivity();if(!clubState.creating&&!clubState.edit&&!clubState.manageTypes)refreshClubs();},(key)=>{if(g!==generation)return;homeData.errors={...homeData.errors,[key]:true};homeData[key]=null;refreshHome();refreshCalendar();refreshClubs();refreshActivity();});}catch{if(g===generation)fail();}});}catch{fail();}
 
 themeSelect.addEventListener('change',async()=>{if(!uid||!themeReady||themeBusy)return;const g=generation,account=uid,previous=document.body.dataset.theme,value=themeSelect.value;themeBusy=true;themeSelect.disabled=true;applyTheme(value);themeStatus.textContent='저장 중…';try{await themeApi.saveMoilyTheme(account,value);}catch{if(g===generation){applyTheme(previous);themeStatus.textContent='저장 실패. 다시 선택해 주세요.';}}finally{if(g===generation){themeBusy=false;themeSelect.disabled=!themeReady;}}});

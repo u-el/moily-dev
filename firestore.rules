@@ -60,6 +60,15 @@ service cloud.firestore {
         && (resource.data.deletedAt == null || request.resource.data.deletedAt == resource.data.deletedAt);
     }
     function shortText(v, n) { return v is string && v.size() > 0 && v.size() <= n; }
+    // Permanent delete (trash → 완전 삭제): a club in the trash, or anything belonging to a club that is trashed or already gone.
+    function clubGone(uid, clubId) {
+      let p = /databases/$(database)/documents/accounts/$(uid)/clubs/$(clubId);
+      return clubId is string && clubId.size() > 0 && (!exists(p) || get(p).data.status == 'trashed');
+    }
+    function activityGone(uid, activityId) {
+      let p = /databases/$(database)/documents/accounts/$(uid)/activities/$(activityId);
+      return activityId is string && activityId.size() > 0 && (!exists(p) || get(p).data.deletedAt is timestamp);
+    }
 
     // Private Moily onboarding profile, separate from legacy nickname.
     match /accounts/{uid}/settings/moilyProfile {
@@ -111,7 +120,7 @@ service cloud.firestore {
       allow read: if owner(uid);
       allow create: if owner(uid) && initial(id) && valid();
       allow update: if owner(uid) && revision(id) && valid();
-      allow delete: if false;
+      allow delete: if owner(uid) && (resource.data.status == 'trashed');
     }
 
     match /accounts/{uid}/activityTypes/{id} {
@@ -122,7 +131,7 @@ service cloud.firestore {
       allow read: if owner(uid);
       allow create: if owner(uid) && initial(id) && valid();
       allow update: if owner(uid) && revision(id) && valid();
-      allow delete: if false;
+      allow delete: if owner(uid) && (clubGone(uid, resource.data.clubId));
     }
 
     match /accounts/{uid}/customFields/{id} {
@@ -133,7 +142,7 @@ service cloud.firestore {
       allow read: if owner(uid);
       allow create: if owner(uid) && initial(id) && valid();
       allow update: if owner(uid) && revision(id) && valid();
-      allow delete: if false;
+      allow delete: if owner(uid) && (clubGone(uid, resource.data.clubId));
     }
 
     match /accounts/{uid}/schedulesV2/{id} {
@@ -179,7 +188,7 @@ service cloud.firestore {
           && activeScheduleClub() && common(id) && request.resource.data.version == resource.data.version + 1
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deletedAt','updatedAt','version']))
       );
-      allow delete: if false;
+      allow delete: if owner(uid) && (resource.data.deletedAt is timestamp || clubGone(uid, resource.data.clubId));
     }
 
     match /accounts/{uid}/activities/{id} {
@@ -201,7 +210,7 @@ service cloud.firestore {
           && common(id) && request.resource.data.version == resource.data.version + 1
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deletedAt','updatedAt','version']))
       );
-      allow delete: if false;
+      allow delete: if owner(uid) && (resource.data.deletedAt is timestamp || clubGone(uid, resource.data.clubId));
     }
 
     match /accounts/{uid}/goals/{id} {
@@ -212,7 +221,7 @@ service cloud.firestore {
       allow read: if owner(uid);
       allow create: if owner(uid) && initial(id) && valid();
       allow update: if owner(uid) && revision(id) && valid();
-      allow delete: if false;
+      allow delete: if owner(uid) && (resource.data.deletedAt is timestamp || clubGone(uid, resource.data.get('clubId', null)));
     }
 
     match /accounts/{uid}/certifications/{id} {
@@ -223,7 +232,7 @@ service cloud.firestore {
       allow read: if owner(uid);
       allow create: if owner(uid) && initial(id) && valid();
       allow update: if owner(uid) && revision(id) && valid();
-      allow delete: if false;
+      allow delete: if owner(uid) && (clubGone(uid, resource.data.get('clubId', null)) || (resource.data.status == 'revoked' && activityGone(uid, resource.data.get('activityId', null))));
     }
     match /accounts/{uid}/preferences/{id} {
       allow read: if owner(uid);

@@ -126,7 +126,7 @@ try {
  await assertSucceeds(updateDoc(doc(a,'accounts/alice/schedulesV2/g1'),{deletedAt:serverTimestamp(),...rev(5)}));
  await assertSucceeds(updateDoc(doc(a,'accounts/alice/clubs/c9'),{status:'trashed',deletedAt:serverTimestamp(),...rev(2)}));
  await assertFails(updateDoc(doc(a,'accounts/alice/schedulesV2/g1'),{deletedAt:null,...rev(6)}));
- await assertFails(deleteDoc(doc(a,sch)));
+ await assertFails(deleteDoc(doc(b,sch)));
  const act='accounts/alice/activities/a1';
  const activity={...base('a1'),clubId:'c9',activityTypeId:'t1',scheduleId:'s1',completedAt:Timestamp.fromDate(new Date('2026-11-01T09:00:00Z')),actualDistance:12.5,actualDuration:300,actualCost:null,review:'',attachmentIds:[],customValues:{},status:'completed'};
  await assertFails(setDoc(doc(a,act),{...activity,completedAt:'2026-11-01'}));
@@ -149,7 +149,7 @@ try {
  await assertFails(updateDoc(doc(a,act),{deletedAt:null,...rev(5)}));
  await assertSucceeds(updateDoc(doc(a,act),{deletedAt:null,...rev(4)}));
  await assertSucceeds(updateDoc(doc(a,act),{review:'복원 후 수정',...rev(5)}));
- await assertFails(deleteDoc(doc(a,act)));
+ await assertFails(deleteDoc(doc(b,act)));
  await assertSucceeds(setDoc(doc(a,'accounts/alice/activities/a2'),{...activity,...base('a2'),scheduleId:null}));
  await assertFails(updateDoc(doc(a,'accounts/alice/activities/a2'),{scheduleId:'s1',...rev(2)}));
  const certId='classic__북한산'.replace(/[\/\s]+/g,'_'), cert=`accounts/alice/certifications/${certId}`;
@@ -162,7 +162,7 @@ try {
  await assertSucceeds(updateDoc(doc(a,cert),{status:'revoked',...rev(2)}));
  await assertSucceeds(updateDoc(doc(a,cert),{status:'valid',activityId:'a2',...rev(3)}));
  await assertFails(updateDoc(doc(a,cert),{status:'valid',...rev(3)}));
- await assertFails(deleteDoc(doc(a,cert)));
+ await assertFails(deleteDoc(doc(b,cert)));
  const goal='accounts/alice/goals/goal1';
  const goalData={...base('goal1'),clubId:null,title:'100대 명산 완등',targetValue:100,baseline:3,metricType:'cert-classic',unit:'개',period:'all',displayType:'ring',status:'active',achievedAt:null,achievementSnapshot:null};
  await assertFails(setDoc(doc(a,goal),{...goalData,targetValue:0}));
@@ -177,7 +177,7 @@ try {
  await assertSucceeds(updateDoc(doc(a,goal),{achievedAt:null,achievementSnapshot:null,...rev(4)}));
  await assertSucceeds(updateDoc(doc(a,goal),{deletedAt:serverTimestamp(),...rev(5)}));
  await assertFails(updateDoc(doc(a,goal),{deletedAt:null,...rev(6)}));
- await assertFails(deleteDoc(doc(a,goal)));
+ await assertFails(deleteDoc(doc(b,goal)));
  await assertSucceeds(setDoc(doc(a,common),{primaryGoalId:'goal1',updatedAt:serverTimestamp()},{merge:true}));
  await assertSucceeds(setDoc(doc(a,common),{primaryGoalId:null,updatedAt:serverTimestamp()},{merge:true}));
  await assertFails(setDoc(doc(a,common),{primaryGoal:'goal1',updatedAt:serverTimestamp()},{merge:true}));
@@ -294,6 +294,52 @@ try {
   await assertFails(again.commit());
   const other=writeBatch(b);other.set(doc(b,'accounts/alice/clubs/rc2'),{...fresh('rc2'),name:'남의 계정',status:'active'});
   await assertFails(other.commit());
+ }
+ // Trash → permanent delete.
+ {
+  const P='accounts/alice/';const gone=Timestamp.now();
+  await env.withSecurityRulesDisabled(async ctx=>{
+   const db=ctx.firestore();const put=(p,d)=>setDoc(doc(db,P+p),{schemaVersion:2,version:1,deletedAt:null,...d});
+   await put('clubs/pc1',{id:'pc1',name:'삭제할 동호회',status:'active'});
+   await put('activityTypes/pc1-0',{id:'pc1-0',clubId:'pc1',name:'등산'});
+   await put('customFields/pf1',{id:'pf1',clubId:'pc1',label:'코스',type:'text'});
+   await put('schedulesV2/ps1',{id:'ps1',clubId:'pc1',title:'살아있는 일정',status:'planned'});
+   await put('schedulesV2/ps2',{id:'ps2',clubId:'pc1',title:'휴지통 일정',status:'planned',deletedAt:gone});
+   await put('activities/pa1',{id:'pa1',clubId:'pc1',status:'completed',deletedAt:gone});
+   await put('activities/pa2',{id:'pa2',clubId:'pc1',status:'completed'});
+   await put('certifications/classic__관악산',{id:'classic__관악산',clubId:'',activityId:'pa1',status:'revoked'});
+   await put('certifications/classic__도봉산',{id:'classic__도봉산',clubId:'',activityId:'pa2',status:'revoked'});
+   await put('certifications/classic__수락산',{id:'classic__수락산',clubId:'',activityId:'pa1',status:'valid'});
+   await put('goals/pg1',{id:'pg1',clubId:'pc1',title:'목표'});
+   await put('goals/pg2',{id:'pg2',clubId:null,title:'전체 목표',deletedAt:gone});
+   for(let i=0;i<40;i++)await put('schedulesV2/pm'+i,{id:'pm'+i,clubId:'pc1',title:'반복 '+i,status:'planned'});
+  });
+  // Only trashed records can go while the club is alive.
+  await assertFails(deleteDoc(doc(a,P+'schedulesV2/ps1')));
+  await assertFails(deleteDoc(doc(b,P+'schedulesV2/ps2')));
+  await assertFails(deleteDoc(doc(guest,P+'schedulesV2/ps2')));
+  await assertSucceeds(deleteDoc(doc(a,P+'schedulesV2/ps2')));
+  await assertFails(deleteDoc(doc(a,P+'activities/pa2')));
+  await assertFails(deleteDoc(doc(a,P+'certifications/classic__도봉산')));
+  await assertFails(deleteDoc(doc(a,P+'certifications/classic__수락산')));
+  const act=writeBatch(a);act.delete(doc(a,P+'activities/pa1'));act.delete(doc(a,P+'certifications/classic__관악산'));
+  await assertSucceeds(act.commit());
+  await assertSucceeds(deleteDoc(doc(a,P+'goals/pg2')));
+  await assertFails(deleteDoc(doc(a,P+'goals/pg1')));
+  await assertFails(deleteDoc(doc(a,P+'activityTypes/pc1-0')));
+  await assertFails(deleteDoc(doc(a,P+'customFields/pf1')));
+  await assertFails(deleteDoc(doc(a,P+'clubs/pc1')));
+  // A trashed club: everything under it goes, in large batches, then the club itself.
+  await env.withSecurityRulesDisabled(ctx=>updateDoc(doc(ctx.firestore(),P+'clubs/pc1'),{status:'trashed'}));
+  await assertFails(deleteDoc(doc(b,P+'schedulesV2/ps1')));
+  const cascade=writeBatch(a);
+  for(const p of ['activityTypes/pc1-0','customFields/pf1','schedulesV2/ps1','activities/pa2','goals/pg1',...Array.from({length:40},(_,i)=>'schedulesV2/pm'+i)])cascade.delete(doc(a,P+p));
+  await assertSucceeds(cascade.commit());
+  await assertSucceeds(deleteDoc(doc(a,P+'clubs/pc1')));
+  // Leftovers of a club that is already gone can still be removed (retry after a partial delete).
+  await assertSucceeds(deleteDoc(doc(a,P+'certifications/classic__도봉산')));
+  await assertFails(deleteDoc(doc(a,'accounts/alice/clubs/rc1')));
+  if((await getDoc(doc(a,P+'schedulesV2/pm0'))).exists())throw new Error('Cascade delete failed');
  }
  if((await getDoc(doc(a,desktop))).data().calendarView!=='week'||(await getDoc(doc(a,common))).data().theme!=='dark')throw new Error('Preference isolation failed');
  console.log('All rules assertions and preference isolation checks passed');
