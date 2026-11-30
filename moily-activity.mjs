@@ -123,7 +123,7 @@ function renderDetail(data,a,state,refresh,api){
 
 function renderTrash(data,state,refresh,api){
  const root=el('section','moily-stack activity-form');
- root.append(button('‹ 활동 기록',{variant:'secondary',onClick:()=>{if(state.busy)return;state.trash=false;refresh();}}),el('h2','moily-heading','활동 기록 휴지통'));
+ const back=state.trashBack;root.append(button(back?'‹ 휴지통':'‹ 활동 기록',{variant:'secondary',onClick:()=>{if(state.busy)return;state.trash=false;if(back){state.trashBack=null;back();return;}refresh();}}),el('h2','moily-heading','활동 기록 휴지통'));
  const rows=data.activities.filter(a=>a.deletedAt).map(a=>({...a,date:activityDate(a)})).sort((a,b)=>b.date.localeCompare(a.date));
  if(!rows.length)root.append(el('p','moily-panel','휴지통이 비어 있어요.'));
  const top=el('p','moily-caption',state.trashMessage||'');top.setAttribute('role','status');

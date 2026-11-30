@@ -1,11 +1,13 @@
 import {scheduleCard,goalCard} from './moily-components.mjs';
 import {goalProgressCard} from './moily-goals.mjs?v=11-9-5';
-import {activityDate} from './moily-activity.mjs?v=11-11-4b';
+import {activityDate} from './moily-activity.mjs?v=11-11-5a';
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;};
 export function renderClubs(data,templates,state,redraw,create,update,saveType,setPreference,setArchived,setTrashed,purge=null){
  if(state.selectedId&&!state.creating)return renderDetail(data,templates,state,redraw,update,saveType,setPreference,setArchived,setTrashed,purge);
  if(state.creating)return renderCreate(templates,state,redraw,create);
- const root=el('section','moily-clubs-view');root.append(el('h2','moily-heading','내 동호회'));
+ const root=el('section','moily-clubs-view');
+ if(state.trashBack&&state.filter==='trashed'){const back=el('button','moily-button moily-button--secondary','‹ 휴지통');back.type='button';back.onclick=()=>{const go=state.trashBack;state.trashBack=null;go();};root.append(back);}
+ root.append(el('h2','moily-heading','내 동호회'));
  const filters=el('div','clubs-filters');filters.setAttribute('role','group');filters.setAttribute('aria-label','동호회 필터');
  for(const [key,label] of [['all','전체'],['favorite','즐겨찾기'],['archived','보관함'],['trashed','휴지통']]){const b=el('button','moily-button',label);b.type='button';b.setAttribute('aria-pressed',String((state.filter||'all')===key));b.onclick=()=>{state.filter=key;redraw();};filters.append(b);}root.append(filters);
  if(data.errors?.clubs||!Array.isArray(data.clubs)){root.append(el('p','moily-caption',data.errors?.clubs?'동호회 조회 실패. 새로고침해 주세요.':'동호회 확인 중…'));return root;}
