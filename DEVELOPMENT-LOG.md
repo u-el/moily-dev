@@ -49,3 +49,6 @@ Quick/detailed entry switching implemented (c6d5394baaf4ad48011c0e85b637e9fdca50
 
 ## 2026-11-30 — STEP 11-8-4-C
 Quick/detailed entry switching implemented (c6d5394baaf4ad48011c0e85b637e9fdca5013bc). User reported 22/22 acceptance checks passed; cumulative calendar-stage checks 138/138. Quick mode is default; entered detail values are retained and submitted even after switching to quick mode. Draft recovery, detailed field readback, independent security tests and visual fidelity remain pending. Next: STEP 11-8-4-D previous schedule reuse and draft saving.
+
+## 2026-11-30 — STEP 11-8-4-D
+Previous schedule reuse and local draft saving implemented (97a997dd96a85332382850369ade1e1e047f55b1). User reported 25/25 acceptance checks passed; cumulative calendar-stage checks 163/163. Drafts are manual, one per account per browser, not cloud-synced. Copy retains current dates and resets status to planned. Independent security, detailed field readback and Figma visual fidelity remain unverified. Next: STEP 11-8-4-E integrated schedule entry acceptance.
