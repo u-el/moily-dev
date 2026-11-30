@@ -67,3 +67,6 @@ Transactional schedule update (9bf2f8cce05c7a431b388b2bb59c76aa4ee6a5dc, 64e234a
 
 ## 2026-11-30 — STEP 11-8-6-C
 Schedule soft deletion: sync ef7f7ffdb5ed4e43b74e82a8f2275aa2d15fc3fa; shell 6f4b31de11e00840d6bf6d0ffc4f5f472d0c26ea. User reported 31/31 acceptance checks passed; cumulative calendar checks 312/312. Cross-device deletion, cancellation, conflict handling and regression checks reported passed. Browser-native confirmation used because Figma detail design has no dedicated delete dialog. Independent security and visual verification pending. Restore requires schedule-specific rules change in D.
+
+## 2026-11-30 — STEP 11-8-6-D
+Schedule trash and restore: rules 62f1f6f1d9149bbdc5f95e0d764706837ad291bd, sync 0ecd61f45f15223e6b3c1e79681bf121f11da2a6, shell 396a019b1b3cb370e01514cd4bb32a3ba9df1946. Initial restore error resolved after rules deployment guidance; exact error code not captured. User reported 40/40 acceptance checks passed; cumulative calendar checks 352/352. Independent rules emulator tests, server-side active-club enforcement and visual verification remain pending. Next: E integrated regression tests.
