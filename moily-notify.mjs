@@ -50,6 +50,36 @@ function readSent(store,now){
  try{const v=JSON.parse(store.getItem(sentKey)||'{}');return Object.fromEntries(Object.entries(v).filter(([,t])=>now-t<3*86400000));}catch{return {};}
 }
 
+/* ---------- 11-14-5 inbox: what this device has shown, and the week ahead ---------- */
+/* Keys start with "moily.notified." so sign-out clears them with the rest (sync.mjs moilyDeviceKeys). */
+const logKey='moily.notified.log.v1',seenKey='moily.notified.seen.v1';
+const keepMs=14*86400000;
+export function moilyReminderLog(store=globalThis.localStorage,now=Date.now()){
+ try{const v=JSON.parse(store.getItem(logKey)||'[]');return Array.isArray(v)?v.filter(x=>x&&typeof x.at==='number'&&now-x.at<keepMs&&typeof x.id==='string').sort((a,b)=>b.at-a.at):[];}catch{return [];}
+}
+export function moilyLogReminders(list,now=Date.now(),store=globalThis.localStorage){
+ const log=moilyReminderLog(store,now);
+ for(const r of list)log.unshift({key:r.key,id:r.id,title:String(r.title||'일정').slice(0,200),body:String(r.body||'').slice(0,300),at:now});
+ try{store.setItem(logKey,JSON.stringify(log.slice(0,50)));}catch{}
+}
+/* How many shown reminders the person has not looked at in the inbox yet (for the header badge). */
+export function moilyUnseenReminders(store=globalThis.localStorage,now=Date.now()){
+ let seen=0;try{seen=Number(store.getItem(seenKey))||0;}catch{}
+ return moilyReminderLog(store,now).filter(x=>x.at>seen).length;
+}
+export function moilyMarkRemindersSeen(store=globalThis.localStorage,now=Date.now()){try{store.setItem(seenKey,String(now));}catch{}}
+
+/* Pure: planned schedules of live clubs starting from today through the next 7 days, soonest first. */
+export function moilyUpcomingWeek(data,{now=Date.now(),days=7}={}){
+ const clubs=new Map((data.clubs||[]).filter(c=>c.status==='active'&&!c.deletedAt).map(c=>[c.id,c]));
+ const d=new Date(now),day=x=>[x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-');
+ const today=day(d),until=day(new Date(d.getFullYear(),d.getMonth(),d.getDate()+days));
+ return (data.schedules||[]).filter(s=>!s.deletedAt&&s.status==='planned'&&clubs.has(s.clubId)&&typeof s.startDate==='string'&&s.startDate>=today&&s.startDate<=until)
+  .map(s=>{const diff=Math.round((new Date(s.startDate+'T00:00:00')-new Date(today+'T00:00:00'))/86400000);const t=s.customValues?.startTime||'';
+   return {id:s.id,title:s.title||'일정',when:(diff===0?'오늘':diff===1?'내일':diff+'일 후')+(t?' '+t:''),sub:[clubs.get(s.clubId).name,s.location].filter(Boolean).join(' · '),sort:s.startDate+'T'+(t||'99:99')};})
+  .sort((a,b)=>a.sort.localeCompare(b.sort));
+}
+
 /* Browser support for system notifications on this device. */
 export function moilyNotifySupport(g=globalThis){
  const ua=g.navigator?.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&(g.navigator?.maxTouchPoints||0)>1);
@@ -69,6 +99,8 @@ export function moilyStartReminders({getData,inApp,g=globalThis}){
   const due=moilyDueReminders(data,{now,lead:prefs.lead,sent:new Set(Object.keys(sent))});if(!due.length)return;
   for(const r of due)sent[r.key]=now;
   try{store.setItem(sentKey,JSON.stringify(sent));}catch{}
+  moilyLogReminders(due,now,store);
+  try{g.dispatchEvent?.(new Event('moily-reminders'));}catch{}
   const support=moilyNotifySupport(g);
   if(support.system&&support.permission==='granted'){
    try{const reg=await g.navigator.serviceWorker.ready;

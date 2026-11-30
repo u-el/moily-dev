@@ -188,3 +188,6 @@ a.goal-card{text-decoration:none}.home-goal-featured.goal-card .moily-progress{a
 .bookmark-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
 .bookmark-remove{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--moily-brand,#32866C);font-size:20px;cursor:pointer}
 .bookmark-toggle[aria-pressed=true]{border-color:var(--moily-brand,#32866C);color:var(--moily-brand,#32866C)}
+/* 11-14-5 inbox badge */
+.shell-header-tools .shell-tool{position:relative}
+.shell-header-tools .shell-tool[data-count]::after{content:attr(data-count);position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--moily-brand,#32866C);color:#fff;font-size:11px;line-height:18px;text-align:center}
