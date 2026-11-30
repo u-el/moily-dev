@@ -114,3 +114,5 @@
 .schedule-mode-switch{display:flex;gap:8px}.schedule-mode-switch button{flex:1;min-width:0}.schedule-mode-switch button[aria-pressed=true]{background:var(--moily-action,#2f6b4f);color:var(--moily-on-action,white)}.schedule-form .schedule-mode-hidden,.schedule-form details[hidden]{display:none!important}
 
 .schedule-detail-hero{background:#183c2b;color:white;padding:20px;border-radius:16px;overflow-wrap:anywhere}.schedule-detail-hero h3{font-size:20px;margin:0}.schedule-detail-row{display:grid;grid-template-columns:minmax(80px,1fr) minmax(0,2fr);gap:12px;align-items:start}.schedule-detail-row p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.schedule-trash-button{color:#b42318;border-color:currentColor} [data-theme=dark] .schedule-trash-button{color:#fca5a5}
