@@ -293,17 +293,42 @@ export function renderLegacy(data,state,{refresh,api,online}){
   el('p','moily-caption','오르내림 캘린더 맨 아래의 "백업 내보내기"로 받은 파일(오르내림-캘린더-날짜.json)을 선택해 주세요.'),
   el('p','moily-caption','일정과 완료 기록, 인증한 봉우리를 가져와요. 사진, GPS 경로, 장비 세트는 가져오지 않아요. 지금 계정에 있는 기록은 바꾸거나 지우지 않고, 같은 파일을 다시 가져와도 중복되지 않아요.'));
  const pick=el('label','moily-field'),input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.className='moily-input';input.disabled=!!l.busy||!online;
- input.onchange=async()=>{
-  const f=input.files?.[0];if(!f)return;l.json=null;l.plan=null;l.report=null;l.msg='';
-  if(f.size>50*1024*1024){l.msg='파일이 너무 커요.';refresh();return;}
-  l.busy=true;l.msg='파일 확인 중…';refresh();
-  try{l.json=JSON.parse(await f.text());await plan();l.msg='';}
-  catch(err){l.json=null;l.plan=null;l.report=null;l.msg=err?.message==='Not an oreunaerim backup'||err instanceof SyntaxError?'오르내림 캘린더 백업 파일이 아니에요.':err?.message==='Too many records'?'기록이 너무 많아요. (최대 5,000개)':'파일을 확인하지 못했어요. 다시 시도해 주세요.';}
+ /* Every source ends here: a backup file, the old account (11-12-3) or the old app's records left in this browser. */
+ const load=async(read,source,failText)=>{
+  l.json=null;l.plan=null;l.report=null;l.msg='불러오는 중…';l.source='';l.busy=true;refresh();
+  try{l.json=await read();l.source=source;await plan();l.msg='';}
+  catch(err){l.json=null;l.plan=null;l.report=null;l.source='';l.msg=err?.message==='Not an oreunaerim backup'||err instanceof SyntaxError?'오르내림 캘린더 백업 파일이 아니에요.':err?.message==='Too many records'?'기록이 너무 많아요. (최대 5,000개)':failText(err);}
   l.busy=false;refresh();
+ };
+ input.onchange=async()=>{
+  const f=input.files?.[0];if(!f)return;
+  if(f.size>50*1024*1024){l.msg='파일이 너무 커요.';refresh();return;}
+  await load(async()=>JSON.parse(await f.text()),'파일: '+f.name,()=>'파일을 확인하지 못했어요. 다시 시도해 주세요.');
  };
  pick.append(el('span','moily-caption','백업 파일 선택'),input);intro.append(pick);
  if(!online)intro.append(status('오프라인에서는 가져올 수 없어요.'));
  root.append(intro);
+ if(api.readLegacyAccount){
+  api.prepareLegacyAccount?.();
+  const direct=el('section','moily-panel moily-stack my-form');
+  direct.append(el('h3','moily-card-title','예전 계정에서 바로 가져오기'),
+   el('p','moily-caption','백업 파일 없이, 오르내림 캘린더에 로그인하던 Google 계정을 골라 기록을 읽어 와요. 예전 계정에는 아무것도 쓰거나 지우지 않고, 읽은 뒤 바로 로그아웃해요.'));
+  const g=button(l.busy&&l.reading?'예전 계정 확인 중…':'Google로 예전 계정 불러오기',{variant:'secondary',onClick:()=>{
+   if(l.busy)return;l.reading=true;
+   load(async()=>{const r=await api.readLegacyAccount();l.email=r.email;if(!r.records.length)throw Object.assign(new Error('empty'),{code:'moily/empty'});return r.records;},'예전 계정',
+    err=>err?.code==='moily/empty'?'이 Google 계정에는 오르내림 캘린더 기록이 없어요. 다른 계정을 골라 보세요.'
+     :err?.code==='auth/popup-closed-by-user'||err?.code==='auth/cancelled-popup-request'?'로그인 창이 닫혔어요.'
+     :err?.code==='auth/popup-blocked'?'로그인 창이 차단됐어요. 브라우저에서 팝업을 허용한 뒤 다시 눌러 주세요.'
+     :'예전 계정의 기록을 읽지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.').finally(()=>{l.reading=false;refresh();});
+  }});g.disabled=!!l.busy||!online;direct.append(g);
+  const local=api.readLegacyLocalRecords?.();
+  if(local){
+   direct.append(el('p','moily-caption','이 브라우저에 로그인 없이 저장한 오르내림 캘린더 기록 '+local.length+'개가 있어요.'));
+   const b=button('이 브라우저의 예전 기록 불러오기',{variant:'secondary',onClick:()=>{if(!l.busy)load(async()=>local,'이 브라우저의 예전 기록',()=>'이 브라우저의 기록을 읽지 못했어요.');}});
+   b.disabled=!!l.busy||!online;direct.append(b);
+  }
+  root.append(direct);
+ }
  if(l.plan&&l.report){
   const r=l.report,p=l.plan;
   const where=el('section','moily-panel moily-stack my-form');
@@ -321,7 +346,7 @@ export function renderLegacy(data,state,{refresh,api,online}){
   root.append(where);
   const total=Object.values(p.counts).reduce((a,n)=>a+n,0);
   const sum=el('section','moily-panel moily-stack my-form my-restore-summary');
-  sum.append(el('h3','moily-card-title','가져올 내용'),el('p','my-export-count',total?'추가될 항목 '+total+'개':'추가할 항목이 없어요. 모두 이미 가져왔어요.'));
+  sum.append(el('h3','moily-card-title','가져올 내용'),el('p','moily-caption','불러온 곳: '+(l.source||'')+(l.source==='예전 계정'&&l.email?' ('+l.email+')':'')+' · 기록 '+r.records+'개'),el('p','my-export-count',total?'추가될 항목 '+total+'개':'추가할 항목이 없어요. 모두 이미 가져왔어요.'));
   for(const [c,n] of Object.entries(p.counts))if(n)sum.append(el('p','moily-caption',collectionLabels[c]+' '+n+'개'));
   const existing=Object.values(p.existing).reduce((a,n)=>a+n,0),orphan=Object.values(p.orphans).reduce((a,n)=>a+n,0);
   if(existing)sum.append(el('p','moily-caption','이미 가져온 '+existing+'개는 건너뛰어요.'));
@@ -334,7 +359,7 @@ export function renderLegacy(data,state,{refresh,api,online}){
    if(l.busy||!confirm(total+'개 항목을 지금 계정에 추가할까요? 기존 기록은 바뀌지 않아요.'))return;
    l.busy=true;l.msg='';refresh();
    try{await api.restore(p,(done,all)=>{l.progress=done+'/'+all;refresh();});l.msg='일정 '+p.counts.schedulesV2+'개, 활동 기록 '+p.counts.activities+'개, 인증 '+p.counts.certifications+'개를 가져왔어요.';l.plan=null;l.report=null;l.json=null;}
-   catch{l.msg='일부만 가져왔을 수 있어요. 같은 파일을 다시 선택하면 남은 항목만 추가돼요.';}
+   catch{l.msg='일부만 가져왔을 수 있어요. 같은 파일이나 계정으로 다시 불러오면 남은 항목만 추가돼요.';}
    l.busy=false;l.progress='';refresh();
   }});go.disabled=!!l.busy||!online;sum.append(go);}
   root.append(sum);

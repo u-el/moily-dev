@@ -150,6 +150,24 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
   assert.ok(lg.text().includes('일정 3개, 활동 기록 1개, 인증 1개를 가져왔어요.'));assert.equal(lg.btn('가져오기'),null);});
  await ok(async()=>{const off=mount({data:lData,online:false,api:legacyApi});await off.btn('기존 기록 가져오기').click();
   assert.equal(off.host.find(x=>x.tagName==='INPUT'&&x.type==='file').disabled,true);assert.ok(off.text().includes('오프라인에서는 가져올 수 없어요.'));});
+ // Without the old-account reader (tests, or before it loads) the section is not shown.
+ await ok(()=>assert.equal(lg.btn('Google로 예전 계정 불러오기'),null));
+
+ // ---------- 11-12-3: old account and this browser's old records ----------
+ let prepared=0,reads=[];
+ const accountApi={...legacyApi,prepareLegacyAccount:()=>{prepared++;},
+  readLegacyAccount:async()=>{const next=reads.shift();if(next instanceof Error)throw next;return next;},
+  readLegacyLocalRecords:()=>[{id:u(7),name:'브라우저 기록',start:'2026-05-05',status:'planned'}]};
+ const ac=mount({data:lData,api:accountApi});
+ await ac.btn('기존 기록 가져오기').click();
+ await ok(()=>{assert.ok(prepared>=1);assert.ok(ac.btn('Google로 예전 계정 불러오기'));assert.ok(ac.text().includes('기록 1개가 있어요'));});
+ await ok(async()=>{reads.push(Object.assign(new Error('x'),{code:'auth/popup-closed-by-user'}));await ac.btn('Google로 예전 계정 불러오기').click();await tick();assert.ok(ac.text().includes('로그인 창이 닫혔어요.'));});
+ await ok(async()=>{reads.push(Object.assign(new Error('x'),{code:'auth/popup-blocked'}));await ac.btn('Google로 예전 계정 불러오기').click();await tick();assert.ok(ac.text().includes('팝업을 허용'));});
+ await ok(async()=>{reads.push({email:'old@example.com',records:[]});await ac.btn('Google로 예전 계정 불러오기').click();await tick();assert.ok(ac.text().includes('기록이 없어요'));assert.equal(ac.btn('가져오기'),null);});
+ await ok(async()=>{reads.push({email:'old@example.com',records:JSON.parse(legacyFile).records});await ac.btn('Google로 예전 계정 불러오기').click();await tick();
+  const t=ac.text();assert.ok(t.includes('불러온 곳: 예전 계정 (old@example.com) · 기록 4개'));assert.ok(t.includes('추가될 항목'));assert.ok(last().schedulesV2.some(s=>s.sourceId==='legacy:'+u(1)));});
+ await ok(async()=>{await ac.btn('이 브라우저의 예전 기록 불러오기').click();await tick();
+  assert.ok(ac.text().includes('불러온 곳: 이 브라우저의 예전 기록 · 기록 1개'));assert.deepEqual(last().schedulesV2.map(s=>s.title),['브라우저 기록']);});
 }
 
 console.log(n+' my-page assertions passed');

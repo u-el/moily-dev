@@ -6,7 +6,7 @@ import {goalAchievementChanges} from './moily-goals.mjs?v=11-9-5';
 import {renderActivity,renderCompletion} from './moily-activity.mjs?v=11-11-5a';
 import {renderShareManager,renderShareImport,renderSourcePanel} from './moily-share.mjs?v=11-10-5';
 import {navigation} from './moily-components.mjs';
-import {renderMy} from './moily-my.mjs?v=11-12-2a';
+import {renderMy} from './moily-my.mjs?v=11-12-3';
 const settingsNode=document.getElementById('shell-settings');
 const $=id=>document.getElementById(id)||settingsNode?.querySelector('#'+id)||null;
 const routes={home:'홈',clubs:'동호회',calendar:'캘린더',activity:'활동 기록',my:'마이'};
@@ -56,7 +56,11 @@ function goMy(intent){
  if(!Object.hasOwn(myIntents,intent))return;
  pendingIntent=intent;history.pushState({moilyFromMy:myState.view||'home'},'','#'+myIntents[intent]);render();
 }
-function refreshMy(){if(!uid||current!=='my'||!themeApi)return;syncMyHash();$('shell-content').replaceChildren(renderMy(homeData,myState,{online:navigator.onLine,go:goMy,refresh:refreshMy,onLogout:()=>themeApi.logout(),version:'11-12-2a',settings:settingsNode,api:{backup:()=>themeApi.exportMoilyBackup(uid),planRestore:parsed=>themeApi.planMoilyRestore(uid,parsed),restore:(plan,progress)=>themeApi.restoreMoilyBackup(uid,plan,progress),info:()=>themeApi.getMoilyAccountInfo(uid),consent:()=>themeApi.getMoilyConsent(uid),saveProfile:(nick,list)=>themeApi.updateMoilyProfile(uid,nick,list),setMarketing:v=>themeApi.setMoilyMarketing(uid,v),link:kind=>themeApi.linkMoilyLogin(uid,kind)}}));}
+/* 11-12-3: the old-account reader (second Firebase app) loads only when the import screen opens, so a failed load never blocks the shell. */
+let legacyAccount=null,legacyLoading=null;
+function loadLegacyAccount(){if(legacyAccount||legacyLoading)return;legacyLoading=import('./moily-legacy-account.mjs?v=11-12-3').then(m=>{legacyAccount=m;refreshMy();}).catch(()=>{legacyLoading=null;});}
+function legacyApi(){return legacyAccount?{prepareLegacyAccount:legacyAccount.prepareLegacyAccount,readLegacyAccount:legacyAccount.readLegacyAccount,readLegacyLocalRecords:legacyAccount.readLegacyLocalRecords}:{};}
+function refreshMy(){if(!uid||current!=='my'||!themeApi)return;syncMyHash();if(myState.view==='legacy')loadLegacyAccount();$('shell-content').replaceChildren(renderMy(homeData,myState,{online:navigator.onLine,go:goMy,refresh:refreshMy,onLogout:()=>themeApi.logout(),version:'11-12-3',settings:settingsNode,api:{backup:()=>themeApi.exportMoilyBackup(uid),...legacyApi(),planRestore:parsed=>themeApi.planMoilyRestore(uid,parsed),restore:(plan,progress)=>themeApi.restoreMoilyBackup(uid,plan,progress),info:()=>themeApi.getMoilyAccountInfo(uid),consent:()=>themeApi.getMoilyConsent(uid),saveProfile:(nick,list)=>themeApi.updateMoilyProfile(uid,nick,list),setMarketing:v=>themeApi.setMoilyMarketing(uid,v),link:kind=>themeApi.linkMoilyLogin(uid,kind)}}));}
 for(const e of ['online','offline'])window.addEventListener(e,refreshMy);
 let pendingDetail=null;
 function refreshHome(){if(uid&&current==='home')$('shell-content').replaceChildren(renderHome(homeData,homeTemplates,savedHomeLayout,calendarState,id=>{pendingDetail=id;}));}
