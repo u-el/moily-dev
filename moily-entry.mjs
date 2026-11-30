@@ -4,7 +4,9 @@ const lock=()=>{document.body.classList.add('moily-locked');$('moily-entry').hid
 const fail=()=>{failed=true;lock();$('entry-status').textContent='계정 상태를 확인하지 못했어요. 인터넷 연결을 확인해 주세요.';$('entry-retry').hidden=false;};
 $('entry-retry').onclick=()=>location.reload();
 function login(){const target=new URL('moily-login.html',location.href);target.hash=location.hash;location.replace(target);}
-try{
+// 11-10-4: old calendar share links (#s=..., #schedule=...) open in the new share page, signed in or not.
+if(/^#(s|schedule)=/.test(location.hash)){const target=new URL('moily-share.html',location.href);target.hash=location.hash;location.replace(target);}
+else try{
  const api=await import('./sync.mjs');
  api.observeAccount(async user=>{
  const g=++generation;lock();

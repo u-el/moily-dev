@@ -3,6 +3,7 @@ import {button} from './moily-components.mjs';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 const dayLabel=d=>{const x=new Date(d+'T00:00:00');return (x.getMonth()+1)+'월 '+x.getDate()+'일 ('+'일월화수목금토'[x.getDay()]+')';};
 export function shareDateLabel(s){
+ if(!s.startDate)return '날짜 미정';
  let t=s.startDate.slice(0,4)+'년 '+dayLabel(s.startDate);
  if(s.endDate&&s.endDate!==s.startDate)t+=' ~ '+dayLabel(s.endDate);
  if(s.startTime)t+=' · '+s.startTime+(s.endTime?' ~ '+s.endTime:'');
@@ -79,7 +80,7 @@ export function renderShareManager(x,{state,typeName,fromName,api,onBack,refresh
  return root;
 }
 /* 11-10-2 import screen. state: {id, share (undefined = loading, null = unavailable), loadError, clubId, typeId, status, busy, message}. */
-export function renderShareImport(state,{clubs,types,existing,api,refresh,onCancel,onOpen}){
+export function renderShareImport(state,{clubs,types,findExisting,api,refresh,onCancel,onOpen}){
  const root=el('section','moily-stack share-manager share-import');
  root.append(button('‹ 캘린더',{variant:'secondary',onClick:onCancel}),el('h2','moily-heading','공유 일정 가져오기'));
  if(state.share===undefined){
@@ -93,6 +94,8 @@ export function renderShareImport(state,{clubs,types,existing,api,refresh,onCanc
   return root;
  }
  root.append(shareCard(state.share.snapshot,state.share.fromName));
+ if(state.share.kind==='legacy')root.append(el('p','moily-caption','예전 오르내림 캘린더에서 공유된 일정이에요. 코스 정보는 메모로, 준비물과 인증 정보는 각 항목으로 가져와요.'));
+ const existing=findExisting(state.share.sourceId);
  if(existing){
   root.append(el('p','moily-panel','이미 내 캘린더로 가져온 일정이에요.'),button('가져온 일정 보기',{onClick:()=>onOpen(existing.id)}));
   return root;
@@ -103,16 +106,19 @@ export function renderShareImport(state,{clubs,types,existing,api,refresh,onCanc
  const clubTypes=types.filter(t=>t.clubId===state.clubId);
  if(!clubTypes.some(t=>t.id===state.typeId))state.typeId=clubTypes[0]?.id||'';
  state.status??='planned';
+ const needsDate=!state.share.snapshot.startDate;
+ if(needsDate&&!/^\d{4}-\d{2}-\d{2}$/.test(state.startDate||'')){const d=new Date();state.startDate=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
  const form=el('form','moily-panel moily-stack share-import-form');form.noValidate=true;
  const field=(label,options,value,onChange)=>{const wrap=el('label','moily-field'),select=el('select','moily-input');wrap.append(el('span','moily-caption',label),select);for(const [v,text] of options){const o=el('option','',text);o.value=v;select.append(o);}select.value=value;select.disabled=!!state.busy;select.onchange=()=>onChange(select.value);return wrap;};
  form.append(el('h3','moily-card-title','어디에 넣을까요?'),
   field('동호회',clubs.map(c=>[c.id,c.name]),state.clubId,v=>{state.clubId=v;state.typeId='';refresh();}),
   clubTypes.length?field('활동 유형',clubTypes.map(t=>[t.id,t.name]),state.typeId,v=>{state.typeId=v;}):el('p','moily-caption','이 동호회에 사용할 수 있는 활동 유형이 없어요. 동호회 관리에서 활동 유형을 추가해 주세요.'),
   field('일정 상태',[['planned','예정'],['interested','관심'],['undecided','미정']],state.status,v=>{state.status=v;}));
+ if(needsDate){const wrap=el('label','moily-field'),input=el('input','moily-input');input.type='date';input.value=state.startDate;input.disabled=!!state.busy;input.onchange=()=>{state.startDate=input.value;};wrap.append(el('span','moily-caption','날짜 (원본에 날짜가 없어요)'),input);form.append(wrap);}
  const status=el('p','moily-caption share-status',state.message||'');status.setAttribute('role','status');
  const submit=button(state.busy?'추가하는 중…':'내 캘린더에 추가',{onClick:async()=>{
   if(state.busy||!state.typeId)return;state.busy=true;state.message='';refresh();
-  try{const id=await api.import(state.id,{clubId:state.clubId,activityTypeId:state.typeId,status:state.status});state.busy=false;onOpen(id,true);return;}
+  try{const id=await api.import(state.id,{clubId:state.clubId,activityTypeId:state.typeId,status:state.status,...(needsDate?{startDate:state.startDate}:{})});state.busy=false;onOpen(id,true);return;}
   catch(e){state.message=e?.message==='Share unavailable'?'공유가 중지되어 가져올 수 없어요.':'가져오지 못했어요. 연결 상태를 확인한 뒤 다시 시도해 주세요.';}
   state.busy=false;refresh();
  }});submit.disabled=!!state.busy||!state.typeId;
@@ -123,6 +129,7 @@ export function renderShareImport(state,{clubs,types,existing,api,refresh,onCanc
 /* 11-10-3 recipient panel on an imported schedule. state: {scheduleId, share (undefined = loading, null = unavailable), error, loadedAt, busy, message}. */
 export function renderSourcePanel(x,state,{api,refresh}){
  const panel=el('section','moily-panel moily-stack share-source');panel.append(el('h3','moily-card-title','공유받은 일정'));
+ if(String(x.sourceId).startsWith('legacy:')){panel.append(el('p','moily-caption','예전 오르내림 캘린더에서 공유받은 일정이에요. 이 일정은 원본 변경을 받지 않아요.'));return panel;}
  const load=()=>{if(state.loading)return;state.loading=true;api.get(x.sourceId).then(s=>{state.share=s??null;state.error=false;},()=>{state.error=true;state.share=null;}).finally(()=>{state.loading=false;state.loadedAt=Date.now();refresh();});};
  if(state.share===undefined){panel.append(el('p','moily-caption','원본 일정을 확인하는 중…'));load();return panel;}
  if(state.error){panel.append(el('p','moily-caption','원본 일정을 확인하지 못했어요.'),button('다시 확인',{variant:'secondary',onClick:()=>{state.share=undefined;state.error=false;refresh();}}));return panel;}

@@ -253,6 +253,16 @@ try {
  const link3='P'.repeat(43);
  await assertSucceeds(pair(a,link3,shareDoc({includeMemo:true,snapshot:{...snap,memo:'아이젠'}}),ownerDoc()));
  await assertFails(pair(a,'Q'.repeat(43),shareDoc({includeMemo:1}),ownerDoc()));
+ // 11-10-4: legacy short links stay readable by anyone with the id; legacy imports use sourceId legacy:<uuid>.
+ const legacyId='Abc234Defg', legacyUuid='0f8fad5b-d9cb-469f-a165-70867728950e';
+ await assertSucceeds(setDoc(doc(a,'shares',legacyId),{v:1,id:legacyUuid,record:{name:'관악산',category:'personal',start:'2026-12-13'},from:'앨리스',owner:'alice',createdAt:Date.now()}));
+ await assertSucceeds(getDoc(doc(guest,'shares',legacyId)));
+ await assertFails(getDocs(collection(guest,'shares')));
+ await assertFails(updateDoc(doc(a,'shares',legacyId),{from:'x'}));
+ const legacyImport={...importDoc,...base('imp2'),sourceId:'legacy:'+legacyUuid};
+ await assertSucceeds(setDoc(doc(b,'accounts/bob/schedulesV2/imp2'),legacyImport));
+ await assertFails(setDoc(doc(b,'accounts/bob/schedulesV2/imp3'),{...legacyImport,...base('imp3'),sourceId:'legacy:bad id'}));
+ await assertFails(updateDoc(doc(b,'accounts/bob/schedulesV2/imp2'),{sourceId:'legacy:'+'1'.repeat(36),...rev(2)}));
  if((await getDoc(doc(a,desktop))).data().calendarView!=='week'||(await getDoc(doc(a,common))).data().theme!=='dark')throw new Error('Preference isolation failed');
  console.log('All rules assertions and preference isolation checks passed');
 } finally { await env.cleanup(); }
