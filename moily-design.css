@@ -57,3 +57,30 @@
 .moily .moily-day[aria-pressed=true] .moily-marker{background:currentColor}
 .moily .moily-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px;border-radius:16px;background:var(--moily-card);width:min(364px,100%)}
 .moily .moily-nav-item{border-radius:16px}
+
+/* 11-15-1 concept B (modern minimal), 2026-12-01. Colours measured from the concept image:
+   deep green #1F5D3E (primary buttons, selected tab), mint #B2CFBA, mist #E5ECEA, tag #E5F1D2; brand #32866C for logo/accents.
+   Kept as a layer after the original foundations so they stay readable; later rules win at the same specificity. */
+.moily {
+  --moily-green:#1F5D3E; --moily-action:#1F5D3E; --moily-mint:#B2CFBA; --moily-mist:#E5ECEA; --moily-tag:#E5F1D2;
+  --moily-selected:#E5ECEA; --moily-border:#E3EAE6;
+  --moily-shadow:0 2px 14px rgba(24,60,43,.07); --moily-radius-card:20px;
+  --moily-tint-hike:#E3F2E6; --moily-ink-hike:#2F8F5B; --moily-tint-run:#FDEBDD; --moily-ink-run:#EA7A2E;
+  --moily-tint-bike:#E3EEF9; --moily-ink-bike:#3B7FC4; --moily-tint-tennis:#EEF5DC; --moily-ink-tennis:#7FA62E;
+  --moily-tint-more:#EEF1EF; --moily-ink-more:#5B6B62;
+}
+.moily[data-theme="dark"] { --moily-action:#6DB896; --moily-on-action:#0F1A14; --moily-tag:#2B3A2E; --moily-shadow:none; }
+@media(prefers-color-scheme:dark){ .moily[data-theme="system"] { --moily-action:#6DB896; --moily-on-action:#0F1A14; --moily-tag:#2B3A2E; --moily-shadow:none; } }
+.moily .moily-panel{border:1px solid transparent;border-radius:var(--moily-radius-card);box-shadow:var(--moily-shadow)}
+.moily .moily-button{border-radius:999px;font-weight:600}
+.moily .moily-button--secondary{background:var(--moily-card);color:var(--moily-action);border-color:var(--moily-action)}
+.moily .moily-tag{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:4px 12px;border-radius:999px;background:var(--moily-tag);color:var(--moily-action);font-size:.8125rem;font-weight:600}
+.moily .moily-chip{background:var(--moily-tag);color:var(--moily-action);font-weight:600}
+/* Activity icons: line icon on a soft round tint, one colour pair per activity. */
+.moily .moily-activity-icon{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--moily-tint-more);color:var(--moily-ink-more)}
+.moily .moily-activity-icon svg{width:28px;height:28px}
+.moily .moily-activity-icon[data-kind=hike]{background:var(--moily-tint-hike);color:var(--moily-ink-hike)}
+.moily .moily-activity-icon[data-kind=run]{background:var(--moily-tint-run);color:var(--moily-ink-run)}
+.moily .moily-activity-icon[data-kind=bike]{background:var(--moily-tint-bike);color:var(--moily-ink-bike)}
+.moily .moily-activity-icon[data-kind=tennis]{background:var(--moily-tint-tennis);color:var(--moily-ink-tennis)}
+.moily .moily-icon{width:24px;height:24px;flex:none}

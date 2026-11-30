@@ -2,6 +2,8 @@ const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if
 export function button(label,{variant='primary',disabled=false,onClick}={}){const n=el('button','moily-button'+(variant==='secondary'?' moily-button--secondary':''),label);n.type='button';n.disabled=disabled;if(onClick)n.addEventListener('click',onClick);return n;}
 export function input(label,{placeholder='',value='',onInput}={}){const n=el('label','moily-panel moily-field');const field=el('input','moily-input');field.placeholder=placeholder;field.value=value;if(onInput)field.addEventListener('input',()=>onInput(field.value));n.append(el('span','moily-caption',label),field);return n;}
 export const chip=label=>el('span','moily-chip',label);
+/* 11-15-1 concept B tag (light green pill). */
+export const tag=label=>el('span','moily-tag',label);
 export function scheduleCard({date,title,subtitle,status='예정'}){const n=el('article','moily-panel moily-stack');n.append(el('p','moily-caption',date),el('p','moily-card-title',title),el('p','moily-caption',subtitle),chip(status));return n;}
 export function clubCard({type,title,summary}){const n=el('article','moily-panel moily-stack moily-club');n.append(el('p','moily-caption',type),el('p','moily-heading',title),el('p','',summary));return n;}
 export function goalCard({title,current=0,target=100}){const n=el('article','moily-panel moily-stack');const p=el('progress','moily-progress');p.max=Number.isFinite(target)&&target>0?target:1;p.value=Math.max(0,Math.min(p.max,Number.isFinite(current)?current:0));p.setAttribute('aria-label',title+' 진행률');n.append(el('p','moily-card-title',title),el('p','moily-number',current+' / '+target),p);return n;}

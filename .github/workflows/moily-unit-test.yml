@@ -42,3 +42,5 @@ jobs:
         run: node tests/moily-bookmarks.test.mjs
       - name: Inbox
         run: node tests/moily-inbox.test.mjs
+      - name: Design system
+        run: node tests/moily-design.test.mjs
