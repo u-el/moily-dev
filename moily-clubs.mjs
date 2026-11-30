@@ -48,8 +48,8 @@ function renderDetail(data,templates,state,redraw,update,saveType){
  const icons={mountain:'⛰️',footprints:'👟',bike:'🚲','circle-dot':'🎾',shapes:'◆'};
  hero.append(el('p','moily-caption',(templates[c.category]?.label||'기타')+' 동호회'),el('h2','moily-heading',(icons[c.icon]||'◆')+' '+c.name),el('p','',c.description||'우리의 모임 기록'));root.append(hero);
  if(c.status==='active'){
- const edit=el('button','moily-button moily-button--secondary','동호회 정보 수정');edit.type='button';edit.onclick=()=>{state.edit={id:c.id,name:c.name,description:c.description||'',color:c.color,icon:c.icon,version:c.version};state.editError='';redraw();};root.append(edit);
- const manage=el('button','moily-button moily-button--secondary','활동 유형 관리');manage.onclick=()=>{state.manageTypes=!state.manageTypes;redraw();};root.append(manage);
+ const edit=el('button','moily-button moily-button--secondary','동호회 정보 수정');edit.type='button';edit.disabled=!!state.editBusy;edit.setAttribute('aria-expanded',String(state.edit?.id===c.id));edit.onclick=()=>{if(state.editBusy)return;state.edit=state.edit?.id===c.id?null:{id:c.id,name:c.name,description:c.description||'',color:c.color,icon:c.icon,version:c.version};state.manageTypes=false;state.editError='';redraw();};root.append(edit);
+ const manage=el('button','moily-button moily-button--secondary','활동 유형 관리');manage.disabled=!!state.editBusy||!!state.typeBusy;manage.setAttribute('aria-expanded',String(!!state.manageTypes));manage.onclick=()=>{state.manageTypes=!state.manageTypes;state.edit=null;state.editError='';redraw();};root.append(manage);
  if(state.manageTypes&&!state.edit){root.append(renderTypes(data,c,state,redraw,saveType));return root;}
  if(state.edit?.id===c.id){root.append(renderEdit(state,templates,redraw,update));return root;}
  }
