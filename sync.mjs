@@ -704,3 +704,32 @@ export async function resolveMoilyShare(token){
  }
  return kind==='legacy-packed'?moilyDecodeLegacyToken(token):null;
 }
+/* 11-11-2 account management after onboarding: profile edits, optional marketing choice, sign-in methods. */
+const moilyInterests=['hiking','running','cycling','tennis','other'];
+export async function updateMoilyProfile(uid,nickname,interests){
+ nickname=String(nickname||'').trim();
+ if(auth.currentUser?.uid!==uid||!nickname||nickname.length>20||!Array.isArray(interests)||interests.length>5||interests.some(x=>!moilyInterests.includes(x)))throw new Error('Invalid profile');
+ const ref=doc(db,'accounts',uid,'settings','moilyProfile'),list=[...new Set(interests)];
+ return runTransaction(db,async tx=>{
+  const snap=await tx.get(ref);
+  if(auth.currentUser?.uid!==uid||!snap.exists()||snap.data().onboardingCompleted!==true)throw new Error('Invalid profile');
+  tx.update(ref,{nickname,interests:list,updatedAt:serverTimestamp()});
+ });
+}
+export async function setMoilyMarketing(uid,accepted){
+ if(auth.currentUser?.uid!==uid||typeof accepted!=='boolean')throw new Error('Invalid consent');
+ const ref=doc(db,'accounts',uid,'settings','moilyConsent');
+ return runTransaction(db,async tx=>{
+  const snap=await tx.get(ref);
+  if(auth.currentUser?.uid!==uid||!snap.exists())throw new Error('Missing consent');
+  if(snap.data().marketingAccepted===accepted)return;
+  tx.update(ref,{marketingAccepted:accepted,marketingUpdatedAt:serverTimestamp()});
+ });
+}
+export async function getMoilyAccountInfo(uid){
+ const user=auth.currentUser;
+ if(!user||user.uid!==uid)throw new Error('Account mismatch');
+ await reload(user);
+ if(auth.currentUser!==user)throw new Error('Account changed');
+ return {providers:user.providerData.map(p=>({id:p.providerId,email:p.email||'',name:p.displayName||''})),createdAt:user.metadata.creationTime||'',lastSignInAt:user.metadata.lastSignInTime||''};
+}

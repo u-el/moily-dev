@@ -41,8 +41,9 @@ function renderTrash(data,state,{go,refresh}){
  ]));
  return root;
 }
-export function renderMy(data,state,{online,go,refresh,onLogout,version}){
+export function renderMy(data,state,{online,go,refresh,onLogout,version,api}){
  if(state.view==='trash')return renderTrash(data,state,{go,refresh});
+ if(state.view==='account')return renderAccount(data,state,{api,refresh});
  const root=el('section','moily-stack my-page');
  root.append(el('p','moily-caption my-subtitle','계정 · 설정 · 데이터'));
  const clubs=Array.isArray(data.clubs)?data.clubs.filter(c=>live(c)&&c.status==='active').length:null;
@@ -60,7 +61,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version}){
  const sync=mySyncStatus(data,online),card=el('section','moily-panel my-sync my-sync-'+sync.tone);card.setAttribute('role','status');
  const head=el('div','my-sync-head');head.append(icon('sync'),el('h3','',sync.title));card.append(head,el('p','moily-caption',sync.text));
  root.append(card);
- root.append(group('계정 및 개인화',[row('user','계정 관리',()=>go('account')),row('monitor','화면 및 테마',()=>go('theme')),row('bell','알림 설정',null)]));
+ root.append(group('계정 및 개인화',[row('user','계정 관리',()=>{state.view='account';state.account=null;refresh();}),row('monitor','화면 및 테마',()=>go('theme')),row('bell','알림 설정',null)]));
  root.append(group('데이터 관리',[row('calendar','외부 캘린더',null),row('download','백업 및 복원',null),row('trash','휴지통',()=>{state.view='trash';refresh();})]));
  const support=el('section','moily-panel my-group');
  support.append(el('h3','moily-card-title','개인정보 · 고객 지원'),el('p','moily-caption','약관, 개인정보 처리방침, 문의 창구는 정식 출시 전에 연결돼요.'),el('p','moily-caption','moily. 개발 버전 '+version));
@@ -72,5 +73,87 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version}){
  }});logout.disabled=!!state.loggingOut;logout.classList.add('my-logout');
  root.append(logout);
  if(state.message){const m=el('p','moily-caption',state.message);m.setAttribute('role','status');root.append(m);}
+ return root;
+}
+/* 11-11-2 account management. a = state.account: {info, consent (undefined = loading), loadError, nickname, interests, dirty, busy flags, messages}. */
+const interestLabels=[['hiking','등산'],['running','러닝'],['cycling','자전거'],['tennis','테니스'],['other','기타']];
+const linkErrors={'auth/credential-already-in-use':'이미 다른 모일리 계정에 연결되어 있어요. 기존 계정과 기록은 변경하지 않았어요.','auth/email-already-in-use':'다른 계정에서 사용 중인 인증 정보예요. 자동으로 합치지 않아요.','auth/provider-already-linked':'이미 연결된 로그인 방법이에요.','auth/popup-closed-by-user':'연결을 취소했어요.','auth/popup-blocked':'팝업을 허용한 후 다시 시도해 주세요.','auth/requires-recent-login':'보안을 위해 다시 로그인한 후 연결해 주세요.'};
+const dateText=v=>{const d=v?.toDate?.()||(v?new Date(v):null);return d&&!isNaN(d)?d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일':'확인 중';};
+export function renderAccount(data,state,{api,refresh}){
+ const a=state.account||={};
+ const root=el('section','moily-stack my-page my-account');
+ root.append(button('‹ 마이페이지',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','계정 관리'));
+ const load=()=>{if(a.loading)return;a.loading=true;Promise.all([api.info(),api.consent()]).then(([info,consent])=>{a.info=info;a.consent=consent;a.loadError=false;},()=>{a.loadError=true;}).finally(()=>{a.loading=false;refresh();});};
+ if(a.info===undefined&&!a.loadError)load();
+ // Profile
+ const profile=data.profile;
+ if(!a.dirty&&profile){a.nickname=profile.nickname||'';a.interests=[...(profile.interests||[])];}
+ const form=el('section','moily-panel moily-stack my-form');form.append(el('h3','moily-card-title','프로필'));
+ const nameWrap=el('label','moily-field'),name=el('input','moily-input'),count=el('span','moily-caption',String((a.nickname||'').trim().length)+'/20');
+ name.maxLength=20;name.value=a.nickname||'';name.disabled=!!a.savingProfile||!profile;
+ name.oninput=()=>{a.nickname=name.value;a.dirty=true;count.textContent=name.value.trim().length+'/20';};
+ nameWrap.append(el('span','moily-caption','닉네임'),name,count);
+ const interests=el('fieldset','my-interests');interests.append(el('legend','moily-caption','관심 활동'));
+ for(const [value,label] of interestLabels){
+  const l=el('label','my-check'),c=document.createElement('input');c.type='checkbox';c.checked=(a.interests||[]).includes(value);c.disabled=!!a.savingProfile||!profile;
+  c.onchange=()=>{a.interests=c.checked?[...new Set([...(a.interests||[]),value])]:(a.interests||[]).filter(x=>x!==value);a.dirty=true;};
+  l.append(c,el('span','',label));interests.append(l);
+ }
+ const pmsg=el('p','moily-caption',a.profileMsg||'');pmsg.setAttribute('role','status');
+ const save=button(a.savingProfile?'저장 중…':'프로필 저장',{onClick:async()=>{
+  const nick=String(a.nickname||'').trim();
+  if(a.savingProfile)return;
+  if(!nick||nick.length>20){a.profileMsg='닉네임은 1~20자로 입력해 주세요.';refresh();return;}
+  a.savingProfile=true;a.profileMsg='';refresh();
+  try{await api.saveProfile(nick,a.interests||[]);a.dirty=false;a.profileMsg='프로필을 저장했어요.';}
+  catch{a.profileMsg='저장하지 못했어요. 연결 상태를 확인해 주세요.';}
+  a.savingProfile=false;refresh();
+ }});save.disabled=!!a.savingProfile||!profile;
+ form.append(nameWrap,interests,save,pmsg);root.append(form);
+ // Sign-in methods
+ const logins=el('section','moily-panel moily-stack my-form');logins.append(el('h3','moily-card-title','로그인 방법'));
+ const providers=a.info?.providers||[];
+ for(const [kind,id,label] of [['google','google.com','Google'],['kakao','oidc.kakao','카카오']]){
+  const linked=providers.find(p=>p.id===id),line=el('div','my-login');
+  line.append(el('span','my-login-name',label),el('span','moily-caption',a.info===undefined?'확인 중':linked?'연결됨'+(linked.email?' · '+linked.email:''):'연결되지 않음'));
+  if(a.info&&!linked){
+   const b=button(a.linking===kind?'연결 중…':label+' 연결',{variant:'secondary',onClick:async()=>{
+    if(a.linking||!confirm('현재 모일리 계정에 '+label+' 로그인 방법을 추가할까요? 기존 기록은 그대로 유지돼요.'))return;
+    a.linking=kind;a.linkMsg='';refresh();
+    try{await api.link(kind);a.info=await api.info();a.linkMsg=label+' 연결이 완료됐어요.';}
+    catch(e){a.linkMsg=linkErrors[e?.code]||'연결하지 못했어요. 새로고침 후 다시 시도해 주세요.';}
+    a.linking=null;refresh();
+   }});b.disabled=!!a.linking;line.append(b);
+  }
+  logins.append(line);
+ }
+ const lmsg=el('p','moily-caption',a.linkMsg||'');lmsg.setAttribute('role','status');
+ logins.append(el('p','moily-caption','이미 다른 모일리 계정에 연결된 로그인 방법은 연결할 수 없어요. 기록은 자동으로 합쳐지거나 삭제되지 않아요.'),lmsg);
+ root.append(logins);
+ // Optional marketing choice
+ const consent=el('section','moily-panel moily-stack my-form');consent.append(el('h3','moily-card-title','정보 수신 동의'));
+ if(a.consent===undefined&&!a.loadError)consent.append(el('p','moily-caption','확인 중…'));
+ else if(!a.consent)consent.append(el('p','moily-caption',a.loadError?'동의 정보를 불러오지 못했어요.':'동의 기록이 없어요.'));
+ else{
+  const l=el('label','my-check'),c=document.createElement('input');c.type='checkbox';c.checked=!!a.consent.marketingAccepted;c.disabled=!!a.marketingBusy;
+  c.onchange=async()=>{
+   const next=c.checked;a.marketingBusy=true;a.marketingMsg='';refresh();
+   try{await api.setMarketing(next);a.consent={...a.consent,marketingAccepted:next};a.marketingMsg=next?'이벤트·혜택 알림 수신에 동의했어요.':'이벤트·혜택 알림 수신을 해제했어요.';}
+   catch{a.marketingMsg='변경하지 못했어요. 다시 시도해 주세요.';}
+   a.marketingBusy=false;refresh();
+  };
+  l.append(c,el('span','','이벤트·혜택 알림 받기 (선택)'));
+  const mmsg=el('p','moily-caption',a.marketingMsg||'');mmsg.setAttribute('role','status');
+  consent.append(l,el('p','moily-caption','서비스 이용약관과 개인정보 처리방침 동의는 필수라 여기서 바꿀 수 없어요.'),mmsg);
+ }
+ root.append(consent);
+ // Account facts
+ const facts=el('section','moily-panel moily-stack my-form');facts.append(el('h3','moily-card-title','계정 정보'));
+ for(const [label,value] of [['가입일',dateText(profile?.createdAt||a.info?.createdAt)],['최근 로그인',a.info?dateText(a.info.lastSignInAt):'확인 중']]){
+  const r=el('div','schedule-detail-row');r.append(el('span','moily-caption',label),el('p','',value));facts.append(r);
+ }
+ facts.append(row('shield','회원 탈퇴',null));
+ root.append(facts);
+ if(a.loadError)root.append(button('다시 불러오기',{variant:'secondary',onClick:()=>{a.loadError=false;a.info=undefined;a.consent=undefined;refresh();}}));
  return root;
 }

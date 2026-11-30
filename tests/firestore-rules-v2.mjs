@@ -263,6 +263,20 @@ try {
  await assertSucceeds(setDoc(doc(b,'accounts/bob/schedulesV2/imp2'),legacyImport));
  await assertFails(setDoc(doc(b,'accounts/bob/schedulesV2/imp3'),{...legacyImport,...base('imp3'),sourceId:'legacy:bad id'}));
  await assertFails(updateDoc(doc(b,'accounts/bob/schedulesV2/imp2'),{sourceId:'legacy:'+'1'.repeat(36),...rev(2)}));
+ // 11-11-2 account management: profile edits after onboarding and the optional marketing choice.
+ await assertSucceeds(updateDoc(doc(a,profile),{nickname:'새닉네임',interests:['cycling'],updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(doc(a,profile),{nickname:' ',interests:[],updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(doc(b,profile),{nickname:'남의계정',updatedAt:serverTimestamp()}));
+ await assertSucceeds(updateDoc(doc(a,consent),{marketingAccepted:true,marketingUpdatedAt:serverTimestamp()}));
+ await assertSucceeds(updateDoc(doc(a,consent),{marketingAccepted:false,marketingUpdatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(doc(a,consent),{marketingAccepted:'yes',marketingUpdatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(doc(a,consent),{marketingAccepted:true}));
+ await assertFails(updateDoc(doc(a,consent),{marketingAccepted:true,marketingUpdatedAt:Timestamp.fromMillis(1)}));
+ await assertFails(updateDoc(doc(a,consent),{marketingAccepted:true,marketingUpdatedAt:serverTimestamp(),termsAccepted:false}));
+ await assertFails(updateDoc(doc(a,consent),{marketingAccepted:true,marketingUpdatedAt:serverTimestamp(),extra:1}));
+ await assertFails(updateDoc(doc(b,consent),{marketingAccepted:true,marketingUpdatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(doc(guest,consent),{marketingAccepted:true,marketingUpdatedAt:serverTimestamp()}));
+ if((await getDoc(doc(a,consent))).data().termsAccepted!==true)throw new Error('Consent changed');
  if((await getDoc(doc(a,desktop))).data().calendarView!=='week'||(await getDoc(doc(a,common))).data().theme!=='dark')throw new Error('Preference isolation failed');
  console.log('All rules assertions and preference isolation checks passed');
 } finally { await env.cleanup(); }
