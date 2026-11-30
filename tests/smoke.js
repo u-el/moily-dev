@@ -15,7 +15,7 @@ const types = {'.html':'text/html; charset=utf-8', '.js':'text/javascript', '.mj
 function serve() {
   const server = http.createServer((request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-    const file = path.join(root, pathname === '/' ? 'index.html' : pathname);
+    const file = path.join(root, pathname === '/' ? 'dev-calendar.html' : pathname);
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       response.writeHead(404).end();
       return;
@@ -78,7 +78,7 @@ async function run(browser, base, width) {
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error' && !/Failed to load resource|net::ERR/.test(message.text())) errors.push(message.text()); });
   await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
-  await page.goto(base + '/index.html');
+  await page.goto(base + '/dev-calendar.html');
   await page.waitForFunction(() => typeof render === 'function');
   await page.evaluate(`records = (${seed})(); render();`);
 
@@ -283,7 +283,7 @@ async function kakao(browser, base) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
-  await page.goto(base + '/index.html');
+  await page.goto(base + '/dev-calendar.html');
   await page.waitForFunction(() => typeof encodeScheduleShare === 'function');
   const hash = await page.evaluate(() => '#s=' + encodeScheduleShare(cleanSharedSchedule({id: 'x', name: '팔봉산', start: '2030-12-05', end: '2030-12-06', category: 'club-hike', gear: []}), crypto.randomUUID(), '뚜기'));
   await page.goto(base + '/' + hash);

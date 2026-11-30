@@ -69,5 +69,21 @@ await ok(()=>{assert.equal(manifest.theme_color,'#F2F6F2');assert.equal(manifest
 // The page's script tag and the shell's import must be the same URL, or the browser loads two copies and the
 // install prompt caught by one is invisible to the other.
 await ok(()=>{const page=readFileSync('moily-shell.html','utf8').match(/moily-pwa\.mjs\?v=[\w-]+/)[0];const imp=readFileSync('moily-shell.mjs','utf8').match(/moily-pwa\.mjs\?v=[\w-]+/)[0];assert.equal(imp,page);});
+// ---------- Site root (11-13-6): opens moily., old share links go to the share page ----------
+{
+ const root=readFileSync('index.html','utf8');
+ const code=root.match(/<script>([\s\S]*?)<\/script>/)[1];
+ const go=hash=>{let to='';new Function('location',code)({hash,replace:u=>{to=u;}});return to;};
+ await ok(()=>assert.equal(go(''),'moily-shell.html#home'));
+ await ok(()=>assert.equal(go('#my/notify'),'moily-shell.html#my/notify'));
+ await ok(()=>assert.equal(go('#s=AbCdEfGhJk'),'moily-share.html#s=AbCdEfGhJk'));
+ await ok(()=>assert.equal(go('#schedule=%7B%7D'),'moily-share.html#schedule=%7B%7D'));
+ await ok(()=>{assert.ok(root.includes('href="moily.webmanifest"'));assert.ok(!root.includes('app.js'));});
+ // The old development calendar moved, and the worker and links follow it.
+ await ok(()=>{assert.ok(readFileSync('dev-calendar.html','utf8').includes('moily-entry.mjs'));assert.ok(sw.includes("'./dev-calendar.html'"));
+  assert.ok(readFileSync('moily-shell.mjs','utf8').includes("a.href='./dev-calendar.html'"));
+  assert.equal(JSON.parse(readFileSync('oreunaerim-calendar.webmanifest','utf8')).start_url,'./dev-calendar.html');});
+}
+
 console.log(n+' pwa assertions passed');
 process.exit(0);

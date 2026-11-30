@@ -1,16 +1,18 @@
 'use strict';
 
-// moily. 와 예전 개발용 캘린더(index.html)가 함께 쓰는 오프라인 지원
+// moily. 와 예전 개발용 캘린더(dev-calendar.html)가 함께 쓰는 오프라인 지원
+// 11-13-6: 사이트 첫 주소(./, index.html)는 moily.로 보내는 안내 페이지
 // - HTML 및 앱 파일: 요청 주소별 네트워크 우선, 연결 실패 시 동일 주소 저장본
 //   (moily 모듈은 ?v= 버전이 주소에 있어 한 번 열면 그 버전이 저장되고, 새 버전을 받으면 예전 버전 저장본은 지움)
 // - 페이지 이동(주소 끝 ?r= 등 검색어가 달라도)은 같은 페이지 저장본으로 열림
 // - Firebase SDK, Pretendard·Manrope 글꼴: 버전이 주소에 들어 있어 저장본 우선
 // - 일정 데이터, 로그인, 날씨 요청은 건드리지 않음
 
-const CACHE = 'moily-dev-offline-v6';
+const CACHE = 'moily-dev-offline-v7';
 const CORE = [
   './',
   './index.html',
+  './dev-calendar.html',
   './oreunaerim-calendar.webmanifest?v=night',
   './oreunaerim-calendar-192.png?v=night',
   './icon-32.png?v=night',
