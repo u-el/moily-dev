@@ -85,6 +85,14 @@
 .home-calendar-grid .moily-day{width:100%;min-width:0;height:48px;padding:4px}
 .home-calendar-grid .moily-day[aria-current=date]{outline:1px solid var(--moily-action);outline-offset:-2px}
 .home-calendar-grid .moily-marker{width:8px;height:8px;border-radius:2px}
+/* Home calendar fills its card: moily-stack caps width at 320px and does not stretch children. */
+.moily .moily-home .home-calendar{width:100%}
+.moily .moily-home .home-calendar>*{align-self:stretch}
+.moily .moily-home .home-calendar-grid{gap:6px}
+.moily .moily-home .home-calendar-grid .moily-day{height:auto;aspect-ratio:4/3;min-height:48px;max-height:80px;font-size:14px;justify-content:center}
+.moily .moily-home[data-card-size=compact] .home-calendar-grid .moily-day{min-height:44px;max-height:56px}
+.moily .moily-home[data-card-size=large] .home-calendar-grid .moily-day{min-height:56px;max-height:96px}
+.moily .moily-home .home-calendar-grid .moily-caption{font-size:13px;padding:4px 0}
 .home-goal-featured{background:var(--moily-forest);color:#fff}
 .home-goal-featured .moily-caption,.home-goal-featured .moily-card-title,.home-goal-featured .moily-number{color:inherit}
 
