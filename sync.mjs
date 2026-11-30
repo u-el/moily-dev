@@ -408,3 +408,15 @@ export async function trashMoilySchedule(uid,id,expectedVersion){
   tx.update(ref,{deletedAt:serverTimestamp(),updatedAt:serverTimestamp(),version:old.version+1});
  });
 }
+
+export async function restoreMoilySchedule(uid,id,expectedVersion){
+ if(auth.currentUser?.uid!==uid||typeof id!=='string'||!/^[-\w]+$/.test(id)||!Number.isSafeInteger(expectedVersion)||expectedVersion<1)throw new Error('Invalid schedule');
+ const ref=doc(db,'accounts',uid,'schedulesV2',id);
+ return runTransaction(db,async tx=>{
+  const old=(await tx.get(ref)).data();
+  if(auth.currentUser?.uid!==uid||!old?.deletedAt||old.version!==expectedVersion)throw new Error('Schedule changed');
+  const club=(await tx.get(doc(db,'accounts',uid,'clubs',old.clubId))).data();
+  if(!club||club.deletedAt||club.status!=='active')throw new Error('Restore club first');
+  tx.update(ref,{deletedAt:null,updatedAt:serverTimestamp(),version:old.version+1});
+ });
+}
