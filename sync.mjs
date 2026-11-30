@@ -374,12 +374,14 @@ export async function setMoilyClubTrashed(uid,id,trash,version,confirmation){
  });
 }
 
-export async function createMoilySchedule(uid,draft){
+export async function createMoilySchedule(uid,draft){return writeMoilySchedule(uid,draft,null);}
+export async function updateMoilySchedule(uid,draft,expectedVersion){if(!Number.isSafeInteger(expectedVersion)||expectedVersion<1)throw new Error('Invalid version');return writeMoilySchedule(uid,draft,expectedVersion);}
+async function writeMoilySchedule(uid,draft,expectedVersion){
  const {id,clubId,activityTypeId,startDate,endDate,status}=draft;
  const title=String(draft.title||'').trim(),location=String(draft.location||'').trim(),memo=String(draft.memo||'').trim();
  const validDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
  const validTime=x=>!x||/^([01]\d|2[0-3]):[0-5]\d$/.test(x);
- if(auth.currentUser?.uid!==uid||![id,clubId,activityTypeId].every(x=>typeof x==='string'&&/^[-\w]+$/.test(x))||!title||title.length>200||!validDate(startDate)||!validDate(endDate)||endDate<startDate||!validTime(draft.startTime)||!validTime(draft.endTime)||(!draft.startTime&&draft.endTime)||(startDate===endDate&&draft.startTime&&draft.endTime&&draft.endTime<draft.startTime)||!['planned','undecided','interested'].includes(status)||location.length>300||memo.length>3000)throw new Error('Invalid schedule');
+ if(auth.currentUser?.uid!==uid||![id,clubId,activityTypeId].every(x=>typeof x==='string'&&/^[-\w]+$/.test(x))||!title||title.length>200||!validDate(startDate)||!validDate(endDate)||endDate<startDate||!validTime(draft.startTime)||!validTime(draft.endTime)||(!draft.startTime&&draft.endTime)||(startDate===endDate&&draft.startTime&&draft.endTime&&draft.endTime<draft.startTime)||!['planned','undecided','interested',...(expectedVersion!==null?['completed']:[])].includes(status)||location.length>300||memo.length>3000)throw new Error('Invalid schedule');
  const ref=doc(db,'accounts',uid,'schedulesV2',id);
  const startAt=draft.startTime?new Date(startDate+'T'+draft.startTime):null,endAt=draft.endTime?new Date(endDate+'T'+draft.endTime):null;
  const extra={};for(const k of ['meetingPlace','organizer','lodging','lodgingType','certificationType','certificationTarget','goalId','distance','duration','route','court']){extra[k]=String(draft[k]||'').trim();if(extra[k].length>300)throw new Error('Invalid detail');}if(!validTime(draft.meetingTime))throw new Error('Invalid meeting time');extra.meetingTime=draft.meetingTime||'';const participants=String(draft.participants||'').trim(),transport=String(draft.transport||'').trim(),gear=String(draft.gear||'').trim(),budget=draft.budget==null||draft.budget===''?null:Number(draft.budget);if(participants.length>1000||transport.length>100||gear.length>3000||(budget!==null&&(!Number.isSafeInteger(budget)||budget<0||budget>1000000000)))throw new Error('Invalid detail');
@@ -388,7 +390,11 @@ export async function createMoilySchedule(uid,draft){
  const [existing,c,t]=await Promise.all([tx.get(ref),tx.get(doc(db,'accounts',uid,'clubs',clubId)),tx.get(doc(db,'accounts',uid,'activityTypes',activityTypeId))]);
  if(auth.currentUser?.uid!==uid||c.data()?.status!=='active'||c.data()?.deletedAt||!t.exists()||t.data().clubId!==clubId||t.data().isHidden||t.data().deletedAt)throw new Error('Invalid club or activity');
  if(extra.goalId){const goal=(await tx.get(doc(db,'accounts',uid,'goals',extra.goalId))).data();if(!goal||goal.deletedAt||goal.clubId!==clubId)throw new Error('Invalid goal');}
- if(existing.exists())throw new Error('Schedule already exists');
- tx.set(ref,record);
+ if(expectedVersion===null){if(existing.exists())throw new Error('Schedule already exists');tx.set(ref,record);return;}
+ const old=existing.data();if(!old||old.deletedAt||old.status==='cancelled'||old.version!==expectedVersion)throw new Error('Schedule changed');
+ if(status==='completed'&&old.status!=='completed')throw new Error('Invalid completion');
+ const {createdAt,deletedAt,schemaVersion,id:recordId,version,...changes}=record;
+ tx.update(ref,{...changes,customValues:{...(old.customValues||{}),...changes.customValues},version:old.version+1});
+
  });
 }
