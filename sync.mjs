@@ -4,7 +4,7 @@ import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data
 export {moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyToken,moilyShareTokenPattern} from './moily-share-core.mjs?v=11-10-5';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, OAuthProvider, onAuthStateChanged, signInWithPopup, linkWithPopup, reload, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence, collection, doc, getDoc, getDocFromServer, getDocs, getDocsFromServer, query, where, writeBatch, serverTimestamp, Timestamp, onSnapshot, runTransaction, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence, collection, doc, getDoc, getDocFromCache, getDocFromServer, getDocs, getDocsFromServer, query, where, writeBatch, serverTimestamp, Timestamp, onSnapshot, runTransaction, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const app = initializeApp({
   apiKey: "AIzaSyD4uA0-Pyc-Gs0Ek_ZAZ3tgEh4dSb7o8i8",
@@ -403,6 +403,17 @@ async function writeMoilySchedule(uid,draft,expectedVersion,group=null){
  const record={id,clubId,activityTypeId,title,status,startDate,endDate,startAt,endAt,location,memo,participants,transport,gear,budget,customValues:{...extra,startTime:draft.startTime||'',endTime:draft.endTime||''},schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null};
  if(expectedVersion===null&&draft.sourceId!=null){if(typeof draft.sourceId!=='string'||!(moilyShareIdPattern.test(draft.sourceId)||/^legacy:[a-f0-9-]{36}$/.test(draft.sourceId)))throw new Error('Invalid source');record.sourceId=draft.sourceId;}
  if(draft.sourceVersion!=null){if(!Number.isSafeInteger(draft.sourceVersion)||draft.sourceVersion<1)throw new Error('Invalid source version');record.customValues.sourceVersion=draft.sourceVersion;}
+ /* 11-13-3: a new schedule made offline is checked against this device's copy and queued; Firestore sends it on reconnect.
+    (Edits, completions and imports keep the server-checked transaction and stay online-only.) */
+ if(expectedVersion===null&&record.sourceId==null&&moilyOffline()){
+  const [c,t]=await Promise.all([cached(doc(db,'accounts',uid,'clubs',clubId)),cached(doc(db,'accounts',uid,'activityTypes',activityTypeId))]);
+  if(auth.currentUser?.uid!==uid||c?.status!=='active'||c?.deletedAt||!t||t.clubId!==clubId||t.isHidden||t.deletedAt)throw new Error('Invalid club or activity');
+  if(extra.goalId){const goal=await cached(doc(db,'accounts',uid,'goals',extra.goalId));if(!goal||goal.deletedAt||(goal.clubId&&goal.clubId!==clubId))throw new Error('Invalid goal');}
+  const batch=writeBatch(db);
+  if(!rule)batch.set(ref,record);
+  else{const rows=generated.occurrences;for(const [i,row] of rows.entries()){const r=i===0?ref:doc(db,'accounts',uid,'schedulesV2',id+'_'+row.startDate);batch.set(r,{...record,...row,id:r.id,startAt:draft.startTime?new Date(row.startDate+'T'+draft.startTime):null,endAt:draft.endTime?new Date(row.endDate+'T'+draft.endTime):null,recurrence:{...rule,groupId:id,anchorStart:startDate,anchorEnd:endDate,index:i+1,generatedCount:rows.length,generatedThrough:rows[rows.length-1].startDate}});}}
+  queueOffline(batch,'schedule',title);return;
+ }
  return runTransaction(db,async tx=>{
  const [existing,c,t]=await Promise.all([tx.get(ref),tx.get(doc(db,'accounts',uid,'clubs',clubId)),tx.get(doc(db,'accounts',uid,'activityTypes',activityTypeId))]);
  if(auth.currentUser?.uid!==uid||c.data()?.status!=='active'||c.data()?.deletedAt||!t.exists()||t.data().clubId!==clubId||t.data().isHidden||t.data().deletedAt)throw new Error('Invalid club or activity');
@@ -467,9 +478,22 @@ function moilyActivityRecord(uid,draft,scheduleId){
  return {id,clubId,activityTypeId,completedAt:new Date(completedDate+'T12:00:00'),scheduleId,actualDistance:num(draft.actualDistance,100000,false),actualDuration:num(draft.actualDuration,10000,true),actualCost:num(draft.actualCost,1000000000,true),review,attachmentIds:[],customValues:{completedDate},status:'completed',schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null};
 }
 function validActivityTarget(c,t,clubId){return c.data()?.status==='active'&&!c.data()?.deletedAt&&t.exists()&&t.data().clubId===clubId&&!t.data().isHidden&&!t.data().deletedAt;}
+/* 11-13-3 offline creates: the browser's own flag says we are offline; the local copy stands in for the server check,
+   and the write is committed without waiting (Firestore keeps it and sends it when the connection returns). If the
+   server later refuses it (e.g. the club was archived on another device meanwhile), the app is told by an event. */
+export function moilyOffline(){return typeof navigator!=='undefined'&&navigator.onLine===false;}
+async function cached(ref){try{const s=await getDocFromCache(ref);return s.exists()?s.data():null;}catch{return null;}}
+function queueOffline(batch,kind,title){
+ batch.commit().catch(()=>{try{dispatchEvent(new CustomEvent('moily-offline-write-failed',{detail:{kind,title}}));}catch{}});
+}
 export async function createMoilyActivity(uid,draft){
  const record=moilyActivityRecord(uid,draft,null);
  const ref=doc(db,'accounts',uid,'activities',record.id);
+ if(moilyOffline()){
+  const [c,t]=await Promise.all([cached(doc(db,'accounts',uid,'clubs',record.clubId)),cached(doc(db,'accounts',uid,'activityTypes',record.activityTypeId))]);
+  if(auth.currentUser?.uid!==uid||c?.status!=='active'||c?.deletedAt||!t||t.clubId!==record.clubId||t.isHidden||t.deletedAt)throw new Error('Invalid club or activity');
+  const batch=writeBatch(db);batch.set(ref,record);queueOffline(batch,'activity','');return;
+ }
  return runTransaction(db,async tx=>{
   const [existing,c,t]=await Promise.all([tx.get(ref),tx.get(doc(db,'accounts',uid,'clubs',record.clubId)),tx.get(doc(db,'accounts',uid,'activityTypes',record.activityTypeId))]);
   if(auth.currentUser?.uid!==uid||existing.exists()||!validActivityTarget(c,t,record.clubId))throw new Error('Invalid club or activity');

@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {moilyOfflineGuard,moilyOfflineBanner,moilyIsWrite,moilyOfflineWrites,moilyOfflineMessage} from '../moily-offline.mjs';
+let n=0;const ok=async f=>{await f();n++;};
+
+// ---------- Which calls are writes ----------
+await ok(()=>assert.ok(['updateMoilyClub','trashMoilySchedule','completeMoilySchedule','saveMoilyGoal','setMoilyClubArchived','purgeMoilyClub','restoreMoilyBackup','importMoilySharedSchedule','linkMoilyLogin','createMoilyShare','changeMoilyRecurrence'].every(moilyIsWrite)));
+await ok(()=>assert.ok(!['observeMoilyHome','ensureMoilyProfile','logout','getMoilyAccountInfo','planMoilyRestore','exportMoilyBackup','defaultMoilyLayout','moilyShareSnapshot'].some(moilyIsWrite)));
+await ok(()=>assert.deepEqual([...moilyOfflineWrites].sort(),['createMoilyActivity','createMoilySchedule','saveMoilyLayout','saveMoilyTheme']));
+
+// ---------- Guard ----------
+let online=false;const blocked=[],calls=[];
+const api={updateMoilyClub:async(...a)=>{calls.push(['update',a]);return 'ok';},createMoilySchedule:async()=>{calls.push(['create']);return 'queued';},
+ observeMoilyHome:()=>'stop',moilyClubTemplates:{hiking:{}},saveMoilyTheme:async()=>'theme'};
+const g=moilyOfflineGuard(api,{online:()=>online,onBlocked:name=>blocked.push(name)});
+await ok(async()=>{await assert.rejects(g.updateMoilyClub('u',{}),e=>e.code==='moily/offline');assert.deepEqual(blocked,['updateMoilyClub']);assert.equal(calls.length,0);});
+await ok(async()=>{assert.equal(await g.createMoilySchedule('u',{}),'queued');assert.equal(await g.saveMoilyTheme(),'theme');}); // allowed offline
+await ok(()=>{assert.equal(g.observeMoilyHome(),'stop');assert.equal(g.moilyClubTemplates,api.moilyClubTemplates);});
+await ok(async()=>{online=true;assert.equal(await g.updateMoilyClub('u',{a:1}),'ok');assert.deepEqual(calls.at(-1),['update',['u',{a:1}]]);assert.equal(blocked.length,1);});
+await ok(()=>assert.ok(moilyOfflineMessage.includes('오프라인')));
+
+// ---------- Banner ----------
+await ok(()=>{const b=moilyOfflineBanner({online:false});assert.equal(b.show,true);assert.equal(b.tone,'offline');assert.ok(b.text.includes('새 일정과 활동 기록'));});
+await ok(()=>{const b=moilyOfflineBanner({online:false,pending:true});assert.equal(b.tone,'offline');}); // offline wins
+await ok(()=>{const b=moilyOfflineBanner({online:true,pending:true});assert.equal(b.tone,'pending');assert.ok(b.title.includes('다시 연결'));});
+await ok(()=>assert.equal(moilyOfflineBanner({online:true}).show,false));
+
+// ---------- Wiring ----------
+const shell=readFileSync('moily-shell.mjs','utf8'),sync=readFileSync('sync.mjs','utf8');
+await ok(()=>assert.match(shell,/moilyOfflineGuard\(await import\('\.\/sync\.mjs\?v=[\w-]+'\)/)); // every shell write goes through the guard
+await ok(()=>assert.ok(shell.includes("addEventListener('moily-offline-write-failed'")));
+// The two offline creates queue a batch instead of a server transaction, and only for brand-new, non-imported records.
+await ok(()=>assert.match(sync,/expectedVersion===null&&record\.sourceId==null&&moilyOffline\(\)/));
+await ok(()=>assert.match(sync,/export async function createMoilyActivity[\s\S]{0,200}if\(moilyOffline\(\)\)/));
+
+console.log(n+' offline assertions passed');
+process.exit(0);

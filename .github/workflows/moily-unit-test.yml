@@ -32,3 +32,5 @@ jobs:
         run: node tests/moily-legacy.test.mjs
       - name: PWA
         run: node tests/moily-pwa.test.mjs
+      - name: Offline behaviour
+        run: node tests/moily-offline.test.mjs
