@@ -112,3 +112,10 @@ Home and club goal progress, primary goal, automatic achievedAt/snapshot with re
 
 ## 2026-11-30 — STEP 11-9-6 integrated tests
 Rules tests extended for 11-9 (schedulesV2 status/recurrence/trash/restore with club check, activities edit lock/trash/restore, certifications revoke/revalidate, goals achievement/trash, primaryGoalId preference); all pass in the local emulator (JDK 21). Rules CI now checks out this repo and runs on pushes touching rules/tests. Pending: user integrated acceptance on the deployed app.
+
+## 2026-11-30 — STEP 11-9-6 acceptance
+User reported the integrated checklist passed; home calendar and other home cards widened to the column (70861b9, b105b5e).
+
+## 2026-11-30 — STEP 11-10-1 share links and public preview
+Plan for 11-10 (no original detail plan found): 11-10-1 share link create/revoke + public preview, 11-10-2 import into own calendar, 11-10-3 update propagation, 11-10-4 legacy link compatibility, 11-10-5 integrated tests.
+Rules: client-created links via shareOwnersV2 (owner map, owner-only read/list) + sharesV2 (public snapshot, no owner uid) in one batch; owner refresh/revoke; emulator tests added and passing; rules deployed. UI: schedule detail 일정 공유 screen (preview, optional memo, create/copy/share, active link list, stop), public page moily-share.html. Pending user acceptance.

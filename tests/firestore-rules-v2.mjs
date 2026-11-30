@@ -1,5 +1,5 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp, Timestamp, writeBatch, query, where } from 'firebase/firestore';
 import { readFileSync } from 'node:fs';
 const env = await initializeTestEnvironment({projectId:'demo-moily',firestore:{rules:readFileSync('firestore.rules','utf8')}});
 try {
@@ -183,6 +183,48 @@ try {
  await assertFails(setDoc(doc(a,common),{primaryGoal:'goal1',updatedAt:serverTimestamp()},{merge:true}));
  await assertFails(setDoc(doc(b,common),{primaryGoalId:'goal1',updatedAt:serverTimestamp()},{merge:true}));
  await assertFails(setDoc(doc(a,'accounts/alice/preferences/other'),{primaryGoalId:'goal1',updatedAt:serverTimestamp()}));
+ // 11-10: client-created share links (shareOwnersV2 + sharesV2 in one batch), public read, revoke.
+ const link='L'.repeat(43), snap={title:'북한산',startDate:'2026-12-05',endDate:'2026-12-05',startTime:'08:00',endTime:'',location:'북한산성 입구',meetingTime:'07:30',meetingPlace:'구파발역',transport:'대중교통',memo:'',activityTypeName:'등산'};
+ const shareDoc=(over={})=>({schemaVersion:2,snapshot:snap,fromName:'앨리스',createdAt:serverTimestamp(),updatedAt:serverTimestamp(),revokedAt:null,expiresAt:null,version:1,...over});
+ const ownerDoc=(over={})=>({ownerId:'alice',scheduleId:'s1',createdAt:serverTimestamp(),revokedAt:null,...over});
+ const pair=(db,id,share,owner)=>{const w=writeBatch(db);w.set(doc(db,'sharesV2',id),share);w.set(doc(db,'shareOwnersV2',id),owner);return w.commit();};
+ await assertFails(setDoc(doc(a,'sharesV2',link),shareDoc()));
+ await assertFails(setDoc(doc(a,'shareOwnersV2',link),ownerDoc()));
+ await assertFails(pair(a,link,shareDoc(),ownerDoc({ownerId:'bob'})));
+ await assertFails(pair(a,link,shareDoc(),ownerDoc({scheduleId:'missing'})));
+ await assertFails(pair(a,link,shareDoc({snapshot:{...snap,extra:'x'}}),ownerDoc()));
+ await assertFails(pair(a,link,shareDoc({snapshot:{...snap,title:''}}),ownerDoc()));
+ await assertFails(pair(a,link,shareDoc({snapshot:{...snap,endDate:'2026-12-01'}}),ownerDoc()));
+ await assertFails(pair(a,link,shareDoc({ownerId:'alice'}),ownerDoc()));
+ await assertFails(pair(a,link,shareDoc({version:2}),ownerDoc()));
+ await assertFails(pair(a,'short',shareDoc(),ownerDoc()));
+ await assertFails(pair(guest,link,shareDoc(),ownerDoc()));
+ await assertSucceeds(pair(a,link,shareDoc(),ownerDoc()));
+ await assertFails(pair(b,link,shareDoc(),ownerDoc({ownerId:'bob'})));
+ await assertFails(pair(a,link,shareDoc(),ownerDoc()));
+ await assertSucceeds(getDoc(doc(guest,'sharesV2',link)));
+ await assertSucceeds(getDoc(doc(b,'sharesV2',link)));
+ await assertFails(getDocs(collection(guest,'sharesV2')));
+ await assertFails(getDoc(doc(guest,'shareOwnersV2',link)));
+ await assertFails(getDoc(doc(b,'shareOwnersV2',link)));
+ await assertSucceeds(getDoc(doc(a,'shareOwnersV2',link)));
+ await assertSucceeds(getDocs(query(collection(a,'shareOwnersV2'),where('ownerId','==','alice'),where('scheduleId','==','s1'))));
+ await assertFails(getDocs(query(collection(b,'shareOwnersV2'),where('ownerId','==','alice'))));
+ await assertFails(getDocs(collection(a,'shareOwnersV2')));
+ await assertFails(updateDoc(doc(b,'sharesV2',link),{snapshot:{...snap,title:'hijack'},updatedAt:serverTimestamp(),version:2}));
+ await assertFails(updateDoc(doc(a,'sharesV2',link),{snapshot:{...snap,title:'stale'},updatedAt:serverTimestamp(),version:1}));
+ await assertSucceeds(updateDoc(doc(a,'sharesV2',link),{snapshot:{...snap,title:'북한산 (변경)'},updatedAt:serverTimestamp(),version:2}));
+ await assertFails(updateDoc(doc(a,'shareOwnersV2',link),{scheduleId:'other'}));
+ await assertFails(updateDoc(doc(b,'shareOwnersV2',link),{revokedAt:serverTimestamp()}));
+ const revoke=(db,id,version)=>{const w=writeBatch(db);w.update(doc(db,'sharesV2',id),{revokedAt:serverTimestamp(),updatedAt:serverTimestamp(),version});w.update(doc(db,'shareOwnersV2',id),{revokedAt:serverTimestamp()});return w.commit();};
+ await assertSucceeds(revoke(a,link,3));
+ await assertFails(getDoc(doc(guest,'sharesV2',link)));
+ await assertFails(getDoc(doc(b,'sharesV2',link)));
+ await assertSucceeds(getDoc(doc(a,'sharesV2',link)));
+ await assertFails(updateDoc(doc(a,'sharesV2',link),{revokedAt:null,updatedAt:serverTimestamp(),version:4}));
+ await assertFails(updateDoc(doc(a,'shareOwnersV2',link),{revokedAt:null}));
+ await assertFails(deleteDoc(doc(a,'sharesV2',link)));
+ await assertFails(deleteDoc(doc(a,'shareOwnersV2',link)));
  if((await getDoc(doc(a,desktop))).data().calendarView!=='week'||(await getDoc(doc(a,common))).data().theme!=='dark')throw new Error('Preference isolation failed');
  console.log('All rules assertions and preference isolation checks passed');
 } finally { await env.cleanup(); }

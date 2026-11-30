@@ -1,7 +1,7 @@
 import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, OAuthProvider, onAuthStateChanged, signInWithPopup, linkWithPopup, reload, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence, collection, doc, getDoc, serverTimestamp, onSnapshot, runTransaction, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence, collection, doc, getDoc, getDocFromServer, getDocs, query, where, writeBatch, serverTimestamp, onSnapshot, runTransaction, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const app = initializeApp({
   apiKey: "AIzaSyD4uA0-Pyc-Gs0Ek_ZAZ3tgEh4dSb7o8i8",
@@ -602,4 +602,41 @@ export async function changeMoilyRecurrence(uid,selected,scope,operation,version
  for(const {id,data} of targets)tx.update(ref(id),{deletedAt:operation==='restore'?null:serverTimestamp(),updatedAt:serverTimestamp(),version:data.version+1});
  return targets.map(({id,data})=>({id,version:data.version}));
  });
+}
+/* 11-10 schedule share links: a random 43-char id; the owner map (shareOwnersV2) and public snapshot (sharesV2) are written in one batch. Participants, budget and gear are never shared. */
+const shareIdPattern=/^[A-Za-z0-9_-]{32,64}$/;
+function moilyShareId(){const b=crypto.getRandomValues(new Uint8Array(32));return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+export function moilyShareSnapshot(schedule,typeName,includeMemo){
+ const cv=schedule.customValues||{},s=(v,n)=>String(v??'').trim().slice(0,n);
+ return {title:s(schedule.title,200),startDate:schedule.startDate,endDate:schedule.endDate&&schedule.endDate>=schedule.startDate?schedule.endDate:schedule.startDate,startTime:s(cv.startTime,5),endTime:s(cv.endTime,5),location:s(schedule.location,300),meetingTime:s(cv.meetingTime,5),meetingPlace:s(cv.meetingPlace,300),transport:s(schedule.transport,100),memo:includeMemo?s(schedule.memo,3000):'',activityTypeName:s(typeName,200)};
+}
+export async function createMoilyShare(uid,scheduleId,snapshot,fromName){
+ if(auth.currentUser?.uid!==uid||typeof scheduleId!=='string'||!/^[-\w]+$/.test(scheduleId)||!snapshot?.title)throw new Error('Invalid share');
+ const id=moilyShareId(),batch=writeBatch(db);
+ batch.set(doc(db,'sharesV2',id),{schemaVersion:2,snapshot,fromName:String(fromName||'').trim().slice(0,20),createdAt:serverTimestamp(),updatedAt:serverTimestamp(),revokedAt:null,expiresAt:null,version:1});
+ batch.set(doc(db,'shareOwnersV2',id),{ownerId:uid,scheduleId,createdAt:serverTimestamp(),revokedAt:null});
+ await batch.commit();
+ return id;
+}
+export async function listMoilyShares(uid,scheduleId){
+ if(auth.currentUser?.uid!==uid||typeof scheduleId!=='string'||!/^[-\w]+$/.test(scheduleId))throw new Error('Invalid share');
+ const owners=await getDocs(query(collection(db,'shareOwnersV2'),where('ownerId','==',uid),where('scheduleId','==',scheduleId)));
+ const rows=await Promise.all(owners.docs.filter(d=>d.data().revokedAt==null).map(async d=>{const s=await getDoc(doc(db,'sharesV2',d.id));return s.exists()&&s.data().revokedAt==null?{id:d.id,...s.data()}:null;}));
+ return rows.filter(Boolean).sort((x,y)=>(y.createdAt?.toMillis?.()||0)-(x.createdAt?.toMillis?.()||0));
+}
+export async function revokeMoilyShare(uid,id){
+ if(auth.currentUser?.uid!==uid||typeof id!=='string'||!shareIdPattern.test(id))throw new Error('Invalid share');
+ const shareRef=doc(db,'sharesV2',id),ownerRef=doc(db,'shareOwnersV2',id);
+ return runTransaction(db,async tx=>{
+  const [share,owner]=await Promise.all([tx.get(shareRef),tx.get(ownerRef)]);
+  if(auth.currentUser?.uid!==uid||!share.exists()||!owner.exists()||owner.data().ownerId!==uid||share.data().revokedAt!=null)throw new Error('Share changed');
+  tx.update(shareRef,{revokedAt:serverTimestamp(),updatedAt:serverTimestamp(),version:share.data().version+1});
+  tx.update(ownerRef,{revokedAt:serverTimestamp()});
+ });
+}
+/* Public read: works signed out. Revoked, expired or unknown links resolve to null. */
+export async function getMoilyShare(id){
+ if(typeof id!=='string'||!shareIdPattern.test(id))return null;
+ try{const s=await getDocFromServer(doc(db,'sharesV2',id));return s.exists()?s.data():null;}
+ catch(e){if(e?.code==='permission-denied'||e?.code==='not-found')return null;throw e;}
 }
