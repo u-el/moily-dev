@@ -63,7 +63,7 @@ function openScheduleForm(edit=null){
  const frequency=field(repeatPanel,'반복 주기','repeatFrequency','select');options(frequency,[['none','반복 안 함'],['daily','매일'],['weekly','매주'],['monthly','매월'],['yearly','매년']]);
  const repeatFields=calEl('div','moily-stack');repeatPanel.append(repeatFields);
  const interval=field(repeatFields,'반복 간격','repeatInterval','number','1');interval.min='1';interval.max='99';interval.step='1';
- const weekdays=calEl('fieldset','moily-stack repeat-weekdays');weekdays.append(calEl('legend','','반복 요일'));const dayRow=calEl('div','repeat-weekday-grid');weekdays.append(dayRow);repeatFields.append(weekdays);
+ const weekdays=calEl('fieldset','moily-stack');weekdays.append(calEl('legend','','반복 요일'));const dayRow=calEl('div','calendar-controls repeat-weekday-selection');weekdays.append(dayRow);repeatFields.append(weekdays);
  const dayValue=field(weekdays,'선택 요일','repeatDays','hidden','');dayValue.parentElement.hidden=true;dayValue.parentElement.style.display='none';
  const dayButtons=['일','월','화','수','목','금','토'].map((label,i)=>{const b=button(label,{variant:'secondary',onClick:()=>{const days=new Set(dayValue.value.split(',').filter(Boolean));const key=String(i);if(days.has(key))days.delete(key);else days.add(key);dayValue.value=[...days].sort().join(',');updateRepeat();}});b.type='button';b.setAttribute('aria-label',label+'요일');dayRow.append(b);return b;});
  const ending=field(repeatFields,'반복 종료 조건','repeatEnding','select');options(ending,[['never','종료일 없음'],['date','특정 날짜까지'],['count','반복 횟수 지정']]);
