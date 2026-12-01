@@ -1,5 +1,8 @@
 import {button} from './moily-components.mjs';
 import {moilyIcs,moilyExportSchedules,moilyParseBackup} from './moily-data-core.mjs?v=11-19-1';
+import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
+import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-18-6';
+import {moilyBookmarkItems} from './moily-bookmarks.mjs?v=11-14-4';
 import {moilyLegacyBackup,moilyLegacyClubs} from './moily-legacy-core.mjs?v=11-18-4';
 /* 11-11 My page (Figma V2 / 08 / 마이): summary, shortcuts, sync status, settings menus, trash hub and logout. */
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
@@ -21,6 +24,33 @@ const live=x=>!x.deletedAt;
 /* 11-19-1 first letter for the round profile mark (no photo storage). */
 export function myInitial(name){const c=Array.from(String(name||'').trim())[0];return c?c.toUpperCase():'';}
 export function myAvatar(name,size){const s=el('span','my-avatar'+(size?' my-avatar--'+size:''),myInitial(name)||'');s.setAttribute('aria-hidden','true');if(!myInitial(name))s.append(icon('user'));return s;}
+/* 11-19-2 MY summaries (pure). Shortcut counts; this year's activity by type (top 4); goal achievement (mean of progress, top 3). */
+const pad2=n=>String(n).padStart(2,'0');
+const todayText=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());};
+const activityDay=a=>a.customValues?.completedDate||(a.completedAt?.toDate?(d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()))(a.completedAt.toDate()):'');
+export function myShortcutCounts(data,{inbox=0}={}){
+ const n=x=>Array.isArray(x)?x.length:null;
+ return {favorite:Array.isArray(data.clubs)?data.clubs.filter(c=>!c.deletedAt&&c.status==='active'&&c.isFavorite).length:null,
+  bookmarks:Array.isArray(data.bookmarks)?moilyBookmarkItems(data).length:null,inbox:Number(inbox)||0,
+  challenges:Array.isArray(data.challenges)?data.challenges.filter(c=>c.status==='active'&&!c.deletedAt).length:null,_:n};
+}
+export function myActivityGlance(data,today=todayText()){
+ if(!Array.isArray(data.activities))return null;
+ const year=today.slice(0,4),by=new Map();
+ for(const a of data.activities){
+  if(a.deletedAt||a.status==='cancelled'||!activityDay(a).startsWith(year))continue;
+  const ty=(data.activityTypes||[]).find(x=>x.id===a.activityTypeId&&x.clubId===a.clubId),club=(data.clubs||[]).find(c=>c.id===a.clubId);
+  const name=ty?.name||'활동',cur=by.get(name)||{name,count:0,kind:[ty?.name,club?.category].map(x=>x?moilyActivityKind(x):'more').find(k=>k!=='more')||'record'};cur.count++;by.set(name,cur);
+ }
+ return [...by.values()].sort((x,y)=>y.count-x.count||x.name.localeCompare(y.name)).slice(0,4);
+}
+export function myGoalAchievement(data){
+ if(!Array.isArray(data.goals))return null;
+ const goals=data.goals.filter(g=>!g.deletedAt&&g.status!=='archived');if(!goals.length)return {percent:0,rows:[],count:0};
+ const all=goals.map(g=>goalProgress(g,data)),percent=Math.round(all.reduce((s,p)=>s+p.ratio,0)/all.length*100);
+ const rows=sortGoals(goals,data).slice(0,3).map(g=>{const p=goalProgress(g,data),club=g.clubId&&(data.clubs||[]).find(c=>c.id===g.clubId);return {id:g.id,title:g.title,current:p.current,target:p.target,done:p.done,kind:p.metric[4]?'hike':club?moilyActivityKind(club.category):'record'};});
+ return {percent,rows,count:goals.length};
+}
 export function mySyncStatus(data,online){
  const s=data.sync||{};
  if(!online)return {tone:'offline',title:'오프라인',text:'연결되면 변경 사항이 자동으로 동기화돼요.'};
@@ -48,7 +78,7 @@ function renderTrash(data,state,{go,refresh}){
  ]));
  return root;
 }
-export function renderMy(data,state,{online,go,refresh,onLogout,version,api,settings,install,notify}){
+export function renderMy(data,state,{online,go,refresh,onLogout,version,api,settings,install,notify,inboxCount=0}){
  if(state.view==='install'&&install)return renderInstall(state,{refresh,install});
  if(state.view==='notify'&&notify)return renderNotify(state,{refresh,notify});
  if(state.view==='display')return renderDisplay(state,{refresh,settings});
@@ -70,11 +100,44 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  else body.append(el('span','my-profile-bio is-empty',interestText?'관심 활동 · '+interestText:'한 줄 소개를 추가해 보세요'));
  const arrow=el('span','my-profile-go');arrow.setAttribute('aria-hidden','true');arrow.append(icon('chevron'));
  prof.append(mark,body,arrow);root.append(prof);
- const chips=el('nav','moily-panel my-chips');chips.setAttribute('aria-label','바로가기');
- for(const [label,target] of [['즐겨찾기','clubs-favorite'],['북마크','bookmarks'],['테마','theme'],['알림',notify?'notify':null],['보관함','clubs-archived']]){
-  const b=el('button','my-chip',label);b.type='button';if(target)b.onclick=()=>go(target);else{b.disabled=true;b.title='준비 중';}chips.append(b);
+ /* 11-19-2 shortcuts: 관심 모임 · 북마크 · 알림함 · 인증·도전 with counts. */
+ const counts=myShortcutCounts(data,{inbox:typeof inboxCount==='function'?inboxCount():inboxCount});
+ const tiles=el('nav','my-tiles');tiles.setAttribute('aria-label','바로가기');
+ for(const [label,key,iconName,target] of [['관심 모임','favorite','crown','clubs-favorite'],['북마크','bookmarks','bookmark','bookmarks'],['알림함','inbox','bell','inbox'],['인증·도전','challenges','check','activity-certs']]){
+  const b=el('button','my-tile');b.type='button';const n=counts[key],art=el('span','my-tile-icon');art.dataset.tile=key;art.append(moilyIcon(iconName,{size:24}));
+  if(n)art.append(el('span','my-tile-count',n>99?'99+':String(n)));
+  b.append(art,el('span','my-tile-label',label));b.setAttribute('aria-label',label+(n?' '+n+(key==='inbox'?'개 새 알림':'개'):''));b.onclick=()=>go(target);tiles.append(b);
  }
- root.append(chips);
+ root.append(tiles);
+ /* 나의 활동 한눈에: this year by type → 기록 통계. */
+ const glance=myActivityGlance(data),gSec=el('section','my-summary');
+ const gHead=el('button','my-summary-head');gHead.type='button';const gMore=el('span','my-summary-more');gMore.append(icon('chevron'));gHead.append(el('h3','moily-card-title','나의 활동 한눈에'),gMore);gHead.setAttribute('aria-label','나의 활동 한눈에, 통계 보기');gHead.onclick=()=>go('activity-stats');gSec.append(gHead);
+ const gBody=el('div','moily-panel my-glance');
+ if(glance===null)gBody.append(el('p','moily-caption','확인 중…'));
+ else if(!glance.length)gBody.append(el('p','moily-caption','올해 기록한 활동이 아직 없어요.'));
+ else for(const x of glance){const c=el('div','my-glance-item'),ic=el('span','my-glance-icon');ic.dataset.kind=x.kind;ic.append(moilyIcon(x.kind,{size:26}));c.append(ic,el('span','my-glance-name',x.name),el('strong','my-glance-count',x.count+'회'));gBody.append(c);}
+ gSec.append(gBody);root.append(gSec);
+ /* 나의 목표 달성률: mean progress donut + top 3 → 기록 목표. */
+ const ach=myGoalAchievement(data),aSec=el('section','my-summary');
+ const aHead=el('div','my-summary-head is-split');aHead.append(el('h3','moily-card-title','나의 목표 달성률'));
+ const all=el('button','activity-more-link','전체보기');all.type='button';all.append(moilyIcon('chevron',{size:16}));all.onclick=()=>go('activity-goals');aHead.append(all);aSec.append(aHead);
+ const aBody=el('div','moily-panel my-goals');
+ if(ach===null)aBody.append(el('p','moily-caption','확인 중…'));
+ else if(!ach.count){aBody.classList.add('is-empty');aBody.append(el('p','moily-caption','아직 목표가 없어요. 기록 → 목표에서 목표를 만들어 보세요.'));}
+ else{
+  const ns='http://www.w3.org/2000/svg',ring=document.createElementNS(ns,'svg'),mk=(attrs)=>{const c=document.createElementNS(ns,'circle');for(const [k,v] of Object.entries(attrs))c.setAttribute(k,String(v));return c;};
+  ring.setAttribute('viewBox','0 0 42 42');ring.setAttribute('class','my-goal-donut');ring.setAttribute('role','img');ring.setAttribute('aria-label','목표 '+ach.count+'개 평균 달성률 '+ach.percent+'%');
+  ring.append(mk({cx:21,cy:21,r:15.915,class:'my-goal-track'}));if(ach.percent>0)ring.append(mk({cx:21,cy:21,r:15.915,class:'my-goal-fill','stroke-dasharray':ach.percent+' '+(100-ach.percent),'stroke-dashoffset':25}));
+  const txt=document.createElementNS(ns,'text');txt.setAttribute('x','21');txt.setAttribute('y','21.5');txt.setAttribute('class','my-goal-percent');txt.setAttribute('text-anchor','middle');txt.setAttribute('dominant-baseline','middle');txt.textContent=ach.percent+'%';ring.append(txt);
+  const list=el('ul','my-goal-list');
+  for(const r of ach.rows){const li=el('li','my-goal-row'),ic=el('span','my-goal-icon');ic.dataset.kind=r.kind;ic.append(moilyIcon(r.kind,{size:20}));
+   const val=el('span','my-goal-value');val.append(el('strong','',r.current.toLocaleString('ko-KR')),' / '+r.target.toLocaleString('ko-KR'));
+   const mark=el('span','my-goal-mark'+(r.done?' is-done':''));if(r.done)mark.append(moilyIcon('check',{size:14,label:'달성'}));
+   li.append(ic,el('span','my-goal-title',r.title),val,mark);list.append(li);}
+  aBody.append(ring,list);
+ }
+ aSec.append(aBody);root.append(aSec);
+ const edit=button('프로필 수정',{variant:'secondary',onClick:openAccount});edit.classList.add('my-edit-profile');edit.replaceChildren(icon('edit'),'프로필 수정');root.append(edit);
  /* Sync: a slim line only while offline, saving or checking; nothing when everything is saved. */
  const sync=mySyncStatus(data,online),card=el('p','my-sync my-sync-line my-sync-'+sync.tone);card.setAttribute('role','status');
  if(sync.tone!=='done'){card.append(icon('sync'),el('strong','',sync.title),el('span','',' · '+sync.text));root.append(card);}
@@ -86,7 +149,6 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  const support=el('section','moily-panel my-group');
  support.append(el('h3','moily-card-title','개인정보 · 고객 지원'),el('p','moily-caption','약관, 개인정보 처리방침, 문의 창구는 정식 출시 전에 연결돼요.'),el('p','moily-caption','moily. 개발 버전 '+version));
  root.append(support);
- const edit=button('프로필 수정',{variant:'secondary',onClick:openAccount});edit.classList.add('my-edit-profile');edit.replaceChildren(icon('edit'),'프로필 수정');root.append(edit);
  const logout=button(state.loggingOut?'로그아웃 중…':'로그아웃',{onClick:async()=>{
   if(state.loggingOut||!confirm('로그아웃할까요?\n이 기기에 저장된 모일리 데이터도 함께 지워져요.'))return;
   state.loggingOut=true;refresh();

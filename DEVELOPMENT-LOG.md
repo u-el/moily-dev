@@ -387,3 +387,11 @@ User accepted the seven recommendations ("권장안대로 진행").
 - 프로필 수정 outline button above 로그아웃 (moves under the goals in 11-19-2).
 - Header MY tool shows the first-letter mark once the profile is loaded.
 - Tests: my 92; all suites pass. Shell, sync, my 11-19-1. Rules need the user deploy; until then saving the profile from 계정 관리 is refused.
+
+## 2026-12-01 — STEP 11-19-2 MY shortcuts and summaries
+User confirmed 11-19-1.
+- The 5 chips become 4 tiles with counts: 관심 모임 (active favourites) · 북마크 (bookmarks that still resolve — schedules and activity records, so the tile reads 북마크 rather than 찜한 일정) · 알림함 (unseen reminders) · 인증·도전 (active programs). 보관함 and 테마 stay reachable from 모임 and 화면 및 테마.
+- 나의 활동 한눈에: this year by activity type, top 4, icon from the type name, then the club category; the header opens 기록 → 통계.
+- 나의 목표 달성률: donut of the mean progress of all goals, the top 3 (대표 first) with current / target and a check when achieved; 전체보기 opens 기록 → 목표.
+- Shell: MY intents activity-stats / activity-goals / activity-certs open those tabs; inbox opens 알림함 with ‹ MY. 프로필 수정 now sits under the summaries.
+- Tests: my 102; all suites pass. Shell and my 11-19-2.

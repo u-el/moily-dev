@@ -37,8 +37,7 @@ const home=mount({data});
 await ok(()=>{const pr=home.host.find(x=>x.className==='my-profile');assert.equal(pr.getAttribute('aria-label'),'오르미, 회원 정보 관리');assert.ok(pr.textContent.includes('오르미'));});
 await ok(()=>{assert.ok(home.text().includes('프로필 수정'));assert.ok(!home.text().includes('동기화 완료'));});
 await ok(()=>assert.equal(home.btn('알림 설정').disabled,true));
-await ok(()=>assert.equal(home.btn('알림').disabled,true));
-await ok(async()=>{await home.btn('보관함').click();assert.deepEqual(home.calls.go,['clubs-archived']);});
+await ok(async()=>{const tiles=home.host.all(x=>x.className==='my-tile');assert.deepEqual(tiles.map(x=>x.textContent.replace(/d+/g,'')),['관심 모임','북마크','알림함','인증·도전']);for(const x of tiles)await x.click();assert.deepEqual(home.calls.go,['clubs-favorite','bookmarks','inbox','activity-certs']);home.calls.go.length=0;});
 await ok(async()=>{let asked='';globalThis.confirm=m=>{asked=m;return false;};await home.btn('로그아웃').click();assert.equal(home.calls.logout,0);assert.ok(asked.includes('로그아웃'));globalThis.confirm=()=>true;});
 await ok(async()=>{await home.btn('로그아웃').click();await tick();assert.equal(home.calls.logout,1);});
 
@@ -246,6 +245,31 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
  const sh=readFileSync('moily-shell.mjs','utf8'),sy=readFileSync('sync.mjs','utf8'),ru=readFileSync('firestore.rules','utf8');
  await ok(()=>{assert.ok(sh.includes('saveProfile:(nick,list,bio)=>themeApi.updateMoilyProfile(uid,nick,list,bio)'));assert.ok(sh.includes('refreshOffline();refreshAvatar();'));assert.ok(sh.includes("m.className='shell-avatar'"));});
  await ok(()=>{assert.ok(sy.includes('...(hasBio?{bio}:{})'));assert.ok(ru.includes("(!('bio' in d) || (d.bio is string && d.bio.size() <= 40))"));});
+}
+
+// ---------- 11-19-2 shortcuts and summaries ----------
+{
+ const {myShortcutCounts,myActivityGlance,myGoalAchievement}=await import('../moily-my.mjs?v=11-19-2');
+ const today='2026-12-01';
+ const d={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active',isFavorite:true},{id:'c2',name:'런',category:'running',status:'active'},{id:'c3',name:'보관',category:'hiking',status:'archived',isFavorite:true}],
+  activityTypes:[{id:'t1',clubId:'c1',name:'산행'},{id:'t2',clubId:'c2',name:'러닝'}],schedules:[{id:'s1',clubId:'c1',title:'정기 산행',startDate:'2026-12-05'}],
+  activities:[...[1,2,3].map(i=>({id:'a'+i,clubId:'c1',activityTypeId:'t1',customValues:{completedDate:'2026-0'+i+'-01'}})),{id:'r1',clubId:'c2',activityTypeId:'t2',customValues:{completedDate:'2026-05-01'},actualDistance:10},{id:'old',clubId:'c2',activityTypeId:'t2',customValues:{completedDate:'2025-05-01'}},{id:'del',clubId:'c1',activityTypeId:'t1',customValues:{completedDate:'2026-06-01'},deletedAt:1},{id:'x',clubId:'c9',customValues:{completedDate:'2026-07-01'}}],
+  bookmarks:[{kind:'schedule',targetId:'s1'},{kind:'schedule',targetId:'gone'}],challenges:[{id:'classic',status:'active'},{id:'plus',status:'removed'}],
+  goals:[{id:'g1',title:'올해 30회',metricType:'count',period:'all',targetValue:5},{id:'g2',title:'러닝 100km',metricType:'distance',period:'all',clubId:'c2',targetValue:100},{id:'g3',title:'지운 목표',metricType:'count',period:'all',targetValue:1,deletedAt:1}],
+  certifications:[],preferences:{primaryGoalId:'g2'}};
+ await ok(()=>assert.deepEqual((({favorite,bookmarks,inbox,challenges})=>({favorite,bookmarks,inbox,challenges}))(myShortcutCounts(d,{inbox:3})),{favorite:1,bookmarks:1,inbox:3,challenges:1}));
+ await ok(()=>{const s=myShortcutCounts({});assert.equal(s.favorite,null);assert.equal(s.bookmarks,null);assert.equal(s.challenges,null);});
+ await ok(()=>assert.deepEqual(myActivityGlance(d,today).map(x=>[x.name,x.count,x.kind]),[['산행',3,'hike'],['러닝',1,'run'],['활동',1,'record']]));
+ await ok(()=>{assert.equal(myActivityGlance({},today),null);assert.deepEqual(myActivityGlance({activities:[]},today),[]);});
+ await ok(()=>{const a=myGoalAchievement(d);assert.equal(a.count,2);assert.equal(a.percent,Math.round((Math.min(1,(5)/5)+10/100)/2*100));assert.deepEqual(a.rows.map(r=>[r.id,r.done]),[['g2',false],['g1',true]]);});
+ await ok(()=>{assert.equal(myGoalAchievement({}),null);assert.deepEqual(myGoalAchievement({goals:[]}),{percent:0,rows:[],count:0});});
+ const m=mount({data:{...d,sync:{syncedAt:Date.now()},profile:{nickname:'뚜기'}}});
+ await ok(()=>{const t=m.text();assert.ok(t.includes('나의 활동 한눈에'));assert.ok(t.includes('나의 목표 달성률'));assert.ok(t.includes('러닝 100km'));});
+ await ok(()=>{const tile=m.host.find(x=>x.className==='my-tile'&&x.getAttribute('aria-label').startsWith('관심 모임'));assert.equal(tile.getAttribute('aria-label'),'관심 모임 1개');});
+ await ok(async()=>{await m.host.find(x=>x.className==='my-summary-head').click();await m.btn('전체보기').click();assert.deepEqual(m.calls.go,['activity-stats','activity-goals']);});
+ await ok(()=>{const kids=m.host.children[0].children.map(x=>x.className);assert.ok(kids.indexOf('my-summary')<kids.findIndex(c=>String(c).includes('my-edit-profile')));});
+ const sh=readFileSync('moily-shell.mjs','utf8');
+ await ok(()=>{for(const k of ["'activity-stats':'activity','activity-goals':'activity','activity-certs':'activity'","if(intent==='inbox'){history.pushState(","inboxCount:()=>moilyUnseenReminders(),","tab:intent.slice(9)"])assert.ok(sh.includes(k),k);});
 }
 console.log(n+' my-page assertions passed');
 process.exit(0);
