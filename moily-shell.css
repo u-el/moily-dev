@@ -716,3 +716,4 @@ strong.calendar-nav-title{font-size:18px}
 .moily .sched-tool-row{display:flex;gap:6px;align-self:stretch}
 .moily .sched-tool-row .moily-button{flex:1 1 auto;min-height:40px;padding:6px 10px;font-size:13px;white-space:nowrap}
 .moily .sched-load-row select{flex:1 1 auto;min-width:0}.moily .sched-load-row .moily-button{flex:none}
+.moily .sched-tools input[type=search]{align-self:stretch}
