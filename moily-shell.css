@@ -328,7 +328,7 @@ button.calendar-nav-title{cursor:pointer}button.calendar-nav-title:hover{backgro
 /* 11-16-2 calendar month view: day cells, dots, day heading, schedule cards, floating + button */
 .moily .calendar-grid{gap:2px 0}
 .calendar-weekday{padding:4px 0 8px;font-size:13px;font-weight:600;color:var(--moily-muted,#6B7280)}
-.calendar-weekday[data-weekday="0"],.calendar-cell[data-weekday="0"] .calendar-cell-num{color:#D14343}
+.calendar-weekday[data-weekday="0"],.calendar-cell[data-weekday="0"] .calendar-cell-num{color:var(--moily-sunday,#D14343)}
 .calendar-weekday[data-weekday="6"]{color:var(--moily-action)}
 .calendar-cell{display:grid;justify-items:center;align-content:start;gap:3px;min-width:0;min-height:52px;padding:4px 0;border:0;border-radius:12px;background:transparent;color:var(--moily-text);font:inherit;cursor:pointer}
 .calendar-cell:hover{background:var(--moily-mist,#E5ECEA)}
@@ -398,3 +398,8 @@ strong.calendar-nav-title{font-size:18px}
 @media(min-width:1200px){.moily .calendar-year-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .moily .calendar-month-group{margin:10px 0 0;font-size:15px;font-weight:700;color:var(--moily-muted,#6B7280)}
 .moily .calendar-month-group:first-child{margin-top:0}
+/* 11-16-4a contrast: Sunday red lighter on dark, 완료 tag text darker */
+.moily{--moily-sunday:#D14343}
+.moily[data-theme="dark"]{--moily-sunday:#FF8F8F}
+@media(prefers-color-scheme:dark){.moily[data-theme="system"]{--moily-sunday:#FF8F8F}}
+.moily .calendar-event-status[data-status=completed]{color:color-mix(in srgb,var(--moily-muted,#6B7280) 55%,var(--moily-text))}
