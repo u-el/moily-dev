@@ -310,3 +310,6 @@ User confirmed 11-17-1. The 모임 tab list now follows the concept: a round + i
 
 ## 2026-12-01 — STEP 11-17-3 모임 dark mode and integrated check
 User confirmed 11-17-2. Live scan of the 모임 list (나의 모임, ⋯ menu open, 즐겨찾기, 보관함, 휴지통) at 360/390/768/1280 px × light/dark for page overflow, text contrast and touch size: one finding, the 휴지통 link at 4.43 in light (muted grey on the page colour), now the text colour. Non-text marks raised to 3:1 on the card: crown #C98A12 (2.95 on white) → #A86F0A light / #E3A63E dark, soon dot #E8833A (2.71) → #D46A1C light, #E8833A kept in dark (5.87). Design 74 (2 new). All 13 suites pass. CSS 11-17-3.
+
+## 2026-12-01 — STEP 11-17 complete
+User confirmed the integrated check (phone and PC, light and dark). STEP 11-17 (모임 screen: 동호회 → 모임, 나의 모임 list, contrast) is complete.
