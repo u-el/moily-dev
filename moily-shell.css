@@ -624,3 +624,5 @@ strong.calendar-nav-title{font-size:18px}
 .my-edit-profile .my-icon{width:20px;height:20px}
 .shell-avatar{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--moily-action);color:var(--moily-on-action);font-weight:800;font-size:14px;line-height:1}
 @media(max-width:380px){.my-avatar--lg{width:72px;height:72px;font-size:30px}.my-profile-name{font-size:20px}}
+/* 11-19-1a 관심 활동 line meets 4.5:1 on the page background */
+.moily .my-profile-bio.is-empty{color:color-mix(in srgb,var(--moily-muted,#6B7280) 70%,var(--moily-text))}
