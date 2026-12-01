@@ -1,5 +1,5 @@
 const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!=null)n.textContent=String(text);return n;};
-export function button(label,{variant='primary',disabled=false,onClick}={}){const n=el('button','moily-button'+(variant==='secondary'?' moily-button--secondary':''),label);n.type='button';n.disabled=disabled;if(onClick)n.addEventListener('click',onClick);return n;}
+export function button(label,{variant='primary',disabled=false,onClick}={}){const n=el('button','moily-button'+(variant==='secondary'?' moily-button--secondary':'')+(String(label).startsWith('‹ ')?' moily-back':''),label);n.type='button';n.disabled=disabled;if(onClick)n.addEventListener('click',onClick);return n;}
 export function input(label,{placeholder='',value='',onInput}={}){const n=el('label','moily-panel moily-field');const field=el('input','moily-input');field.placeholder=placeholder;field.value=value;if(onInput)field.addEventListener('input',()=>onInput(field.value));n.append(el('span','moily-caption',label),field);return n;}
 export const chip=label=>el('span','moily-chip',label);
 /* 11-15-1 concept B tag (light green pill). */

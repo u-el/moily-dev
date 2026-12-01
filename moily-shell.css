@@ -272,3 +272,25 @@ a.goal-card{text-decoration:none}.home-goal-featured.goal-card .moily-progress{a
 .home-goal-body{display:grid;gap:2px;min-width:0}.home-goal-title{font-weight:700;overflow-wrap:anywhere}
 .moily .moily-home .home-quick{gap:10px}
 @media(min-width:768px){.home-goal-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.moily .moily-home .home-banner-title{font-size:26px}}
+/* 11-15-4 concept B on every screen: one green, white cards, tag-style chips and badges, light back buttons */
+.moily .moily-button.moily-back{align-self:flex-start;width:auto;min-height:44px;padding:6px 14px 6px 8px;background:transparent;border-color:transparent;color:var(--moily-action);font-weight:600}
+.moily .moily-button.moily-back:hover{background:var(--moily-mist,#E5ECEA)}
+.moily .schedule-detail-hero,.moily .my-page .my-hero{background:var(--moily-action);color:var(--moily-on-action);border-radius:var(--moily-radius-card,20px)}
+.moily .moily-panel.moily-club{background:var(--moily-card)}
+.moily .activity-chart-bar{background:var(--moily-mint,#B2CFBA)}.moily .activity-chart-bar.is-current{background:var(--moily-action)}
+.moily .moily-panel.activity-projection{background:var(--moily-tag);border-color:transparent}
+.moily .search-item-badge{display:inline-flex;align-items:center;padding:2px 10px;background:var(--moily-tag);color:var(--moily-action);font-weight:600}
+.moily .clubs-filters button,.moily .calendar-filter-group .calendar-filter-chip,.moily .goal-filter button{min-height:40px;border-radius:999px;font-size:14px}
+.moily .clubs-filters button[aria-pressed=true],.moily .schedule-mode-switch button[aria-pressed=true],.moily .repeat-weekday-selection .moily-button[aria-pressed=true]{background:var(--moily-action);color:var(--moily-on-action);border-color:var(--moily-action)}
+.moily .moily-clubs-view .clubs-card{position:relative;padding-right:84px}
+.moily .clubs-card-icon{position:absolute;top:16px;right:16px}
+.moily .clubs-card-actions .moily-button{min-height:40px;padding:6px 14px;font-size:14px}
+.moily .my-chip{border-radius:999px;background:var(--moily-tag);color:var(--moily-action);font-weight:600}
+.moily .my-chip:first-child{background:var(--moily-tag)}
+.moily .moily-panel.my-sync-done{background:var(--moily-tag)}
+.moily .my-restore-summary{background:var(--moily-mist,#E5ECEA)}
+.moily .share-card{border-color:var(--moily-border)}.moily .share-card-date{color:var(--moily-action)}
+.moily .activity-check input,.moily .share-option input,.moily .my-check input,.moily .my-settings #layout-cards input{accent-color:var(--moily-action)}
+.moily .goal-card:focus-visible{outline-color:var(--moily-action)}
+.moily .moily-clubs-view .clubs-primary{background:var(--moily-action);color:var(--moily-on-action)}
+.moily .goal-filter [aria-pressed=true]{background:var(--moily-action);color:var(--moily-on-action);border-color:var(--moily-action)}

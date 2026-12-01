@@ -47,7 +47,7 @@ await trash.btn('휴지통').click();
 await ok(()=>assert.equal(trash.state.view,'trash'));
 await ok(()=>{const t=trash.text();assert.ok(t.includes('동호회1개')&&t.includes('일정1개')&&t.includes('활동 기록1개'));});
 await ok(async()=>{await trash.btn('활동 기록').click();assert.deepEqual(trash.calls.go,['activity-trash']);});
-await ok(async()=>{await trash.btn('‹ 마이페이지').click();assert.equal(trash.state.view,null);assert.ok(trash.text().includes('나의 모일리'));});
+await ok(async()=>{await trash.btn('‹ MY').click();assert.equal(trash.state.view,null);assert.ok(trash.text().includes('나의 모일리'));});
 
 // ---------- Account ----------
 let resolveInfo;const saved=[],marketing=[],links=[];
@@ -184,7 +184,7 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
  await ok(()=>{info={installed:false,canPrompt:false,platform:'ios',iosSafari:false};v.refresh();assert.ok(v.text().includes('Safari에서 이 주소를 열어'));});
  await ok(()=>{info={installed:false,canPrompt:false,platform:'desktop',iosSafari:false};v.refresh();assert.ok(v.text().includes('컴퓨터에서 설치하기')&&v.text().includes('Dock에 추가'));});
  await ok(async()=>{info={installed:true,canPrompt:false,platform:'android',iosSafari:false};v.refresh();assert.ok(v.text().includes('이미 앱으로 설치되어 있어요.'));
-  await v.btn('‹ 마이페이지').click();assert.ok(v.btn('앱으로 설치').textContent.includes('설치됨'));});
+  await v.btn('‹ MY').click();assert.ok(v.btn('앱으로 설치').textContent.includes('설치됨'));});
 }
 
 // ---------- Notification settings (11-13-5) ----------
@@ -205,7 +205,7 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
  await ok(async()=>{await btn('알림 미리 보기').click();await tick();assert.equal(tests,1);});
  await ok(()=>{support={system:false,permission:'unsupported',reason:'ios-browser'};refresh();assert.ok(text().includes('홈 화면에 추가한 moily. 앱에서만'));assert.ok(btn('앱으로 설치 안내 보기'));});
  await ok(()=>{support={system:true,permission:'denied',reason:''};refresh();assert.ok(text().includes('알림이 꺼져 있어요'));});
- await ok(async()=>{await btn('‹ 마이페이지').click();assert.ok(btn('알림 설정').textContent.includes('켜짐'));assert.equal(btn('알림').disabled,false);});
+ await ok(async()=>{await btn('‹ MY').click();assert.ok(btn('알림 설정').textContent.includes('켜짐'));assert.equal(btn('알림').disabled,false);});
 }
 
 // ---------- 회원 탈퇴 (11-14-2) ----------

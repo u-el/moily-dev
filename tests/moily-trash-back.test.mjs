@@ -23,10 +23,10 @@ await ok(async()=>{let back=0;const state={filter:'trashed',myBack:{filter:'tras
  assert.ok(v.host.text.includes('옛 모임'));await v.btn('‹ 휴지통').click();assert.equal(back,1);assert.equal(state.myBack,null);});
 await ok(()=>{const v=clubs({filter:'trashed'});assert.equal(v.btn('‹ 휴지통'),null);});
 // 보관함/즐겨찾기 chips on My home: back to My while that filter is shown, gone after switching filters.
-for(const filter of ['archived','favorite'])await ok(async()=>{let back=0;const state={filter,myBack:{filter,label:'‹ 마이페이지',go:()=>{back++;}}};const v=clubs(state);
- await v.btn('‹ 마이페이지').click();assert.equal(back,1);assert.equal(state.myBack,null);});
-await ok(async()=>{const state={filter:'archived',myBack:{filter:'archived',label:'‹ 마이페이지',go:()=>{}}};const v=clubs(state);
- await v.btn('전체').click();assert.equal(state.filter,'all');assert.equal(v.btn('‹ 마이페이지'),null);});
+for(const filter of ['archived','favorite'])await ok(async()=>{let back=0;const state={filter,myBack:{filter,label:'‹ MY',go:()=>{back++;}}};const v=clubs(state);
+ await v.btn('‹ MY').click();assert.equal(back,1);assert.equal(state.myBack,null);});
+await ok(async()=>{const state={filter:'archived',myBack:{filter:'archived',label:'‹ MY',go:()=>{}}};const v=clubs(state);
+ await v.btn('전체').click();assert.equal(state.filter,'all');assert.equal(v.btn('‹ MY'),null);});
 
 // ---------- 11-14-1: club detail adds a schedule for that club; home with no clubs points to club creation ----------
 {

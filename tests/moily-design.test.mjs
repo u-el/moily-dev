@@ -49,5 +49,11 @@ await ok(()=>{const clubs=homeRoot.all(x=>String(x.className).startsWith('home-c
 await ok(()=>{const g=homeRoot.find(x=>String(x.className).startsWith('home-goal home-goal-main'));assert.ok(g.textContent.includes('10%'));assert.ok(g.textContent.includes('대표 목표'));assert.equal(g.dataset.intent,'goals');});
 await ok(()=>{const hidden=document.createElement('main');hidden.append(renderHome(homeData,{},{homeLayout:{order:['goals','upcoming','hero','clubs','calendar'],hidden:['calendar'],cardSize:'compact'}},{},null));const keys=hidden.children[0].children.map(c=>c.dataset?.homeCard).filter(Boolean);assert.deepEqual(keys,['goals','upcoming','hero','clubs']);});
 
+// ---------- 11-15-4 other screens ----------
+const {button:btn4}=await import('../moily-components.mjs');
+await ok(()=>{assert.ok(btn4('‹ MY',{variant:'secondary'}).className.includes('moily-back'));assert.ok(!btn4('저장').className.includes('moily-back'));});
+await ok(()=>{const css=readFileSync('moily-shell.css','utf8'),l4=css.slice(css.indexOf('/* 11-15-4'));for(const s of ['.moily .moily-button.moily-back{','.moily .schedule-detail-hero,.moily .my-page .my-hero{background:var(--moily-action)','.moily .search-item-badge{','.moily .my-chip{'])assert.ok(l4.includes(s),s);});
+await ok(()=>{for(const g of ['moily-my.mjs','moily-shell.mjs'])assert.ok(!readFileSync(g,'utf8').includes('‹ 마이페이지'),g);assert.ok(readFileSync('moily-clubs.mjs','utf8').includes("badge.classList.add('clubs-card-icon')"));});
+
 console.log(n+' design assertions passed');
 process.exit(0);

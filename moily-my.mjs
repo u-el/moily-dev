@@ -34,7 +34,7 @@ function row(name,label,onClick,meta=''){
 function group(title,rows){const panel=el('section','moily-panel my-group');panel.append(el('h3','moily-caption my-group-title',title),...rows);return panel;}
 function renderTrash(data,state,{go,refresh}){
  const root=el('section','moily-stack my-page');
- root.append(button('‹ 마이페이지',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','휴지통'),el('p','moily-caption','삭제한 항목은 휴지통에서 복구할 수 있어요.'));
+ root.append(button('‹ MY',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','휴지통'),el('p','moily-caption','삭제한 항목은 휴지통에서 복구할 수 있어요.'));
  const count=(list,test)=>Array.isArray(list)?list.filter(test).length+'개':'확인 중';
  root.append(group('항목별 휴지통',[
   row('trash','동호회',()=>go('clubs-trashed'),count(data.clubs,c=>c.status==='trashed'&&!c.deletedAt)),
@@ -94,7 +94,7 @@ const dateText=v=>{const d=v?.toDate?.()||(v?new Date(v):null);return d&&!isNaN(
 export function renderAccount(data,state,{api,refresh}){
  const a=state.account||={};
  const root=el('section','moily-stack my-page my-account');
- root.append(button('‹ 마이페이지',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','계정 관리'));
+ root.append(button('‹ MY',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','계정 관리'));
  const load=()=>{if(a.loading)return;a.loading=true;Promise.all([api.info(),api.consent()]).then(([info,consent])=>{a.info=info;a.consent=consent;a.loadError=false;},()=>{a.loadError=true;}).finally(()=>{a.loading=false;refresh();});};
  if(a.info===undefined&&!a.loadError)load();
  // Profile
@@ -212,7 +212,7 @@ function renderWithdraw(data,state,{api,refresh,online}){
    permission. Reminders come while the app is open or when it is opened again; never while it is closed. */
 function renderNotify(state,{refresh,notify}){
  const root=el('section','moily-stack my-page my-notify');
- root.append(button('‹ 마이페이지',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','알림 설정'));
+ root.append(button('‹ MY',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','알림 설정'));
  const prefs=notify.prefs(),support=notify.support();
  const panel=el('section','moily-panel moily-stack my-form');
  panel.append(el('h3','moily-card-title','다가오는 일정 알림'),
@@ -243,7 +243,7 @@ function renderNotify(state,{refresh,notify}){
    otherwise the steps for that platform (iPhone/iPad: Share → 홈 화면에 추가). */
 function renderInstall(state,{refresh,install}){
  const root=el('section','moily-stack my-page my-install');
- root.append(button('‹ 마이페이지',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','앱으로 설치'));
+ root.append(button('‹ MY',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','앱으로 설치'));
  const info=install.info(),panel=el('section','moily-panel moily-stack my-form');
  panel.append(el('p','moily-caption','홈 화면에 moily. 아이콘을 두고 앱처럼 열 수 있어요. 주소창 없이 전체 화면으로 열리고, 인터넷이 끊겨도 마지막으로 불러온 일정과 기록을 볼 수 있어요.'));
  if(info.installed){panel.append(el('p','my-export-count','이미 앱으로 설치되어 있어요.'),el('p','moily-caption','홈 화면이나 앱 목록의 moily. 아이콘으로 열면 돼요.'));}
@@ -271,7 +271,7 @@ function renderInstall(state,{refresh,install}){
 /* 11-11-3 display settings: the shell's live theme and per-device layout controls are mounted here (handlers stay in the shell). */
 function renderDisplay(state,{refresh,settings}){
  const root=el('section','moily-stack my-page my-display');
- root.append(button('‹ 마이페이지',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','화면 및 테마'));
+ root.append(button('‹ MY',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','화면 및 테마'));
  if(settings)root.append(settings);else root.append(el('p','moily-caption','설정을 불러오지 못했어요. 새로고침해 주세요.'));
  const notice=el('section','moily-panel moily-stack my-form');notice.append(el('h3','moily-card-title','알림'),el('p','moily-caption','다가오는 일정 알림은 마이 → 알림 설정에서 켤 수 있어요.'),row('bell','알림 설정',()=>{state.view='notify';state.notifyMsg='';refresh();}));
  root.append(notice);
@@ -286,7 +286,7 @@ function saveFile(name,content,type){
 }
 function backBar(state,refresh,title,cls){
  const root=el('section','moily-stack my-page '+cls);
- root.append(button('‹ 마이페이지',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading',title));
+ root.append(button('‹ MY',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading',title));
  return root;
 }
 const status=text=>{const p=el('p','moily-caption',text||'');p.setAttribute('role','status');return p;};

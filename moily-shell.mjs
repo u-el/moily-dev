@@ -1,13 +1,13 @@
 import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
 import {button,calendarDay,scheduleCard} from './moily-components.mjs';
-import {renderClubs} from './moily-clubs.mjs?v=11-14-4';
+import {renderClubs} from './moily-clubs.mjs?v=11-15-4';
 import {renderHome} from './moily-home.mjs?v=11-15-3';
 import {goalAchievementChanges} from './moily-goals.mjs?v=11-9-5';
 import {renderActivity,renderCompletion} from './moily-activity.mjs?v=11-14-4';
 import {renderShareManager,renderShareImport,renderSourcePanel} from './moily-share.mjs?v=11-10-5';
 import {navigation} from './moily-components.mjs';
 import {moilyIcon} from './moily-icons.mjs?v=11-15-1';
-import {renderMy} from './moily-my.mjs?v=11-15-2';
+import {renderMy} from './moily-my.mjs?v=11-15-4';
 import {moilyInstallInfo,moilyPromptInstall} from './moily-pwa.mjs?v=11-13-4b';
 import {moilyOfflineGuard,moilyOfflineBanner,moilyOfflineMessage,moilyToast} from './moily-offline.mjs?v=11-13-3';
 import {renderSearch} from './moily-search.mjs?v=11-14-3';
@@ -362,7 +362,7 @@ const panel=document.createElement('section');panel.className='moily-panel';cons
 if(next==='calendar'){const a=document.createElement('a');a.href='./dev-calendar.html';a.textContent='기존 개발용 캘린더 열기';panel.append(a);}
 if(next==='my'){const a=document.createElement('a');a.href='moily-account.html';a.textContent='로그인 계정 연결';panel.append(a);}
 const intent=pendingIntent;pendingIntent=null;const clubIntent=pendingClub;pendingClub=null;const detailIntent=pendingDetail;pendingDetail=null;const detailFrom=pendingDetailFrom;pendingDetailFrom='home';const activityIntent=pendingActivity;pendingActivity=null;if(next==='calendar'){delete monthView.detailId;delete monthView.detailFrom;delete monthView.share;delete monthView.source;delete monthView.importShare;delete monthView.trashBack;monthView.trash=false;if(detailIntent){monthView.detailId=detailIntent;monthView.detailFrom=detailFrom;}if(routedShare){monthView.importShare={id:routedShare};routedShare=null;}}if(intent==='activity'&&next==='activity')activityState.creating=true;if(intent==='goal'&&next==='activity'){activityState.goals=true;activityState.goalCreating=true;}if(intent==='goals'&&next==='activity')activityState.goals=true;if(activityIntent&&next==='activity')activityState.detailId=activityIntent;if(intent==='club'&&next==='clubs')clubState.creating=true;
-clubState.myBack=null;if(intent==='clubs-favorite'&&next==='clubs'){clubState.filter='favorite';clubState.myBack={filter:'favorite',label:'‹ 마이페이지',go:()=>backToMy()};}if(intent==='clubs-archived'&&next==='clubs'){clubState.filter='archived';clubState.myBack={filter:'archived',label:'‹ 마이페이지',go:()=>backToMy()};}if(intent==='clubs-trashed'&&next==='clubs'){clubState.filter='trashed';clubState.myBack={filter:'trashed',label:'‹ 휴지통',go:backToMyTrash};}if(intent==='schedule-trash'&&next==='calendar'){monthView.trash=true;monthView.trashBack=backToMyTrash;}if(intent==='activity-trash'&&next==='activity'){activityState.trash=true;activityState.trashBack=backToMyTrash;}if(next==='my')openMyView(routedMyView);
+clubState.myBack=null;if(intent==='clubs-favorite'&&next==='clubs'){clubState.filter='favorite';clubState.myBack={filter:'favorite',label:'‹ MY',go:()=>backToMy()};}if(intent==='clubs-archived'&&next==='clubs'){clubState.filter='archived';clubState.myBack={filter:'archived',label:'‹ MY',go:()=>backToMy()};}if(intent==='clubs-trashed'&&next==='clubs'){clubState.filter='trashed';clubState.myBack={filter:'trashed',label:'‹ 휴지통',go:backToMyTrash};}if(intent==='schedule-trash'&&next==='calendar'){monthView.trash=true;monthView.trashBack=backToMyTrash;}if(intent==='activity-trash'&&next==='activity'){activityState.trash=true;activityState.trashBack=backToMyTrash;}if(next==='my')openMyView(routedMyView);
 if(next==='home')refreshHome();else if(next==='search')refreshSearch();else if(next==='bookmarks')refreshBookmarks();else if(next==='inbox')refreshInbox();else if(base==='clubs')refreshClubs();else if(next==='calendar')refreshCalendar();else if(next==='activity')refreshActivity();else if(next==='my')refreshMy();else $('shell-content').replaceChildren(panel);if(intent==='schedule'&&next==='calendar'&&Array.isArray(homeData.activityTypes)&&(homeData.clubs||[]).some(c=>c.status==='active'&&!c.deletedAt))openScheduleForm(null,clubIntent);$('shell-main').focus({preventScroll:true});if(next==='search')searchView?.focusInput(); /* 11-14-3a: the page focus above took it from the search box */window.scrollTo(0,intent||detailIntent?0:scrolls.get(next)||0);}
 let pendingIntent=null,pendingClub=null;document.addEventListener('click',e=>{const a=e.target.closest?.('a[data-intent]');if(a){pendingIntent=a.dataset.intent;pendingClub=a.dataset.club||null;}},true);
 if('scrollRestoration' in history)history.scrollRestoration='manual';
