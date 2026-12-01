@@ -479,3 +479,5 @@ Follow-up (user, 11-21-3g): on step 3, 이전 / 등록하기 were round pills an
 - Live at 375px: editing 팔봉산 (12-05 ~ 12-06, not saved) opened with 종료일 unfolded and 다음 secondary.
 - Dark mode was checked by switching the page theme temporarily, not saved: step 1 tiles and switch, the 종료일 box, the step 3 banner and summary, and the in-app confirm dialog all read well. A contrast scan flagged only two false positives (an unreadable color format, and the empty time box that is transparent on purpose).
 - Noted for the user: 오르내림 운영진 회식 was moved to the trash at 08:14:51, 38 seconds after Claude's last test delete (삭제 테스트3, 08:14:13). There were no browser actions by Claude at that time. It can be restored from the trash.
+
+11-21 complete (user confirmed): schedule registration redesign done. The 3 steps (기본정보 → 상세설정 → 확인), completion screen, edit flow and in-app confirm dialog are all live.
