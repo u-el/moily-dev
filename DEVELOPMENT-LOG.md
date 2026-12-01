@@ -415,3 +415,6 @@ User confirmed 11-19-3.
 
 ## 2026-12-01 — STEP 11-19 complete
 User confirmed 11-19-4 and closed 11-19 ("다 됨 11-19 완료"). MY screen: profile with one-line bio, 4 shortcuts, activity at a glance, goal achievement, three menu groups, dark mode checked.
+
+## 2026-12-01 — STEP 11-20 plan draft
+User shared the sign-up and onboarding concept (login, consent, profile, interests, welcome). Compared it with moily-login and wrote the 11-20 plan with 9 decisions in the roadmap. No code changes yet.
