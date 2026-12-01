@@ -366,3 +366,9 @@ User confirmed 11-18-6.
 - 통계 tab: 활동 통계 with a year select; 총 활동 N회 with distance/time; SVG donut by type (5 slice colors as --stat-1..5 tokens with dark values) and a legend with count and share; 월별 활동 추이 bars for the year with this month highlighted and an "N회" bubble. The club filter applies. Empty year and empty trend messages.
 - The old 6-month chart (monthlyChart) is removed.
 - Tests: new tests/moily-stats.test.mjs (15), registered in CI. All suites pass. Shell 11-18-7.
+
+## 2026-12-01 — STEP 11-18-8 기록 dark mode and integrated check
+User confirmed 11-18-7 ("11-18-8 가자").
+- Live scan at 375px, light and dark: 나의 활동, 기록 상세, 기록 ⋮ menu, 활동 기록하기 form, 휴지통, 인증·도전 (cards, ⋯ menu, 추가, 나만의), 목표 and goal form, 통계. No overflow; no text under 4.5:1 (two first hits were the checker misreading color(srgb …) values; measured 5.2–7.9). One small target: the 후기 · 경비 toggle was 24px tall.
+- Fixes: the toggle gets 10px vertical padding (44px). The 인증·도전 ⋯ menu now behaves like the record menu: a group of buttons (no menu role without arrow keys), focus moves into it on open, Escape closes it and returns focus to ⋯.
+- Tests: challenges 50. All suites pass. Shell 11-18-8.

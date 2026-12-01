@@ -114,5 +114,18 @@ ok(()=>{const files=['sync.mjs',...['moily-shell.mjs','moily-my.mjs','moily-acti
  const sh=readFileSync('moily-shell.mjs','utf8');
  ok(()=>{for(const k of ['options(certType,certificationOptions(homeData));','certificationOptionValue(homeData,values[n.name])',"value+' (인증·도전에 없음)'","['인증 유형',certificationLabel(cv.certificationType)]"])assert.ok(sh.includes(k),k);assert.ok(!sh.includes("['100플러스 명산','100+"));});
 }
+
+// ---------- 11-18-8 기록 check ----------
+{
+ const {renderActivity}=await import('../moily-activity.mjs?v=11-18-8');
+ const data={clubs:[],activityTypes:[],activities:[],schedules:[],goals:[],certifications:[],challenges:[{id:'classic',templateId:'classic',catalogId:'classic',field:'hike',title:'100대 명산',goal:100,sortOrder:1,status:'active',version:1}]};
+ const host=document.createElement('main');const state={tab:'certs'};const draw=()=>host.replaceChildren(renderActivity(data,state,draw,{}));draw();
+ const cls=c=>host.all(x=>String(x.className||'').split(' ').includes(c));
+ await cls('cert-hero-more')[0].click();
+ ok(()=>{const m=cls('cert-menu')[0];assert.equal(m.getAttribute('role'),'group');assert.equal(cls('cert-hero-more')[0].getAttribute('aria-expanded'),'true');assert.equal(cls('cert-hero-more')[0].getAttribute('aria-haspopup'),null);});
+ await cls('cert-menu')[0].onkeydown({key:'Escape'});
+ ok(()=>{assert.equal(state.challengeMenu,null);assert.equal(cls('cert-menu').length,0);});
+ ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .activity-form details>summary{padding:10px 0;cursor:pointer}')));
+}
 console.log(n+' challenges assertions passed');
 process.exit(0);

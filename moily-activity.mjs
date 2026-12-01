@@ -317,13 +317,14 @@ function renderCerts(data,state,refresh,api){
  for(const x of overview){const b=el('button','cert-catalog');b.type='button';b.setAttribute('aria-pressed',String(x===sel));const nums=el('span','cert-catalog-count');nums.append(el('strong','',String(x.count)),countText(x));b.append(el('span','cert-catalog-name',x.label),nums);if(x.goal)b.append(bar(Math.min(1,x.count/x.goal),x.label+' 진행률'));b.onclick=()=>{state.certCatalog=x.id;state.certAll=false;state.challengeMenu=null;refresh();};pick.append(b);}
  root.append(pick);
  const hero=el('section','cert-hero'),big=el('p','cert-hero-count');big.append(el('strong','',String(sel.count)),countText(sel));
- const top=el('div','cert-hero-top'),more=el('button','cert-hero-more');more.type='button';more.setAttribute('aria-label',sel.label+' 메뉴');more.setAttribute('aria-haspopup','menu');more.setAttribute('aria-expanded',String(state.challengeMenu===sel.id));more.append(moilyIcon('more',{size:22}));
- more.onclick=()=>{state.challengeMenu=state.challengeMenu===sel.id?null:sel.id;refresh();};top.append(el('h3','',sel.label),more);hero.append(top,big);
+ const top=el('div','cert-hero-top'),more=el('button','cert-hero-more');more.type='button';more.setAttribute('aria-label',sel.label+' 메뉴');more.setAttribute('aria-expanded',String(state.challengeMenu===sel.id));more.append(moilyIcon('more',{size:22}));
+ const focusIn=s=>document.querySelector?.(s)?.focus?.();
+ more.onclick=()=>{const was=state.challengeMenu===sel.id;state.challengeMenu=was?null:sel.id;refresh();focusIn(was?'.cert-hero-more':'.cert-menu-item');};top.append(el('h3','',sel.label),more);hero.append(top,big);
  if(sel.goal){const ratio=Math.min(1,sel.count/sel.goal);hero.append(el('p','cert-hero-sub',Math.floor(ratio*100)+'% 달성 · 남은 곳 '+Math.max(0,sel.goal-sel.count)+'곳'),bar(ratio,sel.label+' 진행률'));}
  else hero.append(el('p','cert-hero-sub','전체 수 없이 인증한 곳을 모으고 있어요'));
  if(state.challengeMenu===sel.id){
-  const menu=el('div','cert-menu');menu.setAttribute('role','menu');menu.setAttribute('aria-label',sel.label+' 메뉴');
-  const item=(label,fn)=>{const b=el('button','cert-menu-item',label);b.type='button';b.setAttribute('role','menuitem');b.onclick=fn;menu.append(b);};
+  const menu=el('div','cert-menu');menu.setAttribute('role','group');menu.setAttribute('aria-label',sel.label+' 메뉴');menu.onkeydown=e=>{if(e.key==='Escape'){state.challengeMenu=null;refresh();focusIn('.cert-hero-more');}};
+  const item=(label,fn)=>{const b=el('button','cert-menu-item',label);b.type='button';b.onclick=fn;menu.append(b);};
   if(!sel.program.templateId)item('수정',()=>{state.challengeMenu=null;state.challengeOwn={id:sel.id};state.message='';refresh();window.scrollTo(0,0);});
   item('빼기',async()=>{
    if(state.busy||!confirm('「'+sel.label+'」을(를) 인증·도전에서 뺄까요?\n인증 기록은 그대로 남고, 다시 추가하면 돌아와요.'))return;
