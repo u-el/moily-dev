@@ -9,7 +9,7 @@ await ok(()=>{assert.ok(html.includes('카카오로 시작하기'));assert.ok(js
 await ok(()=>{assert.ok(html.includes('id="login-hint"'));assert.ok(js.includes("$('login-hint').hidden=!!user"));assert.ok(!html.includes('Apple'));assert.ok(!html.includes('이메일로'));});
 await ok(()=>{const s=html.match(/<ol class="ob-steps"[^>]*>/g);assert.equal(s.length,2);assert.ok(s[0].includes('4단계 중 1단계'));assert.ok(s[1].includes('4단계 중 2단계'));});
 await ok(()=>{for(const l of ['약관 동의','프로필','관심 활동','완료'])assert.ok(html.includes('<span class="ob-step-label">'+l+'</span>'),l);assert.ok(!/STEP 0\d \/ 04/.test(html));});
-await ok(()=>{assert.equal((html.match(/aria-current="step"/g)||[]).length,2);assert.ok(html.includes('/* 11-20-1 login screen and step frame */'));assert.ok(html.includes('moily-login.mjs?v=11-20-3'));});
+await ok(()=>{assert.equal((html.match(/aria-current="step"/g)||[]).length,2);assert.ok(html.includes('/* 11-20-1 login screen and step frame */'));assert.ok(html.includes('moily-login.mjs?v=11-20-3b'));});
 
 // ---------- 11-20-2 consent screen ----------
 const sync=readFileSync('sync.mjs','utf8'),rules=readFileSync('firestore.rules','utf8');
@@ -27,5 +27,5 @@ await ok(()=>{assert.equal(nicknameProblem('  '),'닉네임을 입력해 주세�
 await ok(()=>{for(const v of ['새 이름','뚜기!','ㄱㄴ','😀😀'])assert.ok(nicknameProblem(v).includes('한글, 영문, 숫자만')||nicknameProblem(v).includes('2~12'),v);});
 await ok(()=>{assert.equal(cleanBio('  산과   여행 '),'산과 여행');assert.equal(profileInitial(' moily'),'M');assert.equal(profileInitial(''),'');});
 await ok(()=>{for(const k of ['id="ob-avatar-letter"','id="nickname-clear"','maxlength="12"','id="nickname-help">2~12자, 한글 · 영문 · 숫자','id="bio" class="moily-input" type="text" maxlength="40"','한 줄 소개 <span class="ob-opt">(선택)</span>','/* 11-20-3 profile step */'])assert.ok(html.includes(k),k);});
-await ok(()=>{assert.ok(js.includes('cleanBio(bio.value)'));assert.ok(js.includes("profileNext.disabled=profileSaving||!!problem"));assert.ok(js.includes("bio.value=draftProfile?.bio||''"));assert.ok(sync.includes('...(bio?{bio}:{}),updatedAt:serverTimestamp()});'));});
+await ok(()=>{assert.ok(js.includes('cleanBio(bio.value)'));assert.ok(js.includes("$('ob-avatar-empty').toggleAttribute('hidden',!!c)"));assert.ok(js.includes("profileNext.disabled=profileSaving||!!problem"));assert.ok(js.includes("bio.value=draftProfile?.bio||''"));assert.ok(sync.includes('...(bio?{bio}:{}),updatedAt:serverTimestamp()});'));});
 console.log(n+' onboarding tests passed');

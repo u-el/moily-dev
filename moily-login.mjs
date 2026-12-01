@@ -62,7 +62,7 @@ $('profile-next').append(profileNext);
 function refreshProfile(){const v=nickname.value,problem=nicknameProblem(v),help=$('nickname-help');
  $('nickname-count').textContent=Array.from(v.trim()).length+'/'+NICK_MAX;$('bio-count').textContent=Array.from(cleanBio(bio.value)).length+'/'+BIO_MAX;
  help.textContent=v.trim()&&problem?problem:'2~12자, 한글 · 영문 · 숫자';help.className=v.trim()&&problem?'is-error':'';
- const c=profileInitial(v);$('ob-avatar-letter').textContent=c;$('ob-avatar-empty').hidden=!!c;$('nickname-clear').hidden=!v||profileSaving;
+ const c=profileInitial(v);$('ob-avatar-letter').textContent=c;$('ob-avatar-empty').toggleAttribute('hidden',!!c);$('nickname-clear').hidden=!v||profileSaving;
  profileNext.disabled=profileSaving||!!problem;nickname.disabled=bio.disabled=profileSaving;interests.forEach(x=>x.disabled=profileSaving);}
 nickname.addEventListener('input',refreshProfile);bio.addEventListener('input',refreshProfile);
 $('nickname-clear').addEventListener('click',()=>{nickname.value='';refreshProfile();nickname.focus();});
