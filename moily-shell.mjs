@@ -3,10 +3,10 @@ import {button,calendarDay,scheduleCard} from './moily-components.mjs';
 import {renderClubs} from './moily-clubs.mjs?v=11-17-2';
 import {renderHome} from './moily-home.mjs?v=11-17-1';
 import {goalAchievementChanges} from './moily-goals.mjs?v=11-17-1';
-import {renderActivity,renderCompletion} from './moily-activity.mjs?v=11-17-1';
+import {renderActivity,renderCompletion} from './moily-activity.mjs?v=11-18-1';
 import {renderShareManager,renderShareImport,renderSourcePanel} from './moily-share.mjs?v=11-17-1';
 import {navigation} from './moily-components.mjs';
-import {moilyIcon} from './moily-icons.mjs?v=11-17-2';
+import {moilyIcon} from './moily-icons.mjs?v=11-18-1';
 import {calendarMonthCells,calendarWeekdayRow,calendarCell,calendarEventCard,calendarFab,calendarDayTitle,calendarTimelineView,calendarYearTile,calendarMonthGroups} from './moily-calendar-view.mjs?v=11-16-4';
 import {renderMy} from './moily-my.mjs?v=11-17-1';
 import {moilyInstallInfo,moilyPromptInstall} from './moily-pwa.mjs?v=11-13-4b';
@@ -53,7 +53,7 @@ function refreshClubs(){if(uid&&(current==='clubs'||current?.startsWith('clubs/'
 function clubAddTool(){const b=document.createElement('button');b.type='button';b.className='calendar-tool clubs-add-tool';b.setAttribute('aria-label','모임 추가');b.title='모임 추가';b.append(moilyIcon('plus',{size:24}));b.onclick=()=>{clubState.creating=true;clubState.menuId=null;refreshClubs();};return b;}
 let activityState={};const goalWrites=new Set();
 function reconcileGoals(){if(!uid||!themeApi)return;const account=uid;for(const x of goalAchievementChanges(homeData)){const key=x.goal.id+':'+x.goal.version;if(goalWrites.has(key))continue;goalWrites.add(key);themeApi.setMoilyGoalAchievement(account,x.goal.id,x.goal.version,x.snapshot).catch(()=>{});}}
-function refreshActivity(){if(uid&&current==='activity')$('shell-content').replaceChildren(renderActivity(homeData,activityState,refreshActivity,{bookmark:(kind,id,on)=>themeApi.setMoilyBookmark(uid,kind,id,on),create:draft=>themeApi.createMoilyActivity(uid,draft),update:(id,version,draft)=>themeApi.updateMoilyActivity(uid,id,version,draft),trash:(id,version,certs)=>themeApi.trashMoilyActivity(uid,id,version,certs),restore:(id,version,certs)=>themeApi.restoreMoilyActivity(uid,id,version,certs),purge:ids=>themeApi.purgeMoilyActivities(uid,ids),saveGoal:(draft,version)=>themeApi.saveMoilyGoal(uid,draft,version),trashGoal:(id,version)=>themeApi.trashMoilyGoal(uid,id,version),setPrimaryGoal:id=>themeApi.setMoilyPrimaryGoal(uid,id)}));}
+function refreshActivity(){if(uid&&current==='activity'){const view=renderActivity(homeData,activityState,refreshActivity,{bookmark:(kind,id,on)=>themeApi.setMoilyBookmark(uid,kind,id,on),create:draft=>themeApi.createMoilyActivity(uid,draft),update:(id,version,draft)=>themeApi.updateMoilyActivity(uid,id,version,draft),trash:(id,version,certs)=>themeApi.trashMoilyActivity(uid,id,version,certs),restore:(id,version,certs)=>themeApi.restoreMoilyActivity(uid,id,version,certs),purge:ids=>themeApi.purgeMoilyActivities(uid,ids),saveGoal:(draft,version)=>themeApi.saveMoilyGoal(uid,draft,version),trashGoal:(id,version)=>themeApi.trashMoilyGoal(uid,id,version),setPrimaryGoal:id=>themeApi.setMoilyPrimaryGoal(uid,id)});$('shell-content').replaceChildren(view);$('shell-title-tools').replaceChildren(...(view.tools||[]));}}
 let myState={};
 const myIntents={'clubs-favorite':'clubs','clubs-archived':'clubs','clubs-trashed':'clubs','schedule-trash':'calendar','activity-trash':'activity'};
 /* My sub-views live at #my/<view> so the browser/phone back button and reloads land on the same screen. */
