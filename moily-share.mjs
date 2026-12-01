@@ -1,3 +1,4 @@
+import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
 import {button} from './moily-components.mjs';
 /* 11-10 schedule sharing: card shared by the in-app share screen and the public share page. */
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
@@ -69,7 +70,7 @@ export function renderShareManager(x,{state,typeName,fromName,api,onBack,refresh
    row.append(el('p','share-stale','일정이 바뀌어 이 링크에는 예전 내용이 보이고 있어요.'),update);
   }
   const stop=button('공유 중지',{variant:'secondary',onClick:async()=>{
-   if(stop.disabled||!confirm('이 링크로 더 이상 일정을 볼 수 없게 할까요?\n중지한 링크는 다시 켤 수 없어요.'))return;
+   if(stop.disabled||!await moilyAsk('이 링크로 더 이상 일정을 볼 수 없게 할까요?\n중지한 링크는 다시 켤 수 없어요.'))return;
    stop.disabled=true;
    try{await api.revoke(item.id);state.list=state.list.filter(s=>s.id!==item.id);if(state.created===item.id)state.created=null;state.message='공유를 중지했어요.';}
    catch{state.message='공유를 중지하지 못했어요. 다시 시도해 주세요.';}

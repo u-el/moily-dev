@@ -1,7 +1,8 @@
+import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
 import {button} from './moily-components.mjs';
 import {moilyIcs,moilyExportSchedules,moilyParseBackup} from './moily-data-core.mjs?v=11-19-1';
 import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
-import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-18-6';
+import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-21-3f';
 import {moilyBookmarkItems} from './moily-bookmarks.mjs?v=11-14-4';
 import {moilyLegacyBackup,moilyLegacyClubs} from './moily-legacy-core.mjs?v=11-18-4';
 import {nicknameProblem,cleanBio,NICK_MAX,BIO_MAX,MOILY_INTERESTS} from './moily-profile-core.mjs?v=11-20-4';
@@ -163,7 +164,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  root.append(menuGroup('나의 모일리',mine));
  root.append(menuGroup('활동 및 데이터',[menuRow('chart','나의 활동 통계','월별 · 연간 활동 리포트',()=>go('activity-stats')),menuRow('calendar','외부 캘린더','일정을 캘린더 파일(.ics)로 내보내기',view('export',{exportMsg:''})),menuRow('download','백업 및 복원','모든 기록을 파일로 저장하고 되돌리기',view('backup',{backup:null})),menuRow('sync','기존 기록 가져오기','오르내림 캘린더 기록 옮기기',view('legacy',{legacy:null})),menuRow('trash','휴지통','지운 모임 · 일정 · 기록 복구',view('trash'))]));
  const logout=menuRow('logout',state.loggingOut?'로그아웃 중…':'로그아웃','',async()=>{
-  if(state.loggingOut||!confirm('로그아웃할까요?\n이 기기에 저장된 모일리 데이터도 함께 지워져요.'))return;
+  if(state.loggingOut||!await moilyAsk('로그아웃할까요?\n이 기기에 저장된 모일리 데이터도 함께 지워져요.'))return;
   state.loggingOut=true;refresh();
   try{await onLogout();}catch{state.loggingOut=false;state.message='로그아웃하지 못했어요. 다시 시도해 주세요.';refresh();}
  });logout.disabled=!!state.loggingOut;logout.classList.add('my-logout');
@@ -221,7 +222,7 @@ export function renderAccount(data,state,{api,refresh}){
   line.append(el('span','my-login-name',label),el('span','moily-caption',a.info===undefined?'확인 중':linked?'연결됨'+(linked.email?' · '+linked.email:''):'연결되지 않음'));
   if(a.info&&!linked){
    const b=button(a.linking===kind?'연결 중…':label+' 연결',{variant:'secondary',onClick:async()=>{
-    if(a.linking||!confirm('현재 모일리 계정에 '+label+' 로그인 방법을 추가할까요? 기존 기록은 그대로 유지돼요.'))return;
+    if(a.linking||!await moilyAsk('현재 모일리 계정에 '+label+' 로그인 방법을 추가할까요? 기존 기록은 그대로 유지돼요.'))return;
     a.linking=kind;a.linkMsg='';refresh();
     try{await api.link(kind);a.info=await api.info();a.linkMsg=label+' 연결이 완료됐어요.';}
     catch(e){a.linkMsg=linkErrors[e?.code]||'연결하지 못했어요. 새로고침 후 다시 시도해 주세요.';}
@@ -261,7 +262,7 @@ export function renderAccount(data,state,{api,refresh}){
  return root;
 }
 /* 11-14-2 회원 탈퇴 (decision: delete at once). Says what goes and what stays, offers a backup first, and needs
-   "탈퇴" typed; the tap then opens the sign-in popup (a recent sign-in is required), so there is no confirm() in between. */
+   "탈퇴" typed; the tap then opens the sign-in popup (a recent sign-in is required), so there is no confirm dialog in between. */
 const withdrawSteps={start:'기록을 지울 준비를 하고 있어요…',data:'기록을 지우는 중…',device:'이 기기에 저장된 데이터를 정리하는 중…',account:'로그인 계정을 삭제하는 중…'};
 function renderWithdraw(data,state,{api,refresh,online}){
  const w=state.withdraw||={typed:'',busy:false,msg:'',done:false};
@@ -448,7 +449,7 @@ export function renderBackup(data,state,{refresh,api,online}){
   if(orphan)sum.append(el('p','moily-caption','모임이 없어 연결할 수 없는 '+orphan+'개는 건너뛰어요.'));
   load.append(sum);
   if(total){const go=button(b.busy?'복원 중… '+(b.progress||''):'복원하기',{onClick:async()=>{
-   if(b.busy||!confirm(total+'개 항목을 지금 계정에 추가할까요? 기존 데이터는 바뀌지 않아요.'))return;
+   if(b.busy||!await moilyAsk(total+'개 항목을 지금 계정에 추가할까요? 기존 데이터는 바뀌지 않아요.'))return;
    b.busy=true;b.msg='';refresh();
    try{await api.restore(p,(done,all)=>{b.progress=done+'/'+all;refresh();});b.msg=total+'개 항목을 복원했어요.';b.plan=null;}
    catch{b.msg='일부만 복원됐을 수 있어요. 같은 파일로 다시 복원하면 남은 항목만 추가돼요.';}
@@ -552,7 +553,7 @@ export function renderLegacy(data,state,{refresh,api,online}){
   if(r.photos||r.tracks)sum.append(el('p','moily-caption',[r.photos&&'사진 '+r.photos+'장',r.tracks&&'GPS 경로 '+r.tracks+'개'].filter(Boolean).join(', ')+(r.tracks?'는':'은')+' 가져오지 않아요. 해당 일정 메모에 표시해 둘게요.'));
   if(r.certificationsIgnored)sum.append(el('p','moily-caption','완료되지 않았거나 인증 종류가 미정인 기록의 봉우리 '+r.certificationsIgnored+'개는 인증으로 넣지 않아요.'));
   if(total){const go=button(l.busy?'가져오는 중… '+(l.progress||''):'가져오기',{onClick:async()=>{
-   if(l.busy||!confirm(total+'개 항목을 지금 계정에 추가할까요? 기존 기록은 바뀌지 않아요.'))return;
+   if(l.busy||!await moilyAsk(total+'개 항목을 지금 계정에 추가할까요? 기존 기록은 바뀌지 않아요.'))return;
    l.busy=true;l.msg='';refresh();
    try{await api.restore(p,(done,all)=>{l.progress=done+'/'+all;refresh();});l.msg='일정 '+p.counts.schedulesV2+'개, 활동 기록 '+p.counts.activities+'개, 인증 '+p.counts.certifications+'개를 가져왔어요.';l.plan=null;l.report=null;l.json=null;}
    catch{l.msg='일부만 가져왔을 수 있어요. 같은 파일이나 계정으로 다시 불러오면 남은 항목만 추가돼요.';}

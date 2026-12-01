@@ -1,7 +1,8 @@
+import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
 import {scheduleCard,goalCard} from './moily-components.mjs';
 import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
-import {goalProgressCard} from './moily-goals.mjs?v=11-18-6';
-import {activityDate} from './moily-activity.mjs?v=11-18-8';
+import {goalProgressCard} from './moily-goals.mjs?v=11-21-3f';
+import {activityDate} from './moily-activity.mjs?v=11-21-3f';
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;};
 export function renderClubs(data,templates,state,redraw,create,update,saveType,setPreference,setArchived,setTrashed,purge=null){
  if(state.selectedId&&!state.creating)return renderDetail(data,templates,state,redraw,update,saveType,setPreference,setArchived,setTrashed,purge);
@@ -154,7 +155,7 @@ function renderTypes(data,c,state,redraw,saveType){
 
 function archiveButton(c,state,redraw,setArchived){
  const archive=c.status==='active',b=el('button','moily-button moily-button--secondary',archive?'보관하기':'복원하기');b.type='button';b.disabled=!!state.archiveBusy||!!state.editBusy||!!state.typeBusy||!!state.preferenceBusy;
- b.onclick=async()=>{if(state.archiveBusy)return;if(!window.confirm(archive?c.name+' 모임을 보관할까요? 기존 기록은 유지됩니다.':c.name+' 모임을 복원할까요?'))return;
+ b.onclick=async()=>{if(state.archiveBusy)return;if(!await moilyAsk(archive?c.name+' 모임을 보관할까요? 기존 기록은 유지됩니다.':c.name+' 모임을 복원할까요?'))return;
  state.archiveBusy=true;state.preferenceError='';redraw();try{await setArchived(c.id,archive,c.version);state.edit=null;state.manageTypes=false;state.filter=archive?'archived':'all';state.selectedId=null;location.hash='clubs';}catch{state.preferenceError='변경하지 못했어요. 다시 시도해 주세요.';}finally{state.archiveBusy=false;redraw();}};
  return b;
 }
@@ -182,7 +183,7 @@ function trashButton(c,state,redraw,setTrashed){
  const trash=c.status!=='trashed',b=el('button','moily-button moily-button--secondary',trash?'삭제하기':'휴지통에서 복원');b.type='button';b.disabled=!!state.trashBusy||!!state.archiveBusy||!!state.editBusy||!!state.typeBusy||!!state.preferenceBusy;
  b.onclick=async()=>{if(state.trashBusy)return;let confirmation=null;
  if(trash){confirmation=window.prompt('모임을 휴지통으로 이동합니다. 기존 기록은 보존됩니다. 삭제하려면 모임 이름을 정확히 입력하세요: '+c.name);if(confirmation===null)return;if(confirmation!==c.name){window.alert('모임 이름이 일치하지 않습니다.');return;}}
- else if(!window.confirm('모임을 보관함으로 복원할까요?'))return;
+ else if(!await moilyAsk('모임을 보관함으로 복원할까요?'))return;
  state.trashBusy=true;state.preferenceError='';redraw();try{await setTrashed(c.id,trash,c.version,confirmation);state.edit=null;state.manageTypes=false;state.filter=trash?'trashed':'archived';state.selectedId=null;location.hash='clubs';}catch{state.preferenceError='변경하지 못했어요. 다시 시도해 주세요.';}finally{state.trashBusy=false;redraw();}};
  return b;
 }

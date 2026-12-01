@@ -1,5 +1,6 @@
+import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
 import {button} from './moily-components.mjs';
-import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-18-6';
+import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-21-3f';
 import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-14-4';
 import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
 import {renderStatsTab} from './moily-stats.mjs?v=11-18-7';
@@ -138,7 +139,7 @@ export function renderActivity(data,state,refresh,api){
    menu.append(button('삭제',{variant:'secondary',onClick:async()=>{
     if(state.busy)return;
     const notes=[a.scheduleId&&linked?.status==='completed'&&'연결된 일정은 다시 "예정"으로 바뀌어요.',certs&&'이 기록으로 추가한 인증 '+certs+'개가 취소돼요.'].filter(Boolean);
-    if(!confirm('이 활동 기록을 삭제하시겠어요?\n'+[...notes,'휴지통에서 복구할 수 있어요.'].join('\n')))return;
+    if(!await moilyAsk('이 활동 기록을 삭제하시겠어요?\n'+[...notes,'휴지통에서 복구할 수 있어요.'].join('\n')))return;
     state.busy=true;state.menuId=null;state.message='삭제 중…';refresh();
     try{await api.trash(a.id,a.version,certsOf(data,a.id).map(c=>c.id));state.message='활동 기록을 휴지통으로 옮겼어요.';}
     catch{state.message='삭제하지 못했어요. 다른 기기에서 변경되었거나 연결 상태에 문제가 있을 수 있어요.';}
@@ -173,7 +174,7 @@ function renderDetail(data,a,state,refresh,api){
  const trash=button('기록 삭제',{variant:'secondary',onClick:async()=>{
   if(state.busy)return;
   const notes=[a.scheduleId&&linked?.status==='completed'&&'연결된 일정은 다시 "예정"으로 바뀌어요.',certs.length&&'이 기록으로 추가한 인증 '+certs.length+'개가 취소돼요.'].filter(Boolean);
-  if(!confirm('이 활동 기록을 삭제하시겠어요?\n'+[...notes,'휴지통에서 복구할 수 있어요.'].join('\n')))return;
+  if(!await moilyAsk('이 활동 기록을 삭제하시겠어요?\n'+[...notes,'휴지통에서 복구할 수 있어요.'].join('\n')))return;
   state.busy=true;edit.disabled=trash.disabled=true;msg.textContent='삭제 중…';
   try{await api.trash(a.id,a.version,certsOf(data,a.id).map(c=>c.id));state.busy=false;state.detailId=null;state.message='활동 기록을 휴지통으로 옮겼어요.';refresh();}
   catch{state.busy=false;edit.disabled=trash.disabled=false;msg.textContent='삭제하지 못했어요. 다른 기기에서 변경되었거나 연결 상태에 문제가 있을 수 있어요.';}
@@ -190,7 +191,7 @@ function renderTrash(data,state,refresh,api){
  const top=el('p','moily-caption',state.trashMessage||'');top.setAttribute('role','status');
  // Permanent delete: the record and the certifications it had earned are removed for good.
  const purge=async(ids,label)=>{
-  if(state.busy||!api.purge||!confirm(label+'\n완전히 삭제한 기록은 되돌릴 수 없어요.'))return;
+  if(state.busy||!api.purge||!await moilyAsk(label+'\n완전히 삭제한 기록은 되돌릴 수 없어요.'))return;
   state.busy=true;state.trashMessage='삭제 중…';refresh();
   try{const n=await api.purge(ids);state.trashMessage=n+'개 기록을 완전히 삭제했어요.';}catch{state.trashMessage='삭제하지 못했어요. 연결 상태를 확인해 주세요.';}
   state.busy=false;refresh();
@@ -204,7 +205,7 @@ function renderTrash(data,state,refresh,api){
   if(!active)card.append(el('p','moily-caption','모임을 먼저 복구해야 기록을 복구할 수 있어요.'));
   const msg=el('p','moily-caption');msg.setAttribute('role','status');
   const restore=button('복구하기',{variant:'secondary',disabled:!active,onClick:async()=>{
-   if(state.busy||!confirm('이 활동 기록을 복구하시겠어요?'))return;
+   if(state.busy||!await moilyAsk('이 활동 기록을 복구하시겠어요?'))return;
    state.busy=true;restore.disabled=true;msg.textContent='복구 중…';
    try{await api.restore(a.id,a.version,certsOf(data,a.id).map(c=>c.id));state.busy=false;state.message='활동 기록을 복구했어요.';refresh();}
    catch{state.busy=false;restore.disabled=false;msg.textContent='복구하지 못했어요. 연결 상태와 모임 상태를 확인해 주세요.';}
@@ -327,7 +328,7 @@ function renderCerts(data,state,refresh,api){
   const item=(label,fn)=>{const b=el('button','cert-menu-item',label);b.type='button';b.onclick=fn;menu.append(b);};
   if(!sel.program.templateId)item('수정',()=>{state.challengeMenu=null;state.challengeOwn={id:sel.id};state.message='';refresh();window.scrollTo(0,0);});
   item('빼기',async()=>{
-   if(state.busy||!confirm('「'+sel.label+'」을(를) 인증·도전에서 뺄까요?\n인증 기록은 그대로 남고, 다시 추가하면 돌아와요.'))return;
+   if(state.busy||!await moilyAsk('「'+sel.label+'」을(를) 인증·도전에서 뺄까요?\n인증 기록은 그대로 남고, 다시 추가하면 돌아와요.'))return;
    state.busy=true;state.challengeMenu=null;
    try{await api.removeChallenge(sel.id,sel.program.version);state.certCatalog=null;state.message='「'+sel.label+'」을(를) 뺐어요. 인증 기록은 그대로 있어요.';}
    catch{state.message='빼지 못했어요. 다른 기기에서 바뀌었거나 연결 상태에 문제가 있을 수 있어요.';}

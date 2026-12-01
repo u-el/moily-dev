@@ -1,3 +1,4 @@
+import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
 import * as api from './sync.mjs?v=11-20-4';
 const $=id=>document.getElementById(id);
 let account=null,methods=[],busy=false,loaded=false,generation=0;
@@ -13,7 +14,7 @@ async function refresh(uid){const result=await api.getMoilyLoginMethods(uid);if(
 async function connect(kind){
  if(busy||!loaded||!account)return;
  const uid=account.uid,g=generation;
- if(!confirm('현재 모일리 계정에 '+(kind==='google'?'Google':'카카오')+' 로그인 방법을 추가할까요? 기존 기록은 유지됩니다.'))return;
+ if(!await moilyAsk('현재 모일리 계정에 '+(kind==='google'?'Google':'카카오')+' 로그인 방법을 추가할까요? 기존 기록은 유지됩니다.'))return;
  busy=true;render();status('계정 연결 중…');
  try{
  await api.linkMoilyLogin(uid,kind);

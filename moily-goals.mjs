@@ -1,3 +1,4 @@
+import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
 import {button} from './moily-components.mjs';
 import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
 
@@ -144,7 +145,7 @@ function renderGoalForm(data,state,refresh,api,edit){
  if(edit){
   const p=goalProgress(edit,data);root.insertBefore(el('p','moily-caption','현재 '+formatNumber(p.current)+' / '+formatNumber(p.target)+' '+p.unit),form);
   const trash=button('목표 삭제',{variant:'secondary',onClick:async()=>{
-   if(state.busy||!confirm('「'+edit.title+'」 목표를 삭제하시겠어요?\n삭제한 목표는 복구할 수 없어요. 활동 기록과 인증은 그대로 남아요.'))return;
+   if(state.busy||!await moilyAsk('「'+edit.title+'」 목표를 삭제하시겠어요?\n삭제한 목표는 복구할 수 없어요. 활동 기록과 인증은 그대로 남아요.'))return;
    state.busy=true;trash.disabled=save.disabled=true;msg.textContent='삭제 중…';
    try{await api.trashGoal(edit.id,edit.version);if(primaryId(data)===edit.id)await api.setPrimaryGoal(null).catch(()=>{});state.busy=false;state.goalEdit=null;state.message='목표를 삭제했어요.';refresh();}
    catch{state.busy=false;trash.disabled=save.disabled=false;msg.textContent='삭제하지 못했어요. 다른 기기에서 변경되었거나 연결 상태에 문제가 있을 수 있어요.';}
