@@ -298,3 +298,6 @@ fbcb2b4 deployed (all workflows green). On the site (390px) the week strip and t
 
 ## 2026-12-01 — STEP 11-16 accepted
 User compared the calendar with the concept on phone and PC and reported the 11-16-4 checklist passed (no changes requested). Roadmap 11-16 marked 완료.
+
+## 2026-12-01 — STEP 11-17 plan (모임 concept)
+User shared the 모임 concept (나의 모임 and 전체 모임 screens) and asked to build it around 나의 모임 and to rename the 동호회 tab to 모임. 전체 모임/추천 모임 need public clubs and joining, member counts and photos do not exist, so they stay out. About 85 visible strings say 동호회; stored names (clubs) and routes (#clubs) can stay. Plan, six decisions and three sub-steps written to the roadmap; not agreed yet.
