@@ -97,6 +97,17 @@ const dateLabel=s=>s.slice(5).replace('-','.')+' ('+weekdays[new Date(s+'T00:00:
 const clubName=(summary,s)=>summary.clubs.find(c=>c.id===s.clubId)?.name||'';
 const typeName=(data,s)=>(data.activityTypes||[]).find(t=>t.id===s.activityTypeId&&t.clubId===s.clubId)?.name||'';
 
+/* Up to three dots per day in the activity type colour (산행, 백패킹, 먹벙, 놀이벙 …), as on the calendar page; club colour if the type has none. */
+export function homeDotColor(data,summary,s){
+ const t=(data.activityTypes||[]).find(x=>x.id===s.activityTypeId&&x.clubId===s.clubId&&!x.deletedAt),c=t?.color||summary.clubs.find(x=>x.id===s.clubId)?.color;
+ return /^#[0-9a-f]{6}$/i.test(c||'')?c:'';
+}
+function homeDots(data,summary,events){
+ const dots=el('span','calendar-dots');dots.setAttribute('aria-hidden','true');
+ for(const s of events.slice(0,3)){const dot=el('span','calendar-dot');const c=homeDotColor(data,summary,s);if(c)dot.style.background=c;dots.append(dot);}
+ if(events.length>3)dots.append(el('span','calendar-dot-more','+'));
+ return dots;
+}
 function homeCalendar(data,summary,calendarState){
  const panel=el('section','moily-panel moily-stack home-calendar'),now=new Date();
  let selected=validDate(calendarState.selected)?calendarState.selected:dateKey(now),month=new Date(selected+'T00:00:00');month.setDate(1);
@@ -109,7 +120,7 @@ function homeCalendar(data,summary,calendarState){
  for(let i=0;i<month.getDay();i++)grid.append(el('span',''));
  const days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
  const matches=key=>summary.records.filter(s=>s.startDate<=key&&(validDate(s.endDate)&&s.endDate>=s.startDate?s.endDate:s.startDate)>=key);
- for(let d=1;d<=days;d++){const key=dateKey(new Date(month.getFullYear(),month.getMonth(),d));const b=calendarDay({date:d,hasEvent:matches(key).length>0,selected:key===selected,onSelect:()=>{selected=key;draw();}});if(key===dateKey(now))b.setAttribute('aria-current','date');grid.append(b);}
+ for(let d=1;d<=days;d++){const key=dateKey(new Date(month.getFullYear(),month.getMonth(),d)),events=matches(key);const b=calendarDay({date:d,selected:key===selected,onSelect:()=>{selected=key;draw();}});b.setAttribute('aria-label',d+'일'+(events.length?', 일정 '+events.length+'개':''));if(key===dateKey(now))b.setAttribute('aria-current','date');b.append(homeDots(data,summary,events));grid.append(b);}
  panel.append(head,grid,el('h3','moily-card-title',dateLabel(selected)));
  if((data.errors?.clubs||data.errors?.schedules)||!Array.isArray(data.schedules)||!Array.isArray(data.clubs))panel.append(el('p','moily-caption','일정 확인 중 또는 조회 실패'));
  else{const list=matches(selected);if(!list.length)panel.append(el('p','moily-caption','등록된 일정이 없어요.'));else list.forEach(s=>panel.append(el('p','',s.title+' · '+clubName(summary,s))));}
