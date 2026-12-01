@@ -428,5 +428,32 @@ try {
   await assertFails(deleteDoc(doc(b,P+'schedule_s1')));
   await assertSucceeds(deleteDoc(doc(a,P+'schedule_s1')));
  }
+ // 11-18-4 인증·도전: owner adds templates or their own programs, edits, hides (status removed); template ids and catalog ids are fixed; never deleted.
+ {
+  const P='accounts/alice/challenges/';
+  const now={schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null};
+  const tpl={id:'classic',field:'hike',templateId:'classic',catalogId:'classic',title:'100대 명산',goal:100,sortOrder:1,status:'active',...now};
+  const own={id:'own1',field:'run',templateId:null,catalogId:'own1',title:'풀코스 마라톤',goal:null,sortOrder:2,status:'active',...now};
+  const r=n=>({version:n,updatedAt:serverTimestamp()});
+  await assertSucceeds(setDoc(doc(a,P+'classic'),tpl));
+  await assertSucceeds(setDoc(doc(a,P+'own1'),own));
+  await assertFails(getDoc(doc(b,P+'classic')));
+  await assertFails(setDoc(doc(b,'accounts/alice/challenges/x1'),{...own,id:'x1',catalogId:'x1'}));
+  await assertFails(setDoc(doc(a,P+'plus'),{...tpl,id:'plus',templateId:'plus',catalogId:'classic'})); // template catalog must match
+  await assertFails(setDoc(doc(a,P+'bad1'),{...own,id:'bad1',catalogId:'bad1',field:'swim'}));
+  await assertFails(setDoc(doc(a,P+'bad2'),{...own,id:'bad2',catalogId:'bad2',goal:0}));
+  await assertFails(setDoc(doc(a,P+'bad3'),{...own,id:'bad3',catalogId:'bad3',goal:1.5}));
+  await assertFails(setDoc(doc(a,P+'bad4'),{...own,id:'bad4',catalogId:'bad4',title:'x'.repeat(61)}));
+  await assertFails(setDoc(doc(a,P+'bad5'),{...own,id:'bad5',catalogId:'bad5',templateId:'nope'}));
+  await assertFails(setDoc(doc(a,P+'bad6'),{...own,id:'bad6',catalogId:'bad6',extra:1}));
+  await assertSucceeds(updateDoc(doc(a,P+'own1'),{title:'하프 마라톤',goal:12,...r(2)}));
+  await assertFails(updateDoc(doc(a,P+'own1'),{catalogId:'other',...r(3)}));
+  await assertFails(updateDoc(doc(a,P+'own1'),{title:'stale',...r(2)}));
+  await assertSucceeds(updateDoc(doc(a,P+'classic'),{status:'removed',...r(2)}));
+  await assertSucceeds(updateDoc(doc(a,P+'classic'),{status:'active',...r(3)}));
+  await assertFails(updateDoc(doc(a,P+'classic'),{deletedAt:serverTimestamp(),...r(4)}));
+  await assertFails(deleteDoc(doc(a,P+'classic')));
+  await assertFails(updateDoc(doc(b,P+'classic'),{status:'removed',...r(4)}));
+ }
  console.log('All rules assertions and preference isolation checks passed');
 } finally { await env.cleanup(); }

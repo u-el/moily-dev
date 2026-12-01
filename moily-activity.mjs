@@ -1,7 +1,8 @@
 import {button} from './moily-components.mjs';
-import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-18-2';
+import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-18-4';
 import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-14-4';
 import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
+import {moilyChallengeTemplates} from './moily-challenges.mjs?v=11-18-4';
 
 /* 11-9-1 activity records, following Figma V2/07 (activity) and V2/14 (activity completion). */
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n;};
@@ -274,7 +275,7 @@ function renderForm(data,clubs,state,refresh,api,edit){
 }
 
 /* 11-9-2 schedule completion (Figma V2/14). Certification types follow the previous app: 100대 명산, 100플러스 명산, 섬앤산; any other text is a custom catalog without a fixed goal. */
-const CATALOGS=[{id:'classic',label:'100대 명산',goal:100,names:['100대 명산','100대명산']},{id:'plus',label:'100플러스 명산',goal:114,names:['100플러스 명산','100+ 명산','100플러스','100+']},{id:'island',label:'섬앤산',goal:100,names:['섬앤산','섬&산']}];
+const CATALOGS=moilyChallengeTemplates.filter(x=>x.id!=='parks').map(x=>({id:x.id,label:x.title,goal:x.goal,names:x.names}));
 /* 11-18-3 인증 tab: 100대 명산 · 100플러스 명산 · 섬앤산 — what was certified (from the records) and what the calendar
    has planned (schedules with a certification type and targets, e.g. the 오르내림 calendar), per catalog. */
 const toDay=v=>{const d=v?.toDate?v.toDate():v instanceof Date?v:typeof v==='string'?new Date(v):null;return d&&!Number.isNaN(d.getTime())?localDate(d):'';};
@@ -319,6 +320,8 @@ function renderCerts(data,state,refresh,api){
  return root;
 }
 
+/* 11-18-4 display name for a stored certification type ("100플러스 명산" → "100+"). */
+export function certificationLabel(text){return certificationCatalog(text)?.label||'';}
 export function certificationCatalog(text){
  const t=String(text||'').trim();if(!t)return null;
  const known=CATALOGS.find(c=>c.names.some(n=>n.replace(/\s/g,'')===t.replace(/\s/g,'')));

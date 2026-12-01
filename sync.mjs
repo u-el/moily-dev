@@ -1,6 +1,7 @@
 import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
 import {moilyShareIdPattern,moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyShare,moilyShareTokenKind,moilyDecodeLegacyToken} from './moily-share-core.mjs?v=11-10-5';
-import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data-core.mjs?v=11-11-4';
+import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data-core.mjs?v=11-18-4';
+import {moilyChallengeTemplates,moilyValidChallengeDraft,moilyChallengeLimits} from './moily-challenges.mjs?v=11-18-4';
 export {moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyToken,moilyShareTokenPattern} from './moily-share-core.mjs?v=11-10-5';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, OAuthProvider, onAuthStateChanged, signInWithPopup, linkWithPopup, reauthenticateWithPopup, deleteUser, reload, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
@@ -53,7 +54,7 @@ export function moilyDeviceKeys(keys){return keys.filter(k=>typeof k==='string'&
    2 write settings/moilyWithdrawal (the rules then let the owner delete everything under the account),
    3 delete share links, every record and setting, then the marker, 4 drop this device's copy, 5 delete the sign-in account.
    A failure before step 5 can simply be retried: the marker stays, and documents already gone are skipped. */
-export const moilyWithdrawCollections=Object.freeze(['bookmarks','certifications','activities','schedulesV2','goals','customFields','activityTypes','clubs','preferences','schedules','attachments','migration','backups']);
+export const moilyWithdrawCollections=Object.freeze(['bookmarks','challenges','certifications','activities','schedulesV2','goals','customFields','activityTypes','clubs','preferences','schedules','attachments','migration','backups']);
 export const moilyWithdrawSettings=Object.freeze(['moilyProfile','moilyConsent','profile','gearSets']);
 export async function withdrawMoilyAccount(uid,onProgress=()=>{}){
  const user=auth.currentUser;
@@ -347,7 +348,7 @@ export function observeMoilyHome(uid,onData,onError){
  if(!pending.size&&!cached.size)syncedAt=Date.now();
  onData({...state,sync:{pending:pending.size>0,fromCache:cached.size>0,syncedAt}});
  },error=>{if(active&&auth.currentUser?.uid===uid)onError(key,error);});
- try{for(const [key,path,isCollection] of [['clubs',['clubs'],true],['schedules',['schedulesV2'],true],['profile',['settings','moilyProfile'],false],['activityTypes',['activityTypes'],true],['goals',['goals'],true],['activities',['activities'],true],['certifications',['certifications'],true],['preferences',['preferences','common'],false],['bookmarks',['bookmarks'],true]])stops.push(watch(key,path,isCollection));}
+ try{for(const [key,path,isCollection] of [['clubs',['clubs'],true],['schedules',['schedulesV2'],true],['profile',['settings','moilyProfile'],false],['activityTypes',['activityTypes'],true],['goals',['goals'],true],['activities',['activities'],true],['certifications',['certifications'],true],['challenges',['challenges'],true],['preferences',['preferences','common'],false],['bookmarks',['bookmarks'],true]])stops.push(watch(key,path,isCollection));}
  catch(error){active=false;stops.forEach(stop=>stop());throw error;}
  return ()=>{active=false;stops.forEach(stop=>stop());};
 }
@@ -666,6 +667,49 @@ export async function setMoilyGoalAchievement(uid,id,expectedVersion,snapshot){
   const d=(await tx.get(ref)).data();
   if(auth.currentUser?.uid!==uid||!d||d.deletedAt||d.version!==expectedVersion||(snapshot===null)===(d.achievedAt==null))throw new Error('Goal changed');
   tx.update(ref,{achievedAt:snapshot?serverTimestamp():null,achievementSnapshot:snapshot?{value:snapshot.value,target:snapshot.target,label:snapshot.label}:null,updatedAt:serverTimestamp(),version:d.version+1});
+ });
+}
+
+/* 11-18-4 인증·도전. drafts: {templateId} for a template (its id is the document id), or {field,title,goal,catalogId?,id?} for
+   the member's own (catalogId defaults to the document id). Adding one that was removed brings it back with its records. */
+export async function saveMoilyChallenges(uid,drafts){
+ if(auth.currentUser?.uid!==uid||!Array.isArray(drafts)||drafts.length<1||drafts.length>20)throw new Error('Invalid challenges');
+ const items=drafts.map(d=>{
+  if(d&&d.templateId){const t=moilyChallengeTemplates.find(x=>x.id===d.templateId);if(!t)throw new Error('Invalid template');return {id:t.id,fields:{field:t.field,templateId:t.id,catalogId:t.id,title:t.title,goal:t.goal}};}
+  const id=d?.id||crypto.randomUUID(),catalogId=String(d?.catalogId||id).trim();
+  if(!/^[-\w]+$/.test(id)||id.length>200||!moilyValidChallengeDraft(d)||!catalogId||catalogId.length>200)throw new Error('Invalid challenge');
+  return {id,fields:{field:d.field,templateId:null,catalogId,title:d.title.trim(),goal:d.goal??null}};
+ });
+ if(new Set(items.map(x=>x.id)).size!==items.length)throw new Error('Duplicate challenge');
+ const refs=items.map(x=>doc(db,'accounts',uid,'challenges',x.id)),order=Date.now();
+ return runTransaction(db,async tx=>{
+  const olds=await Promise.all(refs.map(r=>tx.get(r)));
+  if(auth.currentUser?.uid!==uid)throw new Error('Account changed');
+  items.forEach((x,i)=>{const old=olds[i].data();
+   if(!old)tx.set(refs[i],{id:x.id,...x.fields,sortOrder:order+i,status:'active',schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null});
+   else if(old.status!=='active')tx.update(refs[i],{status:'active',sortOrder:order+i,updatedAt:serverTimestamp(),version:old.version+1});
+  });
+  return items.map(x=>x.id);
+ });
+}
+/* The member's own program: name, field and total can change; templates keep their name and total. */
+export async function updateMoilyChallenge(uid,id,expectedVersion,draft){
+ if(auth.currentUser?.uid!==uid||typeof id!=='string'||!/^[-\w]+$/.test(id)||!Number.isSafeInteger(expectedVersion)||expectedVersion<1||!moilyValidChallengeDraft(draft))throw new Error('Invalid challenge');
+ const ref=doc(db,'accounts',uid,'challenges',id);
+ return runTransaction(db,async tx=>{
+  const d=(await tx.get(ref)).data();
+  if(auth.currentUser?.uid!==uid||!d||d.version!==expectedVersion||d.templateId)throw new Error('Challenge changed');
+  tx.update(ref,{field:draft.field,title:draft.title.trim(),goal:draft.goal??null,updatedAt:serverTimestamp(),version:d.version+1});
+ });
+}
+/* Remove from the 인증·도전 tab: hidden, certification records untouched. */
+export async function removeMoilyChallenge(uid,id,expectedVersion){
+ if(auth.currentUser?.uid!==uid||typeof id!=='string'||!/^[-\w]+$/.test(id)||!Number.isSafeInteger(expectedVersion)||expectedVersion<1)throw new Error('Invalid challenge');
+ const ref=doc(db,'accounts',uid,'challenges',id);
+ return runTransaction(db,async tx=>{
+  const d=(await tx.get(ref)).data();
+  if(auth.currentUser?.uid!==uid||!d||d.version!==expectedVersion||d.status!=='active')throw new Error('Challenge changed');
+  tx.update(ref,{status:'removed',updatedAt:serverTimestamp(),version:d.version+1});
  });
 }
 

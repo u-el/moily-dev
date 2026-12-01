@@ -1,6 +1,6 @@
 import {button} from './moily-components.mjs';
-import {moilyIcs,moilyExportSchedules,moilyParseBackup} from './moily-data-core.mjs?v=11-11-4';
-import {moilyLegacyBackup,moilyLegacyClubs} from './moily-legacy-core.mjs?v=11-13-5a';
+import {moilyIcs,moilyExportSchedules,moilyParseBackup} from './moily-data-core.mjs?v=11-18-4';
+import {moilyLegacyBackup,moilyLegacyClubs} from './moily-legacy-core.mjs?v=11-18-4';
 /* 11-11 My page (Figma V2 / 08 / 마이): summary, shortcuts, sync status, settings menus, trash hub and logout. */
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 const paths={
@@ -278,7 +278,7 @@ function renderDisplay(state,{refresh,settings}){
  return root;
 }
 /* 11-11-4 data management: calendar file export and backup / restore. */
-const collectionLabels={clubs:'모임',activityTypes:'활동 종류',customFields:'사용자 항목',goals:'목표',schedulesV2:'일정',activities:'활동 기록',certifications:'인증'};
+const collectionLabels={clubs:'모임',activityTypes:'활동 종류',customFields:'사용자 항목',goals:'목표',schedulesV2:'일정',activities:'활동 기록',certifications:'인증',challenges:'인증·도전'};
 const localDay=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 function saveFile(name,content,type){
  const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');

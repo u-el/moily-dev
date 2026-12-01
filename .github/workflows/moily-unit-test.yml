@@ -44,3 +44,5 @@ jobs:
         run: node tests/moily-inbox.test.mjs
       - name: Design system
         run: node tests/moily-design.test.mjs
+      - name: Challenges
+        run: node tests/moily-challenges.test.mjs

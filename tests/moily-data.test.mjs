@@ -46,7 +46,7 @@ const docs={clubs:[{id:'c1',name:'산악회',status:'active',schemaVersion:2,ver
  activities:[{id:'a1',clubId:'c1',activityTypeId:'t1',completedAt:created,status:'completed',schemaVersion:2,deletedAt:null,customValues:{at:created}}]};
 const file=moilyBackupFile(docs,{profile:{nickname:'오르미',interests:['hiking'],onboardingCompleted:true},now:new Date('2026-12-01T00:00:00Z')});
 ok(()=>assert.equal(file.app,'moily'));
-ok(()=>assert.deepEqual(file.counts,{clubs:2,activityTypes:0,customFields:0,goals:0,schedulesV2:0,activities:1,certifications:0}));
+ok(()=>assert.deepEqual(file.counts,{clubs:2,activityTypes:0,customFields:0,goals:0,schedulesV2:0,activities:1,certifications:0,challenges:0}));
 ok(()=>assert.deepEqual(file.data.activities[0].completedAt,{$time:'2026-10-01T00:00:00.000Z'}));
 ok(()=>assert.deepEqual(file.profile,{nickname:'오르미',interests:['hiking']}));
 const parsed=moilyParseBackup(JSON.parse(JSON.stringify(file)));

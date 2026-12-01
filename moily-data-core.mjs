@@ -49,7 +49,7 @@ export function moilyIcs(schedules,data,{includeMemo=false,now=new Date()}={}){
 }
 
 /* ---------- Backup file ---------- */
-export const moilyBackupCollections=Object.freeze(['clubs','activityTypes','customFields','goals','schedulesV2','activities','certifications']);
+export const moilyBackupCollections=Object.freeze(['clubs','activityTypes','customFields','goals','schedulesV2','activities','certifications','challenges']);
 /* Same key sets the Firestore rules accept on create. */
 export const moilyBackupKeys=Object.freeze({
  clubs:['name','status','description','category','color','icon','region','joinedAt','isPrimary','isFavorite','sortOrder'],
@@ -58,7 +58,8 @@ export const moilyBackupKeys=Object.freeze({
  goals:['clubId','title','targetValue','status','metricType','baseline','unit','period','displayType','achievedAt','achievementSnapshot'],
  schedulesV2:['clubId','activityTypeId','title','status','startAt','endAt','startDate','endDate','location','participants','transport','budget','memo','gear','customValues','recurrence','sourceId'],
  activities:['clubId','activityTypeId','completedAt','scheduleId','actualDistance','actualDuration','actualCost','review','attachmentIds','customValues','status'],
- certifications:['catalogId','targetId','status','activityId','certifiedAt','clubId']
+ certifications:['catalogId','targetId','status','activityId','certifiedAt','clubId'],
+ challenges:['field','templateId','catalogId','title','goal','sortOrder','status']
 });
 /* Firestore document ids: no slash, not . or .., not __reserved__ (ids like classic__북한산 are valid). */
 const validId=v=>typeof v==='string'&&v.length>=1&&v.length<=200&&!v.includes('/')&&v!=='.'&&v!=='..'&&!/^__.*__$/.test(v);

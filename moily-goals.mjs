@@ -9,7 +9,7 @@ const toDate=v=>v?.toDate?v.toDate():v instanceof Date?v:null;
 const activityDay=a=>a.customValues?.completedDate||(toDate(a.completedAt)?localDate(toDate(a.completedAt)):'');
 const formatNumber=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:1});
 
-export const GOAL_METRICS=[['count','활동 횟수','회'],['distance','이동 거리','km'],['duration','활동 시간','시간'],['cert-classic','100대 명산 인증','개',100,'classic'],['cert-plus','100플러스 명산 인증','개',114,'plus'],['cert-island','섬앤산 인증','개',100,'island']];
+export const GOAL_METRICS=[['count','활동 횟수','회'],['distance','이동 거리','km'],['duration','활동 시간','시간'],['cert-classic','100대 명산 인증','개',100,'classic'],['cert-plus','100+ 인증','개',114,'plus'],['cert-island','섬앤산 인증','개',100,'island']];
 const PERIODS=[['month','이번 달'],['year','올해'],['all','전체 기간']];
 const metricOf=g=>GOAL_METRICS.find(m=>m[0]===g.metricType)||GOAL_METRICS[0];
 

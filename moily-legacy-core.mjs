@@ -69,7 +69,7 @@ export function moilyLegacyBackup(json,{now=new Date(),targets={}}={}){
  const records=moilyParseLegacyExport(json);
  const report={records:records.length,schedules:0,activities:0,certifications:0,byClub:{oreunaerim:0,personal:0},
   skipped:{deleted:0,duplicate:0,invalid:0,noTitle:0,noDate:0},photos:0,tracks:0,certificationsIgnored:0};
- const data={clubs:[],activityTypes:[],customFields:[],goals:[],schedulesV2:[],activities:[],certifications:[]};
+ const data={clubs:[],activityTypes:[],customFields:[],goals:[],schedulesV2:[],activities:[],certifications:[],challenges:[]}; // 11-18-4: programs are added on first load from the certifications (moilyChallengesToAdopt)
  const clubIds={},typeIds={},seen=new Set(),certs=new Map(),peakKeys=new Set(),peakNames=new Map();
  const clubFor=key=>{
   if(clubIds[key])return clubIds[key];

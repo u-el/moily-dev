@@ -234,6 +234,22 @@ service cloud.firestore {
       allow update: if owner(uid) && revision(id) && valid();
       allow delete: if owner(uid) && (clubGone(uid, resource.data.get('clubId', null)) || (resource.data.status == 'revoked' && activityGone(uid, resource.data.get('activityId', null))));
     }
+    // 11-18-4 인증·도전: programs a member added (templates or their own). Never deleted by the member — removing hides it.
+    match /accounts/{uid}/challenges/{id} {
+      function valid() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(["field","templateId","catalogId","title","goal","sortOrder","status","id","schemaVersion","version","createdAt","updatedAt","deletedAt"])
+          && d.field in ['hike','run','bike','tennis','golf','travel','study','etc']
+          && (d.templateId == null || d.templateId in ['classic','plus','island','parks'])
+          && (d.templateId == null || d.catalogId == d.templateId)
+          && shortText(d.catalogId, 200) && shortText(d.title, 60)
+          && (d.goal == null || (d.goal is int && d.goal >= 1 && d.goal <= 10000))
+          && d.sortOrder is number && d.status in ['active','removed'] && d.deletedAt == null;
+      }
+      allow read: if owner(uid);
+      allow create: if owner(uid) && initial(id) && valid();
+      allow update: if owner(uid) && revision(id) && valid() && request.resource.data.templateId == resource.data.templateId && request.resource.data.catalogId == resource.data.catalogId;
+    }
     match /accounts/{uid}/preferences/{id} {
       allow read: if owner(uid);
       allow create, update: if owner(uid) && id in ['common','mobile','tablet','desktop']
