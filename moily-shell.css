@@ -709,3 +709,10 @@ strong.calendar-nav-title{font-size:18px}
 .moily .sched-toggle input:focus-visible+.sched-toggle-track{outline:2px solid var(--moily-action);outline-offset:2px}
 /* 11-21-1c fields fill the card width */
 .moily .schedule-form .schedule-field,.moily .schedule-form .sched-when-field{align-self:stretch}
+/* 11-21-1d compact tools, full-width step bar */
+.moily .sched-steps,.moily .sched-steps+.moily-caption{align-self:stretch;width:100%}
+.moily .sched-tools{gap:10px}.moily .sched-tools>summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:700;cursor:pointer}
+.moily .sched-tools input[type=search],.moily .sched-tools select{box-sizing:border-box;width:100%;min-height:40px;font-size:14px}
+.moily .sched-tool-row{display:flex;gap:6px;align-self:stretch}
+.moily .sched-tool-row .moily-button{flex:1 1 auto;min-height:40px;padding:6px 10px;font-size:13px;white-space:nowrap}
+.moily .sched-load-row select{flex:1 1 auto;min-width:0}.moily .sched-load-row .moily-button{flex:none}

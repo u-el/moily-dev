@@ -185,7 +185,7 @@ function openScheduleForm(edit=null,presetClub=null){
  const msg=calEl('p','');msg.setAttribute('role','status');const save=button('일정 저장',{variant:'primary'});save.type='submit';const nav=calEl('div','sched-nav'),prev=button('이전',{variant:'secondary',onClick:()=>goStep(step-1)}),next=button('다음',{onClick:()=>goStep(step+1)});if(!edit)save.textContent='등록하기';nav.append(prev,next,save);form.append(msg,nav);
  form.addEventListener('invalid',e=>{const p=panes.findIndex(x=>x.contains(e.target));if(p>=0&&p+1!==step)goStep(p+1,true);const section=e.target.closest('details');if(section)section.open=true;},true);
  const draftKey='moily.scheduleDraft.v1:'+account;
- const toolsPanel=calEl('section','moily-panel moily-stack'),search=calEl('input',''),previous=calEl('select','');search.type='search';search.placeholder='이전 일정 검색';search.setAttribute('aria-label','이전 일정 검색');previous.setAttribute('aria-label','이전 일정 선택');
+ const toolsPanel=calEl('details','moily-panel moily-stack sched-tools'),search=calEl('input',''),previous=calEl('select','');search.type='search';search.placeholder='이전 일정 검색';search.setAttribute('aria-label','이전 일정 검색');previous.setAttribute('aria-label','이전 일정 선택');
  const prior=(homeData.schedules||[]).filter(x=>!x.deletedAt&&x.status!=='cancelled'&&clubs.some(c=>c.id===x.clubId)).sort((a,b)=>String(b.startDate||'').localeCompare(String(a.startDate||'')));
  function listPrevious(){const q=search.value.trim().toLowerCase();options(previous,[['','이전 일정 선택'],...prior.filter(x=>x.clubId===club.value&&String(x.title||'').toLowerCase().includes(q)).map(x=>[x.id,(x.startDate||'')+' · '+x.title])]);}
  search.oninput=listPrevious;club.addEventListener('change',listPrevious);listPrevious();
@@ -196,7 +196,9 @@ function openScheduleForm(edit=null,presetClub=null){
  const temp=button('임시 저장',{variant:'secondary',onClick:()=>{if(form.dataset.busy||uid!==account)return;try{localStorage.setItem(draftKey,JSON.stringify({values:Object.fromEntries(new FormData(form))}));updateDraftButtons();msg.textContent='이 기기에 임시 저장했어요.';}catch{msg.textContent='임시 저장하지 못했어요.';}}});
  const restore=button('임시 저장 불러오기',{variant:'secondary',onClick:()=>{if(form.dataset.busy)return;const d=safeRead();if(d?.values&&confirm('임시 저장 내용을 불러올까요?')&&applyValues(d.values,d.mode))msg.textContent='임시 저장 내용을 복구했어요.';}});
  const remove=button('임시 저장 삭제',{variant:'secondary',onClick:()=>{if(form.dataset.busy||!confirm('임시 저장 내용을 삭제할까요?'))return;try{localStorage.removeItem(draftKey);updateDraftButtons();msg.textContent='임시 저장 내용을 삭제했어요.';}catch{msg.textContent='삭제하지 못했어요.';}}});
- toolsPanel.append(calEl('h3','moily-card-title','이전 일정 · 임시 저장'),search,previous,copy,temp,restore,remove);form.insertBefore(toolsPanel,msg);updateDraftButtons();
+ /* 11-21-1d folded and compact: one line until opened, small buttons inside. */
+ const loadRow=calEl('div','sched-tool-row sched-load-row'),draftRow=calEl('div','sched-tool-row');loadRow.append(previous,copy);draftRow.append(temp,restore,remove);copy.textContent='불러오기';temp.textContent='임시 저장';restore.textContent='임시 저장 불러오기';remove.textContent='삭제';remove.setAttribute('aria-label','임시 저장 삭제');
+ toolsPanel.append(calEl('summary','','이전 일정 불러오기 · 임시 저장'),search,loadRow,draftRow);form.insertBefore(toolsPanel,msg);updateDraftButtons();
  const panes=[1,2,3].map(i=>{const p=calEl('div','moily-stack sched-pane');p.dataset.step=String(i);return p;});
  /* 11-21-1b step 1 like the concept: 일시 * (날짜 + 시간), 종일 일정 토글, 장소. End date/time move into the folded 종료일 · 반복 box. */
  const sTime=form.elements.startTime,eTime=form.elements.endTime,place=form.elements.location;
@@ -204,11 +206,12 @@ function openScheduleForm(edit=null,presetClub=null){
  const oldStart=start.parentElement,oldTime=sTime.parentElement;start.setAttribute('aria-label','시작 날짜');sTime.setAttribute('aria-label','시작 시간');whenRow.append(start,sTime);whenField.append(calEl('span','','일시 *'),whenRow);
  oldStart.replaceWith(whenField);oldTime.remove();
  const allDayLabel=calEl('label','sched-toggle'),allDay=calEl('input','');allDay.type='checkbox';allDay.setAttribute('role','switch');allDay.checked=!!(edit&&!edit.startTime);allDayLabel.append(allDay,calEl('span','sched-toggle-track'),calEl('span','sched-toggle-text','종일 일정'));
- function syncAllDay(){if(allDay.checked){sTime.value='';eTime.value='';}sTime.disabled=eTime.disabled=allDay.checked;sTime.hidden=allDay.checked;whenRow.classList.toggle('is-all-day',allDay.checked);}
+ function syncAllDay(){if(allDay.checked){sTime.value='';eTime.value='';}sTime.disabled=eTime.disabled=allDay.checked;sTime.hidden=eTime.hidden=allDay.checked;whenRow.classList.toggle('is-all-day',allDay.checked);endRow.classList.toggle('is-all-day',allDay.checked);}
  allDay.onchange=syncAllDay;
  const placeLabel=place.parentElement;placeLabel.querySelector('span').textContent='장소';place.placeholder='예) 군산 선유도';
  whenField.after(allDayLabel,placeLabel);
- const endBox=calEl('div','moily-stack');endBox.append(end.parentElement,eTime.parentElement);end.previousElementSibling.textContent='종료 날짜';eTime.previousElementSibling.textContent='종료 시간';
+ /* 11-21-1d 종료 일시: date and time in one row like 일시. */
+ const endBox=calEl('div','schedule-field sched-when-field'),endRow=calEl('div','sched-when'),oldEnd=end.parentElement,oldETime=eTime.parentElement;end.setAttribute('aria-label','종료 날짜');eTime.setAttribute('aria-label','종료 시간');endRow.append(end,eTime);endBox.append(calEl('span','','종료 일시'),endRow);oldEnd.remove();oldETime.remove();
  let endPanel=repeatPanel;if(edit){endPanel=calEl('details','moily-panel moily-stack');endPanel.append(calEl('summary',''));}
  endPanel.querySelector('summary').textContent=edit?'종료일':'종료일 · 반복';endPanel.querySelector('summary').after(endBox);
  detail.querySelector('summary').textContent='집결 시간 · 장소';

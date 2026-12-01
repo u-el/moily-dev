@@ -8,11 +8,16 @@ await ok(()=>{assert.ok(!sh.includes("'빠른 등록'"));assert.ok(!sh.includes(
 await ok(()=>{assert.ok(sh.includes("['기본정보','상세설정','확인'].map("));assert.ok(sh.includes("panes[1].append(...sections);syncAllDay();"));assert.ok(sh.includes("oldStart.replaceWith(whenField);oldTime.remove();"));});
 await ok(()=>{assert.ok(sh.includes("if(!edit&&step<3){goStep(step+1);return;}"));assert.ok(sh.includes("save.hidden=!edit&&step!==3"));assert.ok(sh.includes("if(!edit)save.textContent='등록하기'"));});
 await ok(()=>{assert.ok(sh.includes("!el.disabled&&!el.checkValidity()"));assert.ok(sh.includes("const p=panes.findIndex(x=>x.contains(e.target));if(p>=0&&p+1!==step)goStep(p+1,true);"));});
-await ok(()=>{assert.ok(css.includes('/* 11-21-1 schedule form steps */'));assert.ok(css.includes('.moily .sched-pane[hidden]{display:none!important}'));assert.ok(html.includes('moily-shell.mjs?v=11-21-1c'));});
+await ok(()=>{assert.ok(css.includes('/* 11-21-1 schedule form steps */'));assert.ok(css.includes('.moily .sched-pane[hidden]{display:none!important}'));assert.ok(html.includes('moily-shell.mjs?v=11-21-1d'));});
 
 // ---------- 11-21-1b 일시 · 종일 · 장소 on step 1 ----------
 await ok(()=>{assert.ok(sh.includes("whenField.append(calEl('span','','일시 *'),whenRow)"));assert.ok(sh.includes("whenRow.append(start,sTime)"));assert.ok(sh.includes("whenField.after(allDayLabel,placeLabel)"));});
 await ok(()=>{assert.ok(sh.includes("calEl('span','sched-toggle-text','종일 일정')"));assert.ok(sh.includes("if(allDay.checked){sTime.value='';eTime.value='';}sTime.disabled=eTime.disabled=allDay.checked"));assert.ok(sh.includes("allDay.checked=!values.startTime;syncAllDay();"));});
 await ok(()=>{assert.ok(sh.includes("textContent=edit?'종료일':'종료일 · 반복'"));assert.ok(sh.includes("panes[0].append(toolsPanel,basic,endPanel)"));assert.ok(sh.includes("detail.querySelector('summary').textContent='집결 시간 · 장소'"));});
 await ok(()=>assert.ok(css.includes('/* 11-21-1b 일시 · 종일 · 장소 */')));
+
+// ---------- 11-21-1d 종료 일시 row, folded tools, full-width steps ----------
+await ok(()=>{assert.ok(sh.includes("endRow.append(end,eTime);endBox.append(calEl('span','','종료 일시'),endRow)"));assert.ok(sh.includes("sTime.hidden=eTime.hidden=allDay.checked"));});
+await ok(()=>{assert.ok(sh.includes("const toolsPanel=calEl('details','moily-panel moily-stack sched-tools')"));assert.ok(sh.includes("calEl('summary','','이전 일정 불러오기 · 임시 저장')"));assert.ok(!sh.includes("calEl('h3','moily-card-title','이전 일정 · 임시 저장')"));});
+await ok(()=>{assert.ok(css.includes('.moily .sched-steps,.moily .sched-steps+.moily-caption{align-self:stretch;width:100%}'));assert.ok(css.includes('.moily .sched-tool-row .moily-button{flex:1 1 auto;min-height:40px'));assert.ok(html.includes('moily-shell.mjs?v=11-21-1d'));});
 console.log(n+' schedule form tests passed');
