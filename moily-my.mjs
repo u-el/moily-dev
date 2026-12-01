@@ -16,6 +16,11 @@ const paths={
  sync:'<path d="M20 12a8 8 0 0 1-14 5M4 12a8 8 0 0 1 14-5"/><path d="M18 3v4h-4M6 21v-4h4"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
  chevron:'<path d="m9 6 6 6-6 6"/>',
+ chart:'<path d="M5 20V11M10 20V5M15 20v-7M20 20V9"/>',
+ logout:'<path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4M18 12H9"/>',
+ support:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2-5 2"/>',
+ doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'
 };
 function icon(name){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.setAttribute('class','my-icon');s.innerHTML=paths[name];return s;}
@@ -66,6 +71,14 @@ function row(name,label,onClick,meta=''){
  else{b.disabled=true;b.append(el('span','my-row-soon','준비 중'));}
  return b;
 }
+/* 11-19-3 menu row (MY concept): icon, title, one-line description, meta, ›. No handler → a plain row with a note. */
+function menuRow(name,label,desc,onClick,meta=''){
+ const b=el(onClick?'button':'div','my-row my-menu-row'+(onClick?'':' is-static'));if(onClick){b.type='button';b.onclick=onClick;}
+ const text=el('span','my-row-text');text.append(el('span','my-row-label',label));if(desc)text.append(el('span','my-row-desc',desc));
+ b.append(icon(name),text);if(meta)b.append(el('span','my-row-meta',meta));if(onClick)b.append(icon('chevron'));
+ return b;
+}
+function menuGroup(title,rows){const panel=el('section','moily-panel my-group my-menu-group');panel.setAttribute('aria-label',title);panel.append(el('h3','my-menu-title',title),...rows);return panel;}
 function group(title,rows){const panel=el('section','moily-panel my-group');panel.append(el('h3','moily-caption my-group-title',title),...rows);return panel;}
 function renderTrash(data,state,{go,refresh}){
  const root=el('section','moily-stack my-page');
@@ -141,20 +154,19 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  /* Sync: a slim line only while offline, saving or checking; nothing when everything is saved. */
  const sync=mySyncStatus(data,online),card=el('p','my-sync my-sync-line my-sync-'+sync.tone);card.setAttribute('role','status');
  if(sync.tone!=='done'){card.append(icon('sync'),el('strong','',sync.title),el('span','',' · '+sync.text));root.append(card);}
- const personal=[row('user','계정 관리',()=>{state.view='account';state.account=null;refresh();}),row('monitor','화면 및 테마',()=>{state.view='display';refresh();})];
- if(install)personal.push(row('download','앱으로 설치',()=>{state.view='install';state.installMsg='';refresh();},install.info().installed?'설치됨':''));
- personal.push(notify?row('bell','알림 설정',()=>{state.view='notify';state.notifyMsg='';refresh();},notify.prefs().enabled?'켜짐':''):row('bell','알림 설정',null));
- root.append(group('계정 및 개인화',personal));
- root.append(group('데이터 관리',[row('calendar','외부 캘린더',()=>{state.view='export';state.exportMsg='';refresh();}),row('download','백업 및 복원',()=>{state.view='backup';state.backup=null;refresh();}),row('sync','기존 기록 가져오기',()=>{state.view='legacy';state.legacy=null;refresh();}),row('trash','휴지통',()=>{state.view='trash';refresh();})]));
- const support=el('section','moily-panel my-group');
- support.append(el('h3','moily-card-title','개인정보 · 고객 지원'),el('p','moily-caption','약관, 개인정보 처리방침, 문의 창구는 정식 출시 전에 연결돼요.'),el('p','moily-caption','moily. 개발 버전 '+version));
- root.append(support);
- const logout=button(state.loggingOut?'로그아웃 중…':'로그아웃',{onClick:async()=>{
+ /* 11-19-3 menu groups (decision 6). */
+ const view=(v,extra={})=>()=>{Object.assign(state,{view:v},extra);refresh();globalThis.scrollTo?.(0,0);};
+ const mine=[menuRow('user','회원 정보 관리','프로필, 닉네임, 소개, 로그인 방법',view('account',{account:null})),menuRow('monitor','화면 및 테마','테마, 홈 카드 배치',view('display'))];
+ mine.push(notify?menuRow('bell','알림 설정','다가오는 일정 알림',view('notify',{notifyMsg:''}),notify.prefs().enabled?'켜짐':''):menuRow('bell','알림 설정','이 기기에서는 쓸 수 없어요',null));
+ if(install)mine.push(menuRow('download','앱으로 설치','홈 화면에 모일리 추가',view('install',{installMsg:''}),install.info().installed?'설치됨':''));
+ root.append(menuGroup('나의 모일리',mine));
+ root.append(menuGroup('활동 및 데이터',[menuRow('chart','나의 활동 통계','월별 · 연간 활동 리포트',()=>go('activity-stats')),menuRow('calendar','외부 캘린더','일정을 캘린더 파일(.ics)로 내보내기',view('export',{exportMsg:''})),menuRow('download','백업 및 복원','모든 기록을 파일로 저장하고 되돌리기',view('backup',{backup:null})),menuRow('sync','기존 기록 가져오기','오르내림 캘린더 기록 옮기기',view('legacy',{legacy:null})),menuRow('trash','휴지통','지운 모임 · 일정 · 기록 복구',view('trash'))]));
+ const logout=menuRow('logout',state.loggingOut?'로그아웃 중…':'로그아웃','',async()=>{
   if(state.loggingOut||!confirm('로그아웃할까요?\n이 기기에 저장된 모일리 데이터도 함께 지워져요.'))return;
   state.loggingOut=true;refresh();
   try{await onLogout();}catch{state.loggingOut=false;state.message='로그아웃하지 못했어요. 다시 시도해 주세요.';refresh();}
- }});logout.disabled=!!state.loggingOut;logout.classList.add('my-logout');
- root.append(logout);
+ });logout.disabled=!!state.loggingOut;logout.classList.add('my-logout');
+ root.append(menuGroup('고객지원',[menuRow('support','고객센터','자주 묻는 질문, 1:1 문의',null,'출시 전 연결'),menuRow('doc','이용약관 및 정책','이용약관, 개인정보 처리방침',null,'출시 전 연결'),menuRow('info','버전','moily. 개발 버전 '+version,null),logout]));
  if(state.message){const m=el('p','moily-caption',state.message);m.setAttribute('role','status');root.append(m);}
  return root;
 }

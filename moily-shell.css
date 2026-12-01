@@ -663,3 +663,17 @@ strong.calendar-nav-title{font-size:18px}
 .my-goal-mark.is-done{background:var(--moily-action)}
 .my-goal-mark .moily-icon{stroke-width:2.8}
 @media(max-width:380px){.my-tile-label{font-size:12px}.moily .my-goals{gap:12px;padding:14px 12px}.my-goal-donut{width:92px;height:92px}.my-glance-count{font-size:18px}}
+/* 11-19-3 MY menu groups */
+.moily .my-menu-group{gap:0;padding:0;overflow:hidden}
+.moily .my-menu-title{margin:0;padding:14px 18px 10px;background:var(--moily-mist,#E5ECEA);font-size:17px;font-weight:800;color:var(--moily-text)}
+.moily .my-menu-row{gap:14px;min-height:60px;padding:10px 16px;border-radius:0}
+.moily .my-menu-row+.my-menu-row{border-top:1px solid var(--moily-border)}
+.my-menu-row>.my-icon{flex:none;width:24px;height:24px;color:var(--moily-action)}
+.my-menu-row>.my-icon:last-child{width:20px;height:20px;color:var(--moily-muted,#6B7280)}
+.my-row-text{display:grid;gap:2px;flex:1 1 auto;min-width:0}
+.my-row-text .my-row-label{font-size:16px;font-weight:700}
+.my-row-desc{font-size:13px;color:var(--moily-muted,#6B7280);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.my-menu-row .my-row-meta{flex:none}
+.my-menu-row.is-static{cursor:default}
+.moily .my-menu-row.my-logout{width:100%}
+.my-menu-row:focus-visible{outline:2px solid var(--moily-action);outline-offset:-2px}

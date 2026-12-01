@@ -395,3 +395,12 @@ User confirmed 11-19-1.
 - 나의 목표 달성률: donut of the mean progress of all goals, the top 3 (대표 first) with current / target and a check when achieved; 전체보기 opens 기록 → 목표.
 - Shell: MY intents activity-stats / activity-goals / activity-certs open those tabs; inbox opens 알림함 with ‹ MY. 프로필 수정 now sits under the summaries.
 - Tests: my 102; all suites pass. Shell and my 11-19-2.
+
+## 2026-12-01 — STEP 11-19-3 MY menu groups
+User confirmed 11-19-2.
+- Three cards with a tinted title band, rows of icon · title · one-line description · meta · › (decision 6):
+  - 나의 모일리: 회원 정보 관리 (was 계정 관리) · 화면 및 테마 · 알림 설정 · 앱으로 설치 (when the install helper exists).
+  - 활동 및 데이터: 나의 활동 통계 (→ 기록 통계) · 외부 캘린더 · 백업 및 복원 · 기존 기록 가져오기 · 휴지통.
+  - 고객지원: 고객센터 and 이용약관 및 정책 as plain rows marked 출시 전 연결, 버전, 로그아웃 (same confirm).
+- Rows without an action are not buttons (no dimmed disabled buttons). The old 개인정보 · 고객 지원 card and the separate 로그아웃 button are gone.
+- Tests: my 108; all suites pass. Shell and my 11-19-3.

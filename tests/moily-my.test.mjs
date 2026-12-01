@@ -36,7 +36,7 @@ const data={
 const home=mount({data});
 await ok(()=>{const pr=home.host.find(x=>x.className==='my-profile');assert.equal(pr.getAttribute('aria-label'),'오르미, 회원 정보 관리');assert.ok(pr.textContent.includes('오르미'));});
 await ok(()=>{assert.ok(home.text().includes('프로필 수정'));assert.ok(!home.text().includes('동기화 완료'));});
-await ok(()=>assert.equal(home.btn('알림 설정').disabled,true));
+await ok(()=>{assert.equal(home.btn('알림 설정'),null);assert.ok(home.text().includes('알림 설정이 기기에서는 쓸 수 없어요'));});
 await ok(async()=>{const tiles=home.host.all(x=>x.className==='my-tile');assert.deepEqual(tiles.map(x=>x.textContent.replace(/d+/g,'')),['관심 모임','북마크','알림함','인증·도전']);for(const x of tiles)await x.click();assert.deepEqual(home.calls.go,['clubs-favorite','bookmarks','inbox','activity-certs']);home.calls.go.length=0;});
 await ok(async()=>{let asked='';globalThis.confirm=m=>{asked=m;return false;};await home.btn('로그아웃').click();assert.equal(home.calls.logout,0);assert.ok(asked.includes('로그아웃'));globalThis.confirm=()=>true;});
 await ok(async()=>{await home.btn('로그아웃').click();await tick();assert.equal(home.calls.logout,1);});
@@ -59,7 +59,7 @@ const accountApi={
  link:async kind=>{links.push(kind);if(kind==='kakao'&&links.length===1)throw Object.assign(new Error('x'),{code:'auth/credential-already-in-use'});}
 };
 const acc=mount({data,api:accountApi});
-await acc.btn('계정 관리').click();
+await acc.btn('회원 정보 관리').click();
 await ok(()=>assert.equal(acc.state.view,'account'));
 await ok(()=>assert.ok(acc.text().includes('확인 중')));
 resolveInfo({providers:[{id:'google.com',email:'me@example.com'}],createdAt:'',lastSignInAt:new Date().toUTCString()});await tick();
@@ -195,7 +195,7 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
  const state={},host=new FakeNode('main');
  const refresh=()=>host.replaceChildren(renderMy(data,state,{online:true,go:()=>{},refresh,onLogout:()=>{},version:'test',api:{},settings:null,notify}));refresh();
  const btn=t=>host.byText('button',t),text=()=>host.textContent;
- await ok(()=>assert.equal(mount({data}).btn('알림 설정').disabled,true)); // without the helper it stays 준비 중
+ await ok(()=>assert.equal(mount({data}).btn('알림 설정'),null)); // without the helper it is a plain row
  await btn('알림 설정').click();
  await ok(()=>{assert.equal(state.view,'notify');assert.ok(text().includes('앱이 완전히 꺼져 있을 때는 오지 않아요'));});
  // Turning it on asks for the device permission in the same tap.
@@ -214,7 +214,7 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
  const wApi={info:async()=>({providers:[{id:'google.com'}]}),consent:async()=>({marketingAccepted:false}),backup:async()=>{backups++;return {app:'moily',counts:{}};},
   withdraw:async progress=>{if(fail)throw fail;progress('start',0,0);progress('data',5,10);steps.push('done');},withdrawn:()=>{withdrawn++;}};
  const w=mount({data,api:wApi});
- await w.btn('계정 관리').click();await tick();
+ await w.btn('회원 정보 관리').click();await tick();
  await ok(()=>assert.equal(mount({data}).state.view,undefined)); // (sanity) fresh mount is on My home
  await w.btn('회원 탈퇴').click();
  await ok(()=>{assert.equal(w.state.view,'withdraw');const t=w.text();assert.ok(t.includes('모임 2개, 일정 3개, 활동 기록 2개'));assert.ok(t.includes('지운 기록은 되돌릴 수 없어요.'));assert.ok(t.includes('예전 오르내림 캘린더의 기록'));});
@@ -270,6 +270,19 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
  await ok(()=>{const kids=m.host.children[0].children.map(x=>x.className);assert.ok(kids.indexOf('my-summary')<kids.findIndex(c=>String(c).includes('my-edit-profile')));});
  const sh=readFileSync('moily-shell.mjs','utf8');
  await ok(()=>{for(const k of ["'activity-stats':'activity','activity-goals':'activity','activity-certs':'activity'","if(intent==='inbox'){history.pushState(","inboxCount:()=>moilyUnseenReminders(),","tab:intent.slice(9)"])assert.ok(sh.includes(k),k);});
+}
+
+// ---------- 11-19-3 menu groups ----------
+{
+ const m=mount({data});
+ const groups=m.host.all(x=>String(x.className).includes('my-menu-group'));
+ await ok(()=>assert.deepEqual(groups.map(g=>g.getAttribute('aria-label')),['나의 모일리','활동 및 데이터','고객지원']));
+ const labels=g=>g.all(x=>x.className==='my-row-label').map(x=>x.textContent);
+ await ok(()=>{assert.deepEqual(labels(groups[0]),['회원 정보 관리','화면 및 테마','알림 설정']);assert.deepEqual(labels(groups[1]),['나의 활동 통계','외부 캘린더','백업 및 복원','기존 기록 가져오기','휴지통']);assert.deepEqual(labels(groups[2]),['고객센터','이용약관 및 정책','버전','로그아웃']);});
+ await ok(()=>{assert.ok(groups[1].textContent.includes('월별 · 연간 활동 리포트'));assert.ok(groups[2].textContent.includes('출시 전 연결'));assert.equal(m.btn('고객센터'),null);assert.equal(m.btn('이용약관 및 정책'),null);assert.ok(groups[2].textContent.includes('moily. 개발 버전 test'));});
+ await ok(async()=>{await m.btn('나의 활동 통계').click();assert.deepEqual(m.calls.go,['activity-stats']);});
+ await ok(()=>{const lo=m.btn('로그아웃');assert.ok(String(lo.className).includes('my-logout'));assert.ok(lo.parent===groups[2]);});
+ await ok(()=>{const css=readFileSync('moily-shell.css','utf8');assert.ok(css.includes('/* 11-19-3 MY menu groups */'));assert.ok(!m.text().includes('개인정보 · 고객 지원'));});
 }
 console.log(n+' my-page assertions passed');
 process.exit(0);
