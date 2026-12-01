@@ -421,3 +421,6 @@ User shared the sign-up and onboarding concept (login, consent, profile, interes
 
 ## 2026-12-01 — STEP 11-20-1 login screen and step frame
 User agreed to the 11-20 recommendations. Login page: illustration, tagline, Kakao first then Google ("시작하기" with marks), one-line hint that the same button signs up or logs in. Shared 4-step indicator (약관 동의 · 프로필 · 관심 활동 · 완료) replaces the STEP captions; the first-club step shows "첫 모임 (선택)" until 11-20-5. New tests/moily-onboarding.test.mjs (6) in CI. CI passed; live check at 375px light/dark: no overflow, stepper and buttons fine.
+
+## 2026-12-01 — STEP 11-20-2 consent screen
+Consent screen per concept: 모두 동의합니다 box, 필수 서비스 이용약관 · 개인정보 수집 및 이용 · 만 14세 이상, 선택 마케팅 정보 수신. Each row has a 44px › button that opens a short note (본문은 출시 전 연결). No location item (decision 3). New consents store ageConfirmed:true; rules require it on create (old consents untouched, decision 9) — rules test cases added, user must deploy rules. Onboarding tests 12. CI passed (unit, rules, deploy). Live 375px light/dark: no overflow; fixed the all-consent hint contrast (4.03 → mixed toward text).
