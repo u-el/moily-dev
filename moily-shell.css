@@ -776,3 +776,5 @@ strong.calendar-nav-title{font-size:18px}
 .moily .sched-done-art{width:min(100%,280px);height:auto;display:block;margin:0 auto}
 .moily .sched-done-card{text-align:left}
 .moily .sched-done-actions{display:flex;gap:8px}.moily .sched-done-actions>.moily-button{flex:1 1 0;min-width:0;min-height:52px;border-radius:14px;white-space:nowrap}
+.moily .sched-confirm>*,.moily .sched-confirm-head,.moily .sched-done>*{align-self:stretch}
+.moily .sched-confirm-head .moily-card-title{margin:0}
