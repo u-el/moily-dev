@@ -718,3 +718,9 @@ strong.calendar-nav-title{font-size:18px}
 .moily .sched-load-row select{flex:1 1 auto;min-width:0}.moily .sched-load-row .moily-button{flex:none}
 .moily .sched-tools input[type=search]{align-self:stretch}
 .moily .sched-tools{display:block}.moily .sched-tools>*+*{margin-top:10px}
+/* 11-21-1g phone fixes: date/time inputs never overlap; folded boxes (종료일 · 반복 and the step 2 groups) let fields use the full width */
+.moily .sched-when>input{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:48px;overflow:hidden}
+.moily .sched-when>input::-webkit-date-and-time-value{text-align:left;margin:0}
+.moily .schedule-form details.moily-panel{display:block}
+.moily .schedule-form details.moily-panel>*+*{margin-top:12px}
+.moily .schedule-form details.moily-panel .moily-stack{align-items:stretch}
