@@ -85,5 +85,18 @@ await ok(()=>{const c=cv.calendarEventCard({schedule:{id:'s3',title:'스터디',
 await ok(()=>{const b=cv.calendarFab({disabled:true});assert.equal(b.getAttribute('aria-label'),'일정 등록');assert.equal(b.disabled,true);});
 await ok(()=>{const js=readFileSync('moily-shell.mjs','utf8');assert.ok(js.includes("root.append(calendarFab({"));assert.ok(!js.includes("button('+ 일정 등록'"));assert.ok(js.includes("countLabel.textContent=events.length+'개의 일정'"));});
 
+// ---------- 11-16-3 week view timeline ----------
+const cv3=await import('../moily-calendar-view.mjs?v=11-16-3');
+const ev=(id,a,b,extra={})=>({id,title:id,status:'planned',startDate:'2026-12-05',customValues:{startTime:a,endTime:b},...extra});
+const day=[ev('hike','07:00','16:00'),ev('run','19:00','20:00'),ev('study','21:00','22:00'),ev('none',''),ev('multi','08:00','',{endDate:'2026-12-06'}),ev('lap','08:30','09:30')];
+await ok(()=>{const tl=cv3.calendarTimeline(day);assert.deepEqual(tl.allDay.map(x=>x.id),['none','multi']);assert.deepEqual(tl.blocks.map(b=>[b.schedule.id,b.lane,b.lanes]),[['hike',0,2],['lap',1,2],['run',0,1],['study',0,1]]);assert.equal(tl.rows[0].label,'07:00');assert.equal(tl.end,'22:00');});
+await ok(()=>{const tl=cv3.calendarTimeline(day);const folded=tl.rows.filter(r=>r.folded).map(r=>r.label);assert.deepEqual(folded,['16:00']);assert.equal(tl.rows.find(r=>r.label==='20:00').height,cv3.calendarGapHeight);assert.equal(tl.rows.find(r=>r.label==='19:00').height,cv3.calendarHourHeight);});
+await ok(()=>{const tl=cv3.calendarTimeline([ev('a','05:30','06:00'),ev('b','23:00','01:00'),ev('c','10:00','')]);assert.equal(tl.rows[0].label,'05:00');assert.equal(tl.end,'24:00');assert.deepEqual(tl.blocks.map(b=>[b.start,b.end]),[[330,360],[600,660],[1380,1440]]);});
+await ok(()=>{const tl=cv3.calendarTimeline([ev('x','','')]);assert.equal(tl.blocks.length,0);assert.equal(tl.allDay.length,1);});
+await ok(()=>{for(const b of cv3.calendarTimeline(day).blocks)assert.ok(b.height>=44);});
+await ok(async()=>{let opened=null;const v=cv3.calendarTimelineView({events:day,info:s=>({clubName:'오르내림',typeName:s.id==='hike'?'산행':'',color:'#2F6B4F'}),onOpen:id=>{opened=id;}});const blocks=v.all(x=>x.className==='calendar-block');assert.equal(blocks.length,6);assert.ok(v.textContent.includes('종일'));const hike=blocks.find(b=>b.textContent.includes('hike'));assert.equal(hike.dataset.kind,'hike');assert.ok(hike.textContent.includes('07:00 – 16:00 · 오르내림'));assert.ok(hike.getAttribute('style').includes('--lanes:2'));await hike.click();assert.equal(opened,'hike');});
+await ok(()=>{const v=cv3.calendarTimelineView({events:[ev('late','23:00','01:00')]});assert.ok(v.textContent.includes('23:00 – 24:00'));});
+await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("root.append(mode==='주간'?calendarTimelineView({")));
+
 console.log(n+' design assertions passed');
 process.exit(0);

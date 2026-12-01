@@ -361,3 +361,21 @@ button.calendar-nav-title{cursor:pointer}button.calendar-nav-title:hover{backgro
 .calendar-fab:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:767.98px){.calendar-fab{bottom:calc(112px + env(safe-area-inset-bottom))}}
 @media(min-width:1200px){.calendar-fab{right:max(32px,calc(50% - 600px))}}
+/* 11-16-3 week view: the selected day as a timeline */
+.calendar-day-plan{display:grid;gap:14px;width:100%}
+.calendar-allday{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;align-items:start}
+.calendar-allday-label{padding-top:12px;font-size:12px;font-weight:600;color:var(--moily-muted,#6B7280)}
+.calendar-allday-list{display:grid;gap:6px;min-width:0}
+.calendar-timeline{position:relative;width:100%;margin-top:10px}
+.calendar-hour{position:absolute;left:56px;right:0;border-top:1px solid var(--moily-border)}
+.calendar-hour[data-folded=true]{border-top-style:dashed}
+.calendar-hour-label{position:absolute;left:-56px;top:-9px;width:48px;font-size:12px;line-height:18px;color:var(--moily-muted,#6B7280);font-variant-numeric:tabular-nums}
+.calendar-block{--event-color:var(--moily-action);position:absolute;left:calc(58px + (100% - 58px) * var(--lane,0) / var(--lanes,1));width:calc((100% - 58px) / var(--lanes,1) - 4px);display:flex;align-items:flex-start;gap:10px;min-width:0;padding:8px 10px;border:0;border-left:4px solid var(--event-color);border-radius:12px;background:color-mix(in srgb,var(--event-color) 14%,var(--moily-card));color:var(--moily-text);font:inherit;text-align:left;overflow:hidden;cursor:pointer;box-shadow:var(--moily-shadow)}
+.calendar-allday .calendar-block{position:static;width:100%;min-height:52px;align-items:center}
+.calendar-block:hover{background:color-mix(in srgb,var(--event-color) 22%,var(--moily-card))}
+.calendar-block:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px;z-index:1}
+.calendar-block-icon{flex:none;display:grid;place-items:center;color:color-mix(in srgb,var(--event-color) 75%,var(--moily-text))}
+.calendar-block-icon .moily-icon{width:22px;height:22px}
+.calendar-block-body{display:grid;gap:1px;min-width:0}
+.calendar-block-title{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calendar-block-meta{font-size:12px;color:var(--moily-muted,#6B7280);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
