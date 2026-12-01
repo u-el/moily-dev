@@ -435,3 +435,6 @@ User deployed the firestore rules for the 12 interests (released successfully).
 
 ## 2026-12-01 — STEP 11-20-5 welcome screen
 First-club step removed from sign-up (decision 8): after the interests step the profile is saved and onboarding completed, then the welcome screen shows stepper 4, illustration, 환영해요! + 닉네임 line, 3 tips (모임 · 일정 · 활동 기록), 모일리 시작하기, 첫 모임 만들기 (hidden if an older first club exists) and a text link to 기록 가져오기. Shell route #clubs-new opens the new-club form (checked live: lands on #clubs with the 새 모임 form). Tests: onboarding 31. CI passed; 375px light/dark clean.
+
+## 2026-12-01 — STEP 11-20 complete
+User confirmed 11-20-5 and closed 11-20 ("다 됨 11-20 완료"). Sign-up and onboarding: login screen, 4-step indicator, consent with age 14+, profile (2~12 name, bio), 12 interests, welcome screen. Apple and email sign-up added to the pre-release list.
