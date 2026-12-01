@@ -1,4 +1,5 @@
 import {button} from './moily-components.mjs';
+import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
 
 /* 11-9-4 goals and certifications (Figma V2/13). Progress is computed here from activities and certifications. */
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n;};
@@ -59,64 +60,45 @@ export function goalProgressCard(goal,data,{caption='',href=''}={}){
 }
 export function sortGoals(goals,data){return goals.map(g=>({g,p:goalProgress(g,data)})).sort((a,b)=>(b.g.id===primaryId(data))-(a.g.id===primaryId(data))||a.p.done-b.p.done||b.p.ratio-a.p.ratio).map(x=>x.g);}
 
-function ring(ratio){
- const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('class','goal-ring');svg.setAttribute('aria-hidden','true');
- for(const [cls,len] of [['goal-ring-track',1],['goal-ring-value',ratio]]){const c=document.createElementNS(ns,'circle');c.setAttribute('cx','50');c.setAttribute('cy','50');c.setAttribute('r','40');c.setAttribute('class',cls);c.setAttribute('pathLength','100');c.setAttribute('stroke-dasharray',(len*100)+' 100');svg.append(c);}
- return svg;
-}
-function goalCard(goal,data,onOpen,featured=false){
- const p=goalProgress(goal,data),card=el('button','moily-panel moily-stack goal-card'+(featured?' goal-featured':''));card.type='button';
- card.append(el('span','goal-card-title',goal.title));
- if(featured&&p.metric[4]){
-  const row=el('span','goal-ring-row');row.append(ring(p.ratio));const nums=el('span','moily-stack');nums.append(el('span','goal-value',formatNumber(p.current)+' / '+formatNumber(p.target)),el('span','moily-caption',Math.floor(p.ratio*100)+'% 달성'));row.append(nums);card.append(row);
-  if(p.last)card.append(el('span','moily-caption','최근 인증 · '+p.last.label));
- }else{
-  card.append(el('span','goal-value',formatNumber(p.current)+' / '+formatNumber(p.target)+' '+p.unit));
-  const bar=el('progress','moily-progress');bar.max=p.target;bar.value=Math.min(p.current,p.target);bar.setAttribute('aria-label',goal.title+' 진행률 '+Math.floor(p.ratio*100)+'%');card.append(bar);
- }
- card.onclick=onOpen;return card;
-}
 const activeGoals=(data,state)=>(data.goals||[]).filter(g=>!g.deletedAt&&g.status!=='archived'&&(!state.clubFilter||!g.clubId||g.clubId===state.clubFilter));
 
-/* Small panel for the activity tab. */
-export function renderGoalsPanel(data,state,refresh){
- const panel=el('section','moily-panel moily-stack');panel.append(el('h3','moily-card-title','목표'));
- const goals=activeGoals(data,state).map(g=>({g,p:goalProgress(g,data)})).filter(x=>!x.p.done).sort((a,b)=>b.p.ratio-a.p.ratio).slice(0,2);
- if(!goals.length)panel.append(el('p','moily-caption','진행 중인 목표가 없어요.'));
- for(const {g} of goals)panel.append(goalCard(g,data,()=>{state.goals=true;state.goalEdit=g.id;refresh();window.scrollTo(0,0);}));
- panel.append(button('목표 및 인증 보기',{variant:'secondary',onClick:()=>{state.goals=true;refresh();window.scrollTo(0,0);}}));
- return panel;
+/* 11-18-2 목표 tab (기록 concept): one list — 대표 first, then in progress by progress, achieved at the bottom with a check. */
+export function renderGoalsTab(data,state,refresh){
+ const root=el('section','goal-tab'),head=el('div','activity-section-head');
+ const add=el('button','goal-add');add.type='button';add.append(moilyIcon('plus',{size:18}),el('span','','목표 추가'));add.onclick=()=>{state.goalCreating=true;state.message='';refresh();window.scrollTo(0,0);};
+ head.append(el('h3','moily-card-title','나의 목표'),add);root.append(head);
+ const rows=activeGoals(data,state).map(g=>({g,p:goalProgress(g,data)})).sort((a,b)=>a.p.done-b.p.done||(b.g.id===primaryId(data))-(a.g.id===primaryId(data))||b.p.ratio-a.p.ratio||String(a.g.title).localeCompare(String(b.g.title)));
+ if(!rows.length){root.append(el('p','moily-panel','아직 등록된 목표가 없어요. 목표를 추가하고 기록으로 채워 보세요.'));return root;}
+ const list=el('div','moily-panel goal-list');
+ for(const {g,p} of rows){
+  const row=el('button','goal-row'+(p.done?' is-done':''));row.type='button';
+  const club=g.clubId&&(data.clubs||[]).find(c=>c.id===g.clubId),kind=p.metric[4]?'hike':club?moilyActivityKind(club.category):'record';
+  const tile=el('span','goal-row-icon');tile.dataset.kind=kind;tile.append(moilyIcon(kind,{size:26}));
+  const body=el('span','goal-row-body'),top=el('span','goal-row-top'),name=el('span','goal-row-title');
+  if(g.id===primaryId(data))name.append(el('span','moily-tag goal-primary-tag','대표'));
+  name.append(el('span','',g.title));
+  const value=el('span','goal-row-value');value.append(el('strong','',formatNumber(p.current)),' / '+formatNumber(p.target));
+  top.append(name,value);
+  const bar=el('span','goal-row-bar');const fill=el('span','goal-row-fill');fill.setAttribute('style','width:'+Math.round(p.ratio*100)+'%');bar.append(fill);
+  bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuenow',String(Math.floor(p.ratio*100)));bar.setAttribute('aria-label',g.title+' 진행률');
+  body.append(top,bar);
+  const end=el('span','goal-row-end');
+  if(p.done){const mark=el('span','goal-done-mark');mark.append(moilyIcon('check',{size:18,label:'달성'}));end.append(mark);}else end.append(moilyIcon('chevron',{size:20}));
+  row.setAttribute('aria-label',g.title+', '+formatNumber(p.current)+' / '+formatNumber(p.target)+' '+p.unit+(p.done?', 달성':', '+Math.floor(p.ratio*100)+'%')+', 수정');
+  row.append(tile,body,end);row.onclick=()=>{state.goalEdit=g.id;state.message='';refresh();window.scrollTo(0,0);};
+  list.append(row);
+ }
+ root.append(list);return root;
 }
 
-/* api: {saveGoal(draft,version|null), trashGoal(id,version)} */
+/* The goal form, opened from the 목표 tab (or the 목표 만들기 shortcut); null when no form is open. */
 export function renderGoals(data,state,refresh,api){
  if(state.goalCreating)return renderGoalForm(data,state,refresh,api,null);
  if(state.goalEdit){const g=(data.goals||[]).find(x=>x.id===state.goalEdit&&!x.deletedAt);if(g)return renderGoalForm(data,state,refresh,api,g);state.goalEdit=null;}
- const root=el('section','moily-stack activity-form goals-page');
- root.append(button('‹ 활동 기록',{variant:'secondary',onClick:()=>{state.goals=false;refresh();}}),el('h2','moily-heading','목표 및 인증'));
- const filter=state.goalFilter||'all',chips=el('div','goal-filter');chips.setAttribute('role','group');chips.setAttribute('aria-label','목표 상태');
- for(const [v,label] of [['all','전체'],['active','진행 중'],['done','완료']]){const b=button(label,{variant:'secondary',onClick:()=>{state.goalFilter=v;refresh();}});b.setAttribute('aria-pressed',String(filter===v));chips.append(b);}
- root.append(chips);
- const rows=activeGoals(data,state).map(g=>({g,p:goalProgress(g,data)}));
- const featured=rows.find(x=>x.g.id===primaryId(data)&&!x.p.done)||rows.filter(x=>x.p.metric[4]&&!x.p.done).sort((a,b)=>b.p.ratio-a.p.ratio)[0];
- const hero=el('section','schedule-detail-hero moily-stack');hero.append(el('h3','','작은 발걸음, 커다란 성취.'),el('p','',featured?featured.g.title+' '+formatNumber(featured.p.current)+' / '+formatNumber(featured.p.target):'진행 중 '+rows.filter(x=>!x.p.done).length+' · 완료 '+rows.filter(x=>x.p.done).length));root.append(hero);
- if(state.message){const m=el('p','moily-caption',state.message);m.setAttribute('role','status');root.append(m);}
- const open=g=>()=>{state.goalEdit=g.id;state.message='';refresh();window.scrollTo(0,0);};
- const shown=rows.filter(x=>filter==='all'||(filter==='done')===x.p.done);
- const inProgress=shown.filter(x=>!x.p.done).sort((a,b)=>(b===featured)-(a===featured)||b.p.ratio-a.p.ratio);
- for(const x of inProgress)root.append(goalCard(x.g,data,open(x.g),x===featured));
- const done=shown.filter(x=>x.p.done);
- for(const x of done){
-  const card=el('button','moily-panel moily-stack goal-card goal-done');card.type='button';card.onclick=open(x.g);
-  card.append(el('span','moily-caption','명예의 전당'),el('span','goal-card-title',x.g.title+(x.p.metric[4]?' 완등':' 달성')));
-  const at=toDate(x.g.achievedAt),day=at?localDate(at):x.p.last?.day,label=x.g.achievementSnapshot?.label??x.p.last?.label;
-  if(day)card.append(el('span','moily-caption',day.replace(/-/g,'.')+(label?' · '+label:'')));
-  root.append(card);
- }
- if(!shown.length)root.append(el('p','moily-panel',filter==='done'?'아직 달성한 목표가 없어요.':'아직 등록된 목표가 없어요.'));
- root.append(button('목표 만들기',{variant:'primary',onClick:()=>{state.goalCreating=true;state.message='';refresh();window.scrollTo(0,0);}}));
- return root;
+ return null;
 }
+
+/* api: {saveGoal(draft,version|null), trashGoal(id,version)} */
 
 function field(parent,label,name,kind,value='',required=false){
  const l=el('label','schedule-field'),n=el(kind==='select'?'select':'input','');if(kind!=='select')n.type=kind;n.name=name;n.required=required;n.value=value;l.append(el('span','',label),n);parent.append(l);return n;
@@ -126,7 +108,7 @@ function options(select,rows,value){select.replaceChildren(...rows.map(([v,label
 function renderGoalForm(data,state,refresh,api,edit){
  const root=el('section','moily-stack activity-form goal-form'),form=el('form','moily-stack');
  const leave=()=>{if(state.busy)return;state.goalCreating=false;state.goalEdit=null;refresh();};
- root.append(button('‹ 목표 및 인증',{variant:'secondary',onClick:leave}),el('h2','moily-heading',edit?'목표 수정':'목표 만들기'),form);
+ root.append(button('‹ 목표',{variant:'secondary',onClick:leave}),el('h2','moily-heading',edit?'목표 수정':'목표 만들기'),form);
  const panel=el('section','moily-panel moily-stack');form.append(panel);
  const title=field(panel,'목표 이름 *','title','text',edit?.title||'',true);title.maxLength=200;title.placeholder='예: 섬앤산 완등, 월간 러닝 50km';
  const metric=field(panel,'목표 종류','metricType','select');options(metric,GOAL_METRICS.map(m=>[m[0],m[1]]),edit?.metricType||'count');

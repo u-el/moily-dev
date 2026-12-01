@@ -175,5 +175,27 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
  await ok(()=>{const css=readFileSync('moily-shell.css','utf8');assert.ok(css.includes('.moily .activity-type-tag{color:color-mix(in srgb,var(--type-color) 40%,var(--moily-text))}'));assert.ok(css.includes('.moily .activity-banner p,.moily .activity-banner h2{word-break:keep-all}'));});
 }
 
+// ---------- 11-18-2 목표 tab ----------
+{
+ const {renderActivity}=await import('../moily-activity.mjs?v=11-18-2');
+ const icons182=await import('../moily-icons.mjs?v=11-18-2');
+ const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const data={clubs:[{id:'c1',name:'오르내림',category:'running',status:'active'}],activityTypes:[{id:'t1',clubId:'c1',name:'러닝'}],schedules:[],
+  activities:[{id:'a1',clubId:'c1',activityTypeId:'t1',customValues:{completedDate:day},actualDistance:742}],
+  certifications:[{id:'x1',catalogId:'island',targetId:'가덕도',status:'valid',certifiedAt:d,clubId:'c1'}],
+  goals:[{id:'g1',title:'섬앤산 30좌',metricType:'cert-island',period:'all',targetValue:30},{id:'g2',title:'연간 러닝 1,000km',metricType:'distance',period:'all',clubId:'c1',targetValue:1000},{id:'g3',title:'첫 기록',metricType:'count',period:'all',targetValue:1}],
+  preferences:{primaryGoalId:'g2'}};
+ const state={tab:'goals'};const host=document.createElement('main');const draw=()=>host.replaceChildren(renderActivity(data,state,draw,{}));draw();
+ const byClass=c=>host.all(x=>String(x.className||'').split(' ').includes(c));
+ await ok(()=>assert.ok(icons182.moilyIconNames.includes('check')));
+ await ok(()=>{assert.ok(host.textContent.includes('나의 목표'));assert.ok(byClass('goal-add')[0].textContent.includes('목표 추가'));});
+ await ok(()=>{const rows=byClass('goal-row');assert.deepEqual(rows.map(r=>r.getAttribute('aria-label').split(',')[0]),['연간 러닝 1','섬앤산 30좌','첫 기록']);assert.ok(rows[2].className.includes('is-done'));assert.equal(byClass('goal-done-mark').length,1);});
+ await ok(()=>{const rows=byClass('goal-row');assert.ok(rows[0].textContent.includes('대표'));assert.ok(rows[0].textContent.includes('742 / 1,000'));assert.ok(rows[1].textContent.includes('1 / 30'));assert.equal(byClass('goal-row-fill')[1].getAttribute('style'),'width:3%');});
+ await ok(()=>{assert.ok(!host.textContent.includes('명예의 전당'));assert.ok(!host.textContent.includes('목표 및 인증 보기'));});
+ await ok(async()=>{await byClass('goal-add')[0].click();assert.equal(state.goalCreating,true);assert.ok(host.textContent.includes('목표 만들기'));assert.ok(host.find(x=>x.tagName==='BUTTON'&&x.textContent==='‹ 목표'));await host.find(x=>x.tagName==='BUTTON'&&x.textContent==='‹ 목표').click();assert.equal(state.goalCreating,false);assert.ok(host.textContent.includes('나의 목표'));});
+ await ok(async()=>{const s={tab:'goals'};const h=document.createElement('main');h.append(renderActivity(data,s,()=>{},{}));await h.all(x=>String(x.className||'').split(' ').includes('goal-row'))[1].click();assert.equal(s.goalEdit,'g1');});
+ await ok(()=>{const s={goals:true};const h=document.createElement('main');h.append(renderActivity(data,s,()=>{},{}));assert.equal(s.tab,'goals');assert.equal(s.goals,false);assert.ok(h.textContent.includes('나의 목표'));});
+}
+
 console.log(n+' design assertions passed');
 process.exit(0);

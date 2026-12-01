@@ -1,7 +1,7 @@
 import {button} from './moily-components.mjs';
-import {renderGoals,renderGoalsPanel} from './moily-goals.mjs?v=11-17-1';
+import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-18-2';
 import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-14-4';
-import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-1';
+import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
 
 /* 11-9-1 activity records, following Figma V2/07 (activity) and V2/14 (activity completion). */
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n;};
@@ -48,7 +48,8 @@ export function renderActivity(data,state,refresh,api){
  if(data.errors?.activities||data.errors?.clubs){root.append(el('p','moily-panel','활동 기록을 불러오지 못했어요. 연결 상태를 확인해 주세요.'));return root;}
  if(!ready){root.append(el('p','moily-caption','활동 기록을 불러오는 중…'));return root;}
  if(state.creating)return renderForm(data,clubs,state,refresh,api,null);
- if(state.goals)return renderGoals(data,state,refresh,api);
+ if(state.goalCreating||state.goalEdit){const form=renderGoals(data,state,refresh,api);if(form)return form;}
+ if(state.goals){state.goals=false;state.tab='goals';}
  if(state.trash)return renderTrash(data,state,refresh,api);
  if(state.detailId){
   const a=data.activities.find(x=>x.id===state.detailId&&!x.deletedAt);
@@ -82,7 +83,7 @@ export function renderActivity(data,state,refresh,api){
  }else if(state.clubFilter){const note=el('div','calendar-filter-note');note.append(el('span','moily-tag',clubNameOf(data,state.clubFilter)),button('필터 초기화',{variant:'secondary',onClick:()=>{state.clubFilter='';refresh();}}));root.append(note);}
 
  if(state.message){const m=el('p','moily-caption',state.message);m.setAttribute('role','status');root.append(m);}
- if(tab==='goals'){root.append(renderGoalsPanel(data,state,refresh));return root;}
+ if(tab==='goals'){root.append(renderGoalsTab(data,state,refresh));return root;}
  if(tab==='stats'){root.append(monthlyChart(rows));return root;}
  if(tab==='certs'){root.append(el('p','moily-panel','100대 명산 · 100플러스 명산 · 섬앤산 인증을 오르내림 캘린더 일정과 함께 이곳에 모아 보여 드릴 거예요.'));return root;}
 
