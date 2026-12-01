@@ -220,3 +220,55 @@ a.goal-card{text-decoration:none}.home-goal-featured.goal-card .moily-progress{a
  #shell-nav .moily-nav-item:focus-visible{outline:2px solid var(--moily-action,#1F5D3E);outline-offset:2px}
  .shell-desktop-brand .shell-home-link:focus-visible{outline-color:var(--moily-action,#1F5D3E)}
 }
+/* 11-15-3 concept B home */
+.moily .moily-home .home-hero{background:transparent;color:var(--moily-text);border:0;padding:0;gap:16px}
+.moily .moily-home .home-greeting{font-size:14px;color:var(--moily-muted,#6b7280)}
+.home-banner{display:grid;gap:6px;min-width:0}
+.home-banner-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:24px;min-width:0}
+.home-banner-track::-webkit-scrollbar{display:none}
+.moily .moily-home .home-banner-slide{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;min-height:188px;padding:24px 22px;border-radius:24px;background:var(--moily-action,#1F5D3E);color:var(--moily-on-action,#fff)}
+.moily .moily-home .home-banner-slide:nth-child(3){background:var(--moily-mint,#B2CFBA);color:#183C2B}
+.moily .moily-home .home-banner-slide p,.moily .moily-home .home-banner-slide h2{color:inherit}
+.moily .moily-home .home-banner-kicker{font-size:12px;font-weight:700;opacity:.8}
+.moily .moily-home .home-banner-title{font-size:22px;line-height:1.32;font-weight:700;white-space:pre-line;margin:6px 0 4px}
+.moily .moily-home .home-banner-sub{font-size:13px;opacity:.85}
+.moily .moily-home a.home-banner-cta{display:inline-flex;align-items:center;min-height:40px;margin-top:14px;padding:0 18px;border-radius:999px;background:#fff;color:#1F5D3E;font-weight:700;font-size:14px;text-decoration:none}
+.moily .moily-home .home-banner-slide:nth-child(3) a.home-banner-cta{background:#1F5D3E;color:#fff}
+.home-banner-art{display:grid;grid-template-columns:repeat(2,auto);gap:8px}
+.moily .moily-home .home-banner-art .moily-activity-icon{width:44px;height:44px;background:rgba(255,255,255,.16);color:inherit}
+.moily .moily-home .home-banner-art .moily-activity-icon svg{width:24px;height:24px}
+.home-banner-symbol{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.18)}
+.home-banner-dots{display:flex;justify-content:center}
+.home-banner-dot{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;background:transparent;cursor:pointer}
+.home-banner-dot::before{content:'';width:7px;height:7px;border-radius:999px;background:var(--moily-mint,#B2CFBA);transition:width .2s}
+.home-banner-dot[aria-current=true]::before{width:18px;background:var(--moily-action,#1F5D3E)}
+.home-banner-dot:focus-visible{outline:2px solid var(--moily-action,#1F5D3E);border-radius:8px}
+.home-activities{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.moily .moily-home a.home-activity{display:grid;justify-items:center;gap:6px;min-height:44px;padding:4px 0;color:var(--moily-text);text-decoration:none;font-size:12px;border-radius:16px}
+.moily .moily-home a.home-activity:focus-visible{outline:2px solid var(--moily-action,#1F5D3E)}
+.home-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.moily .moily-home a.home-more{display:inline-flex;align-items:center;gap:2px;min-height:44px;color:var(--moily-muted,#6b7280);font-size:13px;text-decoration:none}
+.home-week-list,.home-goal-grid{display:grid;gap:10px;min-width:0}
+.moily .moily-home a.home-week-item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:76px;padding:12px;border-radius:20px;background:var(--moily-card);border:1px solid var(--moily-border);box-shadow:var(--moily-shadow);color:var(--moily-text);text-decoration:none}
+.home-date-block{display:grid;justify-items:center;padding:6px 0;border-radius:14px;background:var(--moily-mist,#E5ECEA);color:var(--moily-action,#1F5D3E)}
+.home-date-month,.home-date-week{font-size:11px;line-height:1.3}.home-date-day{font-size:20px;font-weight:800;line-height:1.1}
+.home-week-body{display:grid;gap:2px;min-width:0}.home-week-title{font-weight:600;overflow-wrap:anywhere}
+.moily .moily-tag.home-tag-now{background:var(--moily-action,#1F5D3E);color:var(--moily-on-action,#fff)}
+.home-club-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;min-width:0}
+.moily .moily-home a.home-club-card{flex:0 0 min(220px,72%);display:grid;grid-template-rows:100px auto;align-items:stretch;border-radius:20px;overflow:hidden;background:var(--moily-card);border:1px solid var(--moily-border);box-shadow:var(--moily-shadow);color:var(--moily-text);text-decoration:none;scroll-snap-align:start;min-height:0}
+.home-club-cover{display:grid;place-items:center;background:var(--moily-mist,#E5ECEA);color:var(--moily-action,#1F5D3E)}
+.home-club-body{display:grid;gap:6px;align-content:start;justify-items:start;padding:12px 14px 14px;min-width:0}
+.home-club-name{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.moily .moily-home a.home-club-add{flex-basis:min(140px,40%);box-shadow:none;border-style:dashed}
+.home-club-add .home-club-cover{background:transparent}
+.moily .moily-home a.home-goal{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:var(--moily-card);border:1px solid var(--moily-border);box-shadow:var(--moily-shadow);color:var(--moily-text);text-decoration:none;min-width:0}
+.moily .moily-home a.home-goal-main{background:var(--moily-action,#1F5D3E);color:var(--moily-on-action,#fff);border-color:transparent}
+.moily .moily-home .home-goal-main .moily-caption{color:inherit;opacity:.8}
+.home-ring-wrap{position:relative;display:grid;place-items:center;width:72px;height:72px;flex:none}
+.home-ring{width:100%;height:100%;transform:rotate(-90deg)}.home-ring circle{fill:none;stroke-width:10;stroke-linecap:round}
+.home-ring-track{stroke:var(--moily-mist,#E5ECEA)}.home-ring-value{stroke:var(--moily-action,#1F5D3E)}
+.home-goal-main .home-ring-track{stroke:rgba(255,255,255,.22)}.home-goal-main .home-ring-value{stroke:var(--moily-mint,#B2CFBA)}
+.home-ring-label{position:absolute;font-weight:800;font-size:15px}
+.home-goal-body{display:grid;gap:2px;min-width:0}.home-goal-title{font-weight:700;overflow-wrap:anywhere}
+.moily .moily-home .home-quick{gap:10px}
+@media(min-width:768px){.home-goal-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.moily .moily-home .home-banner-title{font-size:26px}}

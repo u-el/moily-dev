@@ -32,5 +32,22 @@ await ok(()=>assert.ok(shellJs.includes("const routes={home:'홈',calendar:'캘�
 await ok(()=>{for(const [href,icon] of [['#search','search'],['#inbox','bell'],['#my','user']])assert.ok(shellHtml.includes('href="'+href+'" data-icon="'+icon+'"'),href);assert.ok(!shellHtml.includes('href="#bookmarks"'));});
 await ok(()=>{const shellCss=readFileSync('moily-shell.css','utf8');const layer2=shellCss.slice(shellCss.indexOf('/* 11-15-2'));assert.ok(layer2.includes('#shell-nav .moily-nav-item[aria-current=page]{background:var(--moily-action,#1F5D3E);color:#fff}'));assert.ok(layer2.includes('.shell-tool-label{position:absolute'));});
 
+// ---------- 11-15-3 home ----------
+
+const {renderHome,homeWeek,homeSummary,homeBanners}=await import('../moily-home.mjs?v=11-15-3');
+const dk=k=>{const d=new Date();d.setDate(d.getDate()+k);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+const homeData={profile:{nickname:'오르미'},clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active',color:'#2F6B4F',isPrimary:true},{id:'c2',name:'한강 러닝',category:'running',status:'active'}],activityTypes:[{id:'t1',clubId:'c1',name:'산행'}],
+ schedules:[{id:'s1',clubId:'c1',activityTypeId:'t1',title:'북한산',startDate:dk(2),endDate:dk(2),status:'planned',customValues:{startTime:'08:00'},location:'구파발'},{id:'s2',clubId:'c2',title:'오늘 러닝',startDate:dk(0),endDate:dk(0),status:'planned'},{id:'s3',clubId:'c1',title:'다음 달 산행',startDate:dk(20),endDate:dk(20),status:'planned'}],
+ activities:[{id:'a1',clubId:'c1',status:'completed',customValues:{completedDate:dk(-1)}}],certifications:[],goals:[{id:'g1',title:'올해 10회',targetValue:10,metricType:'count',period:'all',status:'active'}],preferences:{primaryGoalId:'g1'}};
+await ok(()=>{const w=homeWeek(homeSummary(homeData));assert.deepEqual(w.week.map(s=>s.id),['s2','s1']);assert.equal(w.next.id,'s3');});
+await ok(()=>{const w=homeWeek(homeSummary({...homeData,schedules:[homeData.schedules[2]]}));assert.equal(w.week.length,0);assert.equal(w.next.id,'s3');});
+const homeRoot=document.createElement('main');let opened=null;homeRoot.append(renderHome(homeData,{hiking:{label:'등산'},running:{label:'러닝'}},null,{},id=>{opened=id;}));
+await ok(()=>{assert.equal(homeRoot.all(x=>x.className==='home-banner-slide').length,homeBanners.length);assert.equal(homeBanners.length,3);assert.ok(homeRoot.textContent.includes('이번 달 모임'));});
+await ok(()=>{const acts=homeRoot.all(x=>x.className==='home-activity');assert.equal(acts.length,5);assert.equal(acts[0].href,'#clubs/c1');assert.equal(acts[1].href,'#clubs/c2');assert.equal(acts[2].dataset.intent,'club');assert.equal(acts[4].href,'#clubs');});
+await ok(async()=>{const items=homeRoot.all(x=>x.className==='home-week-item');assert.equal(items.length,2);assert.ok(items[0].textContent.includes('D-day'));assert.ok(items[1].textContent.includes('산행 · 08:00 · 구파발'));await items[1].click();assert.equal(opened,'s1');});
+await ok(()=>{const clubs=homeRoot.all(x=>String(x.className).startsWith('home-club-card'));assert.equal(clubs.length,3);assert.ok(clubs[0].textContent.includes('대표 동호회')&&clubs[0].textContent.includes('예정 일정 2개'));assert.equal(clubs[2].dataset.intent,'club');});
+await ok(()=>{const g=homeRoot.find(x=>String(x.className).startsWith('home-goal home-goal-main'));assert.ok(g.textContent.includes('10%'));assert.ok(g.textContent.includes('대표 목표'));assert.equal(g.dataset.intent,'goals');});
+await ok(()=>{const hidden=document.createElement('main');hidden.append(renderHome(homeData,{},{homeLayout:{order:['goals','upcoming','hero','clubs','calendar'],hidden:['calendar'],cardSize:'compact'}},{},null));const keys=hidden.children[0].children.map(c=>c.dataset?.homeCard).filter(Boolean);assert.deepEqual(keys,['goals','upcoming','hero','clubs']);});
+
 console.log(n+' design assertions passed');
 process.exit(0);
