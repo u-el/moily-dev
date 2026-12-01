@@ -244,10 +244,13 @@ function openScheduleForm(edit=null,presetClub=null){
  lodgeOn.onchange=syncLodge;
  transport.previousElementSibling.textContent='교통';gearEl.previousElementSibling.textContent='준비물';gearEl.placeholder='줄마다 하나씩 적어 주세요';
  budget.previousElementSibling.textContent='예산 (1인, 원)';budget.placeholder='예) 30000';memoEl.previousElementSibling.textContent='메모';
- mainPanel.append(lodgeLabel,lodgeBox,transport.parentElement,gearEl.parentElement,budget.parentElement,memoEl.parentElement);
+ /* 11-21-3b user: 집결 시간 · 집결 장소 show first in 상세 정보, not folded. */
+ const meetTime=detail.querySelector('[name=meetingTime]'),meetPlace=detail.querySelector('[name=meetingPlace]');meetPlace.placeholder='예) 군산역 1번 출구';
+ const meetTimeLabel=meetTime.parentElement;meetTimeLabel.classList.add('sched-meet');timeBox(meetTime);
+ mainPanel.append(meetTimeLabel,meetPlace.parentElement,lodgeLabel,lodgeBox,transport.parentElement,gearEl.parentElement,budget.parentElement,memoEl.parentElement);detail.remove();
  const more=calEl('details','moily-panel moily-stack sched-more');more.append(calEl('summary','','더 많은 정보'));
  function moreGroup(sec,title){const g=calEl('div','moily-stack sched-more-group');g.append(calEl('h4','sched-more-title',title),...[...sec.children].filter(x=>x.tagName!=='SUMMARY'));sec.remove();more.append(g);return g;}
- moreGroup(detail,'집결');moreGroup(travel,'벙주 · 동행인');moreGroup(goalSection,'목표 및 인증');const actGroup=moreGroup(activity,'활동별 상세');
+ moreGroup(travel,'벙주 · 동행인');moreGroup(goalSection,'목표 및 인증');const actGroup=moreGroup(activity,'활동별 상세');
  const statusGroup=calEl('div','moily-stack sched-more-group');statusGroup.append(calEl('h4','sched-more-title','일정 상태'),status.parentElement);status.previousElementSibling.textContent='상태';more.append(statusGroup);
  const clubChange=club.onchange;club.onchange=()=>{clubChange();actGroup.hidden=activity.hidden;};actGroup.hidden=activity.hidden;
  panes[1].replaceChildren(mainPanel,more);syncLodge();

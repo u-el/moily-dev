@@ -746,3 +746,5 @@ strong.calendar-nav-title{font-size:18px}
 .moily .sched-more>summary{min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:700;cursor:pointer}
 .moily .sched-more-group{gap:10px;padding-top:14px;border-top:1px solid var(--moily-border)}
 .moily .sched-more-title{margin:0;font-size:14px;font-weight:800;color:var(--moily-text)}
+/* 11-21-3b 집결 시간 in 상세 정보 */
+.moily .sched-meet input{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:48px}
