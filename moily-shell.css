@@ -534,3 +534,5 @@ strong.calendar-nav-title{font-size:18px}
 .cert-row:disabled{cursor:default;opacity:1}
 .moily .cert-planned-tag{flex:none}
 @media(max-width:380px){.cert-catalog{padding:10px 8px}.cert-catalog-count strong{font-size:16px}}
+/* 11-18-3b 전체보기/접기 link: at least 44px wide to tap */
+.activity-more-link{min-width:44px;justify-content:center}

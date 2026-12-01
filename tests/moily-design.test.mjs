@@ -234,5 +234,6 @@ await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .
  await ok(()=>{assert.deepEqual(o.planned.map(x=>[x.target,x.guess]),[['팔봉산',true]]);});
  await ok(()=>{const s=readFileSync('moily-activity.mjs','utf8');assert.ok(s.includes("c.title!==c.target&&c.title"));assert.ok(s.includes("p.title!==p.target&&p.title"));});
 }
+await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes('.activity-more-link{min-width:44px;justify-content:center}')));
 console.log(n+' design assertions passed');
 process.exit(0);
