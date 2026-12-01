@@ -199,5 +199,32 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
 
 // 11-18-2a
 await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .activity-segment{max-width:none}')));
+// ---------- 11-18-3 인증 tab ----------
+{
+ const {renderActivity,certificationOverview}=await import('../moily-activity.mjs?v=11-18-3');
+ const today='2026-12-01';
+ const data={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active'},{id:'c2',name:'러닝',category:'running',status:'active'}],activityTypes:[],
+  activities:[{id:'a1',clubId:'c1',scheduleId:'s0',customValues:{completedDate:'2026-11-22'}},{id:'a2',clubId:'c1',customValues:{completedDate:'2026-10-03'},deletedAt:1}],
+  schedules:[{id:'s0',clubId:'c1',title:'가덕도 산행',startDate:'2026-11-22',status:'completed'},
+   {id:'s1',clubId:'c1',title:'부산 봉래산',startDate:'2026-12-05',status:'planned',customValues:{certificationType:'섬앤산',certificationTarget:'봉래산, 가덕도'}},
+   {id:'s2',clubId:'c1',title:'지난 일정',startDate:'2026-11-01',status:'planned',customValues:{certificationType:'섬앤산',certificationTarget:'욕지도'}},
+   {id:'s3',clubId:'c1',title:'설악산',startDate:'2026-12-20',status:'planned',customValues:{certificationType:'100대 명산',certificationTarget:'설악산'}}],
+  certifications:[{id:'x1',catalogId:'island',targetId:'가덕도',status:'valid',activityId:'a1',certifiedAt:new Date(2026,10,22),clubId:'c1'},{id:'x2',catalogId:'island',targetId:'금오산',status:'valid',activityId:'a2',certifiedAt:new Date(2026,9,3),clubId:'c1'},{id:'x3',catalogId:'island',targetId:'취소',status:'void',clubId:'c1'}],goals:[]};
+ const o=certificationOverview(data,{today});
+ await ok(()=>{assert.deepEqual(o.map(x=>[x.id,x.label,x.goal,x.count]),[['classic','100대 명산',100,0],['plus','100플러스 명산',114,0],['island','섬앤산',100,2]]);});
+ await ok(()=>{const i=o[2];assert.deepEqual(i.done.map(x=>[x.target,x.day,x.title,x.activityId]),[['가덕도','2026-11-22','가덕도 산행','a1'],['금오산','2026-10-03','',null]]);});
+ await ok(()=>{assert.deepEqual(o[2].planned.map(x=>[x.target,x.day,x.scheduleId]),[['봉래산','2026-12-05','s1']]);assert.deepEqual(o[0].planned.map(x=>x.target),['설악산']);});
+ await ok(()=>assert.equal(certificationOverview(data,{clubId:'c2',today})[2].count,0));
+ const opened=[];const state={tab:'certs'};const host=document.createElement('main');const live={...data,schedules:data.schedules.map(s=>s.status==='planned'&&s.startDate>=today?{...s,startDate:'2999'+s.startDate.slice(4)}:s)};const draw=()=>host.replaceChildren(renderActivity(live,state,draw,{openSchedule:id=>opened.push(id)}));draw();
+ const byClass=c=>host.all(x=>String(x.className||'').split(' ').includes(c));
+ await ok(()=>{const cats=byClass('cert-catalog');assert.equal(cats.length,3);assert.equal(cats[2].getAttribute('aria-pressed'),'true');assert.ok(cats[2].textContent.includes('2 / 100'));});
+ await ok(()=>{const hero=byClass('cert-hero')[0];assert.ok(hero.textContent.includes('섬앤산'));assert.ok(hero.textContent.includes('2% 달성 · 남은 곳 98곳'));});
+ await ok(async()=>{assert.ok(host.textContent.includes('예정된 인증'));const row=host.find(x=>x.getAttribute?.('aria-label')?.startsWith('봉래산,'));assert.ok(row.textContent.includes('12.05('));assert.ok(row.textContent.includes(') · 부산 봉래산'));await row.click();assert.deepEqual(opened,['s1']);});
+ await ok(async()=>{const row=host.find(x=>x.getAttribute?.('aria-label')?.startsWith('가덕도,'));assert.ok(row.textContent.includes('2026.11.22 · 가덕도 산행'));const gone=host.find(x=>x.getAttribute?.('aria-label')?.startsWith('금오산,'));assert.equal(gone.disabled,true);await row.click();assert.equal(state.detailId,'a1');state.detailId=null;draw();});
+ await ok(async()=>{await byClass('cert-catalog')[0].click();assert.equal(state.certCatalog,'classic');assert.ok(host.textContent.includes('아직 인증한 곳이 없어요.'));assert.ok(host.textContent.includes('설악산'));});
+ await ok(async()=>{await byClass('cert-catalog')[1].click();assert.ok(host.textContent.includes('캘린더에 예정된 100플러스 명산 인증 일정이 없어요.'));});
+ await ok(()=>{const s=readFileSync('moily-shell.mjs','utf8');assert.ok(s.includes("openSchedule:id=>{pendingDetail=id;pendingDetailFrom='activity';location.hash='calendar';}"));assert.ok(s.includes("from==='activity'?'‹ 기록'"));});
+}
+
 console.log(n+' design assertions passed');
 process.exit(0);
