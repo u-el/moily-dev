@@ -46,12 +46,14 @@ export function calendarCell({date,key,outside=false,selected=false,today=false,
 
 /* Schedule card: colour bar and tile from the activity type colour, icon from the activity kind (others: calendar). */
 export function calendarEventCard({schedule,clubName='',typeName='',category='',color='',onOpen,showDate=false}){
- const kind=moilyActivityKind(typeName)!=='more'?moilyActivityKind(typeName):moilyActivityKind(category);
+ /* The type decides (먹벙 in a hiking club is not a hike); the club category only when the schedule has no type name. */
+ const kind=typeName?moilyActivityKind(typeName):moilyActivityKind(category);
  const b=el('button','calendar-event');b.type='button';b.dataset.kind=kind;const c=hex(color);if(c)b.setAttribute('style','--event-color:'+c);
  b.setAttribute('aria-label',schedule.title+' · '+calendarTimeLabel(schedule)+' · '+(calendarStatus[schedule.status]||'미정')+' · 일정 상세 보기');
  const tile=el('span','calendar-event-icon');tile.setAttribute('aria-hidden','true');tile.append(kind==='more'?moilyIcon('calendar'):moilyIcon(kind));
  const body=el('span','calendar-event-body');
- const when=(showDate?calendarDayTitle(schedule.startDate)+' · ':'')+calendarTimeLabel(schedule);
+ const multi=!!(schedule.endDate&&schedule.endDate!==schedule.startDate);
+ const when=(showDate&&!multi?calendarDayTitle(schedule.startDate)+' · ':'')+calendarTimeLabel(schedule);
  body.append(el('span','calendar-event-time',when),el('span','calendar-event-title',schedule.title),el('span','calendar-event-club',[clubName,typeName].filter(Boolean).join(' · ')));
  const status=el('span','moily-tag calendar-event-status',calendarStatus[schedule.status]||'미정');status.dataset.status=schedule.status||'undecided';
  b.append(tile,body,status);if(onOpen)b.onclick=()=>onOpen(schedule.id);return b;
