@@ -372,3 +372,6 @@ User confirmed 11-18-7 ("11-18-8 가자").
 - Live scan at 375px, light and dark: 나의 활동, 기록 상세, 기록 ⋮ menu, 활동 기록하기 form, 휴지통, 인증·도전 (cards, ⋯ menu, 추가, 나만의), 목표 and goal form, 통계. No overflow; no text under 4.5:1 (two first hits were the checker misreading color(srgb …) values; measured 5.2–7.9). One small target: the 후기 · 경비 toggle was 24px tall.
 - Fixes: the toggle gets 10px vertical padding (44px). The 인증·도전 ⋯ menu now behaves like the record menu: a group of buttons (no menu role without arrow keys), focus moves into it on open, Escape closes it and returns focus to ⋯.
 - Tests: challenges 50. All suites pass. Shell 11-18-8.
+
+## 2026-12-01 — STEP 11-18 complete
+User confirmed 11-18-8 and closed 11-18 ("11-18 완료"). 기록 screen: 나의 활동 · 인증·도전 (opt-in programs) · 목표 · 통계, dark mode checked.
