@@ -48,3 +48,5 @@ jobs:
         run: node tests/moily-challenges.test.mjs
       - name: Stats tab (11-18-7)
         run: node tests/moily-stats.test.mjs
+      - name: Moily onboarding tests
+        run: node tests/moily-onboarding.test.mjs

@@ -20,7 +20,9 @@ async function signIn(kind){
  if(!account)status(messages[e?.code]||'로그인하지 못했어요. 외부 브라우저에서 다시 시도해 주세요.');
  }finally{busy=false;refreshLogin();}
 }
-const google=button('Google로 계속하기',{variant:'secondary',disabled:true,onClick:()=>signIn('google')});
+const google=button('Google로 시작하기',{variant:'secondary',disabled:true,onClick:()=>signIn('google')});
+/* 11-20-1 Google mark on the start button */
+google.insertAdjacentHTML('afterbegin','<svg class="login-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>');
 $('google').append(google);
 kakao.addEventListener('click',()=>signIn('kakao'));
 const out=button('로그아웃',{variant:'secondary',onClick:async()=>{out.disabled=true;try{await api.logout();}catch{status('로그아웃하지 못했어요. 다시 시도해 주세요.');out.disabled=false;}}});
@@ -103,8 +105,8 @@ function showClub(){
 async function resumeClub(){const uid=account.uid;const existing=await api.getMoilyFirstClub(uid);if(account?.uid!==uid)return;if(existing){showClub();clubName.value=existing.name;clubDescription.value=existing.description||'';clubColor.value=existing.color;const radio=[...$('club-types').querySelectorAll('input')].find(x=>x.value===existing.category);if(radio)radio.checked=true;refreshClub();await finishClub();}else showClub();}
 try{api=await import('./sync.mjs');api.observeAccount(async user=>{
  const current=++generation;account=user;$('login-retry').hidden=true;draftProfile=null;$('welcome').hidden=true;$('welcome-name').textContent='';$('welcome-club').textContent='';$('club-step').hidden=true;clubName.value='';clubDescription.value='';$('profile-step').hidden=true;nickname.value='';interests.forEach(x=>x.checked=false);refreshProfile();$('consent').hidden=true;choices.forEach(x=>x.checked=false);refreshConsent();ready=true;refreshLogin();
- $('google').hidden=!!user;kakao.hidden=!!user;$('continue').hidden=true;$('logout').hidden=!user;
- if(!user){status('Google 또는 카카오 계정으로 로그인해 주세요.');return;}
+ $('google').hidden=!!user;kakao.hidden=!!user;$('login-hint').hidden=!!user;$('continue').hidden=true;$('logout').hidden=!user;
+ if(!user){status('카카오 또는 Google 계정으로 시작해 주세요.');return;}
  status('모일리 프로필 확인 중…');
  try{const profile=await api.ensureMoilyProfile(user.uid);if(current!==generation)return;draftProfile=profile;
  if(profile.onboardingCompleted===true){status('모일리 가입 완료 계정입니다.');goHome();return;}
