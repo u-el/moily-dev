@@ -46,3 +46,6 @@ console.log(n+' schedule form tests passed');
 // ---------- 11-21-3f every screen uses moilyAsk ----------
 for(const m of ['moily-account','moily-activity','moily-clubs','moily-goals','moily-my','moily-share']){const s=readFileSync(m+'.mjs','utf8');assert.ok(!/[^.\w]confirm\(|window\.confirm\(/.test(s),m);assert.ok(s.includes("import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';"),m);}
 console.log('11-21-3f moilyAsk on every screen ok');
+// ---------- 11-21-3g full-width nav ----------
+assert.ok(css.includes('.moily .schedule-form>.sched-pane,.moily .sched-pane>.moily-panel,.moily .schedule-form>.sched-nav{align-self:stretch;width:100%;box-sizing:border-box}'));assert.ok(css.includes('.moily .sched-nav>.moily-button{min-height:52px;padding:0 12px;border-radius:14px;white-space:nowrap'));
+console.log('11-21-3g nav ok');
