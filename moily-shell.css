@@ -325,3 +325,39 @@ button.calendar-nav-title{cursor:pointer}button.calendar-nav-title:hover{backgro
 .moily .calendar-filter-note .moily-button{min-height:40px;padding:6px 14px;font-size:14px}
 .calendar-filter-panel .calendar-filters{width:100%}
 .calendar-filter-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;width:100%}
+/* 11-16-2 calendar month view: day cells, dots, day heading, schedule cards, floating + button */
+.moily .calendar-grid{gap:2px 0}
+.calendar-weekday{padding:4px 0 8px;font-size:13px;font-weight:600;color:var(--moily-muted,#6B7280)}
+.calendar-weekday[data-weekday="0"],.calendar-cell[data-weekday="0"] .calendar-cell-num{color:#D14343}
+.calendar-weekday[data-weekday="6"]{color:var(--moily-action)}
+.calendar-cell{display:grid;justify-items:center;align-content:start;gap:3px;min-width:0;min-height:52px;padding:4px 0;border:0;border-radius:12px;background:transparent;color:var(--moily-text);font:inherit;cursor:pointer}
+.calendar-cell:hover{background:var(--moily-mist,#E5ECEA)}
+.calendar-cell:focus-visible{outline:2px solid var(--moily-action);outline-offset:-2px}
+.calendar-cell-num{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:16px;font-variant-numeric:tabular-nums}
+.calendar-cell[aria-current=date] .calendar-cell-num{box-shadow:inset 0 0 0 2px var(--moily-action);color:var(--moily-action);font-weight:700}
+.calendar-cell[aria-pressed=true] .calendar-cell-num,.calendar-cell[aria-pressed=true][data-weekday="0"] .calendar-cell-num{background:var(--moily-action);color:var(--moily-on-action);box-shadow:none;font-weight:700}
+.calendar-cell[data-outside=true]{opacity:.4}
+.calendar-dots{display:flex;gap:3px;min-height:6px;align-items:center}
+.calendar-dot{width:6px;height:6px;border-radius:50%;background:var(--moily-action)}
+.calendar-dot-more{font-size:10px;line-height:6px;color:var(--moily-muted,#6B7280)}
+.calendar-day-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;width:100%}
+.calendar-day-head h2{margin:0}
+.calendar-event-list{display:grid;gap:10px;width:100%}
+.calendar-event{--event-color:var(--moily-action);display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:84px;padding:12px 14px 12px 12px;border:1px solid var(--moily-border);border-left:4px solid var(--event-color);border-radius:16px;background:var(--moily-card);box-shadow:var(--moily-shadow);color:var(--moily-text);font:inherit;text-align:left;cursor:pointer}
+.calendar-event:hover{border-color:color-mix(in srgb,var(--event-color) 45%,var(--moily-border));border-left-color:var(--event-color)}
+.calendar-event:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}
+.calendar-event-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:color-mix(in srgb,var(--event-color) 16%,var(--moily-card));color:color-mix(in srgb,var(--event-color) 75%,var(--moily-text))}
+.calendar-event-icon .moily-icon{width:28px;height:28px}
+.calendar-event-body{display:grid;gap:2px;min-width:0}
+.calendar-event-time,.calendar-event-club{font-size:13px;color:var(--moily-muted,#6B7280)}
+.calendar-event-title{font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.moily .calendar-event-status{align-self:start;white-space:nowrap}
+.moily .calendar-event-status[data-status=interested]{background:color-mix(in srgb,#7B61C9 16%,var(--moily-card));color:color-mix(in srgb,#7B61C9 80%,var(--moily-text))}
+.moily .calendar-event-status[data-status=undecided]{background:color-mix(in srgb,#E8833A 16%,var(--moily-card));color:color-mix(in srgb,#C2621F 85%,var(--moily-text))}
+.moily .calendar-event-status[data-status=completed]{background:var(--moily-mist,#E5ECEA);color:var(--moily-muted,#6B7280)}
+.calendar-view{padding-bottom:72px}
+.calendar-fab{position:fixed;z-index:6;right:max(20px,env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));display:grid;place-items:center;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:var(--moily-action);color:var(--moily-on-action);box-shadow:0 6px 18px rgba(24,60,43,.28);cursor:pointer}
+.calendar-fab:hover{filter:brightness(1.08)}.calendar-fab:focus-visible{outline:3px solid var(--moily-mint,#B2CFBA);outline-offset:3px}
+.calendar-fab:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:767.98px){.calendar-fab{bottom:calc(112px + env(safe-area-inset-bottom))}}
+@media(min-width:1200px){.calendar-fab{right:max(32px,calc(50% - 600px))}}
