@@ -752,3 +752,9 @@ strong.calendar-nav-title{font-size:18px}
 .moily .schedule-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-self:stretch}
 .moily .schedule-actions>.moily-button{min-width:0;min-height:44px;padding:6px 4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .moily .schedule-detail>.moily-button--primary{align-self:stretch}
+/* 11-21-3e in-app confirm (moily-ask.mjs) */
+.moily .moily-ask{width:min(360px,calc(100vw - 32px));box-sizing:border-box;padding:20px;border:1px solid var(--moily-border);border-radius:20px;background:var(--moily-card);color:var(--moily-text);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.moily .moily-ask::backdrop{background:rgba(0,0,0,.4)}
+.moily .moily-ask-text{margin:0 0 16px;white-space:pre-line;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.moily .moily-ask-row{display:flex;gap:8px}.moily .moily-ask-row>.moily-button{flex:1 1 0;min-width:0;min-height:44px}
+.moily .moily-ask-danger{background:#b42318;border-color:#b42318;color:#fff}
