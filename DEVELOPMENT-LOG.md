@@ -471,3 +471,11 @@ Follow-up (user, 11-21-3g): on step 3, 이전 / 등록하기 were round pills an
 - While the completion screen is up, snapshot refreshes leave it alone. Leaving it any other way clears the state. Editing still returns to the calendar as before.
 - Fix (11-21-4b): the banner and the group heads now span the full width.
 - Live at 375px (test schedule registered, then moved to the trash): banner, summary and 준비물 count are right, 수정 jumps to step 2, and the completion screen stayed after the snapshot refresh. 계속 등록하기 opened an empty form with the same club. The new schedule shows on the calendar. There is no sideways scroll.
+
+## 11-21-5 Schedule form edit flow, dark mode, wrap-up
+- Edit (decision 9) already uses the same three steps. The step chips are tappable, and 변경사항 저장 shows on every step.
+- Now 변경사항 저장 is the only primary button; 다음 is secondary while editing.
+- 종료일 opens by itself when the schedule spans days or has an end time. This also applies to 이전 일정 불러오기 and draft restore.
+- Live at 375px: editing 팔봉산 (12-05 ~ 12-06, not saved) opened with 종료일 unfolded and 다음 secondary.
+- Dark mode was checked by switching the page theme temporarily, not saved: step 1 tiles and switch, the 종료일 box, the step 3 banner and summary, and the in-app confirm dialog all read well. A contrast scan flagged only two false positives (an unreadable color format, and the empty time box that is transparent on purpose).
+- Noted for the user: 오르내림 운영진 회식 was moved to the trash at 08:14:51, 38 seconds after Claude's last test delete (삭제 테스트3, 08:14:13). There were no browser actions by Claude at that time. It can be restored from the trash.
