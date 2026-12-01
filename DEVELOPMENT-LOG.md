@@ -375,3 +375,6 @@ User confirmed 11-18-7 ("11-18-8 가자").
 
 ## 2026-12-01 — STEP 11-18 complete
 User confirmed 11-18-8 and closed 11-18 ("11-18 완료"). 기록 screen: 나의 활동 · 인증·도전 (opt-in programs) · 목표 · 통계, dark mode checked.
+
+## 2026-12-01 — STEP 11-19 plan (MY 시안)
+User shared the MY concept (profile, PLUS banner, 4 shortcuts, activity at a glance, goal achievement, menu groups). Draft plan with 7 decisions written to the roadmap; paid/partner items have no backing feature yet.
