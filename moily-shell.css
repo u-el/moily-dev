@@ -707,3 +707,5 @@ strong.calendar-nav-title{font-size:18px}
 .moily .sched-toggle input:checked+.sched-toggle-track{background:var(--moily-action)}
 .moily .sched-toggle input:checked+.sched-toggle-track::after{transform:translateX(18px)}
 .moily .sched-toggle input:focus-visible+.sched-toggle-track{outline:2px solid var(--moily-action);outline-offset:2px}
+/* 11-21-1c fields fill the card width */
+.moily .schedule-form .schedule-field,.moily .schedule-form .sched-when-field{align-self:stretch}

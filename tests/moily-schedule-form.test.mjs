@@ -8,7 +8,7 @@ await ok(()=>{assert.ok(!sh.includes("'빠른 등록'"));assert.ok(!sh.includes(
 await ok(()=>{assert.ok(sh.includes("['기본정보','상세설정','확인'].map("));assert.ok(sh.includes("panes[1].append(...sections);syncAllDay();"));assert.ok(sh.includes("oldStart.replaceWith(whenField);oldTime.remove();"));});
 await ok(()=>{assert.ok(sh.includes("if(!edit&&step<3){goStep(step+1);return;}"));assert.ok(sh.includes("save.hidden=!edit&&step!==3"));assert.ok(sh.includes("if(!edit)save.textContent='등록하기'"));});
 await ok(()=>{assert.ok(sh.includes("!el.disabled&&!el.checkValidity()"));assert.ok(sh.includes("const p=panes.findIndex(x=>x.contains(e.target));if(p>=0&&p+1!==step)goStep(p+1,true);"));});
-await ok(()=>{assert.ok(css.includes('/* 11-21-1 schedule form steps */'));assert.ok(css.includes('.moily .sched-pane[hidden]{display:none!important}'));assert.ok(html.includes('moily-shell.mjs?v=11-21-1b'));});
+await ok(()=>{assert.ok(css.includes('/* 11-21-1 schedule form steps */'));assert.ok(css.includes('.moily .sched-pane[hidden]{display:none!important}'));assert.ok(html.includes('moily-shell.mjs?v=11-21-1c'));});
 
 // ---------- 11-21-1b 일시 · 종일 · 장소 on step 1 ----------
 await ok(()=>{assert.ok(sh.includes("whenField.append(calEl('span','','일시 *'),whenRow)"));assert.ok(sh.includes("whenRow.append(start,sTime)"));assert.ok(sh.includes("whenField.after(allDayLabel,placeLabel)"));});
