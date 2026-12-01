@@ -209,12 +209,12 @@ export async function getMoilyConsent(uid) {
   return snap.exists()?snap.data():null;
 }
 export async function saveMoilyConsent(uid, choices) {
-  if(auth.currentUser?.uid!==uid || choices.terms!==true || choices.privacy!==true || typeof choices.marketing!=='boolean') throw new Error('Invalid consent');
+  if(auth.currentUser?.uid!==uid || choices.terms!==true || choices.privacy!==true || choices.age!==true || typeof choices.marketing!=='boolean') throw new Error('Invalid consent');
   const ref=doc(db,'accounts',uid,'settings','moilyConsent');
   return runTransaction(db,async tx=>{
     const snap=await tx.get(ref);
     if(snap.exists()) return snap.data();
-    const data={termsVersion:'test-1',privacyVersion:'test-1',termsAccepted:true,privacyAccepted:true,marketingAccepted:choices.marketing};
+    const data={termsVersion:'test-1',privacyVersion:'test-1',termsAccepted:true,privacyAccepted:true,ageConfirmed:true,marketingAccepted:choices.marketing};
     tx.set(ref,{...data,acceptedAt:serverTimestamp()});
     return data;
   });

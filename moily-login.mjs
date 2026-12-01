@@ -27,20 +27,22 @@ $('google').append(google);
 kakao.addEventListener('click',()=>signIn('kakao'));
 const out=button('로그아웃',{variant:'secondary',onClick:async()=>{out.disabled=true;try{await api.logout();}catch{status('로그아웃하지 못했어요. 다시 시도해 주세요.');out.disabled=false;}}});
 $('logout').append(out);
-const choices=['terms','privacy','marketing'].map($);
+/* 11-20-2: three required items (terms, privacy, age 14+) and one optional (marketing). */
+const choices=['terms','privacy','age','marketing'].map($),required=choices.slice(0,3);
+document.querySelectorAll('.ob-more').forEach(b=>b.addEventListener('click',()=>{const open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(open));$(b.getAttribute('aria-controls')).hidden=!open;}));
 const all=$('all-consent');
 let saving=false;
 const next=button('다음',{disabled:true,onClick:async()=>{
- if(saving||!account||!choices[0].checked||!choices[1].checked)return;
+ if(saving||!account||!required.every(x=>x.checked))return;
  const uid=account.uid,g=generation;saving=true;refreshConsent();
- try{await api.saveMoilyConsent(uid,{terms:choices[0].checked,privacy:choices[1].checked,marketing:choices[2].checked});
+ try{await api.saveMoilyConsent(uid,{terms:choices[0].checked,privacy:choices[1].checked,age:choices[2].checked,marketing:choices[3].checked});
  if(account?.uid!==uid||g!==generation)return;
  showProfile();
  }catch{if(account?.uid===uid)status('동의를 저장하지 못했어요. 다시 시도해 주세요.');}
  finally{saving=false;refreshConsent();}
 }});
 $('consent-next').append(next);
-function refreshConsent(){all.checked=choices.every(x=>x.checked);all.indeterminate=!all.checked&&choices.some(x=>x.checked);next.disabled=saving||!choices[0].checked||!choices[1].checked;all.disabled=saving;choices.forEach(x=>x.disabled=saving);}
+function refreshConsent(){all.checked=choices.every(x=>x.checked);all.indeterminate=!all.checked&&choices.some(x=>x.checked);next.disabled=saving||!required.every(x=>x.checked);all.disabled=saving;choices.forEach(x=>x.disabled=saving);}
 all.addEventListener('change',()=>{choices.forEach(x=>x.checked=all.checked);refreshConsent();});
 choices.forEach(x=>x.addEventListener('change',refreshConsent));
 let draftProfile=null,profileSaving=false;

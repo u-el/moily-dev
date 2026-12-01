@@ -51,7 +51,7 @@ try {
  await assertFails(deleteDoc(doc(a,profile)));
  await assertFails(getDocs(collection(a,'accounts/alice/settings')));
  const consent='accounts/alice/settings/moilyConsent';
- const agreement={termsVersion:'test-1',privacyVersion:'test-1',termsAccepted:true,privacyAccepted:true,marketingAccepted:false,acceptedAt:serverTimestamp()};
+ const agreement={termsVersion:'test-1',privacyVersion:'test-1',termsAccepted:true,privacyAccepted:true,ageConfirmed:true,marketingAccepted:false,acceptedAt:serverTimestamp()};
  await assertSucceeds(getDoc(doc(a,consent)));
  await assertFails(setDoc(doc(b,consent),agreement));
  await assertFails(setDoc(doc(guest,consent),agreement));
@@ -62,6 +62,11 @@ try {
  await assertFails(setDoc(doc(a,consent),{...agreement,privacyVersion:'old'}));
  await assertFails(setDoc(doc(a,consent),{...agreement,acceptedAt:Timestamp.fromMillis(1)}));
  await assertFails(setDoc(doc(a,consent),{...agreement,extra:true}));
+ // 11-20-2 age 14+ is required on new consents
+ await assertFails(setDoc(doc(a,consent),{...agreement,ageConfirmed:false}));
+ await assertFails(setDoc(doc(a,consent),{...agreement,ageConfirmed:'yes'}));
+ const {ageConfirmed,...missingAge}=agreement;
+ await assertFails(setDoc(doc(a,consent),missingAge));
  const {marketingAccepted,...missingMarketing}=agreement;
  await assertFails(setDoc(doc(a,consent),missingMarketing));
  await assertSucceeds(setDoc(doc(a,consent),agreement));
