@@ -272,3 +272,6 @@ b88f5a0 deployed (all workflows green); user reported the 11-15-5 checklist pass
 
 ## 2026-12-01 — STEP 11-15 accepted
 User compared the site with concept B on phone and PC and reported the 11-15-6 checklist passed (no changes requested, including the full-width home on PC). Roadmap 11-15 marked 완료.
+
+## 2026-12-01 — STEP 11-16 plan (calendar concept)
+User shared a calendar concept (month and week screens, concept-B colours). Compared with the current calendar: the concept has a title row with 월/주/목록 and two icon buttons, no year view, no visible filters or trash button, coloured dots, day cards with a status pill, a floating + button and a timed week grid; it also shows a profile photo, a photo inside an event block and tabs 모임/파트너. The app has no attendance data (statuses are 관심·미정·예정·완료·취소), times are optional and type colours are user-defined. Plan, seven decisions and four sub-steps written to the roadmap; not agreed yet.
