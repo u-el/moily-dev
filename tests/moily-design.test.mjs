@@ -63,5 +63,12 @@ await ok(()=>{const css=readFileSync('moily-design.css','utf8'),l5=css.slice(css
 await ok(()=>{const css=readFileSync('moily-shell.css','utf8'),l5=css.slice(css.indexOf('/* 11-15-5'));assert.ok(l5.includes('.moily .my-page .my-hero'));assert.ok(l5.includes('background:var(--moily-hero);color:var(--moily-on-hero)'));assert.ok(l5.includes('#shell-nav .moily-nav-item[aria-current=page],.moily .moily-tag.home-tag-now{color:var(--moily-on-action)}'));});
 await ok(()=>assert.ok(readFileSync('sw.js','utf8').includes("moily-dev-offline-v9")));
 
+// ---------- 11-16-1 calendar title row ----------
+const icons161=await import('../moily-icons.mjs?v=11-16-1');
+await ok(()=>{for(const k of ['filter','today'])assert.ok(icons161.moilyIconNames.includes(k),k);});
+await ok(()=>{const html=readFileSync('moily-shell.html','utf8');assert.ok(html.includes('<div class="shell-title-row"><h1 id="shell-title" class="moily-heading"></h1><div id="shell-title-tools" class="shell-title-tools"></div></div>'));});
+await ok(()=>{const js=readFileSync('moily-shell.mjs','utf8');assert.ok(!js.includes("'통합 캘린더'"));assert.ok(js.includes("[['월간','월'],['주간','주'],['목록','목록']]"));assert.ok(js.includes("'오늘로 이동'"));assert.ok(js.includes("label+' · 연간 보기 열기'"));assert.ok(js.includes("$('shell-title-tools').replaceChildren();"));assert.ok(js.includes("sheet.id='calendar-filter-panel'"));});
+await ok(()=>{const css=readFileSync('moily-shell.css','utf8');assert.ok(css.includes('#shell-main:not(:has(.calendar-view)) .shell-title-tools{display:none}'));});
+
 console.log(n+' design assertions passed');
 process.exit(0);
