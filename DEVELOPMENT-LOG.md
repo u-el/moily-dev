@@ -418,3 +418,6 @@ User confirmed 11-19-4 and closed 11-19 ("다 됨 11-19 완료"). MY screen: pro
 
 ## 2026-12-01 — STEP 11-20 plan draft
 User shared the sign-up and onboarding concept (login, consent, profile, interests, welcome). Compared it with moily-login and wrote the 11-20 plan with 9 decisions in the roadmap. No code changes yet.
+
+## 2026-12-01 — STEP 11-20-1 login screen and step frame
+User agreed to the 11-20 recommendations. Login page: illustration, tagline, Kakao first then Google ("시작하기" with marks), one-line hint that the same button signs up or logs in. Shared 4-step indicator (약관 동의 · 프로필 · 관심 활동 · 완료) replaces the STEP captions; the first-club step shows "첫 모임 (선택)" until 11-20-5. New tests/moily-onboarding.test.mjs (6) in CI. CI passed; live check at 375px light/dark: no overflow, stepper and buttons fine.
