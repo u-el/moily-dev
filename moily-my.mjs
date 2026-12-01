@@ -1,5 +1,5 @@
 import {button} from './moily-components.mjs';
-import {moilyIcs,moilyExportSchedules,moilyParseBackup} from './moily-data-core.mjs?v=11-18-6';
+import {moilyIcs,moilyExportSchedules,moilyParseBackup} from './moily-data-core.mjs?v=11-19-1';
 import {moilyLegacyBackup,moilyLegacyClubs} from './moily-legacy-core.mjs?v=11-18-4';
 /* 11-11 My page (Figma V2 / 08 / 마이): summary, shortcuts, sync status, settings menus, trash hub and logout. */
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
@@ -11,11 +11,16 @@ const paths={
  download:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',
  sync:'<path d="M20 12a8 8 0 0 1-14 5M4 12a8 8 0 0 1 14-5"/><path d="M18 3v4h-4M6 21v-4h4"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
+ chevron:'<path d="m9 6 6 6-6 6"/>',
  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'
 };
 function icon(name){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.setAttribute('class','my-icon');s.innerHTML=paths[name];return s;}
 const live=x=>!x.deletedAt;
 /* Sync state from Firestore snapshot metadata plus the browser's connection flag. */
+/* 11-19-1 first letter for the round profile mark (no photo storage). */
+export function myInitial(name){const c=Array.from(String(name||'').trim())[0];return c?c.toUpperCase():'';}
+export function myAvatar(name,size){const s=el('span','my-avatar'+(size?' my-avatar--'+size:''),myInitial(name)||'');s.setAttribute('aria-hidden','true');if(!myInitial(name))s.append(icon('user'));return s;}
 export function mySyncStatus(data,online){
  const s=data.sync||{};
  if(!online)return {tone:'offline',title:'오프라인',text:'연결되면 변경 사항이 자동으로 동기화돼요.'};
@@ -54,22 +59,25 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  if(state.view==='account')return renderAccount(data,state,{api,refresh});
  if(state.view==='withdraw'&&api?.withdraw)return renderWithdraw(data,state,{api,refresh,online});
  const root=el('section','moily-stack my-page');
- root.append(el('p','moily-caption my-subtitle','계정 · 설정 · 데이터'));
- const clubs=Array.isArray(data.clubs)?data.clubs.filter(c=>live(c)&&c.status==='active').length:null;
- const activities=Array.isArray(data.activities)?data.activities.filter(live).length:null;
- const certs=Array.isArray(data.certifications)?data.certifications.filter(c=>live(c)&&c.status==='valid').length:null;
- const hero=el('section','my-hero moily-stack');
- hero.append(el('p','my-hero-name',(data.profile?.nickname||'회원')+'님'),el('h2','my-hero-title','나의 모일리'),
-  el('p','my-hero-stats',clubs===null||activities===null?'확인 중…':'모임 '+clubs+' · 활동 '+activities+(certs?' · 인증 '+certs:'')));
- root.append(hero);
+ const openAccount=()=>{state.view='account';state.account=null;refresh();globalThis.scrollTo?.(0,0);};
+ /* 11-19-1 profile (MY concept): round first-letter mark with a pencil, name, one-line 소개 (or interests), › to 회원 정보 관리. */
+ const p=data.profile||{},nick=String(p.nickname||'').trim()||'회원';
+ const prof=el('button','my-profile');prof.type='button';prof.setAttribute('aria-label',nick+', 회원 정보 관리');prof.onclick=openAccount;
+ const mark=el('span','my-profile-mark');mark.append(myAvatar(nick,'lg'));const pen=el('span','my-profile-pen');pen.setAttribute('aria-hidden','true');pen.append(icon('edit'));mark.append(pen);
+ const body=el('span','my-profile-body'),interestText=(p.interests||[]).map(x=>interestLabels.find(y=>y[0]===x)?.[1]).filter(Boolean).join(' · ');
+ body.append(el('span','my-profile-name',nick));
+ if(String(p.bio||'').trim())body.append(el('span','my-profile-bio',String(p.bio).trim()));
+ else body.append(el('span','my-profile-bio is-empty',interestText?'관심 활동 · '+interestText:'한 줄 소개를 추가해 보세요'));
+ const arrow=el('span','my-profile-go');arrow.setAttribute('aria-hidden','true');arrow.append(icon('chevron'));
+ prof.append(mark,body,arrow);root.append(prof);
  const chips=el('nav','moily-panel my-chips');chips.setAttribute('aria-label','바로가기');
  for(const [label,target] of [['즐겨찾기','clubs-favorite'],['북마크','bookmarks'],['테마','theme'],['알림',notify?'notify':null],['보관함','clubs-archived']]){
   const b=el('button','my-chip',label);b.type='button';if(target)b.onclick=()=>go(target);else{b.disabled=true;b.title='준비 중';}chips.append(b);
  }
  root.append(chips);
- const sync=mySyncStatus(data,online),card=el('section','moily-panel my-sync my-sync-'+sync.tone);card.setAttribute('role','status');
- const head=el('div','my-sync-head');head.append(icon('sync'),el('h3','',sync.title));card.append(head,el('p','moily-caption',sync.text));
- root.append(card);
+ /* Sync: a slim line only while offline, saving or checking; nothing when everything is saved. */
+ const sync=mySyncStatus(data,online),card=el('p','my-sync my-sync-line my-sync-'+sync.tone);card.setAttribute('role','status');
+ if(sync.tone!=='done'){card.append(icon('sync'),el('strong','',sync.title),el('span','',' · '+sync.text));root.append(card);}
  const personal=[row('user','계정 관리',()=>{state.view='account';state.account=null;refresh();}),row('monitor','화면 및 테마',()=>{state.view='display';refresh();})];
  if(install)personal.push(row('download','앱으로 설치',()=>{state.view='install';state.installMsg='';refresh();},install.info().installed?'설치됨':''));
  personal.push(notify?row('bell','알림 설정',()=>{state.view='notify';state.notifyMsg='';refresh();},notify.prefs().enabled?'켜짐':''):row('bell','알림 설정',null));
@@ -78,6 +86,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  const support=el('section','moily-panel my-group');
  support.append(el('h3','moily-card-title','개인정보 · 고객 지원'),el('p','moily-caption','약관, 개인정보 처리방침, 문의 창구는 정식 출시 전에 연결돼요.'),el('p','moily-caption','moily. 개발 버전 '+version));
  root.append(support);
+ const edit=button('프로필 수정',{variant:'secondary',onClick:openAccount});edit.classList.add('my-edit-profile');edit.replaceChildren(icon('edit'),'프로필 수정');root.append(edit);
  const logout=button(state.loggingOut?'로그아웃 중…':'로그아웃',{onClick:async()=>{
   if(state.loggingOut||!confirm('로그아웃할까요?\n이 기기에 저장된 모일리 데이터도 함께 지워져요.'))return;
   state.loggingOut=true;refresh();
@@ -99,12 +108,16 @@ export function renderAccount(data,state,{api,refresh}){
  if(a.info===undefined&&!a.loadError)load();
  // Profile
  const profile=data.profile;
- if(!a.dirty&&profile){a.nickname=profile.nickname||'';a.interests=[...(profile.interests||[])];}
+ if(!a.dirty&&profile){a.nickname=profile.nickname||'';a.interests=[...(profile.interests||[])];a.bio=profile.bio||'';}
  const form=el('section','moily-panel moily-stack my-form');form.append(el('h3','moily-card-title','프로필'));
  const nameWrap=el('label','moily-field'),name=el('input','moily-input'),count=el('span','moily-caption',String((a.nickname||'').trim().length)+'/20');
  name.maxLength=20;name.value=a.nickname||'';name.disabled=!!a.savingProfile||!profile;
  name.oninput=()=>{a.nickname=name.value;a.dirty=true;count.textContent=name.value.trim().length+'/20';};
  nameWrap.append(el('span','moily-caption','닉네임'),name,count);
+ const bioWrap=el('label','moily-field'),bio=el('input','moily-input'),bioCount=el('span','moily-caption',String((a.bio||'').trim().length)+'/40');
+ bio.maxLength=40;bio.value=a.bio||'';bio.placeholder='예: 산과 여행, 새로운 도전을 좋아해요';bio.disabled=!!a.savingProfile||!profile;
+ bio.oninput=()=>{a.bio=bio.value;a.dirty=true;bioCount.textContent=bio.value.trim().length+'/40';};
+ bioWrap.append(el('span','moily-caption','한 줄 소개'),bio,bioCount);
  const interests=el('fieldset','my-interests');interests.append(el('legend','moily-caption','관심 활동'));
  for(const [value,label] of interestLabels){
   const l=el('label','my-check'),c=document.createElement('input');c.type='checkbox';c.checked=(a.interests||[]).includes(value);c.disabled=!!a.savingProfile||!profile;
@@ -117,11 +130,12 @@ export function renderAccount(data,state,{api,refresh}){
   if(a.savingProfile)return;
   if(!nick||nick.length>20){a.profileMsg='닉네임은 1~20자로 입력해 주세요.';refresh();return;}
   a.savingProfile=true;a.profileMsg='';refresh();
-  try{await api.saveProfile(nick,a.interests||[]);a.dirty=false;a.profileMsg='프로필을 저장했어요.';}
+  if(String(a.bio||'').trim().length>40){a.profileMsg='소개는 40자까지 쓸 수 있어요.';refresh();return;}
+  try{await api.saveProfile(nick,a.interests||[],String(a.bio||'').trim());a.dirty=false;a.profileMsg='프로필을 저장했어요.';}
   catch{a.profileMsg='저장하지 못했어요. 연결 상태를 확인해 주세요.';}
   a.savingProfile=false;refresh();
  }});save.disabled=!!a.savingProfile||!profile;
- form.append(nameWrap,interests,save,pmsg);root.append(form);
+ form.append(nameWrap,bioWrap,interests,save,pmsg);root.append(form);
  // Sign-in methods
  const logins=el('section','moily-panel moily-stack my-form');logins.append(el('h3','moily-card-title','로그인 방법'));
  const providers=a.info?.providers||[];

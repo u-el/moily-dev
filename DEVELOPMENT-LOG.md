@@ -378,3 +378,12 @@ User confirmed 11-18-8 and closed 11-18 ("11-18 완료"). 기록 screen: 나의 
 
 ## 2026-12-01 — STEP 11-19 plan (MY 시안)
 User shared the MY concept (profile, PLUS banner, 4 shortcuts, activity at a glance, goal achievement, menu groups). Draft plan with 7 decisions written to the roadmap; paid/partner items have no backing feature yet.
+
+## 2026-12-01 — STEP 11-19-1 MY profile area
+User accepted the seven recommendations ("권장안대로 진행").
+- Profile: optional one-line bio (40) on settings/moilyProfile — rules allow the key (string ≤ 40), updateMoilyProfile takes bio, 계정 관리 has a 한 줄 소개 field with a counter. Rules test covers 40 / 41 / non-string.
+- MY top: round first-letter mark with a pencil badge, name, bio (or 관심 활동, or a prompt), › — the whole row opens 계정 관리. The old 나의 모일리 hero and counts are gone (11-19-2 brings the summaries).
+- Sync: a slim line only while offline / saving / checking; nothing when saved.
+- 프로필 수정 outline button above 로그아웃 (moves under the goals in 11-19-2).
+- Header MY tool shows the first-letter mark once the profile is loaded.
+- Tests: my 92; all suites pass. Shell, sync, my 11-19-1. Rules need the user deploy; until then saving the profile from 계정 관리 is refused.

@@ -1,7 +1,7 @@
 import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
 import {moilyShareIdPattern,moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyShare,moilyShareTokenKind,moilyDecodeLegacyToken} from './moily-share-core.mjs?v=11-10-5';
-import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data-core.mjs?v=11-18-6';
-import {moilyChallengeTemplates,moilyValidChallengeDraft,moilyChallengeLimits} from './moily-challenges.mjs?v=11-18-6';
+import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data-core.mjs?v=11-19-1';
+import {moilyChallengeTemplates,moilyValidChallengeDraft,moilyChallengeLimits} from './moily-challenges.mjs?v=11-19-1';
 export {moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyToken,moilyShareTokenPattern} from './moily-share-core.mjs?v=11-10-5';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, OAuthProvider, onAuthStateChanged, signInWithPopup, linkWithPopup, reauthenticateWithPopup, deleteUser, reload, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
@@ -831,14 +831,14 @@ export async function resolveMoilyShare(token){
 }
 /* 11-11-2 account management after onboarding: profile edits, optional marketing choice, sign-in methods. */
 const moilyInterests=['hiking','running','cycling','tennis','other'];
-export async function updateMoilyProfile(uid,nickname,interests){
- nickname=String(nickname||'').trim();
- if(auth.currentUser?.uid!==uid||!nickname||nickname.length>20||!Array.isArray(interests)||interests.length>5||interests.some(x=>!moilyInterests.includes(x)))throw new Error('Invalid profile');
+export async function updateMoilyProfile(uid,nickname,interests,bio){
+ nickname=String(nickname||'').trim();const hasBio=bio!==undefined;bio=String(bio??'').trim().replace(/\s+/g,' ');
+ if(auth.currentUser?.uid!==uid||!nickname||nickname.length>20||bio.length>40||!Array.isArray(interests)||interests.length>5||interests.some(x=>!moilyInterests.includes(x)))throw new Error('Invalid profile');
  const ref=doc(db,'accounts',uid,'settings','moilyProfile'),list=[...new Set(interests)];
  return runTransaction(db,async tx=>{
   const snap=await tx.get(ref);
   if(auth.currentUser?.uid!==uid||!snap.exists()||snap.data().onboardingCompleted!==true)throw new Error('Invalid profile');
-  tx.update(ref,{nickname,interests:list,updatedAt:serverTimestamp()});
+  tx.update(ref,{nickname,interests:list,...(hasBio?{bio}:{}),updatedAt:serverTimestamp()});
  });
 }
 export async function setMoilyMarketing(uid,accepted){

@@ -82,6 +82,11 @@ try {
  await assertFails(setDoc(doc(b,'accounts/bob/settings/moilyProfile'),{...draft,nickname:'Bob',onboardingCompleted:true}));
  await assertSucceeds(setDoc(doc(b,'accounts/bob/settings/moilyProfile'),{...draft,nickname:'Bob'}));
  await assertSucceeds(updateDoc(doc(b,'accounts/bob/settings/moilyProfile'),{onboardingCompleted:true,updatedAt:serverTimestamp()}));
+ // 11-19-1 optional one-line 소개 (40)
+ await assertSucceeds(updateDoc(doc(b,'accounts/bob/settings/moilyProfile'),{bio:'산과 여행을 좋아해요',updatedAt:serverTimestamp()}));
+ await assertSucceeds(updateDoc(doc(b,'accounts/bob/settings/moilyProfile'),{bio:'가'.repeat(40),updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(doc(b,'accounts/bob/settings/moilyProfile'),{bio:'가'.repeat(41),updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(doc(b,'accounts/bob/settings/moilyProfile'),{bio:7,updatedAt:serverTimestamp()}));
  const common='accounts/alice/preferences/common', mobile='accounts/alice/preferences/mobile', desktop='accounts/alice/preferences/desktop';
  const layout={order:['hero','clubs','calendar','upcoming','goals'],hidden:[],cardSize:'standard'};
  await assertSucceeds(setDoc(doc(a,common),{theme:'dark',updatedAt:serverTimestamp()}));

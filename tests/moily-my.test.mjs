@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {installFakeDom,tick} from './fake-dom.mjs';
 const {downloads,FakeNode}=installFakeDom();
@@ -33,8 +34,8 @@ const data={
 
 // ---------- Home ----------
 const home=mount({data});
-await ok(()=>assert.ok(home.text().includes('오르미님')));
-await ok(()=>assert.ok(home.text().includes('모임 1 · 활동 1 · 인증 1')));
+await ok(()=>{const pr=home.host.find(x=>x.className==='my-profile');assert.equal(pr.getAttribute('aria-label'),'오르미, 회원 정보 관리');assert.ok(pr.textContent.includes('오르미'));});
+await ok(()=>{assert.ok(home.text().includes('프로필 수정'));assert.ok(!home.text().includes('동기화 완료'));});
 await ok(()=>assert.equal(home.btn('알림 설정').disabled,true));
 await ok(()=>assert.equal(home.btn('알림').disabled,true));
 await ok(async()=>{await home.btn('보관함').click();assert.deepEqual(home.calls.go,['clubs-archived']);});
@@ -47,14 +48,14 @@ await trash.btn('휴지통').click();
 await ok(()=>assert.equal(trash.state.view,'trash'));
 await ok(()=>{const t=trash.text();assert.ok(t.includes('모임1개')&&t.includes('일정1개')&&t.includes('활동 기록1개'));});
 await ok(async()=>{await trash.btn('활동 기록').click();assert.deepEqual(trash.calls.go,['activity-trash']);});
-await ok(async()=>{await trash.btn('‹ MY').click();assert.equal(trash.state.view,null);assert.ok(trash.text().includes('나의 모일리'));});
+await ok(async()=>{await trash.btn('‹ MY').click();assert.equal(trash.state.view,null);assert.ok(trash.text().includes('프로필 수정'));});
 
 // ---------- Account ----------
 let resolveInfo;const saved=[],marketing=[],links=[];
 const accountApi={
  info:()=>new Promise(r=>{resolveInfo=r;}),
  consent:async()=>({termsAccepted:true,privacyAccepted:true,marketingAccepted:false}),
- saveProfile:async(nick,list)=>{saved.push([nick,list]);},
+ saveProfile:async(nick,list,bio)=>{saved.push(bio===undefined?[nick,list]:[nick,list,bio]);},
  setMarketing:async v=>{marketing.push(v);},
  link:async kind=>{links.push(kind);if(kind==='kakao'&&links.length===1)throw Object.assign(new Error('x'),{code:'auth/credential-already-in-use'});}
 };
@@ -71,7 +72,7 @@ await ok(()=>assert.equal(acc.btn('회원 탈퇴').disabled,true));
 const nameInput=()=>acc.host.find(x=>x.tagName==='INPUT'&&x.maxLength===20);
 await ok(async()=>{const i=nameInput();i.value='   ';i.oninput();await acc.btn('프로필 저장').click();await tick();assert.equal(saved.length,0);assert.ok(acc.text().includes('1~20자'));});
 await ok(async()=>{const i=nameInput();i.value='  새 이름 ';i.oninput();const run=acc.host.find(x=>x.tagName==='LABEL'&&x.textContent==='러닝').children[0];run.checked=true;run.onchange();
- await acc.btn('프로필 저장').click();await tick();assert.deepEqual(saved,[['새 이름',['hiking','running']]]);assert.ok(acc.text().includes('프로필을 저장했어요.'));});
+ await acc.btn('프로필 저장').click();await tick();assert.deepEqual(saved,[['새 이름',['hiking','running'],'']]);assert.ok(acc.text().includes('프로필을 저장했어요.'));});
 // Marketing toggle.
 await ok(async()=>{const box=acc.host.find(x=>x.tagName==='LABEL'&&x.textContent.includes('이벤트·혜택')).children[0];box.checked=true;await box.onchange();await tick();assert.deepEqual(marketing,[true]);assert.ok(acc.text().includes('수신에 동의했어요'));});
 // Linking: a provider used by another account is refused with a clear message; retry succeeds.
@@ -230,5 +231,21 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
  await ok(()=>assert.ok(!mount({data,api:{}}).host.textContent.includes('탈퇴하기')));
 }
 
+
+// ---------- 11-19-1 profile area ----------
+{
+ const {myInitial}=await import('../moily-my.mjs?v=11-19-1');
+ await ok(()=>{assert.equal(myInitial(' 오르미'),'오');assert.equal(myInitial('seo'),'S');assert.equal(myInitial(''),'');assert.equal(myInitial('😀abc'),'😀');});
+ const d2={...data,profile:{nickname:'유서현',interests:['hiking','running'],bio:'산과 여행, 새로운 도전'}};
+ const accApi={info:()=>new Promise(()=>{}),consent:()=>new Promise(()=>{})};const m=mount({data:d2,api:accApi});
+ await ok(()=>{const pr=m.host.find(x=>x.className==='my-profile');assert.ok(pr.textContent.includes('유')&&pr.textContent.includes('산과 여행, 새로운 도전'));});
+ await ok(()=>{const m3=mount({data:{...data,profile:{nickname:'유서현',interests:['hiking','running']}}});assert.ok(m3.text().includes('관심 활동 · 등산 · 러닝'));});
+ await ok(async()=>{await m.host.find(x=>x.className==='my-profile').click();assert.equal(m.state.view,'account');});
+ await ok(async()=>{const m4=mount({data:d2,api:accApi});await m4.btn('프로필 수정').click();assert.equal(m4.state.view,'account');});
+ await ok(()=>{const off=mount({data:d2,online:false});assert.ok(off.text().includes('오프라인 · 연결되면'));assert.equal(mount({data:d2}).host.find(x=>String(x.className).includes('my-sync-line')),null);});
+ const sh=readFileSync('moily-shell.mjs','utf8'),sy=readFileSync('sync.mjs','utf8'),ru=readFileSync('firestore.rules','utf8');
+ await ok(()=>{assert.ok(sh.includes('saveProfile:(nick,list,bio)=>themeApi.updateMoilyProfile(uid,nick,list,bio)'));assert.ok(sh.includes('refreshOffline();refreshAvatar();'));assert.ok(sh.includes("m.className='shell-avatar'"));});
+ await ok(()=>{assert.ok(sy.includes('...(hasBio?{bio}:{})'));assert.ok(ru.includes("(!('bio' in d) || (d.bio is string && d.bio.size() <= 40))"));});
+}
 console.log(n+' my-page assertions passed');
 process.exit(0);
