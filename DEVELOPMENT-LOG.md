@@ -438,3 +438,4 @@ First-club step removed from sign-up (decision 8): after the interests step the 
 
 ## 2026-12-01 — STEP 11-20 complete
 User confirmed 11-20-5 and closed 11-20 ("다 됨 11-20 완료"). Sign-up and onboarding: login screen, 4-step indicator, consent with age 14+, profile (2~12 name, bio), 12 interests, welcome screen. Apple and email sign-up added to the pre-release list.
+Follow-up: 첫 모임 만들기 button was less rounded than the other buttons — an old inline #welcome-club card style (border-radius 16px) from the removed first-club card overrode the pill shape. Removed it and the other dead #club-* / #welcome-mark styles (11-20-5b).
