@@ -4,7 +4,7 @@
 export const moilyChallengeFields=Object.freeze([['hike','등산'],['run','러닝'],['bike','자전거'],['tennis','테니스'],['golf','골프'],['travel','여행'],['study','스터디'],['etc','기타']]);
 export const moilyChallengeTemplates=Object.freeze([
  {id:'classic',field:'hike',title:'100대 명산',goal:100,names:['100대 명산','100대명산']},
- {id:'plus',field:'hike',title:'100+',goal:114,names:['100+','100플러스 명산','100+ 명산','100플러스','백플']},
+ {id:'plus',field:'hike',title:'100+ 명산',goal:114,names:['100+ 명산','100+','100플러스 명산','100플러스','백플']},
  {id:'island',field:'hike',title:'섬앤산',goal:100,names:['섬앤산','섬&산']},
  {id:'parks',field:'hike',title:'국립공원 탐방',goal:23,names:['국립공원 탐방','국립공원']}
 ].map(t=>Object.freeze({...t,names:Object.freeze(t.names)})));

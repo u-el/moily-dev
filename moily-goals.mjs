@@ -9,7 +9,7 @@ const toDate=v=>v?.toDate?v.toDate():v instanceof Date?v:null;
 const activityDay=a=>a.customValues?.completedDate||(toDate(a.completedAt)?localDate(toDate(a.completedAt)):'');
 const formatNumber=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:1});
 
-export const GOAL_METRICS=[['count','활동 횟수','회'],['distance','이동 거리','km'],['duration','활동 시간','시간'],['cert-classic','100대 명산 인증','개',100,'classic'],['cert-plus','100+ 인증','개',114,'plus'],['cert-island','섬앤산 인증','개',100,'island']];
+export const GOAL_METRICS=[['count','활동 횟수','회'],['distance','이동 거리','km'],['duration','활동 시간','시간'],['cert-classic','100대 명산 인증','개',100,'classic'],['cert-plus','100+ 명산 인증','개',114,'plus'],['cert-island','섬앤산 인증','개',100,'island']];
 const PERIODS=[['month','이번 달'],['year','올해'],['all','전체 기간']];
 const metricOf=g=>GOAL_METRICS.find(m=>m[0]===g.metricType)||GOAL_METRICS[0];
 
@@ -111,7 +111,7 @@ function renderGoalForm(data,state,refresh,api,edit){
  root.append(button('‹ 목표',{variant:'secondary',onClick:leave}),el('h2','moily-heading',edit?'목표 수정':'목표 만들기'),form);
  const panel=el('section','moily-panel moily-stack');form.append(panel);
  const title=field(panel,'목표 이름 *','title','text',edit?.title||'',true);title.maxLength=200;title.placeholder='예: 섬앤산 완등, 월간 러닝 50km';
- const metric=field(panel,'목표 종류','metricType','select');options(metric,GOAL_METRICS.map(m=>[m[0],m[1]]),edit?.metricType||'count');
+ const metric=field(panel,'목표 종류','metricType','select');options(metric,GOAL_METRICS.filter(m=>!m[4]||edit?.metricType===m[0]).map(m=>[m[0],m[1]]),edit?.metricType||'count');
  const period=field(panel,'기간','period','select');options(period,PERIODS,edit?.period||'month');
  const clubs=(data.clubs||[]).filter(c=>c.status==='active'&&!c.deletedAt);
  const club=field(panel,'모임','clubId','select');options(club,[['','전체 모임'],...clubs.map(c=>[c.id,c.name])],edit?.clubId||state.clubFilter||'');

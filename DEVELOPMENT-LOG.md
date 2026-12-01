@@ -351,3 +351,11 @@ User confirmed 11-18-4 and asked that the schedule detail show "100+ 명산" (sc
 - Hero ⋯ menu: 수정 (own programs) · 빼기 (confirm; records stay). Programs without a total show the count only.
 - Shell passes saveChallenges / updateChallenge / removeChallenge; the own form is not redrawn by snapshots.
 - Tests: challenges 37 (new UI flow), design 112 (11-18-3 data now has programs; default selection is the first program). All suites pass. Shell 11-18-5.
+
+## 2026-12-01 — STEP 11-18-6 인증 유형 from my programs, goal metrics
+User confirmed 11-18-5 and asked that 100+ read "100+ 명산" in 인증·도전 too.
+- Template plus is now titled 100+ 명산. A template program always shows the template's current name and total (the stored "100+" title on existing documents is not rewritten; rules do not allow changing template documents).
+- Schedule edit 인증 유형 lists 선택 안 함 + my active programs (value = program name) with a hint; an older value (100플러스 명산, 백플, 100+) selects its program; anything else stays as "(인증·도전에 없음)". Schedule detail label comes from the template name, no special case.
+- certificationCatalog(text,data): templates by name (now including 국립공원 탐방), then my own program by name → its catalog id. Activity completion uses it, and a target counts as certified when stored under the program's id or its name.
+- Goals: new goals offer 활동 횟수 · 이동 거리 · 활동 시간; an existing certification goal keeps its type when edited. Label 100+ 명산 인증.
+- tests/fake-dom gains insertBefore. Tests: challenges 47, design 112; all suites pass. Shell, sync, challenges, activity, goals 11-18-6.

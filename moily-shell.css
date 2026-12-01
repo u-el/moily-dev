@@ -564,3 +564,5 @@ strong.calendar-nav-title{font-size:18px}
 .moily .challenge-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 6px 0 14px;border:0;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .challenge-chip-x{display:grid;place-items:center;width:28px;height:28px;font-size:18px;line-height:1}
 .moily .challenge-own-button{justify-self:start}
+/* 11-18-6 schedule 인증 유형 hint */
+.moily .schedule-cert-hint{margin:-4px 0 0;word-break:keep-all}

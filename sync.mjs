@@ -1,7 +1,7 @@
 import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
 import {moilyShareIdPattern,moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyShare,moilyShareTokenKind,moilyDecodeLegacyToken} from './moily-share-core.mjs?v=11-10-5';
-import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data-core.mjs?v=11-18-4';
-import {moilyChallengeTemplates,moilyValidChallengeDraft,moilyChallengeLimits} from './moily-challenges.mjs?v=11-18-4';
+import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data-core.mjs?v=11-18-6';
+import {moilyChallengeTemplates,moilyValidChallengeDraft,moilyChallengeLimits} from './moily-challenges.mjs?v=11-18-6';
 export {moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyToken,moilyShareTokenPattern} from './moily-share-core.mjs?v=11-10-5';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, OAuthProvider, onAuthStateChanged, signInWithPopup, linkWithPopup, reauthenticateWithPopup, deleteUser, reload, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';

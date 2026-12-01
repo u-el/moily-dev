@@ -211,7 +211,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .
    {id:'s3',clubId:'c1',title:'설악산',startDate:'2026-12-20',status:'planned',customValues:{certificationType:'100대 명산',certificationTarget:'설악산'}}],
   challenges:[{id:'classic',templateId:'classic',catalogId:'classic',field:'hike',title:'100대 명산',goal:100,sortOrder:1,status:'active',version:1},{id:'plus',templateId:'plus',catalogId:'plus',field:'hike',title:'100+',goal:114,sortOrder:2,status:'active',version:1},{id:'island',templateId:'island',catalogId:'island',field:'hike',title:'섬앤산',goal:100,sortOrder:3,status:'active',version:1}],certifications:[{id:'x1',catalogId:'island',targetId:'가덕도',status:'valid',activityId:'a1',certifiedAt:new Date(2026,10,22),clubId:'c1'},{id:'x2',catalogId:'island',targetId:'금오산',status:'valid',activityId:'a2',certifiedAt:new Date(2026,9,3),clubId:'c1'},{id:'x3',catalogId:'island',targetId:'취소',status:'void',clubId:'c1'}],goals:[]};
  const o=certificationOverview(data,{today});
- await ok(()=>{assert.deepEqual(o.map(x=>[x.id,x.label,x.goal,x.count]),[['classic','100대 명산',100,0],['plus','100+',114,0],['island','섬앤산',100,2]]);});
+ await ok(()=>{assert.deepEqual(o.map(x=>[x.id,x.label,x.goal,x.count]),[['classic','100대 명산',100,0],['plus','100+ 명산',114,0],['island','섬앤산',100,2]]);});
  await ok(()=>{const i=o[2];assert.deepEqual(i.done.map(x=>[x.target,x.day,x.title,x.activityId]),[['가덕도','2026-11-22','가덕도 산행','a1'],['금오산','2026-10-03','',null]]);});
  await ok(()=>{assert.deepEqual(o[2].planned.map(x=>[x.target,x.day,x.scheduleId]),[['봉래산','2026-12-05','s1']]);assert.deepEqual(o[0].planned.map(x=>x.target),['설악산']);});
  await ok(()=>assert.equal(certificationOverview(data,{clubId:'c2',today})[2].count,0));
@@ -222,7 +222,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .
  await ok(async()=>{assert.ok(host.textContent.includes('예정된 인증'));const row=host.find(x=>x.getAttribute?.('aria-label')?.startsWith('봉래산,'));assert.ok(row.textContent.includes('12.05('));assert.ok(row.textContent.includes(') · 부산 봉래산'));await row.click();assert.deepEqual(opened,['s1']);});
  await ok(async()=>{const row=host.find(x=>x.getAttribute?.('aria-label')?.startsWith('가덕도,'));assert.ok(row.textContent.includes('2026.11.22 · 가덕도 산행'));const gone=host.find(x=>x.getAttribute?.('aria-label')?.startsWith('금오산,'));assert.equal(gone.disabled,true);await row.click();assert.equal(state.detailId,'a1');state.detailId=null;draw();});
  await ok(async()=>{await byClass('cert-catalog')[0].click();assert.equal(state.certCatalog,'classic');assert.ok(host.textContent.includes('아직 인증한 곳이 없어요.'));assert.ok(host.textContent.includes('설악산'));});
- await ok(async()=>{await byClass('cert-catalog')[1].click();assert.ok(host.textContent.includes('캘린더에 예정된 100+ 인증 일정이 없어요.'));});
+ await ok(async()=>{await byClass('cert-catalog')[1].click();assert.ok(host.textContent.includes('캘린더에 예정된 100+ 명산 인증 일정이 없어요.'));});
  await ok(()=>{const s=readFileSync('moily-shell.mjs','utf8');assert.ok(s.includes("openSchedule:id=>{pendingDetail=id;pendingDetailFrom='activity';location.hash='calendar';}"));assert.ok(s.includes("from==='activity'?'‹ 기록'"));});
 }
 

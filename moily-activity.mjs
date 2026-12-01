@@ -1,8 +1,8 @@
 import {button} from './moily-components.mjs';
-import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-18-4';
+import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-18-6';
 import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-14-4';
 import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
-import {moilyChallengeTemplates,moilyChallengeTemplate,moilyChallengeFields,moilyChallengeLimits,moilyValidChallengeDraft} from './moily-challenges.mjs?v=11-18-4';
+import {moilyChallengeTemplates,moilyChallengeTemplate,moilyChallengeFields,moilyChallengeLimits,moilyValidChallengeDraft} from './moily-challenges.mjs?v=11-18-6';
 
 /* 11-9-1 activity records, following Figma V2/07 (activity) and V2/14 (activity completion). */
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n;};
@@ -279,7 +279,7 @@ function renderForm(data,clubs,state,refresh,api,edit){
 }
 
 /* 11-9-2 schedule completion (Figma V2/14). Certification types follow the previous app: 100대 명산, 100플러스 명산, 섬앤산; any other text is a custom catalog without a fixed goal. */
-const CATALOGS=moilyChallengeTemplates.filter(x=>x.id!=='parks').map(x=>({id:x.id,label:x.title,goal:x.goal,names:x.names}));
+const CATALOGS=moilyChallengeTemplates.map(x=>({id:x.id,label:x.title,goal:x.goal,names:x.names}));
 /* 11-18-3 인증 tab: 100대 명산 · 100플러스 명산 · 섬앤산 — what was certified (from the records) and what the calendar
    has planned (schedules with a certification type and targets, e.g. the 오르내림 calendar), per catalog. */
 const toDay=v=>{const d=v?.toDate?v.toDate():v instanceof Date?v:typeof v==='string'?new Date(v):null;return d&&!Number.isNaN(d.getTime())?localDate(d):'';};
@@ -288,8 +288,10 @@ const weekday=s=>['일','월','화','수','목','금','토'][new Date(Number(s.s
    to a program when it names the template ("100플러스 명산" → 100+), the program's catalog id, or the program's name. */
 const squashText=s=>String(s||'').replace(/\s/g,'');
 const catalogKey=text=>moilyChallengeTemplate(text)?.id||squashText(text);
+/* A template program always reads with the template's current name and total (e.g. 100+ → 100+ 명산). */
+const withTemplateName=c=>{const x=c.templateId&&moilyChallengeTemplates.find(y=>y.id===c.templateId);return x?{...c,title:x.title,goal:x.goal}:c;};
 export function myChallenges(data){
- return Array.isArray(data.challenges)?data.challenges.filter(c=>c.status==='active'&&!c.deletedAt).sort((a,b)=>(a.sortOrder??0)-(b.sortOrder??0)||String(a.title).localeCompare(String(b.title))):[];
+ return Array.isArray(data.challenges)?data.challenges.filter(c=>c.status==='active'&&!c.deletedAt).map(withTemplateName).sort((a,b)=>(a.sortOrder??0)-(b.sortOrder??0)||String(a.title).localeCompare(String(b.title))):[];
 }
 export function certificationOverview(data,{clubId='',today=localDate(new Date())}={}){
  const certs=(data.certifications||[]).filter(c=>c.status==='valid'&&!c.deletedAt&&(!clubId||c.clubId===clubId));
@@ -431,19 +433,31 @@ function renderChallengeOwn(data,state,refresh,api,edit){
  return root;
 }
 
-/* 11-18-4 display name for a stored certification type ("100플러스 명산" → "100+"). */
+/* Display name for a stored certification type ("100플러스 명산" → "100+ 명산"). */
 export function certificationLabel(text){return certificationCatalog(text)?.label||'';}
-export function certificationCatalog(text){
+/* 11-18-6: with data, a member's own program is found by name and its catalog id is used (decision 4). */
+export function certificationCatalog(text,data){
  const t=String(text||'').trim();if(!t)return null;
  const known=CATALOGS.find(c=>c.names.some(n=>n.replace(/\s/g,'')===t.replace(/\s/g,'')));
- return known?{id:known.id,label:known.label,goal:known.goal}:{id:t.slice(0,200),label:t.slice(0,200),goal:null};
+ if(known)return {id:known.id,label:known.label,goal:known.goal};
+ const own=data&&Array.isArray(data.challenges)&&data.challenges.find(c=>!c.templateId&&!c.deletedAt&&squashText(c.title)===squashText(t));
+ if(own)return {id:own.catalogId||own.id,label:own.title,goal:Number.isInteger(own.goal)?own.goal:null};
+ return {id:t.slice(0,200),label:t.slice(0,200),goal:null};
+}
+/* 11-18-6 schedule 인증 유형: picked from my programs (decision 6). The stored value is the program name; an older
+   value ("100플러스 명산") selects its program, anything else stays as it is. */
+export function certificationOptions(data){return [['','선택 안 함'],...myChallenges(data).map(c=>[c.title,c.title])];}
+export function certificationOptionValue(data,text){
+ const t=String(text||'').trim();if(!t)return '';
+ const cat=certificationCatalog(t,data),hit=myChallenges(data).find(c=>(c.templateId||c.catalogId)===cat.id||squashText(c.title)===squashText(t));
+ return hit?hit.title:t;
 }
 export function certificationTargets(text){return [...new Set(String(text||'').split(/[,·\n\/]+/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean))].slice(0,50).map(x=>x.slice(0,200));}
 
 export function renderCompletion(data,schedule,{onBack,onSave}){
  const root=el('section','moily-stack activity-form activity-completion');
- const cv=schedule.customValues||{},catalog=certificationCatalog(cv.certificationType),targets=catalog?certificationTargets(cv.certificationTarget):[];
- const certified=new Set((data.certifications||[]).filter(c=>catalog&&c.catalogId===catalog.id&&c.status==='valid'&&!c.deletedAt).map(c=>c.targetId));
+ const cv=schedule.customValues||{},catalog=certificationCatalog(cv.certificationType,data),targets=catalog?certificationTargets(cv.certificationTarget):[];
+ const certified=new Set((data.certifications||[]).filter(c=>catalog&&(c.catalogId===catalog.id||squashText(c.catalogId)===squashText(catalog.label))&&c.status==='valid'&&!c.deletedAt).map(c=>c.targetId));
  root.append(button('‹ 일정 상세',{variant:'secondary',onClick:()=>{if(!form.dataset.busy)onBack();}}),el('h2','moily-heading','활동 완료'));
  const hero=el('section','schedule-detail-hero moily-stack');hero.append(el('h3','',schedule.title||'일정'),el('p','',targets.length?'실제 인증 항목 선택':schedule.startDate+(schedule.endDate&&schedule.endDate!==schedule.startDate?' ~ '+schedule.endDate:'')));root.append(hero);
  const form=el('form','moily-stack');root.append(form);

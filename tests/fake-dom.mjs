@@ -3,6 +3,7 @@ class FakeNode{
  constructor(tag){this.tagName=String(tag).toUpperCase();this.children=[];this.attributes={};this.listeners={};this.className='';this._text='';this.disabled=false;this.value='';this.checked=false;this.style={};this.dataset={};this.parent=null;
   this.classList={add:(...c)=>{this.className=[...new Set([...this.className.split(' ').filter(Boolean),...c])].join(' ');},contains:c=>this.className.split(' ').includes(c)};}
  append(...nodes){for(const n of nodes){if(n==null)continue;const node=typeof n==='string'?Object.assign(new FakeNode('#text'),{_text:n}):n;node.parent?.children.splice(node.parent.children.indexOf(node),1);node.parent=this;this.children.push(node);}}
+ insertBefore(node,ref){this.append(node);const i=ref?this.children.indexOf(ref):-1;if(i>=0){this.children.pop();this.children.splice(i,0,node);}return node;}
  replaceChildren(...nodes){for(const c of this.children)c.parent=null;this.children=[];this.append(...nodes);}
  remove(){if(this.parent){this.parent.children.splice(this.parent.children.indexOf(this),1);this.parent=null;}}
  set textContent(v){this.replaceChildren();this._text=String(v);}
