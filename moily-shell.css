@@ -436,3 +436,10 @@ strong.calendar-nav-title{font-size:18px}
 .clubs-start-text{display:grid;gap:2px;flex:1 1 auto;min-width:0}
 .clubs-start-text strong{font-size:16px}
 .clubs-start-text span{font-size:13px;opacity:.85}
+/* 11-17-3 contrast: 휴지통 link 4.43 → text colour; crown and soon dot at least 3:1 on the card in both themes */
+.moily{--clubs-crown:#A86F0A;--clubs-soon:#D46A1C}
+.moily[data-theme="dark"]{--clubs-crown:#E3A63E;--clubs-soon:#E8833A}
+@media(prefers-color-scheme:dark){.moily[data-theme="system"]{--clubs-crown:#E3A63E;--clubs-soon:#E8833A}}
+.moily .clubs-trash-link{color:var(--moily-text)}
+.moily .clubs-crown{color:var(--clubs-crown)}
+.moily .clubs-soon-dot{background:var(--clubs-soon)}

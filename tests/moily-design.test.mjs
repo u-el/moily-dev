@@ -138,5 +138,12 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
  await ok(()=>{const s=readFileSync('moily-shell.mjs','utf8');assert.ok(s.includes('clubAddTool()'));assert.ok(readFileSync('moily-shell.css','utf8').includes(':not(:has(.calendar-view,.clubs-list))'));});
 }
 
+// ---------- 11-17-3 모임 contrast ----------
+{
+ const css=readFileSync('moily-shell.css','utf8');
+ await ok(()=>{assert.ok(css.includes('.moily .clubs-trash-link{color:var(--moily-text)}'));assert.ok(css.includes('.moily{--clubs-crown:#A86F0A;--clubs-soon:#D46A1C}'));assert.ok(css.includes('.moily[data-theme="dark"]{--clubs-crown:#E3A63E;--clubs-soon:#E8833A}'));});
+ await ok(()=>assert.ok(readFileSync('moily-shell.html','utf8').includes('moily-shell.css?v=11-17-3')));
+}
+
 console.log(n+' design assertions passed');
 process.exit(0);
