@@ -222,7 +222,7 @@ function openScheduleForm(edit=null,presetClub=null){
  panes[0].append(toolsPanel,basic,endPanel);panes[1].append(...sections);syncAllDay();
  /* 11-21-2 step 1 like the concept (decision 2): 모임 chip on top (recent, else 대표 모임), 일정 제목, 일정 유형 tiles from that club's activity types. The select stays as the saved value. */
  hero.remove();
- const clubLabel=club.parentElement,titleInput=form.elements.title,titleLabel=titleInput.parentElement,typeLabel=type.parentElement;
+ const clubLabel=club.parentElement,titleInput=form.querySelector('[name=title]'),titleLabel=titleInput.parentElement,typeLabel=type.parentElement;
  clubLabel.classList.add('sched-club-chip');clubLabel.querySelector('span').textContent='모임';
  titleLabel.querySelector('span').textContent='일정 제목 *';titleInput.placeholder='예) 치악산 비로봉 산행';
  const tiles=calEl('div','sched-type-tiles');tiles.setAttribute('role','radiogroup');tiles.setAttribute('aria-label','일정 유형');
