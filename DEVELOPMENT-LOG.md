@@ -425,3 +425,6 @@ User agreed to the 11-20 recommendations. Login page: illustration, tagline, Kak
 ## 2026-12-01 — STEP 11-20-2 consent screen
 Consent screen per concept: 모두 동의합니다 box, 필수 서비스 이용약관 · 개인정보 수집 및 이용 · 만 14세 이상, 선택 마케팅 정보 수신. Each row has a 44px › button that opens a short note (본문은 출시 전 연결). No location item (decision 3). New consents store ageConfirmed:true; rules require it on create (old consents untouched, decision 9) — rules test cases added, user must deploy rules. Onboarding tests 12. CI passed (unit, rules, deploy). Live 375px light/dark: no overflow; fixed the all-consent hint contrast (4.03 → mixed toward text).
 User deployed the firestore rules for ageConfirmed (released successfully).
+
+## 2026-12-01 — STEP 11-20-3 profile step
+Profile step per concept: round first-letter preview (no photo, decision 6), 닉네임 * with clear button and 2~12자 한글 · 영문 · 숫자 check (new moily-profile-core.mjs: nicknameProblem, cleanBio, profileInitial), optional 한 줄 소개 0/40 saved with the draft profile (sync.saveMoilyProfile bio; rules already allow bio). 회원 정보 관리 uses the same check only when the name changes, so older names stay (decision 4); also fixed the bio-too-long path that left saving stuck. Live check found the SVG placeholder not hiding (SVG has no .hidden) — fixed with toggleAttribute (a8d544c). Tests: onboarding 18, my 110. CI passed; 375px light/dark clean.
