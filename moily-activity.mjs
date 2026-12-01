@@ -1,5 +1,5 @@
 import {button} from './moily-components.mjs';
-import {renderGoals,renderGoalsPanel} from './moily-goals.mjs?v=11-9-5';
+import {renderGoals,renderGoalsPanel} from './moily-goals.mjs?v=11-17-1';
 import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-14-4';
 
 /* 11-9-1 activity records, following Figma V2/07 (activity) and V2/14 (activity completion). */
@@ -33,7 +33,7 @@ function monthlyChart(rows){
  panel.append(chart);return panel;
 }
 
-const clubNameOf=(data,id)=>(data.clubs||[]).find(c=>c.id===id)?.name||'동호회 미정';
+const clubNameOf=(data,id)=>(data.clubs||[]).find(c=>c.id===id)?.name||'모임 미정';
 const typeNameOf=(data,a)=>(data.activityTypes||[]).find(t=>t.id===a.activityTypeId&&t.clubId===a.clubId)?.name||'활동';
 const factsOf=a=>[Number.isFinite(a.actualDistance)&&formatNumber(a.actualDistance)+'km',Number.isFinite(a.actualDuration)&&formatDuration(a.actualDuration),Number.isFinite(a.actualCost)&&formatNumber(a.actualCost)+'원'].filter(Boolean);
 const shortDate=d=>Number(d.slice(5,7))+'월 '+Number(d.slice(8,10))+'일';
@@ -60,8 +60,8 @@ export function renderActivity(data,state,refresh,api){
   .map(a=>({...a,date:activityDate(a)})).filter(a=>a.date).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
  const goals=Array.isArray(data.goals)?data.goals.filter(g=>!g.deletedAt&&g.status!=='archived'&&(!state.clubFilter||g.clubId===state.clubFilter)):[];
 
- const filter=el('select','activity-filter');filter.setAttribute('aria-label','동호회 필터');
- options(filter,[['','전체 동호회'],...clubs.map(c=>[c.id,c.name])]);filter.value=state.clubFilter||'';
+ const filter=el('select','activity-filter');filter.setAttribute('aria-label','모임 필터');
+ options(filter,[['','전체 모임'],...clubs.map(c=>[c.id,c.name])]);filter.value=state.clubFilter||'';
  filter.onchange=()=>{state.clubFilter=filter.value;state.showAll=false;refresh();};
  root.append(filter);
 
@@ -90,7 +90,7 @@ export function renderActivity(data,state,refresh,api){
  root.append(recent);
 
  root.append(button('활동 기록하기',{variant:'primary',disabled:!clubs.length,onClick:()=>{state.creating=true;state.message='';refresh();}}));
- if(!clubs.length)root.append(el('p','moily-caption','활동을 기록하려면 먼저 동호회를 만들어 주세요.'));
+ if(!clubs.length)root.append(el('p','moily-caption','활동을 기록하려면 먼저 모임을 만들어 주세요.'));
  const trashed=data.activities.filter(a=>a.deletedAt).length;
  root.append(button('휴지통'+(trashed?' ('+trashed+')':''),{variant:'secondary',onClick:()=>{state.trash=true;state.message='';refresh();window.scrollTo(0,0);}}));
  return root;
@@ -141,13 +141,13 @@ function renderTrash(data,state,refresh,api){
   const card=el('article','moily-panel moily-stack');
   card.append(el('p','activity-item-title',clubNameOf(data,a.clubId)+' · '+typeNameOf(data,a)),el('p','moily-caption',[a.date,...factsOf(a)].join(' · ')));
   const club=(data.clubs||[]).find(c=>c.id===a.clubId),active=club?.status==='active'&&!club.deletedAt;
-  if(!active)card.append(el('p','moily-caption','동호회를 먼저 복구해야 기록을 복구할 수 있어요.'));
+  if(!active)card.append(el('p','moily-caption','모임을 먼저 복구해야 기록을 복구할 수 있어요.'));
   const msg=el('p','moily-caption');msg.setAttribute('role','status');
   const restore=button('복구하기',{variant:'secondary',disabled:!active,onClick:async()=>{
    if(state.busy||!confirm('이 활동 기록을 복구하시겠어요?'))return;
    state.busy=true;restore.disabled=true;msg.textContent='복구 중…';
    try{await api.restore(a.id,a.version,certsOf(data,a.id).map(c=>c.id));state.busy=false;state.message='활동 기록을 복구했어요.';refresh();}
-   catch{state.busy=false;restore.disabled=false;msg.textContent='복구하지 못했어요. 연결 상태와 동호회 상태를 확인해 주세요.';}
+   catch{state.busy=false;restore.disabled=false;msg.textContent='복구하지 못했어요. 연결 상태와 모임 상태를 확인해 주세요.';}
   }});
   const forever=api.purge?button('완전 삭제',{variant:'secondary',disabled:!!state.busy,onClick:()=>purge([a.id],'이 활동 기록을 완전히 삭제할까요?')}):null;if(forever)forever.classList.add('trash-purge');
   card.append(...[restore,forever,msg].filter(Boolean));root.append(card);
@@ -164,7 +164,7 @@ function renderForm(data,clubs,state,refresh,api,edit){
  let club=null,type=null;
  if(edit)basic.append(el('p','activity-item-title',clubNameOf(data,edit.clubId)+' · '+typeNameOf(data,edit)));
  else{
-  club=field(basic,'동호회 *','clubId','select','',true);type=field(basic,'활동 유형 *','activityTypeId','select','',true);
+  club=field(basic,'모임 *','clubId','select','',true);type=field(basic,'활동 유형 *','activityTypeId','select','',true);
   options(club,clubs.map(c=>[c.id,c.name]));if(state.clubFilter&&clubs.some(c=>c.id===state.clubFilter))club.value=state.clubFilter;
   const updateTypes=()=>options(type,(data.activityTypes||[]).filter(t=>t.clubId===club.value&&!t.isHidden&&!t.deletedAt).sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0)).map(t=>[t.id,t.name]));
   club.onchange=updateTypes;updateTypes();
@@ -189,7 +189,7 @@ function renderForm(data,clubs,state,refresh,api,edit){
  const id=edit?edit.id:crypto.randomUUID();
  form.onsubmit=async e=>{
   e.preventDefault();if(state.busy)return;
-  if(type&&!type.value){msg.textContent='활동 유형을 선택해 주세요. 동호회에 활동 유형이 없다면 동호회 관리에서 추가해 주세요.';return;}
+  if(type&&!type.value){msg.textContent='활동 유형을 선택해 주세요. 모임에 활동 유형이 없다면 모임 관리에서 추가해 주세요.';return;}
   if(date.value>today){msg.textContent='오늘 이후 날짜는 기록할 수 없어요.';return;}
   const {durationHours,durationMinutes,...values}=Object.fromEntries(new FormData(form));
   const total=durationHours===''&&durationMinutes===''?'':Number(durationHours||0)*60+Number(durationMinutes||0);
@@ -266,7 +266,7 @@ export function renderCompletion(data,schedule,{onBack,onSave}){
   const certs=boxes.filter(x=>x.box.checked&&!certified.has(x.name)).map(x=>({catalogId:catalog.id,targetId:x.name}));
   form.dataset.busy='1';save.disabled=true;msg.textContent='저장 중…';
   try{await onSave(draft,certs);}
-  catch{delete form.dataset.busy;save.disabled=false;msg.textContent='저장하지 못했어요. 일정이 변경되었거나 동호회·활동 유형을 사용할 수 없는 상태일 수 있어요.';}
+  catch{delete form.dataset.busy;save.disabled=false;msg.textContent='저장하지 못했어요. 일정이 변경되었거나 모임·활동 유형을 사용할 수 없는 상태일 수 있어요.';}
  };
  return root;
 }

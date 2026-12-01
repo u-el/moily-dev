@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 import {installFakeDom} from './fake-dom.mjs';
 installFakeDom();
 const {moilyIcon,moilyActivityIcon,moilyActivityKind,moilyIconNames}=await import('../moily-icons.mjs?v=11-15-1');
@@ -28,7 +28,7 @@ const {navigationItem}=await import('../moily-components.mjs');
 await ok(()=>{const it=navigationItem({label:'홈',href:'#home',active:true,icon:moilyIcon('home')});assert.equal(it.children[0].getAttribute('class'),'moily-icon');assert.equal(it.textContent,'홈');assert.equal(it.getAttribute('aria-current'),'page');});
 await ok(()=>{const it=navigationItem({label:'MY',href:'#my'});assert.equal(it.children.length,1);});
 const shellJs=readFileSync('moily-shell.mjs','utf8'),shellHtml=readFileSync('moily-shell.html','utf8');
-await ok(()=>assert.ok(shellJs.includes("const routes={home:'홈',calendar:'캘린더',clubs:'동호회',activity:'기록',my:'MY'};")));
+await ok(()=>assert.ok(shellJs.includes("const routes={home:'홈',calendar:'캘린더',clubs:'모임',activity:'기록',my:'MY'};")));
 await ok(()=>{for(const [href,icon] of [['#search','search'],['#inbox','bell'],['#my','user']])assert.ok(shellHtml.includes('href="'+href+'" data-icon="'+icon+'"'),href);assert.ok(!shellHtml.includes('href="#bookmarks"'));});
 await ok(()=>{const shellCss=readFileSync('moily-shell.css','utf8');const layer2=shellCss.slice(shellCss.indexOf('/* 11-15-2'));assert.ok(layer2.includes('#shell-nav .moily-nav-item[aria-current=page]{background:var(--moily-action,#1F5D3E);color:#fff}'));assert.ok(layer2.includes('.shell-tool-label{position:absolute'));});
 
@@ -42,10 +42,10 @@ const homeData={profile:{nickname:'오르미'},clubs:[{id:'c1',name:'오르내�
 await ok(()=>{const w=homeWeek(homeSummary(homeData));assert.deepEqual(w.week.map(s=>s.id),['s2','s1']);assert.equal(w.next.id,'s3');});
 await ok(()=>{const w=homeWeek(homeSummary({...homeData,schedules:[homeData.schedules[2]]}));assert.equal(w.week.length,0);assert.equal(w.next.id,'s3');});
 const homeRoot=document.createElement('main');let opened=null;homeRoot.append(renderHome(homeData,{hiking:{label:'등산'},running:{label:'러닝'}},null,{},id=>{opened=id;}));
-await ok(()=>{assert.equal(homeRoot.all(x=>x.className==='home-banner-slide').length,homeBanners.length);assert.equal(homeBanners.length,3);assert.ok(homeRoot.textContent.includes('이번 달 모임'));});
+await ok(()=>{assert.equal(homeRoot.all(x=>x.className==='home-banner-slide').length,homeBanners.length);assert.equal(homeBanners.length,3);assert.ok(homeRoot.textContent.includes('이번 달 일정'));});
 await ok(()=>{const acts=homeRoot.all(x=>x.className==='home-activity');assert.equal(acts.length,5);assert.equal(acts[0].href,'#clubs/c1');assert.equal(acts[1].href,'#clubs/c2');assert.equal(acts[2].dataset.intent,'club');assert.equal(acts[4].href,'#clubs');});
 await ok(async()=>{const items=homeRoot.all(x=>x.className==='home-week-item');assert.equal(items.length,2);assert.ok(items[0].textContent.includes('D-day'));assert.ok(items[1].textContent.includes('산행 · 08:00 · 구파발'));await items[1].click();assert.equal(opened,'s1');});
-await ok(()=>{const clubs=homeRoot.all(x=>String(x.className).startsWith('home-club-card'));assert.equal(clubs.length,3);assert.ok(clubs[0].textContent.includes('대표 동호회')&&clubs[0].textContent.includes('예정 일정 2개'));assert.equal(clubs[2].dataset.intent,'club');});
+await ok(()=>{const clubs=homeRoot.all(x=>String(x.className).startsWith('home-club-card'));assert.equal(clubs.length,3);assert.ok(clubs[0].textContent.includes('대표 모임')&&clubs[0].textContent.includes('예정 일정 2개'));assert.equal(clubs[2].dataset.intent,'club');});
 await ok(()=>{const g=homeRoot.find(x=>String(x.className).startsWith('home-goal home-goal-main'));assert.ok(g.textContent.includes('10%'));assert.ok(g.textContent.includes('대표 목표'));assert.equal(g.dataset.intent,'goals');});
 await ok(()=>{const hidden=document.createElement('main');hidden.append(renderHome(homeData,{},{homeLayout:{order:['goals','upcoming','hero','clubs','calendar'],hidden:['calendar'],cardSize:'compact'}},{},null));const keys=hidden.children[0].children.map(c=>c.dataset?.homeCard).filter(Boolean);assert.deepEqual(keys,['goals','upcoming','hero','clubs']);});
 
@@ -109,6 +109,10 @@ await ok(async()=>{let got=null;const b=cv4.calendarYearTile({month:11,count:4,c
 await ok(()=>{const b=cv4.calendarYearTile({month:0});assert.equal(b.textContent,'1월—');assert.ok(b.getAttribute('aria-label').includes('일정 확인 중'));});
 await ok(()=>{const g=cv4.calendarMonthGroups([{startDate:'2026-12-05'},{startDate:'2026-02-01'},{startDate:'2026-12-29'}]);assert.deepEqual(g.map(x=>x.label+':'+x.items.length),['2월:1','12월:2']);});
 await ok(()=>{const js=readFileSync('moily-shell.mjs','utf8');assert.ok(js.includes('annual.append(calendarYearTile({'));assert.ok(js.includes("calEl('h3','calendar-month-group'"));});
+
+// ---------- 11-17-1 동호회 → 모임 ----------
+await ok(()=>{for(const f of readdirSync('.').filter(f=>/^moily-.*.(mjs|html)$/.test(f)))assert.ok(!readFileSync(f,'utf8').includes('동호회'),f);});
+await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'모임'")));
 
 console.log(n+' design assertions passed');
 process.exit(0);

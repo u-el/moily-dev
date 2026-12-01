@@ -37,10 +37,10 @@ export function moilySearch(data,query,{today=new Date().toISOString().slice(0,1
 
  const cl=[...clubs.values()].filter(c=>match([c.name,c.description]))
   .map(c=>({kind:'club',id:c.id,title:c.name,sub:c.description||'',badge:c.status==='archived'?'보관함':''}));
- add('club','동호회',cl);
+ add('club','모임',cl);
 
  const gl=(data.goals||[]).filter(g=>!g.deletedAt&&(!g.clubId||clubs.has(g.clubId))).filter(g=>match([g.title,clubs.get(g.clubId)?.name]))
-  .map(g=>({kind:'goal',id:g.id,title:g.title||'목표',sub:g.clubId?clubs.get(g.clubId)?.name||'':'전체 동호회',badge:g.achievedAt?'달성':''}));
+  .map(g=>({kind:'goal',id:g.id,title:g.title||'목표',sub:g.clubId?clubs.get(g.clubId)?.name||'':'전체 모임',badge:g.achievedAt?'달성':''}));
  add('goal','목표',gl);
 
  return {query:moilySearchNormalize(query),total:groups.reduce((n,g)=>n+g.count,0),groups};
@@ -51,7 +51,7 @@ export function renderSearch(data,state,open){
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
  const root=el('section','moily-stack search-page');
  const field=el('label','moily-field search-field'),input=document.createElement('input');
- input.type='search';input.className='moily-input';input.placeholder='일정·활동 기록·동호회·목표 검색';input.value=state.query||'';input.setAttribute('enterkeyhint','search');input.setAttribute('aria-label','검색어');
+ input.type='search';input.className='moily-input';input.placeholder='일정·활동 기록·모임·목표 검색';input.value=state.query||'';input.setAttribute('enterkeyhint','search');input.setAttribute('aria-label','검색어');
  field.append(input);
  const results=el('div','moily-stack search-results');results.setAttribute('aria-live','polite');
  root.append(field,results);
@@ -59,7 +59,7 @@ export function renderSearch(data,state,open){
  const draw=()=>{
   results.replaceChildren();
   const r=moilySearch(current,state.query||'');
-  if(!r.query){results.append(el('p','moily-caption','제목, 장소, 메모, 동호회 이름으로 찾을 수 있어요. 여러 단어를 넣으면 모두 들어 있는 항목만 보여요.'));return;}
+  if(!r.query){results.append(el('p','moily-caption','제목, 장소, 메모, 모임 이름으로 찾을 수 있어요. 여러 단어를 넣으면 모두 들어 있는 항목만 보여요.'));return;}
   if(!Array.isArray(current.schedules)){results.append(el('p','moily-caption','기록을 불러오는 중…'));return;}
   if(!r.total){results.append(el('p','moily-panel','"'+(state.query||'').trim()+'"에 맞는 결과가 없어요.'));return;}
   for(const g of r.groups){

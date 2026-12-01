@@ -1,4 +1,4 @@
-import {shareCard} from './moily-share.mjs?v=11-10-5';
+import {shareCard} from './moily-share.mjs?v=11-17-1';
 import {moilyShareTokenFromHash} from './moily-share-core.mjs?v=11-10-5';
 import {button} from './moily-components.mjs';
 /* 11-10 public share page: anyone with the link can view the snapshot without signing in.
@@ -14,7 +14,7 @@ async function load(){
  if(!share?.snapshot){status('공유가 중지되었거나 없는 링크예요.');document.title='공유 일정 · moily.';return;}
  status('');document.title=share.snapshot.title+' · moily.';
  const actions=el('section','moily-panel moily-stack share-page-actions'),open=el('a','moily-button','내 캘린더로 가져오기');open.href='./moily-shell.html#share/'+token;
- actions.append(open,el('p','moily-caption','모일리 계정으로 로그인하면 내 동호회 일정으로 저장할 수 있어요.'));
+ actions.append(open,el('p','moily-caption','모일리 계정으로 로그인하면 내 모임 일정으로 저장할 수 있어요.'));
  if(share.kind==='legacy')actions.prepend(el('p','moily-caption','예전 오르내림 캘린더에서 공유된 일정이에요.'));
  view.append(shareCard(share.snapshot,share.fromName),actions);
 }

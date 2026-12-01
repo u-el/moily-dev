@@ -132,7 +132,7 @@ function renderGoalForm(data,state,refresh,api,edit){
  const metric=field(panel,'목표 종류','metricType','select');options(metric,GOAL_METRICS.map(m=>[m[0],m[1]]),edit?.metricType||'count');
  const period=field(panel,'기간','period','select');options(period,PERIODS,edit?.period||'month');
  const clubs=(data.clubs||[]).filter(c=>c.status==='active'&&!c.deletedAt);
- const club=field(panel,'동호회','clubId','select');options(club,[['','전체 동호회'],...clubs.map(c=>[c.id,c.name])],edit?.clubId||state.clubFilter||'');
+ const club=field(panel,'모임','clubId','select');options(club,[['','전체 모임'],...clubs.map(c=>[c.id,c.name])],edit?.clubId||state.clubFilter||'');
  const target=field(panel,'목표 값 *','targetValue','number',edit?String(edit.targetValue):'',true);target.min='0.1';target.max='1000000';target.step='0.1';
  const baseline=field(panel,'이미 달성한 값','baseline','number',edit&&edit.baseline?String(edit.baseline):'');baseline.min='0';baseline.max='1000000';baseline.step='0.1';
  const hint=el('p','moily-caption');panel.append(hint);

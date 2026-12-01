@@ -38,7 +38,7 @@ export function renderShareManager(x,{state,typeName,fromName,api,onBack,refresh
   const label=el('label','share-option'),check=document.createElement('input');check.type='checkbox';check.checked=!!state.includeMemo;check.onchange=()=>{state.includeMemo=check.checked;refresh();};
   label.append(check,el('span','','메모도 함께 공유'));root.append(label);
  }
- root.append(el('p','moily-caption','링크를 받은 사람은 로그인하지 않아도 위 내용을 볼 수 있어요. 동행, 예산, 준비물, 동호회 이름은 공유되지 않아요.'));
+ root.append(el('p','moily-caption','링크를 받은 사람은 로그인하지 않아도 위 내용을 볼 수 있어요. 동행, 예산, 준비물, 모임 이름은 공유되지 않아요.'));
  const status=el('p','moily-caption share-status',state.message||'');status.setAttribute('role','status');
  const setMessage=text=>{state.message=text;status.textContent=text;};
  const load=()=>{if(state.loading)return;state.loading=true;api.list().then(list=>{state.list=Array.isArray(list)?list:[];state.listError=false;},()=>{state.listError=true;state.list=[];}).finally(()=>{state.loading=false;refresh();});};
@@ -100,8 +100,8 @@ export function renderShareImport(state,{clubs,types,findExisting,api,refresh,on
   root.append(el('p','moily-panel','이미 내 캘린더로 가져온 일정이에요.'),button('가져온 일정 보기',{onClick:()=>onOpen(existing.id)}));
   return root;
  }
- if(!clubs){root.append(el('p','moily-caption','내 동호회를 확인하는 중…'));return root;}
- if(!clubs.length){root.append(el('p','moily-panel','일정을 넣을 동호회가 없어요. 동호회를 먼저 만들어 주세요.'));return root;}
+ if(!clubs){root.append(el('p','moily-caption','내 모임을 확인하는 중…'));return root;}
+ if(!clubs.length){root.append(el('p','moily-panel','일정을 넣을 모임이 없어요. 모임을 먼저 만들어 주세요.'));return root;}
  if(!clubs.some(c=>c.id===state.clubId))state.clubId=clubs[0].id;
  const clubTypes=types.filter(t=>t.clubId===state.clubId);
  if(!clubTypes.some(t=>t.id===state.typeId))state.typeId=clubTypes[0]?.id||'';
@@ -111,8 +111,8 @@ export function renderShareImport(state,{clubs,types,findExisting,api,refresh,on
  const form=el('form','moily-panel moily-stack share-import-form');form.noValidate=true;
  const field=(label,options,value,onChange)=>{const wrap=el('label','moily-field'),select=el('select','moily-input');wrap.append(el('span','moily-caption',label),select);for(const [v,text] of options){const o=el('option','',text);o.value=v;select.append(o);}select.value=value;select.disabled=!!state.busy;select.onchange=()=>onChange(select.value);return wrap;};
  form.append(el('h3','moily-card-title','어디에 넣을까요?'),
-  field('동호회',clubs.map(c=>[c.id,c.name]),state.clubId,v=>{state.clubId=v;state.typeId='';refresh();}),
-  clubTypes.length?field('활동 유형',clubTypes.map(t=>[t.id,t.name]),state.typeId,v=>{state.typeId=v;}):el('p','moily-caption','이 동호회에 사용할 수 있는 활동 유형이 없어요. 동호회 관리에서 활동 유형을 추가해 주세요.'),
+  field('모임',clubs.map(c=>[c.id,c.name]),state.clubId,v=>{state.clubId=v;state.typeId='';refresh();}),
+  clubTypes.length?field('활동 유형',clubTypes.map(t=>[t.id,t.name]),state.typeId,v=>{state.typeId=v;}):el('p','moily-caption','이 모임에 사용할 수 있는 활동 유형이 없어요. 모임 관리에서 활동 유형을 추가해 주세요.'),
   field('일정 상태',[['planned','예정'],['interested','관심'],['undecided','미정']],state.status,v=>{state.status=v;}));
  if(needsDate){const wrap=el('label','moily-field'),input=el('input','moily-input');input.type='date';input.value=state.startDate;input.disabled=!!state.busy;input.onchange=()=>{state.startDate=input.value;};wrap.append(el('span','moily-caption','날짜 (원본에 날짜가 없어요)'),input);form.append(wrap);}
  const status=el('p','moily-caption share-status',state.message||'');status.setAttribute('role','status');

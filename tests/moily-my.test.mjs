@@ -34,7 +34,7 @@ const data={
 // ---------- Home ----------
 const home=mount({data});
 await ok(()=>assert.ok(home.text().includes('오르미님')));
-await ok(()=>assert.ok(home.text().includes('동호회 1 · 활동 1 · 인증 1')));
+await ok(()=>assert.ok(home.text().includes('모임 1 · 활동 1 · 인증 1')));
 await ok(()=>assert.equal(home.btn('알림 설정').disabled,true));
 await ok(()=>assert.equal(home.btn('알림').disabled,true));
 await ok(async()=>{await home.btn('보관함').click();assert.deepEqual(home.calls.go,['clubs-archived']);});
@@ -45,7 +45,7 @@ await ok(async()=>{await home.btn('로그아웃').click();await tick();assert.eq
 const trash=mount({data});
 await trash.btn('휴지통').click();
 await ok(()=>assert.equal(trash.state.view,'trash'));
-await ok(()=>{const t=trash.text();assert.ok(t.includes('동호회1개')&&t.includes('일정1개')&&t.includes('활동 기록1개'));});
+await ok(()=>{const t=trash.text();assert.ok(t.includes('모임1개')&&t.includes('일정1개')&&t.includes('활동 기록1개'));});
 await ok(async()=>{await trash.btn('활동 기록').click();assert.deepEqual(trash.calls.go,['activity-trash']);});
 await ok(async()=>{await trash.btn('‹ MY').click();assert.equal(trash.state.view,null);assert.ok(trash.text().includes('나의 모일리'));});
 
@@ -103,12 +103,12 @@ const backupApi={
 };
 const bk=mount({data,api:backupApi});
 await bk.btn('백업 및 복원').click();
-await ok(async()=>{await bk.btn('백업 파일 내려받기').click();await tick();const file=JSON.parse(await downloads.at(-1).text());assert.equal(file.app,'moily');assert.ok(bk.text().includes('백업 완료: 동호회 2, 일정 3'));});
+await ok(async()=>{await bk.btn('백업 파일 내려받기').click();await tick();const file=JSON.parse(await downloads.at(-1).text());assert.equal(file.app,'moily');assert.ok(bk.text().includes('백업 완료: 모임 2, 일정 3'));});
 const fileInput=()=>bk.host.find(x=>x.tagName==='INPUT'&&x.type==='file');
 await ok(async()=>{const i=fileInput();i.files=[{size:10,text:async()=>'{"app":"other"}'}];await i.onchange();await tick();assert.ok(bk.text().includes('모일리 백업 파일이 아니에요.'));});
 await ok(async()=>{const i=fileInput();i.files=[{size:10,text:async()=>'not json'}];await i.onchange();await tick();assert.ok(bk.text().includes('모일리 백업 파일이 아니에요.'));});
 const good=JSON.stringify({app:'moily',kind:'backup',format:1,exportedAt:'2026-11-29T10:00:00Z',data:{clubs:[{id:'c9',schemaVersion:2,name:'복원',status:'active'}]}});
-await ok(async()=>{const i=fileInput();i.files=[{size:good.length,text:async()=>good}];await i.onchange();await tick();assert.ok(bk.text().includes('추가될 항목 1개'));assert.ok(bk.text().includes('동호회 1개'));});
+await ok(async()=>{const i=fileInput();i.files=[{size:good.length,text:async()=>good}];await i.onchange();await tick();assert.ok(bk.text().includes('추가될 항목 1개'));assert.ok(bk.text().includes('모임 1개'));});
 await ok(async()=>{await bk.btn('복원하기').click();await tick();assert.equal(restored.length,1);assert.deepEqual(restored[0].create.clubs.map(c=>c.id),['c9']);assert.ok(bk.text().includes('1개 항목을 복원했어요.'));});
 await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.btn('백업 및 복원').click();assert.equal(off.btn('백업 파일 내려받기').disabled,true);assert.equal(fileInput.call(null)===null,false);assert.ok(off.text().includes('오프라인에서는 백업할 수 없어요.'));assert.equal(off.host.find(x=>x.type==='file').disabled,true);});
 
@@ -217,7 +217,7 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
  await w.btn('계정 관리').click();await tick();
  await ok(()=>assert.equal(mount({data}).state.view,undefined)); // (sanity) fresh mount is on My home
  await w.btn('회원 탈퇴').click();
- await ok(()=>{assert.equal(w.state.view,'withdraw');const t=w.text();assert.ok(t.includes('동호회 2개, 일정 3개, 활동 기록 2개'));assert.ok(t.includes('지운 기록은 되돌릴 수 없어요.'));assert.ok(t.includes('예전 오르내림 캘린더의 기록'));});
+ await ok(()=>{assert.equal(w.state.view,'withdraw');const t=w.text();assert.ok(t.includes('모임 2개, 일정 3개, 활동 기록 2개'));assert.ok(t.includes('지운 기록은 되돌릴 수 없어요.'));assert.ok(t.includes('예전 오르내림 캘린더의 기록'));});
  const go=()=>w.btn('탈퇴하기'),input=()=>w.host.find(x=>x.tagName==='INPUT'&&x.maxLength===10);
  await ok(()=>assert.equal(go().disabled,true)); // nothing typed
  await ok(async()=>{const i=input();i.value='탈 퇴';i.oninput();assert.equal(go().disabled,true);await go().click();assert.equal(steps.length,0);});

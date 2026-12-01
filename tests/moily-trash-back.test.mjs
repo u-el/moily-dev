@@ -38,7 +38,7 @@ await ok(async()=>{const state={filter:'archived',myBack:{filter:'archived',labe
  await ok(()=>assert.equal(trashedDetail.host.find(x=>x.tagName==='A'&&x.textContent==='+ 일정 등록'),null)); // trashed club: no add
  const {renderHome}=await import('../moily-home.mjs?v=11-14-1');
  const home=new FakeNode('main');home.append(renderHome({...data,clubs:[],schedules:[]},{},null,{},null));
- await ok(()=>{const add=home.find(x=>x.tagName==='A'&&x.textContent==='동호회 추가'&&x.dataset.intent==='club');assert.ok(add);assert.ok(!home.textContent.includes('다음 개발 단계'));});
+ await ok(()=>{const add=home.find(x=>x.tagName==='A'&&x.textContent==='모임 추가'&&x.dataset.intent==='club');assert.ok(add);assert.ok(!home.textContent.includes('다음 개발 단계'));});
 }
 
 console.log(n+' trash-back assertions passed');

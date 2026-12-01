@@ -35,7 +35,7 @@ await ok(()=>assert.deepEqual(kinds(moilySearch(data,'일몰',{today})),{activit
 await ok(()=>{const r=moilySearch(data,'일몰',{today});assert.equal(r.groups[0].items[0].title,'관악산');assert.equal(r.groups[0].items[0].sub,'2026.11.02 · 개인 일정 · 등산');});
 await ok(()=>assert.deepEqual(kinds(moilySearch(data,'등산',{today})),{schedule:['s2'],activity:['a1'],club:['c1']})); // type name, club description
 await ok(()=>{const r=moilySearch(data,'모임',{today});assert.deepEqual(kinds(r).club,['c3']);assert.equal(r.groups.find(g=>g.kind==='club').items[0].badge,'보관함');});
-await ok(()=>{const g=moilySearch(data,'백대명산',{today}).groups[0];assert.equal(g.items[0].sub,'전체 동호회');assert.equal(g.items[0].badge,'달성');});
+await ok(()=>{const g=moilySearch(data,'백대명산',{today}).groups[0];assert.equal(g.items[0].sub,'전체 모임');assert.equal(g.items[0].badge,'달성');});
 await ok(()=>{const many={...data,schedules:Array.from({length:70},(_,i)=>({id:'m'+i,clubId:'c1',title:'반복 산행',startDate:'2027-01-01'}))};const g=moilySearch(many,'반복',{today,max:50}).groups[0];assert.equal(g.count,70);assert.equal(g.items.length,50);});
 
 // ---------- Screen ----------

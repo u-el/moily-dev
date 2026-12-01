@@ -66,7 +66,7 @@ function refreshClub(){
  $('club-preview').style.backgroundColor=c;
  const rgb=c.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
  $('club-preview').style.color=(.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2])>.179?'#000':'#fff';
- $('club-preview-icon').textContent=clubIcons[key];$('club-preview-name').textContent=clubName.value.trim()||'나의 첫 동호회';
+ $('club-preview-icon').textContent=clubIcons[key];$('club-preview-name').textContent=clubName.value.trim()||'나의 첫 모임';
  $('club-preview-description').textContent=clubDescription.value.trim()||t.label+' · 함께하는 즐거움';
  $('club-template').textContent='기본 활동: '+t.activities.join(' · ');
  createClub.disabled=clubSaving||!clubName.value.trim();skipClub.disabled=clubSaving;
@@ -79,15 +79,15 @@ async function finishClub(){
  $('club-step').hidden=true;$('profile-step').hidden=true;$('continue').hidden=true;
  $('welcome-name').textContent=result.nickname+'님, 모일리에 오신 것을 환영해요!';
  const card=$('welcome-club');card.hidden=!result.club;card.textContent='';
- if(result.club){card.textContent=result.club.name+' · '+api.moilyClubTemplates[result.club.category]?.label+' · 첫 동호회';card.style.border='2px solid '+result.club.color;}
+ if(result.club){card.textContent=result.club.name+' · '+api.moilyClubTemplates[result.club.category]?.label+' · 첫 모임';card.style.border='2px solid '+result.club.color;}
  $('welcome').hidden=false;status('가입 완료');
 }
-const createClub=button('첫 동호회 만들기',{disabled:true,onClick:async()=>{
+const createClub=button('첫 모임 만들기',{disabled:true,onClick:async()=>{
  if(clubSaving||!account||!clubName.value.trim())return;
  const uid=account.uid;clubSaving=true;refreshClub();
  try{await api.createMoilyFirstClub(uid,{category:selectedClubType(),name:clubName.value,description:clubDescription.value,color:clubColor.value});
  if(account?.uid===uid)await finishClub();
- }catch{if(account?.uid===uid)status('동호회를 저장하지 못했어요. 다시 시도해 주세요.');}
+ }catch{if(account?.uid===uid)status('모임을 저장하지 못했어요. 다시 시도해 주세요.');}
  finally{clubSaving=false;refreshClub();}
 }});
 const skipClub=button('나중에 만들기',{variant:'secondary',onClick:async()=>{if(!account||clubSaving)return;const uid=account.uid;clubSaving=true;refreshClub();try{await finishClub();}catch{if(account?.uid===uid)status('가입 완료 상태를 저장하지 못했어요. 다시 시도해 주세요.');}finally{clubSaving=false;refreshClub();}}});
@@ -98,7 +98,7 @@ function showClub(){
  const group=$('club-types');group.querySelectorAll('label').forEach(x=>x.remove());
  const preferred=draftProfile?.interests?.[0]||'hiking';
  Object.entries(api.moilyClubTemplates).forEach(([key,t])=>{const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='club-type';input.value=key;input.checked=key===preferred;label.append(input,document.createTextNode(clubIcons[key]+' '+t.label));group.append(label);input.addEventListener('change',()=>{clubColor.value=t.color;refreshClub();});});
- clubName.value='';clubDescription.value='';clubColor.value=api.moilyClubTemplates[selectedClubType()].color;refreshClub();$('club-step').hidden=false;status('첫 동호회를 만들거나 나중에 만들 수 있어요.');
+ clubName.value='';clubDescription.value='';clubColor.value=api.moilyClubTemplates[selectedClubType()].color;refreshClub();$('club-step').hidden=false;status('첫 모임을 만들거나 나중에 만들 수 있어요.');
 }
 async function resumeClub(){const uid=account.uid;const existing=await api.getMoilyFirstClub(uid);if(account?.uid!==uid)return;if(existing){showClub();clubName.value=existing.name;clubDescription.value=existing.description||'';clubColor.value=existing.color;const radio=[...$('club-types').querySelectorAll('input')].find(x=>x.value===existing.category);if(radio)radio.checked=true;refreshClub();await finishClub();}else showClub();}
 try{api=await import('./sync.mjs');api.observeAccount(async user=>{

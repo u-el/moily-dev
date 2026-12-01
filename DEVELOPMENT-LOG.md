@@ -301,3 +301,6 @@ User compared the calendar with the concept on phone and PC and reported the 11-
 
 ## 2026-12-01 — STEP 11-17 plan (모임 concept)
 User shared the 모임 concept (나의 모임 and 전체 모임 screens) and asked to build it around 나의 모임 and to rename the 동호회 tab to 모임. 전체 모임/추천 모임 need public clubs and joining, member counts and photos do not exist, so they stay out. About 85 visible strings say 동호회; stored names (clubs) and routes (#clubs) can stay. Plan, six decisions and three sub-steps written to the roadmap; not agreed yet.
+
+## 2026-12-01 — STEP 11-17 decisions / 11-17-1 동호회 → 모임
+User accepted the six recommended 11-17 options. 11-17-1: every visible 동호회 in the app modules and pages (shell, clubs, home, activity, goals, my, search, share, share page, login, components gallery) now reads 모임, with particles fixed (동호회를 → 모임을, 동호회가 → 모임이, 동호회와 → 모임과); the bottom tab, page title and home layout label are 모임. Stored names (clubs) and routes (#clubs) unchanged. The home banner count "이번 달 모임 n개" (it counts schedules) now reads "이번 달 일정 n개" so it does not clash. Every changed module gets ?v=11-17-1 where it is imported. Tests updated for the new wording (design, my, trash-back, search); design 61 (2 new: no 동호회 left in app files, tab label). All 13 unit suites pass locally. Shell 11-17-1.
