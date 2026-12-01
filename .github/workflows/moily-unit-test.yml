@@ -46,3 +46,5 @@ jobs:
         run: node tests/moily-design.test.mjs
       - name: Challenges
         run: node tests/moily-challenges.test.mjs
+      - name: Stats tab (11-18-7)
+        run: node tests/moily-stats.test.mjs

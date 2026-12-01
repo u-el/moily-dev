@@ -2,6 +2,7 @@ import {button} from './moily-components.mjs';
 import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-18-6';
 import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-14-4';
 import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
+import {renderStatsTab} from './moily-stats.mjs?v=11-18-7';
 import {moilyChallengeTemplates,moilyChallengeTemplate,moilyChallengeFields,moilyChallengeLimits,moilyValidChallengeDraft} from './moily-challenges.mjs?v=11-18-6';
 
 /* 11-9-1 activity records, following Figma V2/07 (activity) and V2/14 (activity completion). */
@@ -19,21 +20,6 @@ function field(parent,label,name,kind,value='',required=false){
  l.append(el('span','',label),n);parent.append(l);return n;
 }
 function options(select,rows){const v=select.value;select.replaceChildren(...rows.map(([value,label])=>{const o=el('option','',label);o.value=value;return o;}));if(rows.some(([x])=>x===v))select.value=v;}
-
-function monthlyChart(rows){
- const now=new Date(),months=[];
- for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+'-'+pad(d.getMonth()+1),label:(d.getMonth()+1)+'월'});}
- for(const m of months)m.count=rows.filter(a=>a.date.startsWith(m.key)).length;
- const max=Math.max(1,...months.map(m=>m.count));
- const panel=el('section','moily-panel moily-stack');panel.append(el('h3','moily-card-title','월별 활동'));
- const chart=el('div','activity-chart');chart.setAttribute('role','img');chart.setAttribute('aria-label','최근 6개월 활동 횟수: '+months.map(m=>m.label+' '+m.count+'회').join(', '));
- for(const [i,m] of months.entries()){
-  const col=el('div','activity-chart-col'),bar=el('div','activity-chart-bar'+(i===months.length-1?' is-current':''));
-  bar.style.height=Math.max(4,Math.round(m.count/max*100))+'%';bar.title=m.label+' '+m.count+'회';
-  const track=el('div','activity-chart-track');track.append(bar);col.append(el('span','activity-chart-count',m.count?String(m.count):''),track,el('span','activity-chart-label',m.label));chart.append(col);
- }
- panel.append(chart);return panel;
-}
 
 const clubNameOf=(data,id)=>(data.clubs||[]).find(c=>c.id===id)?.name||'모임 미정';
 const typeNameOf=(data,a)=>(data.activityTypes||[]).find(t=>t.id===a.activityTypeId&&t.clubId===a.clubId)?.name||'활동';
@@ -89,7 +75,7 @@ export function renderActivity(data,state,refresh,api){
 
  if(state.message){const m=el('p','moily-caption',state.message);m.setAttribute('role','status');root.append(m);}
  if(tab==='goals'){root.append(renderGoalsTab(data,state,refresh));return root;}
- if(tab==='stats'){root.append(monthlyChart(rows));return root;}
+ if(tab==='stats'){root.append(renderStatsTab(rows.map(a=>({date:a.date,type:typeNameOf(data,a),distance:a.actualDistance,duration:a.actualDuration})),state,refresh,localDate(new Date())));return root;}
  if(tab==='certs'){root.append(renderCerts(data,state,refresh,api));return root;}
 
  const typeOf=a=>(data.activityTypes||[]).find(x=>x.id===a.activityTypeId&&x.clubId===a.clubId);

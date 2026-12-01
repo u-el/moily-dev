@@ -359,3 +359,10 @@ User confirmed 11-18-5 and asked that 100+ read "100+ 명산" in 인증·도전 
 - certificationCatalog(text,data): templates by name (now including 국립공원 탐방), then my own program by name → its catalog id. Activity completion uses it, and a target counts as certified when stored under the program's id or its name.
 - Goals: new goals offer 활동 횟수 · 이동 거리 · 활동 시간; an existing certification goal keeps its type when edited. Label 100+ 명산 인증.
 - tests/fake-dom gains insertBefore. Tests: challenges 47, design 112; all suites pass. Shell, sync, challenges, activity, goals 11-18-6.
+
+## 2026-12-01 — STEP 11-18-7 통계 tab
+User confirmed 11-18-6.
+- New moily-stats.mjs: statYears (years with records + this year), activityStats (total, top 4 types + 기타, months of the year — up to this month for this year — distance and duration), percents (whole percents adding to 100).
+- 통계 tab: 활동 통계 with a year select; 총 활동 N회 with distance/time; SVG donut by type (5 slice colors as --stat-1..5 tokens with dark values) and a legend with count and share; 월별 활동 추이 bars for the year with this month highlighted and an "N회" bubble. The club filter applies. Empty year and empty trend messages.
+- The old 6-month chart (monthlyChart) is removed.
+- Tests: new tests/moily-stats.test.mjs (15), registered in CI. All suites pass. Shell 11-18-7.

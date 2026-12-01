@@ -566,3 +566,36 @@ strong.calendar-nav-title{font-size:18px}
 .moily .challenge-own-button{justify-self:start}
 /* 11-18-6 schedule 인증 유형 hint */
 .moily .schedule-cert-hint{margin:-4px 0 0;word-break:keep-all}
+/* 11-18-7 통계 tab */
+.moily{--stat-1:#1F5D3E;--stat-2:#6DB896;--stat-3:#D9922E;--stat-4:#4F7FD9;--stat-5:#A3ABA7}
+.moily[data-theme="dark"]{--stat-1:#6DB896;--stat-2:#2F8F5F;--stat-3:#E3A64A;--stat-4:#7AA2F0;--stat-5:#6E7A73}
+@media(prefers-color-scheme:dark){.moily[data-theme="system"]{--stat-1:#6DB896;--stat-2:#2F8F5F;--stat-3:#E3A64A;--stat-4:#7AA2F0;--stat-5:#6E7A73}}
+.stats-tab{display:grid;gap:14px}
+.moily .stats-card{display:grid;gap:16px}
+.stats-total{display:grid;gap:2px}
+.stats-total-label{font-size:14px;color:var(--moily-muted,#6B7280)}
+.stats-total-value{font-size:32px;line-height:1.15;color:var(--moily-text);font-variant-numeric:tabular-nums}
+.stats-total-facts{font-size:13px;color:var(--moily-muted,#6B7280)}
+.stats-breakdown{display:flex;align-items:center;gap:20px;min-width:0}
+.stats-donut{flex:none;width:128px;height:128px}
+.stats-donut circle{fill:none;stroke-width:6}
+.stats-donut-track{stroke:var(--moily-mist,#E5ECEA)}
+.stats-donut-center{font-size:8px;font-weight:700;fill:var(--moily-text)}
+.stats-donut-slice[data-slice="1"],.stats-dot[data-slice="1"]{stroke:var(--stat-1);background:var(--stat-1)}
+.stats-donut-slice[data-slice="2"],.stats-dot[data-slice="2"]{stroke:var(--stat-2);background:var(--stat-2)}
+.stats-donut-slice[data-slice="3"],.stats-dot[data-slice="3"]{stroke:var(--stat-3);background:var(--stat-3)}
+.stats-donut-slice[data-slice="4"],.stats-dot[data-slice="4"]{stroke:var(--stat-4);background:var(--stat-4)}
+.stats-donut-slice[data-slice="5"],.stats-dot[data-slice="5"]{stroke:var(--stat-5);background:var(--stat-5)}
+.moily .stats-legend{display:grid;gap:10px;flex:1 1 auto;min-width:0;margin:0;padding:0;list-style:none}
+.stats-legend-row{display:grid;grid-template-columns:10px minmax(0,1fr) auto 40px;align-items:center;gap:8px;font-size:14px}
+.stats-dot{width:10px;height:10px;border-radius:50%}
+.stats-legend-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats-legend-count{font-weight:700;font-variant-numeric:tabular-nums}
+.stats-legend-ratio{text-align:right;color:var(--moily-muted,#6B7280);font-variant-numeric:tabular-nums}
+.moily .stats-chart{gap:4px;height:170px}
+.stats-chart .activity-chart-track{max-width:22px}
+.stats-chart .activity-chart-label{font-size:11px;color:var(--moily-muted,#6B7280);white-space:nowrap}
+.stats-chart .is-current .activity-chart-label{color:var(--moily-action);font-weight:700}
+.stats-bubble{position:relative;padding:2px 6px;border-radius:8px;background:var(--moily-action);color:var(--moily-on-action);font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap}
+.stats-bubble::after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-bottom:0;border-top-color:var(--moily-action)}
+@media(max-width:380px){.stats-breakdown{gap:14px}.stats-donut{width:108px;height:108px}}

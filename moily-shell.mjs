@@ -3,7 +3,7 @@ import {button,calendarDay,scheduleCard} from './moily-components.mjs';
 import {renderClubs} from './moily-clubs.mjs?v=11-17-2';
 import {renderHome} from './moily-home.mjs?v=11-17-1';
 import {goalAchievementChanges} from './moily-goals.mjs?v=11-18-6';
-import {renderActivity,renderCompletion,certificationLabel,certificationOptions,certificationOptionValue} from './moily-activity.mjs?v=11-18-6';
+import {renderActivity,renderCompletion,certificationLabel,certificationOptions,certificationOptionValue} from './moily-activity.mjs?v=11-18-7';
 import {moilyChallengesToAdopt} from './moily-challenges.mjs?v=11-18-6';
 import {renderShareManager,renderShareImport,renderSourcePanel} from './moily-share.mjs?v=11-17-1';
 import {navigation} from './moily-components.mjs';
