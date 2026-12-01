@@ -730,3 +730,13 @@ strong.calendar-nav-title{font-size:18px}
 .moily .sched-time.is-empty input{color:transparent}
 .moily .sched-time.is-empty::after{content:"시간";position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:16px;color:color-mix(in srgb,var(--moily-muted,#6B7280) 80%,var(--moily-text));pointer-events:none}
 .moily .sched-time.is-empty:focus-within input{color:inherit}.moily .sched-time.is-empty:focus-within::after{display:none}
+/* 11-21-2 step 1: 모임 chip, 일정 유형 tiles */
+.moily .schedule-form .sched-club-chip{display:flex;align-items:center;gap:10px;align-self:flex-start}
+.moily .schedule-form .sched-club-chip>span{font-size:13px;color:color-mix(in srgb,var(--moily-muted,#6B7280) 80%,var(--moily-text))}
+.moily .schedule-form .sched-club-chip select{width:auto;max-width:220px;min-height:40px;padding:6px 32px 6px 14px;border-radius:999px;border:1.5px solid var(--moily-action);background:var(--moily-mist,var(--moily-selected));font-weight:700;font-size:15px}
+.moily .sched-hidden-select{display:none!important}
+.moily .sched-type-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.moily .sched-type-tile{display:grid;justify-items:center;align-content:center;gap:4px;min-height:72px;padding:8px 4px;border:1.5px solid var(--moily-border);border-radius:14px;background:var(--moily-card);color:var(--moily-text);font:inherit;font-size:14px;font-weight:700;cursor:pointer;word-break:keep-all}
+.moily .sched-type-tile .moily-icon{color:var(--moily-action)}
+.moily .sched-type-tile[aria-checked=true]{border-color:var(--moily-action);background:var(--moily-mist,var(--moily-selected));box-shadow:inset 0 0 0 1px var(--moily-action)}
+.moily .sched-type-tile:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}
