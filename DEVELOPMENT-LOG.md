@@ -269,3 +269,6 @@ User reported 11-15-2 checks passed. 11-15-3 (concept B home), moily-home.mjs re
 
 ## 2026-12-01 — STEP 11-15-5 accepted / 11-15-6 integrated check
 b88f5a0 deployed (all workflows green); user reported the 11-15-5 checklist passed. 11-15-6 automatic pass on the site (b88f5a0) at 390x844, 768x1024 and 1280x800, light and dark (dark switched on in the page only; the account keeps 라이트), over 11 screens (홈, 캘린더, 동호회, 기록, MY, 검색, 알림함, 북마크, 알림 설정, 화면 및 테마, 휴지통): no horizontal overflow anywhere; every visible text at contrast 4.2:1 or more except the moily. logo (#32866C on the light page, 4.0:1, large bold text, passes the 3:1 large-text rule); every link and button in the content and header at least 40px tall except the banner dots (24px, the WCAG 2.2 minimum). No code change. Observation: on PC the home banner and activity row stretch to the full content width. Waiting for the side-by-side comparison with the concept by the user on phone and PC.
+
+## 2026-12-01 — STEP 11-15 accepted
+User compared the site with concept B on phone and PC and reported the 11-15-6 checklist passed (no changes requested, including the full-width home on PC). Roadmap 11-15 marked 완료.
