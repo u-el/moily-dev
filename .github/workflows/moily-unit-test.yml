@@ -50,3 +50,5 @@ jobs:
         run: node tests/moily-stats.test.mjs
       - name: Moily onboarding tests
         run: node tests/moily-onboarding.test.mjs
+      - name: Schedule form tests
+        run: node tests/moily-schedule-form.test.mjs
