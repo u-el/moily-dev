@@ -2,7 +2,7 @@ import {button} from './moily-components.mjs';
 import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-18-4';
 import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-14-4';
 import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
-import {moilyChallengeTemplates} from './moily-challenges.mjs?v=11-18-4';
+import {moilyChallengeTemplates,moilyChallengeTemplate,moilyChallengeFields,moilyChallengeLimits,moilyValidChallengeDraft} from './moily-challenges.mjs?v=11-18-4';
 
 /* 11-9-1 activity records, following Figma V2/07 (activity) and V2/14 (activity completion). */
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n;};
@@ -51,6 +51,10 @@ export function renderActivity(data,state,refresh,api){
  if(state.creating)return renderForm(data,clubs,state,refresh,api,null);
  if(state.goalCreating||state.goalEdit){const form=renderGoals(data,state,refresh,api);if(form)return form;}
  if(state.goals){state.goals=false;state.tab='goals';}
+ if(Array.isArray(data.challenges)){
+  if(state.challengeOwn){const edit=state.challengeOwn.id?data.challenges.find(c=>c.id===state.challengeOwn.id&&c.status==='active'&&!c.templateId):null;if(!state.challengeOwn.id||edit)return renderChallengeOwn(data,state,refresh,api,edit);state.challengeOwn=null;}
+  if(state.challengeAdd)return renderChallengeAdd(data,state,refresh,api);
+ }
  if(state.trash)return renderTrash(data,state,refresh,api);
  if(state.detailId){
   const a=data.activities.find(x=>x.id===state.detailId&&!x.deletedAt);
@@ -73,7 +77,7 @@ export function renderActivity(data,state,refresh,api){
  root.tools=[filterButton];
 
  const segment=el('div','calendar-segment activity-segment');segment.setAttribute('role','group');segment.setAttribute('aria-label','기록 보기');
- for(const [key,label] of [['activity','나의 활동'],['certs','인증 내역'],['goals','목표'],['stats','통계']]){const b=el('button','calendar-segment-item',label);b.type='button';b.setAttribute('aria-pressed',String(tab===key));b.onclick=()=>{state.tab=key;state.menuId=null;state.showAll=false;refresh();};segment.append(b);}
+ for(const [key,label] of [['activity','나의 활동'],['certs','인증·도전'],['goals','목표'],['stats','통계']]){const b=el('button','calendar-segment-item',label);b.type='button';b.setAttribute('aria-pressed',String(tab===key));b.onclick=()=>{state.tab=key;state.menuId=null;state.showAll=false;refresh();};segment.append(b);}
  root.append(segment);
 
  if(state.filtersOpen){
@@ -280,32 +284,69 @@ const CATALOGS=moilyChallengeTemplates.filter(x=>x.id!=='parks').map(x=>({id:x.i
    has planned (schedules with a certification type and targets, e.g. the 오르내림 calendar), per catalog. */
 const toDay=v=>{const d=v?.toDate?v.toDate():v instanceof Date?v:typeof v==='string'?new Date(v):null;return d&&!Number.isNaN(d.getTime())?localDate(d):'';};
 const weekday=s=>['일','월','화','수','목','금','토'][new Date(Number(s.slice(0,4)),Number(s.slice(5,7))-1,Number(s.slice(8,10))).getDay()];
+/* 11-18-5 인증·도전: the member's own programs (opt-in), in their order. A certification or a schedule's 인증 유형 belongs
+   to a program when it names the template ("100플러스 명산" → 100+), the program's catalog id, or the program's name. */
+const squashText=s=>String(s||'').replace(/\s/g,'');
+const catalogKey=text=>moilyChallengeTemplate(text)?.id||squashText(text);
+export function myChallenges(data){
+ return Array.isArray(data.challenges)?data.challenges.filter(c=>c.status==='active'&&!c.deletedAt).sort((a,b)=>(a.sortOrder??0)-(b.sortOrder??0)||String(a.title).localeCompare(String(b.title))):[];
+}
 export function certificationOverview(data,{clubId='',today=localDate(new Date())}={}){
  const certs=(data.certifications||[]).filter(c=>c.status==='valid'&&!c.deletedAt&&(!clubId||c.clubId===clubId));
- return CATALOGS.map(cat=>{
-  const done=certs.filter(c=>c.catalogId===cat.id).map(c=>{const a=(data.activities||[]).find(x=>x.id===c.activityId&&!x.deletedAt),s=a?.scheduleId&&(data.schedules||[]).find(x=>x.id===a.scheduleId);return {id:c.id,target:c.targetId,day:toDay(c.certifiedAt)||(a?activityDate(a):''),activityId:a?a.id:null,title:s?.title||''};})
+ return myChallenges(data).map(p=>{
+  const keys=new Set([catalogKey(p.templateId||p.catalogId),catalogKey(p.title)].filter(Boolean)),mine=text=>!!squashText(text)&&keys.has(catalogKey(text));
+  const done=certs.filter(c=>mine(c.catalogId)).map(c=>{const a=(data.activities||[]).find(x=>x.id===c.activityId&&!x.deletedAt),s=a?.scheduleId&&(data.schedules||[]).find(x=>x.id===a.scheduleId);return {id:c.id,target:c.targetId,day:toDay(c.certifiedAt)||(a?activityDate(a):''),activityId:a?a.id:null,title:s?.title||''};})
    .sort((x,y)=>y.day.localeCompare(x.day)||x.target.localeCompare(y.target));
   const have=new Set(done.map(x=>x.target)),planned=[];
   for(const s of data.schedules||[]){
-   const cv=s.customValues||{};if(s.deletedAt||s.status!=='planned'||(clubId&&s.clubId!==clubId)||certificationCatalog(cv.certificationType)?.id!==cat.id)continue;
+   const cv=s.customValues||{};if(s.deletedAt||s.status!=='planned'||(clubId&&s.clubId!==clubId)||!mine(cv.certificationType))continue;
    const end=s.endDate&&s.endDate>=s.startDate?s.endDate:s.startDate;if(typeof end!=='string'||end<today)continue;
    /* 인증 대상 left empty: the schedule title is the place (e.g. 팔봉산). */
    const targets=certificationTargets(cv.certificationTarget),guess=!targets.length&&certificationTargets(s.title).length===1;
    for(const target of guess?certificationTargets(s.title):targets)if(!have.has(target))planned.push({target,day:s.startDate,scheduleId:s.id,title:s.title||'일정',guess});
   }
   planned.sort((x,y)=>x.day.localeCompare(y.day)||x.target.localeCompare(y.target));
-  return {id:cat.id,label:cat.label,goal:cat.goal,count:have.size,done,planned};
+  return {id:p.id,label:p.title,goal:Number.isInteger(p.goal)&&p.goal>0?p.goal:null,count:have.size,done,planned,program:p};
  });
 }
 function renderCerts(data,state,refresh,api){
- const root=el('section','cert-tab'),overview=certificationOverview(data,{clubId:state.clubFilter||''});
- const sel=overview.find(x=>x.id===state.certCatalog)||[...overview].sort((a,b)=>b.count-a.count)[0];
+ const root=el('section','cert-tab');
+ if(data.errors?.challenges||data.errors?.certifications){root.append(el('p','moily-panel','인증·도전을 불러오지 못했어요. 연결 상태를 확인해 주세요.'));return root;}
+ if(!Array.isArray(data.challenges)||!Array.isArray(data.certifications)){root.append(el('p','moily-caption','인증·도전을 불러오는 중…'));return root;}
+ const overview=certificationOverview(data,{clubId:state.clubFilter||''});
+ const openAdd=()=>{state.challengeAdd=true;state.challengeField=null;state.challengePick=[];state.challengeMenu=null;state.message='';refresh();window.scrollTo(0,0);};
+ const listHead=el('div','activity-section-head'),add=el('button','goal-add');add.type='button';add.append(moilyIcon('plus',{size:18}),el('span','','추가'));add.setAttribute('aria-label','인증·도전 추가');add.onclick=openAdd;
+ listHead.append(el('h3','moily-card-title','나의 인증·도전'),add);root.append(listHead);
+ if(!overview.length){
+  const empty=el('section','moily-panel cert-empty'),art=el('span','goal-row-icon cert-empty-art');art.setAttribute('aria-hidden','true');art.append(moilyIcon('crown',{size:28}));
+  empty.append(art,el('p','cert-empty-title','아직 추가한 인증·도전이 없어요'),el('p','moily-caption','100대 명산처럼 정해진 도전을 고르거나, 나만의 인증·도전을 만들어 기록을 모아 보세요.'),button('인증·도전 추가하기',{onClick:openAdd}));
+  root.append(empty);return root;
+ }
+ const sel=overview.find(x=>x.id===state.certCatalog)||overview[0];
+ const countText=x=>x.goal?' / '+x.goal:'곳';
  const bar=(ratio,label)=>{const b=el('span','goal-row-bar');b.setAttribute('role','progressbar');b.setAttribute('aria-valuemin','0');b.setAttribute('aria-valuemax','100');b.setAttribute('aria-valuenow',String(Math.floor(ratio*100)));b.setAttribute('aria-label',label);const fill=el('span','goal-row-fill');fill.setAttribute('style','width:'+Math.round(ratio*100)+'%');b.append(fill);return b;};
  const pick=el('div','cert-catalogs');pick.setAttribute('role','group');pick.setAttribute('aria-label','인증 종류');
- for(const x of overview){const b=el('button','cert-catalog');b.type='button';b.setAttribute('aria-pressed',String(x===sel));const nums=el('span','cert-catalog-count');nums.append(el('strong','',String(x.count)),' / '+x.goal);b.append(el('span','cert-catalog-name',x.label),nums,bar(Math.min(1,x.count/x.goal),x.label+' 진행률'));b.onclick=()=>{state.certCatalog=x.id;state.certAll=false;refresh();};pick.append(b);}
+ for(const x of overview){const b=el('button','cert-catalog');b.type='button';b.setAttribute('aria-pressed',String(x===sel));const nums=el('span','cert-catalog-count');nums.append(el('strong','',String(x.count)),countText(x));b.append(el('span','cert-catalog-name',x.label),nums);if(x.goal)b.append(bar(Math.min(1,x.count/x.goal),x.label+' 진행률'));b.onclick=()=>{state.certCatalog=x.id;state.certAll=false;state.challengeMenu=null;refresh();};pick.append(b);}
  root.append(pick);
- const hero=el('section','cert-hero'),ratio=Math.min(1,sel.count/sel.goal),big=el('p','cert-hero-count');big.append(el('strong','',String(sel.count)),' / '+sel.goal);
- hero.append(el('h3','',sel.label),big,el('p','cert-hero-sub',Math.floor(ratio*100)+'% 달성 · 남은 곳 '+Math.max(0,sel.goal-sel.count)+'곳'),bar(ratio,sel.label+' 진행률'));root.append(hero);
+ const hero=el('section','cert-hero'),big=el('p','cert-hero-count');big.append(el('strong','',String(sel.count)),countText(sel));
+ const top=el('div','cert-hero-top'),more=el('button','cert-hero-more');more.type='button';more.setAttribute('aria-label',sel.label+' 메뉴');more.setAttribute('aria-haspopup','menu');more.setAttribute('aria-expanded',String(state.challengeMenu===sel.id));more.append(moilyIcon('more',{size:22}));
+ more.onclick=()=>{state.challengeMenu=state.challengeMenu===sel.id?null:sel.id;refresh();};top.append(el('h3','',sel.label),more);hero.append(top,big);
+ if(sel.goal){const ratio=Math.min(1,sel.count/sel.goal);hero.append(el('p','cert-hero-sub',Math.floor(ratio*100)+'% 달성 · 남은 곳 '+Math.max(0,sel.goal-sel.count)+'곳'),bar(ratio,sel.label+' 진행률'));}
+ else hero.append(el('p','cert-hero-sub','전체 수 없이 인증한 곳을 모으고 있어요'));
+ if(state.challengeMenu===sel.id){
+  const menu=el('div','cert-menu');menu.setAttribute('role','menu');menu.setAttribute('aria-label',sel.label+' 메뉴');
+  const item=(label,fn)=>{const b=el('button','cert-menu-item',label);b.type='button';b.setAttribute('role','menuitem');b.onclick=fn;menu.append(b);};
+  if(!sel.program.templateId)item('수정',()=>{state.challengeMenu=null;state.challengeOwn={id:sel.id};state.message='';refresh();window.scrollTo(0,0);});
+  item('빼기',async()=>{
+   if(state.busy||!confirm('「'+sel.label+'」을(를) 인증·도전에서 뺄까요?\n인증 기록은 그대로 남고, 다시 추가하면 돌아와요.'))return;
+   state.busy=true;state.challengeMenu=null;
+   try{await api.removeChallenge(sel.id,sel.program.version);state.certCatalog=null;state.message='「'+sel.label+'」을(를) 뺐어요. 인증 기록은 그대로 있어요.';}
+   catch{state.message='빼지 못했어요. 다른 기기에서 바뀌었거나 연결 상태에 문제가 있을 수 있어요.';}
+   state.busy=false;refresh();
+  });
+  hero.append(menu);
+ }
+ root.append(hero);
  const icon=(name,cls)=>{const s=el('span','goal-row-icon '+cls);s.append(moilyIcon(name,{size:24}));return s;};
  const section=(title,count)=>{const s=el('section','cert-section'),h=el('div','activity-section-head');const t=el('h3','moily-card-title',title);if(count!=null)t.append(el('span','cert-section-count',' '+count));h.append(t);s.append(h);return [s,h];};
  const [plan]=section('예정된 인증',sel.planned.length);
@@ -317,6 +358,76 @@ function renderCerts(data,state,refresh,api){
  if(!sel.done.length)done.append(el('p','moily-panel','아직 인증한 곳이 없어요.'));
  else{const list=el('div','moily-panel goal-list');for(const c of state.certAll?sel.done:sel.done.slice(0,10)){const row=el('button','goal-row cert-row');row.type='button';row.disabled=!c.activityId;const body=el('span','goal-row-body cert-row-body');body.append(el('span','goal-row-title',c.target),el('span','cert-row-meta',[c.day.replace(/-/g,'.'),c.title!==c.target&&c.title].filter(Boolean).join(' · ')));const mark=el('span','goal-done-mark');mark.append(moilyIcon('check',{size:18,label:'인증'}));row.append(icon('hike','is-done'),body,mark);row.setAttribute('aria-label',c.target+', '+(c.day||'날짜 없음')+' 인증'+(c.activityId?', 기록 보기':''));if(c.activityId)row.onclick=()=>{state.detailId=c.activityId;state.editing=false;state.message='';refresh();window.scrollTo(0,0);};list.append(row);}done.append(list);}
  root.append(done);
+ return root;
+}
+
+/* 11-18-5 인증·도전 추가: 분야 → 템플릿 체크 → 고른 항목 → 추가, or 나만의 인증·도전 만들기. */
+function renderChallengeAdd(data,state,refresh,api){
+ const root=el('section','moily-stack activity-form challenge-add');
+ const leave=()=>{if(state.busy)return;state.challengeAdd=false;state.challengeField=null;state.challengePick=[];refresh();window.scrollTo(0,0);};
+ root.append(button('‹ 인증·도전',{variant:'secondary',onClick:leave}),el('h2','moily-heading','인증·도전 추가'));
+ const active=new Set(myChallenges(data).map(c=>c.templateId).filter(Boolean)),pick=(state.challengePick||=[]).filter(id=>!active.has(id));state.challengePick=pick;
+ const fieldPanel=el('section','moily-panel moily-stack'),chips=el('div','clubs-filters challenge-fields');chips.setAttribute('role','group');chips.setAttribute('aria-label','분야');
+ for(const [key,label] of moilyChallengeFields){const b=el('button','moily-button',label);b.type='button';b.setAttribute('aria-pressed',String(state.challengeField===key));b.onclick=()=>{state.challengeField=key;refresh();};chips.append(b);}
+ fieldPanel.append(el('h3','moily-card-title','분야'),chips);root.append(fieldPanel);
+ const list=el('section','moily-panel moily-stack');list.append(el('h3','moily-card-title','템플릿'));
+ if(!state.challengeField)list.append(el('p','moily-caption','분야를 고르면 고를 수 있는 인증·도전이 보여요.'));
+ else{
+  const temps=moilyChallengeTemplates.filter(x=>x.field===state.challengeField);
+  if(!temps.length)list.append(el('p','moily-caption','이 분야는 아직 준비된 템플릿이 없어요. 나만의 인증·도전을 만들어 보세요.'));
+  else{const box=el('div','challenge-options');box.setAttribute('role','group');box.setAttribute('aria-label','템플릿');
+   for(const x of temps){const on=active.has(x.id),picked=pick.includes(x.id),b=el('button','challenge-option');b.type='button';b.setAttribute('role','checkbox');b.setAttribute('aria-checked',String(on||picked));b.disabled=on;
+    const mark=el('span','challenge-option-mark');if(on||picked)mark.append(moilyIcon('check',{size:16}));
+    const body=el('span','challenge-option-body');body.append(el('span','challenge-option-title',x.title),el('span','challenge-option-meta',on?'이미 추가했어요':'전체 '+x.goal+'곳'));
+    b.append(mark,body);b.onclick=()=>{state.challengePick=picked?pick.filter(id=>id!==x.id):[...pick,x.id];refresh();};box.append(b);}
+   list.append(box);}
+ }
+ const own=button('+ 나만의 인증·도전 만들기',{variant:'secondary',onClick:()=>{state.challengeOwn={field:state.challengeField||''};state.message='';refresh();window.scrollTo(0,0);}});own.classList.add('challenge-own-button');list.append(own);
+ root.append(list);
+ const chosen=el('section','moily-panel moily-stack');chosen.append(el('h3','moily-card-title','고른 항목 '+pick.length));
+ if(!pick.length)chosen.append(el('p','moily-caption','아직 고른 항목이 없어요.'));
+ else{const row=el('div','challenge-chosen');for(const id of pick){const x=moilyChallengeTemplates.find(y=>y.id===id),b=el('button','moily-tag challenge-chip');b.type='button';b.setAttribute('aria-label',x.title+' 선택 해제');b.append(el('span','',x.title),el('span','challenge-chip-x','×'));b.onclick=()=>{state.challengePick=pick.filter(y=>y!==id);refresh();};row.append(b);}chosen.append(row);}
+ const msg=el('p','');msg.setAttribute('role','status');
+ const save=button(pick.length?pick.length+'개 추가':'추가',{disabled:!pick.length||!!state.busy,onClick:async()=>{
+  if(state.busy||!pick.length)return;state.busy=true;save.disabled=true;msg.textContent='추가 중…';
+  try{const ids=await api.saveChallenges(pick.map(id=>({templateId:id})));state.busy=false;state.challengeAdd=false;state.challengeField=null;state.challengePick=[];state.certCatalog=ids?.[0]||pick[0];state.message=pick.map(id=>moilyChallengeTemplates.find(y=>y.id===id).title).join(' · ')+'을(를) 추가했어요.';refresh();window.scrollTo(0,0);}
+  catch{state.busy=false;save.disabled=false;msg.textContent='추가하지 못했어요. 연결 상태를 확인해 주세요.';}
+ }});
+ chosen.append(msg,save);root.append(chosen);
+ return root;
+}
+/* 나만의 인증·도전: name, field, optional total. The same name again brings back a program that was taken out. */
+function renderChallengeOwn(data,state,refresh,api,edit){
+ const root=el('section','moily-stack activity-form challenge-own'),form=el('form','moily-stack');
+ const leave=()=>{if(state.busy)return;state.challengeOwn=null;refresh();window.scrollTo(0,0);};
+ root.append(button(edit?'‹ 인증·도전':'‹ 인증·도전 추가',{variant:'secondary',onClick:leave}),el('h2','moily-heading',edit?'인증·도전 수정':'나만의 인증·도전'),form);
+ const panel=el('section','moily-panel moily-stack');form.append(panel);
+ const title=field(panel,'이름 *','title','text',edit?.title||'',true);title.maxLength=moilyChallengeLimits.title;title.placeholder='예: 지리산 둘레길 완주, 풀코스 마라톤';
+ const kind=field(panel,'분야 *','field','select');options(kind,[['','분야 선택'],...moilyChallengeFields]);kind.value=edit?.field||state.challengeOwn?.field||'';kind.required=true;
+ const goal=field(panel,'전체 수','goal','number',edit?.goal?String(edit.goal):'');goal.min='1';goal.max=String(moilyChallengeLimits.goal);goal.step='1';goal.placeholder='정해진 수가 없으면 비워 두세요';
+ panel.append(el('p','moily-caption','인증할 때 같은 이름을 고르면 인증한 곳이 이 인증·도전에 모여요.'));
+ const msg=el('p','');msg.setAttribute('role','status');
+ const save=button(edit?'변경사항 저장':'만들기',{variant:'primary'});save.type='submit';form.append(msg,save);
+ form.onsubmit=async e=>{
+  e?.preventDefault?.();if(state.busy)return;
+  const draft={field:kind.value,title:title.value.trim(),goal:goal.value.trim()?Number(goal.value):null};
+  if(!draft.title){msg.textContent='이름을 입력해 주세요.';return;}
+  if(!draft.field){msg.textContent='분야를 골라 주세요.';return;}
+  if(!moilyValidChallengeDraft(draft)){msg.textContent='전체 수는 1부터 '+formatNumber(moilyChallengeLimits.goal)+' 사이의 정수로 넣어 주세요.';return;}
+  const all=Array.isArray(data.challenges)?data.challenges:[],same=c=>c.id!==edit?.id&&squashText(c.title)===squashText(draft.title);
+  if(moilyChallengeTemplate(draft.title)){msg.textContent='「'+moilyChallengeTemplate(draft.title).title+'」은(는) 템플릿에서 골라 추가해 주세요.';return;}
+  if(all.some(c=>c.status==='active'&&same(c))){msg.textContent='같은 이름의 인증·도전이 있어요. 다른 이름을 써 주세요.';return;}
+  const removed=!edit&&all.find(c=>c.status!=='active'&&!c.templateId&&same(c));
+  if(!edit&&!removed&&myChallenges(data).length>=moilyChallengeLimits.count){msg.textContent='인증·도전은 '+moilyChallengeLimits.count+'개까지 추가할 수 있어요.';return;}
+  state.busy=true;save.disabled=true;msg.textContent='저장 중…';
+  try{
+   let id=edit?.id,note;
+   if(edit){await api.updateChallenge(edit.id,edit.version,draft);note='「'+draft.title+'」을(를) 수정했어요.';}
+   else if(removed){[id]=await api.saveChallenges([{...draft,id:removed.id,catalogId:removed.catalogId}]);id||=removed.id;note='예전에 뺀 「'+removed.title+'」을(를) 다시 추가했어요. 인증 기록도 그대로 돌아왔어요.';}
+   else{[id]=await api.saveChallenges([draft]);note='「'+draft.title+'」을(를) 만들었어요.';}
+   state.busy=false;state.challengeOwn=null;state.challengeAdd=false;state.challengeField=null;state.challengePick=[];state.certCatalog=id||null;state.message=note;state.tab='certs';refresh();window.scrollTo(0,0);
+  }catch{state.busy=false;save.disabled=false;msg.textContent='저장하지 못했어요. 입력값과 연결 상태를 확인해 주세요.';}
+ };
  return root;
 }
 

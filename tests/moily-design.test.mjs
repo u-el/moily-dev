@@ -159,7 +159,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
  const state={};const host=document.createElement('main');let view;const draw=()=>{view=renderActivity(data,state,draw,{});host.replaceChildren(view);};draw();
  const byClass=c=>host.all(x=>String(x.className||'').split(' ').includes(c));
  await ok(()=>assert.ok(icons181.moilyIconNames.includes('edit')));
- await ok(()=>{const seg=byClass('activity-segment')[0];assert.deepEqual(seg.children.map(c=>c.textContent),['나의 활동','인증 내역','목표','통계']);assert.equal(seg.children[0].getAttribute('aria-pressed'),'true');});
+ await ok(()=>{const seg=byClass('activity-segment')[0];assert.deepEqual(seg.children.map(c=>c.textContent),['나의 활동','인증·도전','목표','통계']);assert.equal(seg.children[0].getAttribute('aria-pressed'),'true');});
  await ok(()=>{assert.equal(view.tools.length,1);assert.equal(view.tools[0].getAttribute('aria-label'),'모임 필터');});
  await ok(()=>{assert.ok(host.textContent.includes('나의 활동 기록'));assert.ok(host.textContent.includes('지금까지의 도전과 성장이 여기에 있어요'));assert.ok(host.find(x=>x.getAttribute?.('aria-label')==='활동 기록하기'));});
  await ok(()=>{const quick=byClass('activity-quick-item').map(b=>b.textContent);assert.deepEqual(quick,['산행 기록','먹벙 기록','백패킹 기록']);});
@@ -170,7 +170,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
  await ok(async()=>{const more=byClass('activity-record-more')[0];await more.click();assert.equal(state.menuId,'a1');assert.deepEqual(byClass('activity-record-menu')[0].children.map(c=>c.textContent),['수정','삭제']);await byClass('activity-record-menu')[0].children[0].click();assert.equal(state.editing,true);assert.equal(state.detailId,'a1');state.editing=false;state.detailId=null;draw();});
  await ok(()=>{const link=host.find(x=>x.className==='clubs-trash-link');assert.equal(link.textContent,'휴지통 1');});
  await ok(async()=>{await view.tools[0].click();assert.equal(state.filtersOpen,true);assert.ok(byClass('activity-filter-panel')[0]);state.filtersOpen=false;draw();});
- await ok(async()=>{for(const [label,key] of [['인증 내역','certs'],['목표','goals'],['통계','stats']]){await byClass('activity-segment')[0].children.find(c=>c.textContent===label).click();assert.equal(state.tab,key);assert.equal(byClass('activity-banner').length,0);}state.tab='activity';draw();});
+ await ok(async()=>{for(const [label,key] of [['인증·도전','certs'],['목표','goals'],['통계','stats']]){await byClass('activity-segment')[0].children.find(c=>c.textContent===label).click();assert.equal(state.tab,key);assert.equal(byClass('activity-banner').length,0);}state.tab='activity';draw();});
  await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes(':not(:has(.calendar-view,.clubs-list,.activity-tabs-page))')));
  await ok(()=>{const css=readFileSync('moily-shell.css','utf8');assert.ok(css.includes('.moily .activity-type-tag{color:color-mix(in srgb,var(--type-color) 40%,var(--moily-text))}'));assert.ok(css.includes('.moily .activity-banner p,.moily .activity-banner h2{word-break:keep-all}'));});
 }
@@ -209,7 +209,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .
    {id:'s1',clubId:'c1',title:'부산 봉래산',startDate:'2026-12-05',status:'planned',customValues:{certificationType:'섬앤산',certificationTarget:'봉래산, 가덕도'}},
    {id:'s2',clubId:'c1',title:'지난 일정',startDate:'2026-11-01',status:'planned',customValues:{certificationType:'섬앤산',certificationTarget:'욕지도'}},
    {id:'s3',clubId:'c1',title:'설악산',startDate:'2026-12-20',status:'planned',customValues:{certificationType:'100대 명산',certificationTarget:'설악산'}}],
-  certifications:[{id:'x1',catalogId:'island',targetId:'가덕도',status:'valid',activityId:'a1',certifiedAt:new Date(2026,10,22),clubId:'c1'},{id:'x2',catalogId:'island',targetId:'금오산',status:'valid',activityId:'a2',certifiedAt:new Date(2026,9,3),clubId:'c1'},{id:'x3',catalogId:'island',targetId:'취소',status:'void',clubId:'c1'}],goals:[]};
+  challenges:[{id:'classic',templateId:'classic',catalogId:'classic',field:'hike',title:'100대 명산',goal:100,sortOrder:1,status:'active',version:1},{id:'plus',templateId:'plus',catalogId:'plus',field:'hike',title:'100+',goal:114,sortOrder:2,status:'active',version:1},{id:'island',templateId:'island',catalogId:'island',field:'hike',title:'섬앤산',goal:100,sortOrder:3,status:'active',version:1}],certifications:[{id:'x1',catalogId:'island',targetId:'가덕도',status:'valid',activityId:'a1',certifiedAt:new Date(2026,10,22),clubId:'c1'},{id:'x2',catalogId:'island',targetId:'금오산',status:'valid',activityId:'a2',certifiedAt:new Date(2026,9,3),clubId:'c1'},{id:'x3',catalogId:'island',targetId:'취소',status:'void',clubId:'c1'}],goals:[]};
  const o=certificationOverview(data,{today});
  await ok(()=>{assert.deepEqual(o.map(x=>[x.id,x.label,x.goal,x.count]),[['classic','100대 명산',100,0],['plus','100+',114,0],['island','섬앤산',100,2]]);});
  await ok(()=>{const i=o[2];assert.deepEqual(i.done.map(x=>[x.target,x.day,x.title,x.activityId]),[['가덕도','2026-11-22','가덕도 산행','a1'],['금오산','2026-10-03','',null]]);});
@@ -217,8 +217,8 @@ await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .
  await ok(()=>assert.equal(certificationOverview(data,{clubId:'c2',today})[2].count,0));
  const opened=[];const state={tab:'certs'};const host=document.createElement('main');const live={...data,schedules:data.schedules.map(s=>s.status==='planned'&&s.startDate>=today?{...s,startDate:'2999'+s.startDate.slice(4)}:s)};const draw=()=>host.replaceChildren(renderActivity(live,state,draw,{openSchedule:id=>opened.push(id)}));draw();
  const byClass=c=>host.all(x=>String(x.className||'').split(' ').includes(c));
- await ok(()=>{const cats=byClass('cert-catalog');assert.equal(cats.length,3);assert.equal(cats[2].getAttribute('aria-pressed'),'true');assert.ok(cats[2].textContent.includes('2 / 100'));});
- await ok(()=>{const hero=byClass('cert-hero')[0];assert.ok(hero.textContent.includes('섬앤산'));assert.ok(hero.textContent.includes('2% 달성 · 남은 곳 98곳'));});
+ await ok(()=>{const cats=byClass('cert-catalog');assert.equal(cats.length,3);assert.equal(cats[0].getAttribute('aria-pressed'),'true');assert.ok(cats[2].textContent.includes('2 / 100'));});
+ await ok(async()=>{await byClass('cert-catalog')[2].click();const hero=byClass('cert-hero')[0];assert.ok(hero.textContent.includes('섬앤산'));assert.ok(hero.textContent.includes('2% 달성 · 남은 곳 98곳'));});
  await ok(async()=>{assert.ok(host.textContent.includes('예정된 인증'));const row=host.find(x=>x.getAttribute?.('aria-label')?.startsWith('봉래산,'));assert.ok(row.textContent.includes('12.05('));assert.ok(row.textContent.includes(') · 부산 봉래산'));await row.click();assert.deepEqual(opened,['s1']);});
  await ok(async()=>{const row=host.find(x=>x.getAttribute?.('aria-label')?.startsWith('가덕도,'));assert.ok(row.textContent.includes('2026.11.22 · 가덕도 산행'));const gone=host.find(x=>x.getAttribute?.('aria-label')?.startsWith('금오산,'));assert.equal(gone.disabled,true);await row.click();assert.equal(state.detailId,'a1');state.detailId=null;draw();});
  await ok(async()=>{await byClass('cert-catalog')[0].click();assert.equal(state.certCatalog,'classic');assert.ok(host.textContent.includes('아직 인증한 곳이 없어요.'));assert.ok(host.textContent.includes('설악산'));});
@@ -229,7 +229,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .
 // 11-18-3a: empty 인증 대상 → the schedule title; no repeated title
 {
  const {certificationOverview}=await import('../moily-activity.mjs?v=11-18-3a');
- const data={activities:[{id:'a1',clubId:'c1',scheduleId:'s0',customValues:{completedDate:'2026-10-24'}}],schedules:[{id:'s0',clubId:'c1',title:'치악산',startDate:'2026-10-24',status:'completed'},{id:'s1',clubId:'c1',title:'팔봉산',startDate:'2026-12-05',endDate:'2026-12-06',status:'planned',customValues:{certificationType:'100대 명산',certificationTarget:''}},{id:'s2',clubId:'c1',title:'연인산 · 명지산',startDate:'2026-12-12',status:'planned',customValues:{certificationType:'100대 명산'}}],certifications:[{id:'x1',catalogId:'classic',targetId:'치악산',status:'valid',activityId:'a1',certifiedAt:new Date(2026,9,24)}]};
+ const data={challenges:[{id:'classic',templateId:'classic',catalogId:'classic',field:'hike',title:'100대 명산',goal:100,sortOrder:1,status:'active'}],activities:[{id:'a1',clubId:'c1',scheduleId:'s0',customValues:{completedDate:'2026-10-24'}}],schedules:[{id:'s0',clubId:'c1',title:'치악산',startDate:'2026-10-24',status:'completed'},{id:'s1',clubId:'c1',title:'팔봉산',startDate:'2026-12-05',endDate:'2026-12-06',status:'planned',customValues:{certificationType:'100대 명산',certificationTarget:''}},{id:'s2',clubId:'c1',title:'연인산 · 명지산',startDate:'2026-12-12',status:'planned',customValues:{certificationType:'100대 명산'}}],certifications:[{id:'x1',catalogId:'classic',targetId:'치악산',status:'valid',activityId:'a1',certifiedAt:new Date(2026,9,24)}]};
  const o=certificationOverview(data,{today:'2026-12-01'})[0];
  await ok(()=>{assert.deepEqual(o.planned.map(x=>[x.target,x.guess]),[['팔봉산',true]]);});
  await ok(()=>{const s=readFileSync('moily-activity.mjs','utf8');assert.ok(s.includes("c.title!==c.target&&c.title"));assert.ok(s.includes("p.title!==p.target&&p.title"));});

@@ -536,3 +536,31 @@ strong.calendar-nav-title{font-size:18px}
 @media(max-width:380px){.cert-catalog{padding:10px 8px}.cert-catalog-count strong{font-size:16px}}
 /* 11-18-3b 전체보기/접기 link: at least 44px wide to tap */
 .activity-more-link{min-width:44px;justify-content:center}
+/* 11-18-5 인증·도전 tab */
+.cert-empty{display:grid;justify-items:center;gap:8px;padding:28px 20px;text-align:center}
+.cert-empty-art{width:56px;height:56px}
+.moily .cert-empty-title{margin:4px 0 0;font-size:16px;font-weight:700}
+.cert-empty .moily-caption{margin:0 0 8px;word-break:keep-all}
+.cert-hero{position:relative}
+.cert-hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.cert-hero-top h3{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cert-hero-more{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-10px -10px -10px 0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+.cert-hero-more:focus-visible,.cert-menu-item:focus-visible,.challenge-option:focus-visible,.challenge-chip:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}
+.cert-hero-more:focus-visible{outline-color:var(--moily-on-hero)}
+.cert-menu{position:absolute;top:52px;right:12px;z-index:5;display:grid;min-width:132px;padding:6px;border:1px solid var(--moily-border);border-radius:14px;background:var(--moily-card);box-shadow:0 8px 24px rgb(0 0 0/.16)}
+.cert-menu-item{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--moily-text);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.cert-menu-item:hover{background:var(--moily-mist,#E5ECEA)}
+.challenge-options{display:grid;gap:8px}
+.challenge-option{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;border:1px solid var(--moily-border);border-radius:14px;background:var(--moily-card);color:var(--moily-text);font:inherit;text-align:left;cursor:pointer}
+.challenge-option[aria-checked=true]{border-color:var(--moily-action);box-shadow:inset 0 0 0 1px var(--moily-action)}
+.challenge-option:disabled{cursor:default;opacity:1;background:var(--moily-mist,#E5ECEA)}
+.challenge-option-mark{flex:none;display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--moily-border);border-radius:7px;color:var(--moily-on-action)}
+.challenge-option[aria-checked=true] .challenge-option-mark{border-color:var(--moily-action);background:var(--moily-action)}
+.challenge-option-mark .moily-icon{stroke-width:2.6}
+.challenge-option-body{display:grid;gap:2px;min-width:0}
+.challenge-option-title{font-size:16px;font-weight:700}
+.challenge-option-meta{font-size:13px;color:var(--moily-muted,#6B7280)}
+.challenge-chosen{display:flex;flex-wrap:wrap;gap:8px}
+.moily .challenge-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 6px 0 14px;border:0;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.challenge-chip-x{display:grid;place-items:center;width:28px;height:28px;font-size:18px;line-height:1}
+.moily .challenge-own-button{justify-self:start}

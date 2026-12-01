@@ -30,5 +30,64 @@ ok(()=>{assert.ok(shell.includes('reconcileGoals();reconcileChallenges();'));ass
 ok(()=>{assert.ok(rules.includes('match /accounts/{uid}/challenges/{id}'));assert.ok(rules.includes("d.templateId in ['classic','plus','island','parks']"));});
 ok(()=>{const files=['sync.mjs',...['moily-shell.mjs','moily-my.mjs','moily-activity.mjs']];for(const f of files){const s=readFileSync(f,'utf8');for(const m of s.matchAll(/\.\/(sync|moily-data-core|moily-challenges)\.mjs\?v=([\w-]+)/g))assert.equal(m[2],'11-18-4',f+' '+m[0]);}});
 
+
+// ---------- 11-18-5 인증·도전 tab ----------
+{
+ const {installFakeDom}=await import('./fake-dom.mjs');installFakeDom();globalThis.window??={scrollTo(){}};
+ const {renderActivity,certificationOverview,myChallenges}=await import('../moily-activity.mjs?v=11-18-5');
+ const base={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active'}],activityTypes:[],activities:[],schedules:[{id:'s1',clubId:'c1',title:'둘레길 3코스',startDate:'2999-01-02',status:'planned',customValues:{certificationType:'지리산 둘레길',certificationTarget:'3코스'}}],goals:[],
+  certifications:[{id:'x1',catalogId:'100플러스 명산',targetId:'가리산',status:'valid'},{id:'x2',catalogId:'지리산 둘레길',targetId:'1코스',status:'valid'},{id:'x3',catalogId:'parks',targetId:'설악산',status:'valid'}]};
+ const progs=[{id:'own1',templateId:null,catalogId:'own1',field:'hike',title:'지리산 둘레길',goal:22,sortOrder:2,status:'active',version:3},{id:'plus',templateId:'plus',catalogId:'plus',field:'hike',title:'100+',goal:114,sortOrder:1,status:'active',version:1},{id:'parks',templateId:'parks',catalogId:'parks',field:'hike',title:'국립공원 탐방',goal:23,sortOrder:3,status:'removed',version:2},{id:'old',templateId:null,catalogId:'old',field:'run',title:'풀코스',goal:null,sortOrder:4,status:'removed',version:2}];
+ const data={...base,challenges:progs};
+ ok(()=>assert.deepEqual(myChallenges(data).map(c=>c.id),['plus','own1']));
+ ok(()=>{const o=certificationOverview(data,{today:'2026-12-01'});assert.deepEqual(o.map(x=>[x.id,x.label,x.goal,x.count]),[['plus','100+',114,1],['own1','지리산 둘레길',22,1]]);assert.deepEqual(o[1].planned.map(x=>x.target),['3코스']);});
+ const calls=[];const api={saveChallenges:async d=>{calls.push(['save',d]);return d.map(x=>x.templateId||x.id||'new1');},updateChallenge:async(...a)=>{calls.push(['update',...a]);},removeChallenge:async(...a)=>{calls.push(['remove',...a]);}};
+ const host=document.createElement('main');let cur=data;const state={tab:'certs'};const draw=()=>host.replaceChildren(renderActivity(cur,state,draw,api));
+ const cls=c=>host.all(x=>String(x.className||'').split(' ').includes(c));const btn=txt=>host.find(x=>x.tagName==='BUTTON'&&x.textContent.includes(txt));
+ // empty, loading, failed
+ cur={...base,challenges:[]};draw();
+ ok(()=>{assert.ok(host.textContent.includes('아직 추가한 인증·도전이 없어요'));assert.equal(cls('cert-catalog').length,0);assert.ok(btn('인증·도전 추가하기'));});
+ ok(()=>{cur={...base,challenges:null};draw();assert.ok(host.textContent.includes('인증·도전을 불러오는 중'));cur={...base,challenges:[],errors:{challenges:true}};draw();assert.ok(host.textContent.includes('불러오지 못했어요'));});
+ ok(()=>{const seg=cls('activity-segment')[0];assert.equal(seg.children[1].textContent,'인증·도전');});
+ // add sheet: field → templates → chosen → 추가
+ cur=data;draw();
+ await btn('추가').click();
+ ok(()=>{assert.equal(state.challengeAdd,true);assert.ok(host.textContent.includes('분야를 고르면'));});
+ await host.find(x=>x.tagName==='BUTTON'&&x.textContent==='러닝').click();
+ ok(()=>assert.ok(host.textContent.includes('이 분야는 아직 준비된 템플릿이 없어요')));
+ await host.find(x=>x.tagName==='BUTTON'&&x.textContent==='등산').click();
+ ok(()=>{const o=cls('challenge-option');assert.deepEqual(o.map(x=>[x.textContent.includes('이미 추가했어요'),x.disabled]),[[false,false],[true,true],[false,false],[false,false]]);assert.equal(btn('추가').disabled,true);});
+ await cls('challenge-option')[0].click();await cls('challenge-option')[3].click();
+ ok(()=>{assert.deepEqual(state.challengePick,['classic','parks']);assert.equal(cls('challenge-chip').length,2);assert.ok(btn('2개 추가'));});
+ await cls('challenge-chip')[1].click();
+ ok(()=>assert.deepEqual(state.challengePick,['classic']));
+ await btn('1개 추가').click();
+ ok(()=>{assert.deepEqual(calls.pop(),['save',[{templateId:'classic'}]]);assert.equal(state.challengeAdd,false);assert.equal(state.certCatalog,'classic');assert.ok(state.message.includes('100대 명산'));});
+ // own: create, name checks, revive a removed one
+ state.challengeAdd=true;draw();await btn('나만의 인증·도전 만들기').click();
+ const form=()=>host.find(x=>x.tagName==='FORM'),inp=n=>host.find(x=>x.name===n);
+ const submit=async(title,field,goal)=>{inp('title').value=title;inp('field').value=field;inp('goal').value=goal;await form().fire('submit');};
+ await submit('지리산 둘레길','hike','');ok(()=>{assert.ok(host.textContent.includes('같은 이름의 인증·도전이 있어요'));assert.equal(calls.length,0);});
+ await submit('백플','hike','');ok(()=>{assert.ok(host.textContent.includes('템플릿에서 골라'));assert.equal(calls.length,0);});
+ await submit('하프','','');ok(()=>assert.ok(host.textContent.includes('분야를 골라')));
+ await submit('하프','run','0');ok(()=>assert.ok(host.textContent.includes('1부터 10,000')));
+ await submit(' 하프 마라톤 ','run','12');ok(()=>{assert.deepEqual(calls.pop(),['save',[{field:'run',title:'하프 마라톤',goal:12}]]);assert.equal(state.challengeOwn,null);assert.equal(state.challengeAdd,false);});
+ state.challengeOwn={field:''};draw();await submit('풀 코스','run','');
+ ok(()=>{assert.deepEqual(calls.pop(),['save',[{field:'run',title:'풀 코스',goal:null,id:'old',catalogId:'old'}]]);assert.ok(state.message.includes('다시 추가했어요'));});
+ // ⋯ menu: own has 수정 · 빼기, a template only 빼기
+ state.certCatalog='own1';draw();await cls('cert-hero-more')[0].click();
+ ok(()=>assert.deepEqual(cls('cert-menu-item').map(x=>x.textContent),['수정','빼기']));
+ await btn('수정').click();
+ ok(()=>{assert.equal(inp('title').value,'지리산 둘레길');assert.equal(inp('goal').value,'22');});
+ await submit('지리산 둘레길 완주','hike','22');
+ ok(()=>assert.deepEqual(calls.pop(),['update','own1',3,{field:'hike',title:'지리산 둘레길 완주',goal:22}]));
+ state.certCatalog='plus';draw();await cls('cert-hero-more')[0].click();
+ ok(()=>assert.deepEqual(cls('cert-menu-item').map(x=>x.textContent),['빼기']));
+ await btn('빼기').click();
+ ok(()=>{assert.deepEqual(calls.pop(),['remove','plus',1]);assert.ok(state.message.includes('뺐어요'));});
+ // shell wiring and the schedule label
+ const sh=readFileSync('moily-shell.mjs','utf8');
+ ok(()=>{for(const k of ['saveChallenges:drafts=>themeApi.saveMoilyChallenges(uid,drafts)','removeChallenge:(id,version)=>themeApi.removeMoilyChallenge(uid,id,version)','&&!activityState.challengeOwn)refreshActivity();',"['100플러스 명산','100+ 명산']","replace(/^100\\+$/,'100+ 명산')"])assert.ok(sh.includes(k),k);});
+}
 console.log(n+' challenges assertions passed');
 process.exit(0);
