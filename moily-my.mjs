@@ -4,7 +4,7 @@ import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
 import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-18-6';
 import {moilyBookmarkItems} from './moily-bookmarks.mjs?v=11-14-4';
 import {moilyLegacyBackup,moilyLegacyClubs} from './moily-legacy-core.mjs?v=11-18-4';
-import {nicknameProblem,cleanBio,NICK_MAX,BIO_MAX} from './moily-profile-core.mjs?v=11-20-3';
+import {nicknameProblem,cleanBio,NICK_MAX,BIO_MAX,MOILY_INTERESTS} from './moily-profile-core.mjs?v=11-20-4';
 /* 11-11 My page (Figma V2 / 08 / 마이): summary, shortcuts, sync status, settings menus, trash hub and logout. */
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 const paths={
@@ -172,7 +172,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  return root;
 }
 /* 11-11-2 account management. a = state.account: {info, consent (undefined = loading), loadError, nickname, interests, dirty, busy flags, messages}. */
-const interestLabels=[['hiking','등산'],['running','러닝'],['cycling','자전거'],['tennis','테니스'],['other','기타']];
+const interestLabels=MOILY_INTERESTS;
 const linkErrors={'auth/credential-already-in-use':'이미 다른 모일리 계정에 연결되어 있어요. 기존 계정과 기록은 변경하지 않았어요.','auth/email-already-in-use':'다른 계정에서 사용 중인 인증 정보예요. 자동으로 합치지 않아요.','auth/provider-already-linked':'이미 연결된 로그인 방법이에요.','auth/popup-closed-by-user':'연결을 취소했어요.','auth/popup-blocked':'팝업을 허용한 후 다시 시도해 주세요.','auth/requires-recent-login':'보안을 위해 다시 로그인한 후 연결해 주세요.'};
 const dateText=v=>{const d=v?.toDate?.()||(v?new Date(v):null);return d&&!isNaN(d)?d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일':'확인 중';};
 export function renderAccount(data,state,{api,refresh}){

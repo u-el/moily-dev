@@ -680,3 +680,6 @@ strong.calendar-nav-title{font-size:18px}
 /* 11-19-4 MY forms: inputs and selects read as fields and are full touch targets */
 .moily .my-page .moily-field .moily-input,.moily .my-settings .moily-field .moily-input{min-height:44px;padding:10px 12px;border:1px solid var(--moily-border);border-radius:12px;background:var(--moily-card)}
 .moily .my-page .moily-field .moily-input:focus-visible,.moily .my-settings .moily-field .moily-input:focus-visible{outline:2px solid var(--moily-action);outline-offset:1px}
+/* 11-20-4 twelve interests in 회원 정보 관리 */
+.moily .my-interests{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px 8px}
+.moily .my-interests legend{grid-column:1/-1}

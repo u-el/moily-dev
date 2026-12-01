@@ -7,9 +7,9 @@ const html=readFileSync('moily-login.html','utf8'),js=readFileSync('moily-login.
 await ok(()=>{assert.ok(html.includes('class="login-art"'));assert.ok(html.includes('우리의 모든 모임, 모일리.'));});
 await ok(()=>{assert.ok(html.includes('카카오로 시작하기'));assert.ok(js.includes("button('Google로 시작하기'"));assert.ok(html.indexOf('id="kakao"')<html.indexOf('id="google"'));});
 await ok(()=>{assert.ok(html.includes('id="login-hint"'));assert.ok(js.includes("$('login-hint').hidden=!!user"));assert.ok(!html.includes('Apple'));assert.ok(!html.includes('이메일로'));});
-await ok(()=>{const s=html.match(/<ol class="ob-steps"[^>]*>/g);assert.equal(s.length,2);assert.ok(s[0].includes('4단계 중 1단계'));assert.ok(s[1].includes('4단계 중 2단계'));});
+await ok(()=>{const s=html.match(/<ol class="ob-steps"[^>]*>/g);assert.equal(s.length,3);assert.ok(s[0].includes('4단계 중 1단계'));assert.ok(s[1].includes('4단계 중 2단계'));assert.ok(s[2].includes('4단계 중 3단계'));});
 await ok(()=>{for(const l of ['약관 동의','프로필','관심 활동','완료'])assert.ok(html.includes('<span class="ob-step-label">'+l+'</span>'),l);assert.ok(!/STEP 0\d \/ 04/.test(html));});
-await ok(()=>{assert.equal((html.match(/aria-current="step"/g)||[]).length,2);assert.ok(html.includes('/* 11-20-1 login screen and step frame */'));assert.ok(html.includes('moily-login.mjs?v=11-20-3b'));});
+await ok(()=>{assert.equal((html.match(/aria-current="step"/g)||[]).length,3);assert.ok(html.includes('/* 11-20-1 login screen and step frame */'));assert.ok(html.includes('moily-login.mjs?v=11-20-4'));});
 
 // ---------- 11-20-2 consent screen ----------
 const sync=readFileSync('sync.mjs','utf8'),rules=readFileSync('firestore.rules','utf8');
@@ -28,4 +28,14 @@ await ok(()=>{for(const v of ['새 이름','뚜기!','ㄱㄴ','😀😀'])assert
 await ok(()=>{assert.equal(cleanBio('  산과   여행 '),'산과 여행');assert.equal(profileInitial(' moily'),'M');assert.equal(profileInitial(''),'');});
 await ok(()=>{for(const k of ['id="ob-avatar-letter"','id="nickname-clear"','maxlength="12"','id="nickname-help">2~12자, 한글 · 영문 · 숫자','id="bio" class="moily-input" type="text" maxlength="40"','한 줄 소개 <span class="ob-opt">(선택)</span>','/* 11-20-3 profile step */'])assert.ok(html.includes(k),k);});
 await ok(()=>{assert.ok(js.includes('cleanBio(bio.value)'));assert.ok(js.includes("$('ob-avatar-empty').toggleAttribute('hidden',!!c)"));assert.ok(js.includes("profileNext.disabled=profileSaving||!!problem"));assert.ok(js.includes("bio.value=draftProfile?.bio||''"));assert.ok(sync.includes('...(bio?{bio}:{}),updatedAt:serverTimestamp()});'));});
+
+// ---------- 11-20-4 interests step ----------
+const core=await import('../moily-profile-core.mjs?v=11-20-4');
+await ok(()=>{assert.equal(core.MOILY_INTERESTS.length,12);assert.deepEqual(core.MOILY_INTEREST_VALUES.slice(0,5),['hiking','running','cycling','tennis','golf']);assert.equal(core.interestLabel('food'),'맛집/먹방');assert.equal(core.interestLabel('x'),'');});
+await ok(()=>{assert.ok(core.validInterests([]));assert.ok(core.validInterests(core.MOILY_INTEREST_VALUES));assert.ok(!core.validInterests(['swimming']));assert.ok(!core.validInterests('hiking'));assert.ok(!core.validInterests(Array(13).fill('hiking')));});
+await ok(()=>{const vals=[...html.matchAll(/<label class="ob-tile"><input type="checkbox" value="(\w+)">/g)].map(m=>m[1]);assert.deepEqual(vals,[...core.MOILY_INTEREST_VALUES]);for(const [,l] of core.MOILY_INTERESTS)assert.ok(html.includes('<span class="ob-tile-label">'+l+'</span>'),l);});
+await ok(()=>{assert.ok(html.indexOf('id="profile-next"')<html.indexOf('id="interests-step"'));assert.equal((html.match(/class="ob-tile-check"/g)||[]).length,12);assert.ok(html.includes('.ob-tile:has(input:checked) .ob-tile-check{display:block}'));});
+await ok(()=>{assert.ok(js.includes("const interestsNext=button('다음'"));assert.ok(js.includes("const interestsBack=button('이전'"));assert.ok(js.includes("preferred=picked.find(x=>api.moilyClubTemplates[x])||(picked.length?'other':'hiking')"));});
+await ok(()=>{const r=readFileSync('firestore.rules','utf8');assert.ok(r.includes("d.interests.size() <= 12"));for(const v of core.MOILY_INTEREST_VALUES)assert.ok(r.includes("'"+v+"'"),v);const s2=readFileSync('sync.mjs','utf8');assert.equal((s2.match(/!validInterests\(interests\)/g)||[]).length,2);assert.ok(!s2.includes("interests.length>5"));});
+await ok(()=>{const my=readFileSync('moily-my.mjs','utf8');assert.ok(my.includes('const interestLabels=MOILY_INTERESTS;'));});
 console.log(n+' onboarding tests passed');

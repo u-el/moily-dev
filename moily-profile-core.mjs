@@ -10,3 +10,8 @@ export function nicknameProblem(value){
 }
 export function cleanBio(value){return String(value??'').trim().replace(/\s+/g,' ');}
 export function profileInitial(value){const c=Array.from(String(value??'').trim())[0];return c?c.toUpperCase():'';}
+/* 11-20-4 관심 활동 12 (decision 7). The first five are the original values; club templates stay at those five. */
+export const MOILY_INTERESTS=Object.freeze([["hiking","등산"],["running","러닝"],["cycling","자전거"],["tennis","테니스"],["golf","골프"],["travel","여행"],["study","스터디"],["photo","사진"],["camping","캠핑"],["food","맛집/먹방"],["culture","놀이/문화"],["other","기타"]].map(x=>Object.freeze(x)));
+export const MOILY_INTEREST_VALUES=Object.freeze(MOILY_INTERESTS.map(x=>x[0]));
+export function interestLabel(value){return MOILY_INTERESTS.find(x=>x[0]===value)?.[1]||'';}
+export function validInterests(list){return Array.isArray(list)&&list.length<=MOILY_INTEREST_VALUES.length&&list.every(x=>MOILY_INTEREST_VALUES.includes(x));}

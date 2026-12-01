@@ -1,4 +1,4 @@
-import * as api from './sync.mjs';
+import * as api from './sync.mjs?v=11-20-4';
 const $=id=>document.getElementById(id);
 let account=null,methods=[],busy=false,loaded=false,generation=0;
 const status=t=>{$('link-status').textContent=t;};

@@ -48,7 +48,13 @@ all.addEventListener('change',()=>{choices.forEach(x=>x.checked=all.checked);ref
 choices.forEach(x=>x.addEventListener('change',refreshConsent));
 let draftProfile=null,profileSaving=false;
 const nickname=$('nickname'), bio=$('bio'), interests=[...$('interests').querySelectorAll('input')];
-const profileNext=button('다음',{disabled:true,onClick:async()=>{
+/* 11-20-4: profile → interests screen; the draft is saved once, from the interests step. */
+const profileNext=button('다음',{disabled:true,onClick:()=>{
+ if(profileSaving||!account||nicknameProblem(nickname.value))return;
+ $('profile-step').hidden=true;$('interests-step').hidden=false;refreshProfile();status('관심 활동을 골라 주세요.');globalThis.scrollTo?.(0,0);
+}});
+const interestsBack=button('이전',{variant:'secondary',onClick:()=>{if(profileSaving)return;$('interests-step').hidden=true;$('profile-step').hidden=false;status('닉네임과 소개를 설정해 주세요.');globalThis.scrollTo?.(0,0);}});
+const interestsNext=button('다음',{onClick:async()=>{
  if(profileSaving||!account||nicknameProblem(nickname.value))return;
  const uid=account.uid,g=generation;profileSaving=true;refreshProfile();
  try{const saved=await api.saveMoilyProfile(uid,nickname.value,interests.filter(x=>x.checked).map(x=>x.value),cleanBio(bio.value));
@@ -57,16 +63,19 @@ const profileNext=button('다음',{disabled:true,onClick:async()=>{
  }catch{if(account?.uid===uid)status('프로필을 저장하지 못했어요. 다시 시도해 주세요.');}
  finally{profileSaving=false;refreshProfile();}
 }});
-$('profile-next').append(profileNext);
+$('profile-next').append(profileNext);$('interests-next').append(interestsNext);$('interests-back').append(interestsBack);
+interests.forEach(x=>x.addEventListener('change',refreshProfile));
 /* 11-20-3: first-letter preview, 2~12 check with a clear button, optional 소개. */
 function refreshProfile(){const v=nickname.value,problem=nicknameProblem(v),help=$('nickname-help');
  $('nickname-count').textContent=Array.from(v.trim()).length+'/'+NICK_MAX;$('bio-count').textContent=Array.from(cleanBio(bio.value)).length+'/'+BIO_MAX;
  help.textContent=v.trim()&&problem?problem:'2~12자, 한글 · 영문 · 숫자';help.className=v.trim()&&problem?'is-error':'';
  const c=profileInitial(v);$('ob-avatar-letter').textContent=c;$('ob-avatar-empty').toggleAttribute('hidden',!!c);$('nickname-clear').hidden=!v||profileSaving;
- profileNext.disabled=profileSaving||!!problem;nickname.disabled=bio.disabled=profileSaving;interests.forEach(x=>x.disabled=profileSaving);}
+ profileNext.disabled=profileSaving||!!problem;nickname.disabled=bio.disabled=profileSaving;interests.forEach(x=>x.disabled=profileSaving);
+ interestsNext.disabled=profileSaving||!!problem;interestsBack.disabled=profileSaving;interestsNext.textContent=profileSaving?'저장 중…':'다음';
+ const picked=interests.filter(x=>x.checked).length;$('interests-count').textContent=picked?picked+'개 골랐어요':'고르지 않고 넘어가도 돼요.';}
 nickname.addEventListener('input',refreshProfile);bio.addEventListener('input',refreshProfile);
 $('nickname-clear').addEventListener('click',()=>{nickname.value='';refreshProfile();nickname.focus();});
-function showProfile(){ $('consent').hidden=true; $('continue').hidden=true; nickname.value=draftProfile?.nickname||'';bio.value=draftProfile?.bio||'';interests.forEach(x=>x.checked=(draftProfile?.interests||[]).includes(x.value));refreshProfile();$('profile-step').hidden=false;status('닉네임과 관심 활동을 설정해 주세요.');}
+function showProfile(){ $('consent').hidden=true; $('continue').hidden=true; nickname.value=draftProfile?.nickname||'';bio.value=draftProfile?.bio||'';interests.forEach(x=>x.checked=(draftProfile?.interests||[]).includes(x.value));refreshProfile();$('interests-step').hidden=true;$('profile-step').hidden=false;status('닉네임과 소개를 설정해 주세요.');}
 async function resumeProfile(){if(draftProfile?.nickname?.trim())await resumeClub();else showProfile();}
 let clubSaving=false;
 const clubName=$('club-name'),clubDescription=$('club-description'),clubColor=$('club-color');
@@ -87,7 +96,7 @@ async function finishClub(){
  const uid=account.uid,g=generation;
  const result=await api.completeMoilyOnboarding(uid);
  if(account?.uid!==uid||g!==generation)return;
- $('club-step').hidden=true;$('profile-step').hidden=true;$('continue').hidden=true;
+ $('club-step').hidden=true;$('profile-step').hidden=true;$('interests-step').hidden=true;$('continue').hidden=true;
  $('welcome-name').textContent=result.nickname+'님, 모일리에 오신 것을 환영해요!';
  const card=$('welcome-club');card.hidden=!result.club;card.textContent='';
  if(result.club){card.textContent=result.club.name+' · '+api.moilyClubTemplates[result.club.category]?.label+' · 첫 모임';card.style.border='2px solid '+result.club.color;}
@@ -105,15 +114,15 @@ const skipClub=button('나중에 만들기',{variant:'secondary',onClick:async()
 $('club-create').append(createClub);$('club-skip').append(skipClub);
 [clubName,clubDescription,clubColor].forEach(x=>x.addEventListener('input',refreshClub));
 function showClub(){
- $('profile-step').hidden=true;$('continue').hidden=true;
+ $('profile-step').hidden=true;$('interests-step').hidden=true;$('continue').hidden=true;
  const group=$('club-types');group.querySelectorAll('label').forEach(x=>x.remove());
- const preferred=draftProfile?.interests?.[0]||'hiking';
+ const picked=draftProfile?.interests||[],preferred=picked.find(x=>api.moilyClubTemplates[x])||(picked.length?'other':'hiking');
  Object.entries(api.moilyClubTemplates).forEach(([key,t])=>{const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='club-type';input.value=key;input.checked=key===preferred;label.append(input,document.createTextNode(clubIcons[key]+' '+t.label));group.append(label);input.addEventListener('change',()=>{clubColor.value=t.color;refreshClub();});});
  clubName.value='';clubDescription.value='';clubColor.value=api.moilyClubTemplates[selectedClubType()].color;refreshClub();$('club-step').hidden=false;status('첫 모임을 만들거나 나중에 만들 수 있어요.');
 }
 async function resumeClub(){const uid=account.uid;const existing=await api.getMoilyFirstClub(uid);if(account?.uid!==uid)return;if(existing){showClub();clubName.value=existing.name;clubDescription.value=existing.description||'';clubColor.value=existing.color;const radio=[...$('club-types').querySelectorAll('input')].find(x=>x.value===existing.category);if(radio)radio.checked=true;refreshClub();await finishClub();}else showClub();}
-try{api=await import('./sync.mjs');api.observeAccount(async user=>{
- const current=++generation;account=user;$('login-retry').hidden=true;draftProfile=null;$('welcome').hidden=true;$('welcome-name').textContent='';$('welcome-club').textContent='';$('club-step').hidden=true;clubName.value='';clubDescription.value='';$('profile-step').hidden=true;nickname.value='';bio.value='';interests.forEach(x=>x.checked=false);refreshProfile();$('consent').hidden=true;choices.forEach(x=>x.checked=false);refreshConsent();ready=true;refreshLogin();
+try{api=await import('./sync.mjs?v=11-20-4');api.observeAccount(async user=>{
+ const current=++generation;account=user;$('login-retry').hidden=true;draftProfile=null;$('welcome').hidden=true;$('welcome-name').textContent='';$('welcome-club').textContent='';$('club-step').hidden=true;clubName.value='';clubDescription.value='';$('profile-step').hidden=true;$('interests-step').hidden=true;nickname.value='';bio.value='';interests.forEach(x=>x.checked=false);refreshProfile();$('consent').hidden=true;choices.forEach(x=>x.checked=false);refreshConsent();ready=true;refreshLogin();
  $('google').hidden=!!user;kakao.hidden=!!user;$('login-hint').hidden=!!user;$('continue').hidden=true;$('logout').hidden=!user;
  if(!user){status('카카오 또는 Google 계정으로 시작해 주세요.');return;}
  status('모일리 프로필 확인 중…');

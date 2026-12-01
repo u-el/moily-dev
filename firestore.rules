@@ -79,8 +79,8 @@ service cloud.firestore {
           && (!('bio' in d) || (d.bio is string && d.bio.size() <= 40))
           && d.schemaVersion == 2
           && d.nickname is string && d.nickname.size() <= 20
-          && d.interests is list && d.interests.size() <= 5
-          && d.interests.hasOnly(['hiking','running','cycling','tennis','other'])
+          && d.interests is list && d.interests.size() <= 12
+          && d.interests.hasOnly(['hiking','running','cycling','tennis','golf','travel','study','photo','camping','food','culture','other'])
           && d.onboardingCompleted is bool
           && d.createdAt is timestamp && d.updatedAt == request.time;
       }
