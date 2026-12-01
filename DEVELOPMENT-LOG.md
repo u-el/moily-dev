@@ -443,3 +443,6 @@ Follow-up: welcome illustration replaced with the user-supplied calendar-check S
 
 ## 2026-12-01 — STEP 11-21 plan draft
 User shared the schedule registration concept (3-step form: basic, details, confirm, then a done screen). Compared it with openScheduleForm and wrote the 11-21 plan with 9 decisions. No code changes yet.
+
+## 2026-12-01 — STEP 11-21-1 schedule form steps
+User agreed to the 11-21 recommendations. Schedule form now has a 3-step indicator (기본정보 · 상세설정 · 확인; chips jump between steps) and 이전 / 다음 / 등록하기. Step 1: tools + basic + repeat, step 2: the five detail groups, step 3: a plain summary (styled in 11-21-4). 다음 checks the required fields of the step being left; Enter on step 1/2 moves on instead of saving; a hidden invalid field jumps to its step. Quick/full mode removed. Edit keeps 변경사항 저장 visible on every step. New tests/moily-schedule-form.test.mjs (5) in CI. Live (logged in, not saved): empty activity type blocked step 1, steps 2 and 3 show, summary filled; 375px light/dark clean.
