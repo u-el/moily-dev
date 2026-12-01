@@ -431,3 +431,4 @@ Profile step per concept: round first-letter preview (no photo, decision 6), 닉
 
 ## 2026-12-01 — STEP 11-20-4 interests step
 Interests moved to their own step (stepper 3) with 12 icon tiles (등산 · 러닝 · 자전거 · 테니스 · 골프 · 여행 · 스터디 · 사진 · 캠핑 · 맛집/먹방 · 놀이/문화 · 기타), check badge on select, count line, 다음 (saves the draft) and 이전. List lives in moily-profile-core (MOILY_INTERESTS, validInterests); sync both profile writers use it; MY 회원 정보 관리 shows all 12. Rules: interests up to 12 of the 12 values (rules test cases added) — user must deploy. First-club template picks the first interest that has a template, else 기타. sync imports now versioned 11-20-4 everywhere (login/entry/account were unversioned). Tests: onboarding 25. CI passed; 375px light/dark clean, tiles 88px.
+User deployed the firestore rules for the 12 interests (released successfully).
