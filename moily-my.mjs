@@ -177,7 +177,7 @@ const dateText=v=>{const d=v?.toDate?.()||(v?new Date(v):null);return d&&!isNaN(
 export function renderAccount(data,state,{api,refresh}){
  const a=state.account||={};
  const root=el('section','moily-stack my-page my-account');
- root.append(button('‹ MY',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','계정 관리'));
+ root.append(button('‹ MY',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','회원 정보 관리'));
  const load=()=>{if(a.loading)return;a.loading=true;Promise.all([api.info(),api.consent()]).then(([info,consent])=>{a.info=info;a.consent=consent;a.loadError=false;},()=>{a.loadError=true;}).finally(()=>{a.loading=false;refresh();});};
  if(a.info===undefined&&!a.loadError)load();
  // Profile
@@ -263,7 +263,7 @@ const withdrawSteps={start:'기록을 지울 준비를 하고 있어요…',data
 function renderWithdraw(data,state,{api,refresh,online}){
  const w=state.withdraw||={typed:'',busy:false,msg:'',done:false};
  const root=el('section','moily-stack my-page my-withdraw');
- root.append(button('‹ 계정 관리',{variant:'secondary',onClick:()=>{if(w.busy)return;state.view='account';state.account=null;refresh();}}),el('h2','moily-heading','회원 탈퇴'));
+ root.append(button('‹ 회원 정보 관리',{variant:'secondary',onClick:()=>{if(w.busy)return;state.view='account';state.account=null;refresh();}}),el('h2','moily-heading','회원 탈퇴'));
  if(w.done){const p=el('section','moily-panel moily-stack my-form');p.append(el('p','','탈퇴가 끝났어요. 그동안 moily.를 이용해 주셔서 고마워요.'),el('p','moily-caption','잠시 후 첫 화면으로 이동해요.'));root.append(p);return root;}
  const count=list=>Array.isArray(list)?list.length:0; // everything is deleted, the trash included
  const gone=el('section','moily-panel moily-stack my-form');

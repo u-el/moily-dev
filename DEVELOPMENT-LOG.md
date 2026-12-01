@@ -404,3 +404,11 @@ User confirmed 11-19-2.
   - 고객지원: 고객센터 and 이용약관 및 정책 as plain rows marked 출시 전 연결, 버전, 로그아웃 (same confirm).
 - Rows without an action are not buttons (no dimmed disabled buttons). The old 개인정보 · 고객 지원 card and the separate 로그아웃 button are gone.
 - Tests: my 108; all suites pass. Shell and my 11-19-3.
+
+## 2026-12-01 — STEP 11-19-4 MY dark mode and integrated check
+User confirmed 11-19-3.
+- Live scan at 375px, light and dark: MY, 회원 정보 관리, 화면 및 테마, 알림 설정, 앱으로 설치, 외부 캘린더, 백업 및 복원, 기존 기록 가져오기, 휴지통. No overflow, no text under 4.5:1.
+- Found: inputs and selects inside .moily-field on MY pages had no border and were 24px tall (they did not read as fields). Now bordered, 44px, with a focus ring (MY pages and the desktop settings aside).
+- The account page heading and the withdraw back button now say 회원 정보 관리, matching the menu.
+- 11-19-3a (same day): the 버전 row reads the shell module version instead of a fixed 11-14-5.
+- Tests: my 109; all suites pass. Shell and my 11-19-4.

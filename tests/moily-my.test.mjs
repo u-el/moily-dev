@@ -284,5 +284,8 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
  await ok(()=>{const lo=m.btn('로그아웃');assert.ok(String(lo.className).includes('my-logout'));assert.ok(lo.parent===groups[2]);});
  await ok(()=>{const css=readFileSync('moily-shell.css','utf8');assert.ok(css.includes('/* 11-19-3 MY menu groups */'));assert.ok(!m.text().includes('개인정보 · 고객 지원'));});
 }
+
+// ---------- 11-19-4 check ----------
+await ok(()=>{const css=readFileSync('moily-shell.css','utf8');assert.ok(css.includes('.moily .my-page .moily-field .moily-input,.moily .my-settings .moily-field .moily-input{min-height:44px;'));const s=readFileSync('moily-my.mjs','utf8');assert.ok(s.includes("el('h2','moily-heading','회원 정보 관리')"));assert.ok(s.includes("button('‹ 회원 정보 관리',"));});
 console.log(n+' my-page assertions passed');
 process.exit(0);

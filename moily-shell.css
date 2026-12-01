@@ -677,3 +677,6 @@ strong.calendar-nav-title{font-size:18px}
 .my-menu-row.is-static{cursor:default}
 .moily .my-menu-row.my-logout{width:100%}
 .my-menu-row:focus-visible{outline:2px solid var(--moily-action);outline-offset:-2px}
+/* 11-19-4 MY forms: inputs and selects read as fields and are full touch targets */
+.moily .my-page .moily-field .moily-input,.moily .my-settings .moily-field .moily-input{min-height:44px;padding:10px 12px;border:1px solid var(--moily-border);border-radius:12px;background:var(--moily-card)}
+.moily .my-page .moily-field .moily-input:focus-visible,.moily .my-settings .moily-field .moily-input:focus-visible{outline:2px solid var(--moily-action);outline-offset:1px}
