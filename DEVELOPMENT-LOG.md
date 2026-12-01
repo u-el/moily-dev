@@ -313,3 +313,6 @@ User confirmed 11-17-2. Live scan of the 모임 list (나의 모임, ⋯ menu op
 
 ## 2026-12-01 — STEP 11-17 complete
 User confirmed the integrated check (phone and PC, light and dark). STEP 11-17 (모임 screen: 동호회 → 모임, 나의 모임 list, contrast) is complete.
+
+## 2026-12-01 — STEP 11-18 plan (기록 concept)
+User shared the 기록 concept (나의 활동 and 목표 tabs). Today the record screen is one page (club select, hero, six-month bars, goals panel, recent list, buttons) with goals on a sub-page; certifications have no list of their own; photos do not exist. Plan, eight decisions and four sub-steps written to the roadmap; not agreed yet.
