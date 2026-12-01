@@ -53,7 +53,7 @@ await ok(()=>{const hidden=document.createElement('main');hidden.append(renderHo
 const {button:btn4}=await import('../moily-components.mjs');
 await ok(()=>{assert.ok(btn4('‹ MY',{variant:'secondary'}).className.includes('moily-back'));assert.ok(!btn4('저장').className.includes('moily-back'));});
 await ok(()=>{const css=readFileSync('moily-shell.css','utf8'),l4=css.slice(css.indexOf('/* 11-15-4'));for(const s of ['.moily .moily-button.moily-back{','.moily .schedule-detail-hero,.moily .my-page .my-hero{background:var(--moily-action)','.moily .search-item-badge{','.moily .my-chip{'])assert.ok(l4.includes(s),s);});
-await ok(()=>{for(const g of ['moily-my.mjs','moily-shell.mjs'])assert.ok(!readFileSync(g,'utf8').includes('‹ 마이페이지'),g);assert.ok(readFileSync('moily-clubs.mjs','utf8').includes("badge.classList.add('clubs-card-icon')"));});
+await ok(()=>{for(const g of ['moily-my.mjs','moily-shell.mjs'])assert.ok(!readFileSync(g,'utf8').includes('‹ 마이페이지'),g);assert.ok(readFileSync('moily-clubs.mjs','utf8').includes("el('span','clubs-card-cover')"));});
 
 // ---------- 11-15-5 dark mode ----------
 await ok(()=>{const css=readFileSync('moily-design.css','utf8'),l5=css.slice(css.indexOf('/* 11-15-5'));
@@ -68,7 +68,7 @@ const icons161=await import('../moily-icons.mjs?v=11-16-1');
 await ok(()=>{for(const k of ['filter','today'])assert.ok(icons161.moilyIconNames.includes(k),k);});
 await ok(()=>{const html=readFileSync('moily-shell.html','utf8');assert.ok(html.includes('<div class="shell-title-row"><h1 id="shell-title" class="moily-heading"></h1><div id="shell-title-tools" class="shell-title-tools"></div></div>'));});
 await ok(()=>{const js=readFileSync('moily-shell.mjs','utf8');assert.ok(!js.includes("'통합 캘린더'"));assert.ok(js.includes("[['월간','월'],['주간','주'],['목록','목록']]"));assert.ok(js.includes("'오늘로 이동'"));assert.ok(js.includes("label+' · 연간 보기 열기'"));assert.ok(js.includes("$('shell-title-tools').replaceChildren();"));assert.ok(js.includes("sheet.id='calendar-filter-panel'"));});
-await ok(()=>{const css=readFileSync('moily-shell.css','utf8');assert.ok(css.includes('#shell-main:not(:has(.calendar-view)) .shell-title-tools{display:none}'));});
+await ok(()=>{const css=readFileSync('moily-shell.css','utf8');assert.ok(css.includes('#shell-main:not(:has(.calendar-view,.clubs-list)) .shell-title-tools{display:none}'));});
 
 // ---------- 11-16-2 calendar month view ----------
 const cv=await import('../moily-calendar-view.mjs?v=11-16-2');
@@ -113,6 +113,30 @@ await ok(()=>{const js=readFileSync('moily-shell.mjs','utf8');assert.ok(js.inclu
 // ---------- 11-17-1 동호회 → 모임 ----------
 await ok(()=>{for(const f of readdirSync('.').filter(f=>/^moily-.*.(mjs|html)$/.test(f)))assert.ok(!readFileSync(f,'utf8').includes('동호회'),f);});
 await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'모임'")));
+
+// ---------- 11-17-2 나의 모임 list ----------
+{
+ const {renderClubs,clubNextSchedule}=await import('../moily-clubs.mjs?v=11-17-2');
+ const icons172=await import('../moily-icons.mjs?v=11-17-2');
+ const d=new Date(),k=n=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+ const data={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active',isPrimary:true},{id:'c2',name:'주말 러닝',category:'running',status:'active'},{id:'c3',name:'옛 모임',status:'trashed'}],
+  schedules:[{id:'s1',clubId:'c1',status:'planned',startDate:k(3),title:'봉래산'},{id:'s2',clubId:'c1',status:'planned',startDate:k(20),title:'지리산'},{id:'s3',clubId:'c1',status:'done',startDate:k(1),title:'끝난 일정'},{id:'s4',clubId:'c2',status:'planned',startDate:k(-5),title:'지난 일정'}],activities:[],goals:[]};
+ const state={};const host=document.createElement('main');const draw=()=>host.replaceChildren(renderClubs(data,{hiking:{label:'등산',color:'#2F6B4F',icon:'hike',activities:['산행']}},state,draw,null,null,null,null,null,null));draw();
+ const buttons=()=>host.all(x=>x.tagName==='BUTTON');
+ await ok(()=>assert.ok(icons172.moilyIconNames.includes('crown')));
+ await ok(()=>{const n=clubNextSchedule(data.schedules,'c1',d);assert.equal(n.schedule.id,'s1');assert.equal(n.soon,true);assert.equal(clubNextSchedule(data.schedules,'c2',d),null);assert.equal(clubNextSchedule([{clubId:'c1',status:'planned',startDate:k(9)}],'c1',d).soon,false);});
+ await ok(()=>{const seg=host.find(x=>x.className==='calendar-segment clubs-segment');assert.deepEqual(seg.children.map(c=>c.textContent),['나의 모임','즐겨찾기','보관함']);assert.equal(seg.children[0].getAttribute('aria-pressed'),'true');});
+ await ok(()=>{assert.ok(host.text.includes('참여 중인 모임'));assert.ok(host.textContent.includes('다음 모임 '));assert.ok(host.textContent.includes('봉래산'));assert.ok(host.textContent.includes('예정된 모임 없음'));assert.ok(host.textContent.includes('예정 일정 2개'));assert.ok(!host.textContent.includes('옛 모임'));});
+ await ok(()=>{assert.equal(host.all(x=>x.className==='clubs-soon-dot').length,1);assert.ok(host.find(x=>x.getAttribute?.('aria-label')==='대표 모임'));});
+ await ok(()=>{for(const l of ['상세 보기','수정','보관하기','삭제하기'])assert.equal(buttons().filter(b=>b.textContent===l).length,0,l);});
+ await ok(async()=>{const more=host.find(x=>x.getAttribute?.('aria-label')==='주말 러닝 메뉴');assert.equal(more.getAttribute('aria-expanded'),'false');await more.click();assert.equal(state.menuId,'c2');
+  const menu=host.find(x=>x.className==='clubs-menu');assert.deepEqual(menu.children.map(c=>c.textContent),['수정','대표 모임으로 설정','즐겨찾기','보관하기','삭제하기']);
+  await host.find(x=>x.getAttribute?.('aria-label')==='주말 러닝 메뉴').click();assert.equal(state.menuId,null);assert.equal(host.find(x=>x.className==='clubs-menu'),null);});
+ await ok(async()=>{await host.find(x=>x.getAttribute?.('aria-label')==='오르내림 메뉴').click();assert.ok(!host.find(x=>x.className==='clubs-menu').textContent.includes('대표 모임으로 설정'));state.menuId=null;draw();});
+ await ok(async()=>{const link=host.find(x=>x.className==='clubs-trash-link');assert.equal(link.textContent,'휴지통 1');await link.click();assert.equal(state.filter,'trashed');assert.ok(host.textContent.includes('옛 모임'));assert.equal(host.find(x=>x.className==='clubs-start-banner'),null);state.filter='all';draw();});
+ await ok(async()=>{const b=host.find(x=>x.className==='clubs-start-banner');assert.ok(b.textContent.includes('새로운 모임을 시작해 보세요'));await b.click();assert.equal(state.creating,true);});
+ await ok(()=>{const s=readFileSync('moily-shell.mjs','utf8');assert.ok(s.includes('clubAddTool()'));assert.ok(readFileSync('moily-shell.css','utf8').includes(':not(:has(.calendar-view,.clubs-list))'));});
+}
 
 console.log(n+' design assertions passed');
 process.exit(0);

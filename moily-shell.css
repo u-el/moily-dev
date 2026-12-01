@@ -307,7 +307,7 @@ a.goal-card{text-decoration:none}.home-goal-featured.goal-card .moily-progress{a
 #shell-main .shell-title-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 0 16px;min-width:0}
 #shell-main .shell-title-row h1{margin:0}
 .shell-title-tools{display:flex;align-items:center;gap:2px;flex:1 1 auto;min-width:0}
-.shell-title-tools:empty,#shell-main:not(:has(.calendar-view)) .shell-title-tools{display:none}
+.shell-title-tools:empty,#shell-main:not(:has(.calendar-view,.clubs-list)) .shell-title-tools{display:none}
 .calendar-segment{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--moily-mist,#E5ECEA)}
 .calendar-segment-item{min-width:44px;min-height:38px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--moily-text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .calendar-segment-item[aria-pressed=true]{background:var(--moily-action);color:var(--moily-on-action)}
@@ -403,3 +403,36 @@ strong.calendar-nav-title{font-size:18px}
 .moily[data-theme="dark"]{--moily-sunday:#FF8F8F}
 @media(prefers-color-scheme:dark){.moily[data-theme="system"]{--moily-sunday:#FF8F8F}}
 .moily .calendar-event-status[data-status=completed]{color:color-mix(in srgb,var(--moily-muted,#6B7280) 55%,var(--moily-text))}
+/* 11-17-2 나의 모임 list: segment, cards with ⋯ menu, 휴지통 link, start banner */
+.moily .clubs-add-tool{margin-left:auto;background:var(--moily-action);color:var(--moily-on-action)}
+.moily .clubs-add-tool:hover{background:var(--moily-action);filter:brightness(1.1)}
+.moily .clubs-segment{align-self:flex-start;max-width:100%}
+.clubs-list-head{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+.moily .clubs-list-title{margin:0;font-size:17px;font-weight:700;color:var(--moily-text)}
+.clubs-list-count{font-size:15px;font-weight:700;color:var(--moily-action)}
+.clubs-list-cards{display:grid;gap:12px}
+@media(min-width:1024px){.clubs-list-cards{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.moily .moily-clubs-view .clubs-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-width:0;padding:0;border:1px solid var(--moily-border);border-radius:20px;background:var(--moily-card);color:var(--moily-text);box-shadow:var(--moily-shadow);overflow-wrap:anywhere}
+.clubs-card-open{display:flex;align-items:center;gap:14px;min-width:0;padding:14px 4px 14px 14px;border:0;border-radius:20px 0 0 20px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.clubs-card-open:focus-visible{outline:2px solid var(--moily-action);outline-offset:-2px}
+.clubs-card-cover{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:16px;background:var(--moily-mist,#E5ECEA);color:var(--moily-action)}
+.clubs-card-body{display:grid;gap:4px;min-width:0}
+.clubs-card-name{display:flex;align-items:center;gap:4px;min-width:0;font-size:16px;font-weight:700}
+.clubs-card-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clubs-crown{flex:none;color:#C98A12}
+.clubs-card-meta{font-size:13px;color:var(--moily-muted,#6B7280)}
+.clubs-card-next{display:flex;align-items:center;gap:5px;min-width:0;font-size:13px;color:var(--moily-text)}
+.clubs-card-next span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clubs-card-next .moily-icon{flex:none;color:var(--moily-action)}
+.clubs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.clubs-soon-dot{position:absolute;top:14px;right:52px;width:9px;height:9px;border-radius:50%;background:#E8833A;box-shadow:0 0 0 2px var(--moily-card)}
+.moily .clubs-more{margin-right:6px;color:var(--moily-muted,#6B7280)}
+.clubs-menu{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px;border-top:1px solid var(--moily-border);padding-top:12px}
+.moily .clubs-menu .moily-button{min-height:40px;padding:6px 14px;font-size:14px}
+.clubs-trash-link{align-self:center;min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--moily-muted,#6B7280);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.clubs-trash-link:focus-visible,.clubs-start-banner:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}
+.clubs-start-banner{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:0;border-radius:20px;background:var(--moily-hero);color:var(--moily-on-hero);font:inherit;text-align:left;cursor:pointer}
+.clubs-start-icon{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--moily-on-hero) 16%,transparent)}
+.clubs-start-text{display:grid;gap:2px;flex:1 1 auto;min-width:0}
+.clubs-start-text strong{font-size:16px}
+.clubs-start-text span{font-size:13px;opacity:.85}

@@ -1,12 +1,12 @@
 import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
 import {button,calendarDay,scheduleCard} from './moily-components.mjs';
-import {renderClubs} from './moily-clubs.mjs?v=11-17-1';
+import {renderClubs} from './moily-clubs.mjs?v=11-17-2';
 import {renderHome} from './moily-home.mjs?v=11-17-1';
 import {goalAchievementChanges} from './moily-goals.mjs?v=11-17-1';
 import {renderActivity,renderCompletion} from './moily-activity.mjs?v=11-17-1';
 import {renderShareManager,renderShareImport,renderSourcePanel} from './moily-share.mjs?v=11-17-1';
 import {navigation} from './moily-components.mjs';
-import {moilyIcon} from './moily-icons.mjs?v=11-16-1';
+import {moilyIcon} from './moily-icons.mjs?v=11-17-2';
 import {calendarMonthCells,calendarWeekdayRow,calendarCell,calendarEventCard,calendarFab,calendarDayTitle,calendarTimelineView,calendarYearTile,calendarMonthGroups} from './moily-calendar-view.mjs?v=11-16-4';
 import {renderMy} from './moily-my.mjs?v=11-17-1';
 import {moilyInstallInfo,moilyPromptInstall} from './moily-pwa.mjs?v=11-13-4b';
@@ -49,7 +49,8 @@ $('layout-calendar').onchange=()=>{if(layoutDraft){layoutDraft.calendarView=$('l
 $('layout-save').onclick=()=>persistLayout();
 $('layout-reset').onclick=()=>{if(confirm('현재 기기 레이아웃만 기본값으로 복원할까요?'))persistLayout(true);};
 let stopHome=()=>{},homeData={},homeTemplates={},calendarState={},clubState={};
-function refreshClubs(){if(uid&&(current==='clubs'||current?.startsWith('clubs/')))$('shell-content').replaceChildren(renderClubs(homeData,homeTemplates,clubState,refreshClubs,draft=>themeApi.createMoilyClub(uid,draft),(id,changes)=>themeApi.updateMoilyClub(uid,id,changes),(id,draft)=>themeApi.saveMoilyActivityType(uid,id,draft),(id,kind,version,ids)=>themeApi.setMoilyClubPreference(uid,id,kind,version,ids),(id,archived,version)=>themeApi.setMoilyClubArchived(uid,id,archived,version),(id,trash,version,confirmation)=>themeApi.setMoilyClubTrashed(uid,id,trash,version,confirmation),{plan:id=>themeApi.planMoilyClubPurge(uid,id),run:(plan,name,progress)=>themeApi.purgeMoilyClub(uid,plan,name,progress)}));}
+function refreshClubs(){if(uid&&(current==='clubs'||current?.startsWith('clubs/')))$('shell-content').replaceChildren(renderClubs(homeData,homeTemplates,clubState,refreshClubs,draft=>themeApi.createMoilyClub(uid,draft),(id,changes)=>themeApi.updateMoilyClub(uid,id,changes),(id,draft)=>themeApi.saveMoilyActivityType(uid,id,draft),(id,kind,version,ids)=>themeApi.setMoilyClubPreference(uid,id,kind,version,ids),(id,archived,version)=>themeApi.setMoilyClubArchived(uid,id,archived,version),(id,trash,version,confirmation)=>themeApi.setMoilyClubTrashed(uid,id,trash,version,confirmation),{plan:id=>themeApi.planMoilyClubPurge(uid,id),run:(plan,name,progress)=>themeApi.purgeMoilyClub(uid,plan,name,progress)}));if(uid&&current==='clubs')$('shell-title-tools').replaceChildren(...(clubState.selectedId||clubState.creating?[]:[clubAddTool()]));}
+function clubAddTool(){const b=document.createElement('button');b.type='button';b.className='calendar-tool clubs-add-tool';b.setAttribute('aria-label','모임 추가');b.title='모임 추가';b.append(moilyIcon('plus',{size:24}));b.onclick=()=>{clubState.creating=true;clubState.menuId=null;refreshClubs();};return b;}
 let activityState={};const goalWrites=new Set();
 function reconcileGoals(){if(!uid||!themeApi)return;const account=uid;for(const x of goalAchievementChanges(homeData)){const key=x.goal.id+':'+x.goal.version;if(goalWrites.has(key))continue;goalWrites.add(key);themeApi.setMoilyGoalAchievement(account,x.goal.id,x.goal.version,x.snapshot).catch(()=>{});}}
 function refreshActivity(){if(uid&&current==='activity')$('shell-content').replaceChildren(renderActivity(homeData,activityState,refreshActivity,{bookmark:(kind,id,on)=>themeApi.setMoilyBookmark(uid,kind,id,on),create:draft=>themeApi.createMoilyActivity(uid,draft),update:(id,version,draft)=>themeApi.updateMoilyActivity(uid,id,version,draft),trash:(id,version,certs)=>themeApi.trashMoilyActivity(uid,id,version,certs),restore:(id,version,certs)=>themeApi.restoreMoilyActivity(uid,id,version,certs),purge:ids=>themeApi.purgeMoilyActivities(uid,ids),saveGoal:(draft,version)=>themeApi.saveMoilyGoal(uid,draft,version),trashGoal:(id,version)=>themeApi.trashMoilyGoal(uid,id,version),setPrimaryGoal:id=>themeApi.setMoilyPrimaryGoal(uid,id)}));}

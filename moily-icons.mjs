@@ -18,6 +18,7 @@ const P={
  chevron:'<path d="m9 5.5 6.5 6.5L9 18.5"/>',
  filter:'<path d="M4 7h8.5M17.5 7H20M4 17h2.5M11.5 17H20"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/>',
  today:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15.2" r="2"/>',
+ crown:'<path d="M4 18.5h16M4.5 16 3.5 7.5l5 4 3.5-6 3.5 6 5-4-1 8.5z"/>',
  camera:'<path d="M4 8h3.2l1.6-2.5h6.4L16.8 8H20v11H4z"/><circle cx="12" cy="13.3" r="3.3"/>'
 };
 export const moilyIconNames=Object.freeze(Object.keys(P));

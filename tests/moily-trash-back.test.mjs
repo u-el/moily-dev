@@ -26,7 +26,7 @@ await ok(()=>{const v=clubs({filter:'trashed'});assert.equal(v.btn('‹ 휴지�
 for(const filter of ['archived','favorite'])await ok(async()=>{let back=0;const state={filter,myBack:{filter,label:'‹ MY',go:()=>{back++;}}};const v=clubs(state);
  await v.btn('‹ MY').click();assert.equal(back,1);assert.equal(state.myBack,null);});
 await ok(async()=>{const state={filter:'archived',myBack:{filter:'archived',label:'‹ MY',go:()=>{}}};const v=clubs(state);
- await v.btn('전체').click();assert.equal(state.filter,'all');assert.equal(v.btn('‹ MY'),null);});
+ await v.btn('나의 모임').click();assert.equal(state.filter,'all');assert.equal(v.btn('‹ MY'),null);});
 
 // ---------- 11-14-1: club detail adds a schedule for that club; home with no clubs points to club creation ----------
 {
