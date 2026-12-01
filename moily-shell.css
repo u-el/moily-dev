@@ -762,3 +762,17 @@ strong.calendar-nav-title{font-size:18px}
 .moily .schedule-form>.sched-pane,.moily .sched-pane>.moily-panel,.moily .schedule-form>.sched-nav{align-self:stretch;width:100%;box-sizing:border-box}
 .moily .sched-nav>.moily-button{min-height:52px;padding:0 12px;border-radius:14px;white-space:nowrap;font-size:16px}
 .moily .sched-nav>[type=submit]{flex:2 1 0}
+/* 11-21-4 confirm banner, grouped summary, completion screen */
+.moily .sched-confirm{gap:12px}
+.moily .sched-banner{display:flex;align-items:center;gap:14px;padding:18px;border-radius:20px;background:var(--moily-action);color:var(--moily-on-action,#fff)}
+.moily .sched-banner-icon{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,currentColor 16%,transparent)}
+.moily .sched-banner-icon .moily-icon{width:28px;height:28px;color:inherit}
+.moily .sched-banner-text{min-width:0}.moily .sched-banner-meta{margin:0;font-size:13px;opacity:.85}
+.moily .sched-banner-title{margin:2px 0 0;font-size:20px;font-weight:800;overflow-wrap:anywhere}
+.moily .sched-confirm-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.moily .sched-confirm-edit{min-height:36px;padding:4px 12px;border:1px solid var(--moily-border);border-radius:10px;background:none;color:var(--moily-action);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.moily .sched-confirm-row{align-self:stretch}
+.moily .sched-done{align-items:stretch;text-align:center;padding-top:8px}
+.moily .sched-done-art{width:min(100%,280px);height:auto;display:block;margin:0 auto}
+.moily .sched-done-card{text-align:left}
+.moily .sched-done-actions{display:flex;gap:8px}.moily .sched-done-actions>.moily-button{flex:1 1 0;min-width:0;min-height:52px;border-radius:14px;white-space:nowrap}

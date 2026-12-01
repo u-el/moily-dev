@@ -8,7 +8,7 @@ await ok(()=>{assert.ok(!sh.includes("'빠른 등록'"));assert.ok(!sh.includes(
 await ok(()=>{assert.ok(sh.includes("['기본정보','상세설정','확인'].map("));assert.ok(sh.includes("panes[1].append(...sections);syncAllDay();"));assert.ok(sh.includes("oldStart.replaceWith(whenField);oldTime.remove();"));});
 await ok(()=>{assert.ok(sh.includes("if(!edit&&step<3){goStep(step+1);return;}"));assert.ok(sh.includes("save.hidden=!edit&&step!==3"));assert.ok(sh.includes("if(!edit)save.textContent='등록하기'"));});
 await ok(()=>{assert.ok(sh.includes("!el.disabled&&!el.checkValidity()"));assert.ok(sh.includes("const p=panes.findIndex(x=>x.contains(e.target));if(p>=0&&p+1!==step)goStep(p+1,true);"));});
-await ok(()=>{assert.ok(css.includes('/* 11-21-1 schedule form steps */'));assert.ok(css.includes('.moily .sched-pane[hidden]{display:none!important}'));assert.ok(html.includes('moily-shell.mjs?v=11-21-3f'));});
+await ok(()=>{assert.ok(css.includes('/* 11-21-1 schedule form steps */'));assert.ok(css.includes('.moily .sched-pane[hidden]{display:none!important}'));assert.ok(html.includes('moily-shell.mjs?v=11-21-4'));});
 
 // ---------- 11-21-1b 일시 · 종일 · 장소 on step 1 ----------
 await ok(()=>{assert.ok(sh.includes("whenField.append(calEl('span','','일시 *'),whenRow)"));assert.ok(sh.includes("whenRow.append(start,sTime)"));assert.ok(sh.includes("whenField.after(allDayLabel,placeLabel)"));});
@@ -19,7 +19,7 @@ await ok(()=>assert.ok(css.includes('/* 11-21-1b 일시 · 종일 · 장소 */')
 // ---------- 11-21-1d 종료 일시 row, folded tools, full-width steps ----------
 await ok(()=>{assert.ok(sh.includes("endRow.append(end,eTime);endBox.append(calEl('span','','종료 일시'),endRow)"));assert.ok(sh.includes("sWrap.hidden=eWrap.hidden=allDay.checked;timeHints.forEach(x=>x());"));assert.ok(sh.includes("const sWrap=timeBox(sTime),eWrap=timeBox(eTime);"));assert.ok(css.includes('.moily .sched-time.is-empty::after{content:"시간"'));});
 await ok(()=>{assert.ok(sh.includes("const toolsPanel=calEl('details','moily-panel moily-stack sched-tools')"));assert.ok(sh.includes("calEl('summary','','이전 일정 불러오기 · 임시 저장')"));assert.ok(!sh.includes("calEl('h3','moily-card-title','이전 일정 · 임시 저장')"));});
-await ok(()=>{assert.ok(css.includes('.moily .sched-steps,.moily .sched-steps+.moily-caption{align-self:stretch;width:100%}'));assert.ok(css.includes('.moily .sched-tool-row .moily-button{flex:1 1 auto;min-height:40px'));assert.ok(html.includes('moily-shell.mjs?v=11-21-3f'));});
+await ok(()=>{assert.ok(css.includes('.moily .sched-steps,.moily .sched-steps+.moily-caption{align-self:stretch;width:100%}'));assert.ok(css.includes('.moily .sched-tool-row .moily-button{flex:1 1 auto;min-height:40px'));assert.ok(html.includes('moily-shell.mjs?v=11-21-4'));});
 
 // ---------- 11-21-2 step 1: club chip, type tiles ----------
 await ok(()=>{assert.ok(sh.includes("hero.remove();"));assert.ok(sh.includes("clubLabel.classList.add('sched-club-chip')"));assert.ok(sh.includes("clubLabel.after(titleLabel);titleLabel.after(typeField);"));assert.ok(sh.includes("titleLabel.querySelector('span').textContent='일정 제목 *'"));});
@@ -49,3 +49,8 @@ console.log('11-21-3f moilyAsk on every screen ok');
 // ---------- 11-21-3g full-width nav ----------
 assert.ok(css.includes('.moily .schedule-form>.sched-pane,.moily .sched-pane>.moily-panel,.moily .schedule-form>.sched-nav{align-self:stretch;width:100%;box-sizing:border-box}'));assert.ok(css.includes('.moily .sched-nav>.moily-button{min-height:52px;padding:0 12px;border-radius:14px;white-space:nowrap'));
 console.log('11-21-3g nav ok');
+// ---------- 11-21-4 confirm banner, completion screen ----------
+assert.ok(sh.includes("function schedBannerColors(hex)"));assert.ok(sh.includes("schedBannerColors(ty?.color)||schedBannerColors(c?.color)"));assert.ok(sh.includes("fix.onclick=()=>goStep(n);"));
+assert.ok(sh.includes("if(edit)refreshCalendar();else showScheduleDone(draft,made);"));assert.ok(sh.includes("openScheduleForm(null,draft.clubId)"));assert.ok(sh.includes("if(monthView.done){if(current==='calendar'&&document.querySelector('.sched-done'))return;delete monthView.done;}"));
+assert.ok(sh.includes('class="sched-done-art"'));assert.ok(css.includes('/* 11-21-4 confirm banner, grouped summary, completion screen */'));
+console.log('11-21-4 ok');
