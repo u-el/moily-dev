@@ -507,3 +507,5 @@ strong.calendar-nav-title{font-size:18px}
 .goal-row-end{flex:none;display:grid;place-items:center;width:28px;color:var(--moily-muted,#6B7280)}
 .goal-done-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--moily-action);color:var(--moily-on-action)}
 .goal-done-mark .moily-icon{stroke-width:2.6}
+/* 11-18-2a 기록 tab bar fills the content width on wide screens too */
+.moily .activity-segment{max-width:none}

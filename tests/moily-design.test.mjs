@@ -197,5 +197,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
  await ok(()=>{const s={goals:true};const h=document.createElement('main');h.append(renderActivity(data,s,()=>{},{}));assert.equal(s.tab,'goals');assert.equal(s.goals,false);assert.ok(h.textContent.includes('나의 목표'));});
 }
 
+// 11-18-2a
+await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .activity-segment{max-width:none}')));
 console.log(n+' design assertions passed');
 process.exit(0);

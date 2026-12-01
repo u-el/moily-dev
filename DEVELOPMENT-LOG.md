@@ -324,3 +324,5 @@ User accepted the recommendations and added: keep the 인증 내역 tab and fill
 
 ## 2026-12-01 — STEP 11-18-2 목표 tab
 User confirmed 11-18-1. The 목표 tab is one list as in the concept: heading 나의 목표 with an outlined + 목표 추가, rows with an activity tile (hike for certification goals, the club kind otherwise), title (대표 tag for the primary goal), current / target, a progress bar and a chevron; achieved goals go to the bottom with a green check. Order: in progress first (대표 first, then by progress), achieved last. Tapping a row opens 목표 수정; the form back button reads ‹ 목표. The old 목표 및 인증 page (상태 칩, featured ring, 명예의 전당) and the goals panel are gone; links that opened it (home goal card, 목표 만들기 shortcut, search) now land on the 목표 tab. New check icon (icons 11-18-2). Design 97 (8 new). All 13 suites pass. Shell 11-18-2.
+
+11-18-2a: user noticed the 기록 tab bar stayed short on a wide window (max-width 520px from 11-18-1); it now fills the content width. Design 98. CSS 11-18-2a.
