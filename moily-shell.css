@@ -294,3 +294,12 @@ a.goal-card{text-decoration:none}.home-goal-featured.goal-card .moily-progress{a
 .moily .goal-card:focus-visible{outline-color:var(--moily-action)}
 .moily .moily-clubs-view .clubs-primary{background:var(--moily-action);color:var(--moily-on-action)}
 .moily .goal-filter [aria-pressed=true]{background:var(--moily-action);color:var(--moily-on-action);border-color:var(--moily-action)}
+/* 11-15-5 dark mode: hero blocks use --moily-hero, text on the action colour uses --moily-on-action */
+.moily .moily-home .home-banner-slide,.moily .moily-home a.home-goal-main,.moily .schedule-detail-hero,.moily .my-page .my-hero,.moily .moily-clubs-view .clubs-primary,.moily .moily-panel.goal-featured{background:var(--moily-hero);color:var(--moily-on-hero);border-color:transparent}
+.moily .moily-home .home-banner-slide:nth-child(3){background:var(--moily-hero-alt);color:var(--moily-on-hero-alt)}
+.moily .moily-home .home-banner-slide:nth-child(3) a.home-banner-cta{background:var(--moily-hero);color:var(--moily-on-hero)}
+.home-goal-main .home-ring-value{stroke:#B2CFBA}
+.moily .moily-panel.goal-done{background:var(--moily-tag);border-color:transparent}
+#shell-nav .moily-nav-item[aria-current=page],.moily .moily-tag.home-tag-now{color:var(--moily-on-action)}
+.moily .moily-home .home-banner-dot[aria-current=true]::before{background:var(--moily-action)}
+.moily .moily-home .home-club-cover[data-kind]{color:var(--moily-action)}

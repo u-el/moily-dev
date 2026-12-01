@@ -55,5 +55,13 @@ await ok(()=>{assert.ok(btn4('‹ MY',{variant:'secondary'}).className.includes(
 await ok(()=>{const css=readFileSync('moily-shell.css','utf8'),l4=css.slice(css.indexOf('/* 11-15-4'));for(const s of ['.moily .moily-button.moily-back{','.moily .schedule-detail-hero,.moily .my-page .my-hero{background:var(--moily-action)','.moily .search-item-badge{','.moily .my-chip{'])assert.ok(l4.includes(s),s);});
 await ok(()=>{for(const g of ['moily-my.mjs','moily-shell.mjs'])assert.ok(!readFileSync(g,'utf8').includes('‹ 마이페이지'),g);assert.ok(readFileSync('moily-clubs.mjs','utf8').includes("badge.classList.add('clubs-card-icon')"));});
 
+// ---------- 11-15-5 dark mode ----------
+await ok(()=>{const css=readFileSync('moily-design.css','utf8'),l5=css.slice(css.indexOf('/* 11-15-5'));
+ const blocks=[l5.slice(l5.indexOf('.moily[data-theme="dark"] {')),l5.slice(l5.indexOf('.moily[data-theme="system"] {'))].map(b=>b.slice(0,b.indexOf('}')));
+ for(const b of blocks)for(const v of ['--moily-page:','--moily-card:','--moily-mist:','--moily-mint:','--moily-tag:','--moily-hero:','--moily-muted:','--moily-tint-hike:','--moily-ink-more:'])assert.ok(b.includes(v),v);
+ assert.ok(l5.includes('--moily-hero:#1F5D3E; --moily-on-hero:#FFFFFF;'));});
+await ok(()=>{const css=readFileSync('moily-shell.css','utf8'),l5=css.slice(css.indexOf('/* 11-15-5'));assert.ok(l5.includes('.moily .my-page .my-hero'));assert.ok(l5.includes('background:var(--moily-hero);color:var(--moily-on-hero)'));assert.ok(l5.includes('#shell-nav .moily-nav-item[aria-current=page],.moily .moily-tag.home-tag-now{color:var(--moily-on-action)}'));});
+await ok(()=>assert.ok(readFileSync('sw.js','utf8').includes("moily-dev-offline-v9")));
+
 console.log(n+' design assertions passed');
 process.exit(0);

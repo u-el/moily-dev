@@ -84,3 +84,23 @@
 .moily .moily-activity-icon[data-kind=bike]{background:var(--moily-tint-bike);color:var(--moily-ink-bike)}
 .moily .moily-activity-icon[data-kind=tennis]{background:var(--moily-tint-tennis);color:var(--moily-ink-tennis)}
 .moily .moily-icon{width:24px;height:24px;flex:none}
+
+/* 11-15-5 dark mode for concept B. Hero blocks (banner, MY, goals, schedule detail) stay deep green in both themes;
+   the action colour turns light green on dark so buttons and selected states keep their contrast. */
+.moily { --moily-muted:#6B7280; --moily-hero:#1F5D3E; --moily-on-hero:#FFFFFF; --moily-hero-alt:#B2CFBA; --moily-on-hero-alt:#183C2B; }
+.moily[data-theme="dark"] {
+  --moily-page:#111814; --moily-card:#1B241E; --moily-text:#E5EEE8; --moily-muted:#9AAEA2; --moily-border:#2C3A31;
+  --moily-action:#6DB896; --moily-on-action:#0F1A14; --moily-selected:#253229; --moily-mist:#253229; --moily-mint:#3F6B53; --moily-tag:#24362A;
+  --moily-hero:#1E4D36; --moily-on-hero:#EAF3EE; --moily-hero-alt:#2A4537; --moily-on-hero-alt:#EAF3EE; --moily-shadow:none;
+  --moily-tint-hike:#1F3627; --moily-ink-hike:#7FCB97; --moily-tint-run:#3A2A1F; --moily-ink-run:#F2A56B;
+  --moily-tint-bike:#1F2D3B; --moily-ink-bike:#86B8EA; --moily-tint-tennis:#2E3621; --moily-ink-tennis:#B8D66F;
+  --moily-tint-more:#283029; --moily-ink-more:#AAB8B0;
+}
+@media(prefers-color-scheme:dark){ .moily[data-theme="system"] {
+  --moily-page:#111814; --moily-card:#1B241E; --moily-text:#E5EEE8; --moily-muted:#9AAEA2; --moily-border:#2C3A31;
+  --moily-action:#6DB896; --moily-on-action:#0F1A14; --moily-selected:#253229; --moily-mist:#253229; --moily-mint:#3F6B53; --moily-tag:#24362A;
+  --moily-hero:#1E4D36; --moily-on-hero:#EAF3EE; --moily-hero-alt:#2A4537; --moily-on-hero-alt:#EAF3EE; --moily-shadow:none;
+  --moily-tint-hike:#1F3627; --moily-ink-hike:#7FCB97; --moily-tint-run:#3A2A1F; --moily-ink-run:#F2A56B;
+  --moily-tint-bike:#1F2D3B; --moily-ink-bike:#86B8EA; --moily-tint-tennis:#2E3621; --moily-ink-tennis:#B8D66F;
+  --moily-tint-more:#283029; --moily-ink-more:#AAB8B0;
+} }
