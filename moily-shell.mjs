@@ -206,12 +206,15 @@ function openScheduleForm(edit=null,presetClub=null){
  const oldStart=start.parentElement,oldTime=sTime.parentElement;start.setAttribute('aria-label','시작 날짜');sTime.setAttribute('aria-label','시작 시간');whenRow.append(start,sTime);whenField.append(calEl('span','','일시 *'),whenRow);
  oldStart.replaceWith(whenField);oldTime.remove();
  const allDayLabel=calEl('label','sched-toggle'),allDay=calEl('input','');allDay.type='checkbox';allDay.setAttribute('role','switch');allDay.checked=!!(edit&&!edit.startTime);allDayLabel.append(allDay,calEl('span','sched-toggle-track'),calEl('span','sched-toggle-text','종일 일정'));
- function syncAllDay(){if(allDay.checked){sTime.value='';eTime.value='';}sTime.disabled=eTime.disabled=allDay.checked;sTime.hidden=eTime.hidden=allDay.checked;whenRow.classList.toggle('is-all-day',allDay.checked);endRow.classList.toggle('is-all-day',allDay.checked);}
+ function syncAllDay(){if(allDay.checked){sTime.value='';eTime.value='';}sTime.disabled=eTime.disabled=allDay.checked;sWrap.hidden=eWrap.hidden=allDay.checked;timeHints.forEach(x=>x());whenRow.classList.toggle('is-all-day',allDay.checked);endRow.classList.toggle('is-all-day',allDay.checked);}
  allDay.onchange=syncAllDay;
  const placeLabel=place.parentElement;placeLabel.querySelector('span').textContent='장소';place.placeholder='예) 군산 선유도';
  whenField.after(allDayLabel,placeLabel);
  /* 11-21-1d 종료 일시: date and time in one row like 일시. */
  const endBox=calEl('div','schedule-field sched-when-field'),endRow=calEl('div','sched-when'),oldEnd=end.parentElement,oldETime=eTime.parentElement;end.setAttribute('aria-label','종료 날짜');eTime.setAttribute('aria-label','종료 시간');endRow.append(end,eTime);endBox.append(calEl('span','','종료 일시'),endRow);oldEnd.remove();oldETime.remove();
+ /* 11-21-1h an empty time box says 시간 (phones show nothing in an empty time input). */
+ const timeHints=[];function timeBox(input){const w=calEl('span','sched-time');input.replaceWith(w);w.append(input);const hint=()=>w.classList.toggle('is-empty',!input.value);input.addEventListener('input',hint);input.addEventListener('change',hint);timeHints.push(hint);hint();return w;}
+ const sWrap=timeBox(sTime),eWrap=timeBox(eTime);
  let endPanel=repeatPanel;if(edit){endPanel=calEl('details','moily-panel moily-stack');endPanel.append(calEl('summary',''));}
  endPanel.querySelector('summary').textContent=edit?'종료일':'종료일 · 반복';endPanel.querySelector('summary').after(endBox);
  detail.querySelector('summary').textContent='집결 시간 · 장소';

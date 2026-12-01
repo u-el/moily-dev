@@ -724,3 +724,9 @@ strong.calendar-nav-title{font-size:18px}
 .moily .schedule-form details.moily-panel{display:block}
 .moily .schedule-form details.moily-panel>*+*{margin-top:12px}
 .moily .schedule-form details.moily-panel .moily-stack{align-items:stretch}
+/* 11-21-1h 시간 hint in empty time boxes */
+.moily .sched-when input{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:48px;overflow:hidden}
+.moily .sched-time{position:relative;display:block;min-width:0}
+.moily .sched-time.is-empty input{color:transparent}
+.moily .sched-time.is-empty::after{content:"시간";position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:16px;color:color-mix(in srgb,var(--moily-muted,#6B7280) 80%,var(--moily-text));pointer-events:none}
+.moily .sched-time.is-empty:focus-within input{color:inherit}.moily .sched-time.is-empty:focus-within::after{display:none}
