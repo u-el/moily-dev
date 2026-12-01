@@ -172,6 +172,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
  await ok(async()=>{await view.tools[0].click();assert.equal(state.filtersOpen,true);assert.ok(byClass('activity-filter-panel')[0]);state.filtersOpen=false;draw();});
  await ok(async()=>{for(const [label,key] of [['인증 내역','certs'],['목표','goals'],['통계','stats']]){await byClass('activity-segment')[0].children.find(c=>c.textContent===label).click();assert.equal(state.tab,key);assert.equal(byClass('activity-banner').length,0);}state.tab='activity';draw();});
  await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes(':not(:has(.calendar-view,.clubs-list,.activity-tabs-page))')));
+ await ok(()=>{const css=readFileSync('moily-shell.css','utf8');assert.ok(css.includes('.moily .activity-type-tag{color:color-mix(in srgb,var(--type-color) 40%,var(--moily-text))}'));assert.ok(css.includes('.moily .activity-banner p,.moily .activity-banner h2{word-break:keep-all}'));});
 }
 
 console.log(n+' design assertions passed');

@@ -484,3 +484,6 @@ strong.calendar-nav-title{font-size:18px}
 .moily .activity-record-menu .moily-button{min-height:40px;padding:6px 14px;font-size:14px}
 @media(max-width:380px){.activity-banner-art{width:80px;height:80px;margin-right:16px}.activity-banner-art .moily-icon{width:48px;height:48px}}
 @media(min-width:1024px){.activity-recent{grid-template-columns:repeat(2,minmax(0,1fr))}.activity-recent>.activity-section-head,.activity-recent>.moily-panel{grid-column:1/-1}}
+/* 11-18-1a type tag text at least 4.5:1 for light type colours; banner text breaks between words */
+.moily .activity-type-tag{color:color-mix(in srgb,var(--type-color) 40%,var(--moily-text))}
+.moily .activity-banner p,.moily .activity-banner h2{word-break:keep-all}
