@@ -190,7 +190,7 @@ function openScheduleForm(edit=null,presetClub=null){
  const prior=(homeData.schedules||[]).filter(x=>!x.deletedAt&&x.status!=='cancelled'&&clubs.some(c=>c.id===x.clubId)).sort((a,b)=>String(b.startDate||'').localeCompare(String(a.startDate||'')));
  function listPrevious(){const q=search.value.trim().toLowerCase();options(previous,[['','이전 일정 선택'],...prior.filter(x=>x.clubId===club.value&&String(x.title||'').toLowerCase().includes(q)).map(x=>[x.id,(x.startDate||'')+' · '+x.title])]);}
  search.oninput=listPrevious;club.addEventListener('change',listPrevious);listPrevious();
- function applyValues(values,nextMode){if(!clubs.some(c=>c.id===values.clubId)){msg.textContent='사용할 수 없는 모임입니다.';return false;}club.value=values.clubId;club.onchange();listPrevious();for(const n of form.elements){if(n.name&&n.name!=='clubId'&&n.type!=='submit'){const value=n===certType?certificationOptionValue(homeData,values[n.name]):String(values[n.name]??'');if(n===certType&&value&&![...certType.options].some(o=>o.value===value)){const o=calEl('option','',value+' (인증·도전에 없음)');o.value=value;certType.append(o);}n.value=value;}}end.min=start.value;if(!frequency.value)frequency.value='none';if(!interval.value)interval.value='1';if(!ending.value)ending.value='never';if(!count.value)count.value='10';defaultRepeatDay();updateRepeat();if(typeof allDay!=='undefined'){allDay.checked=!values.startTime;syncAllDay();renderTiles();}return true;}
+ function applyValues(values,nextMode){if(!clubs.some(c=>c.id===values.clubId)){msg.textContent='사용할 수 없는 모임입니다.';return false;}club.value=values.clubId;club.onchange();listPrevious();for(const n of form.elements){if(n.name&&n.name!=='clubId'&&n.type!=='submit'){const value=n===certType?certificationOptionValue(homeData,values[n.name]):String(values[n.name]??'');if(n===certType&&value&&![...certType.options].some(o=>o.value===value)){const o=calEl('option','',value+' (인증·도전에 없음)');o.value=value;certType.append(o);}n.value=value;}}end.min=start.value;if(!frequency.value)frequency.value='none';if(!interval.value)interval.value='1';if(!ending.value)ending.value='never';if(!count.value)count.value='10';defaultRepeatDay();updateRepeat();if(typeof allDay!=='undefined'){allDay.checked=!values.startTime;syncAllDay();renderTiles();lodgeOn.checked=!!(values.lodgingType||values.lodging);syncLodge();}return true;}
  function safeRead(){try{return JSON.parse(localStorage.getItem(draftKey)||'null');}catch{return null;}}
  function updateDraftButtons(){const exists=!!safeRead();restore.disabled=!exists;remove.disabled=!exists;}
  const copy=button('이전 일정 불러오기',{variant:'secondary',onClick:()=>{if(form.dataset.busy)return;const x=prior.find(v=>v.id===previous.value);if(!x){msg.textContent='이전 일정을 선택해 주세요.';return;}if(!confirm('현재 입력 내용을 이전 일정 정보로 바꿀까요?'))return;const cv=x.customValues||{};const values={...cv,clubId:x.clubId,activityTypeId:x.activityTypeId,title:x.title,status:'planned',startDate:start.value,endDate:end.value,location:x.location,memo:x.memo,participants:x.participants,transport:x.transport,gear:x.gear,budget:x.budget};if(applyValues(values,'full'))msg.textContent='이전 일정 정보를 불러왔어요. 날짜와 활동 유형을 확인해 주세요.';}});
@@ -235,6 +235,22 @@ function openScheduleForm(edit=null,presetClub=null){
    b.onclick=()=>{if(form.dataset.busy)return;type.value=o.value;if(msg.textContent==='일정 유형을 골라 주세요.')msg.textContent='';renderTiles();type.dispatchEvent(new Event('change'));};return b;}));
   if(!opts.length)tiles.append(calEl('p','moily-caption','이 모임에는 활동 유형이 없어요. 모임 화면에서 추가할 수 있어요.'));}
  club.addEventListener('change',renderTiles);renderTiles();
+ /* 11-21-3 step 2 like the concept (decisions 4, 5): 숙박 switch, 교통, 준비물, 예산 (1인), 메모 on top; everything else folds into 더 많은 정보. Field names stay, so saving is unchanged. */
+ const lodgingEl=travel.querySelector('[name=lodging]'),gearEl=memo.querySelector('[name=gear]'),memoEl=memo.querySelector('[name=memo]');
+ const mainPanel=calEl('section','moily-panel moily-stack sched-detail-main');mainPanel.append(calEl('h3','moily-card-title','상세 정보'));
+ const lodgeLabel=calEl('label','sched-toggle'),lodgeOn=calEl('input','');lodgeOn.type='checkbox';lodgeOn.setAttribute('role','switch');lodgeLabel.append(lodgeOn,calEl('span','sched-toggle-track'),calEl('span','sched-toggle-text','숙박'));
+ const lodgeBox=calEl('div','moily-stack sched-lodge');lodgeBox.append(lodgingType.parentElement,lodgingEl.parentElement);lodgingType.previousElementSibling.textContent='숙박 일정';lodgingEl.previousElementSibling.textContent='숙소';lodgingEl.placeholder='예) 선유도 펜션';
+ function syncLodge(){if(!lodgeOn.checked){lodgingType.value='';lodgingEl.value='';}lodgeBox.hidden=!lodgeOn.checked;}
+ lodgeOn.onchange=syncLodge;
+ transport.previousElementSibling.textContent='교통';gearEl.previousElementSibling.textContent='준비물';gearEl.placeholder='줄마다 하나씩 적어 주세요';
+ budget.previousElementSibling.textContent='예산 (1인, 원)';budget.placeholder='예) 30000';memoEl.previousElementSibling.textContent='메모';
+ mainPanel.append(lodgeLabel,lodgeBox,transport.parentElement,gearEl.parentElement,budget.parentElement,memoEl.parentElement);
+ const more=calEl('details','moily-panel moily-stack sched-more');more.append(calEl('summary','','더 많은 정보'));
+ function moreGroup(sec,title){const g=calEl('div','moily-stack sched-more-group');g.append(calEl('h4','sched-more-title',title),...[...sec.children].filter(x=>x.tagName!=='SUMMARY'));sec.remove();more.append(g);return g;}
+ moreGroup(detail,'집결');moreGroup(travel,'벙주 · 동행인');moreGroup(goalSection,'목표 및 인증');const actGroup=moreGroup(activity,'활동별 상세');
+ const statusGroup=calEl('div','moily-stack sched-more-group');statusGroup.append(calEl('h4','sched-more-title','일정 상태'),status.parentElement);status.previousElementSibling.textContent='상태';more.append(statusGroup);
+ const clubChange=club.onchange;club.onchange=()=>{clubChange();actGroup.hidden=activity.hidden;};actGroup.hidden=activity.hidden;
+ panes[1].replaceChildren(mainPanel,more);syncLodge();
  const confirmBox=calEl('section','moily-panel moily-stack sched-confirm');panes[2].append(confirmBox);
  for(const p of panes)form.insertBefore(p,msg);
  function renderConfirm(){const v=Object.fromEntries(new FormData(form)),c=clubs.find(x=>x.id===v.clubId),ty=types.find(x=>x.id===v.activityTypeId);
@@ -251,7 +267,7 @@ function openScheduleForm(edit=null,presetClub=null){
  if(edit){
   if(edit.status==='completed'){const o=calEl('option','','완료');o.value='completed';status.append(o);}
   const values={...(edit.customValues||{}),...edit};applyValues(values,'full');
-  for(const d of sections)d.open=true;
+  for(const d of sections)d.open=true;if([...more.querySelectorAll('input,select,textarea')].some(n=>n.value&&n!==status&&n.type!=='hidden'))more.open=true;
   toolsPanel.remove();hint.textContent='기존 일정 정보를 확인하고 수정하세요. 변경사항을 저장하면 기존 일정에 반영됩니다.';
   save.textContent='변경사항 저장';
   if(edit.recurrence){const box=calEl('div','moily-stack');form.insertBefore(box,msg);editScope=recurrenceScope(box,edit);editScope.addEventListener('change',()=>{msg.textContent=editScope.value==='one'?'':'날짜와 상태는 일정마다 그대로 두고, 나머지 정보만 선택한 반복 일정에 함께 적용해요.';});}

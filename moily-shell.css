@@ -740,3 +740,9 @@ strong.calendar-nav-title{font-size:18px}
 .moily .sched-type-tile .moily-icon{color:var(--moily-action)}
 .moily .sched-type-tile[aria-checked=true]{border-color:var(--moily-action);background:var(--moily-mist,var(--moily-selected));box-shadow:inset 0 0 0 1px var(--moily-action)}
 .moily .sched-type-tile:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}
+/* 11-21-3 step 2: 상세 정보 rows, 더 많은 정보 */
+.moily .sched-lodge[hidden],.moily .sched-more-group[hidden]{display:none!important}
+.moily .sched-detail-main textarea{min-height:88px}
+.moily .sched-more>summary{min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:700;cursor:pointer}
+.moily .sched-more-group{gap:10px;padding-top:14px;border-top:1px solid var(--moily-border)}
+.moily .sched-more-title{margin:0;font-size:14px;font-weight:800;color:var(--moily-text)}
