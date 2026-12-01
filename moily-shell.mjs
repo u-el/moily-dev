@@ -317,7 +317,7 @@ function refreshCalendar(){
  delete monthView.detailFrom;
  const today=new Date(),todayKey=calDate(today);monthView.year??=today.getFullYear();monthView.month??=today.getMonth();monthView.selected??=todayKey;
  const mode=monthView.mode||'월간',anchor=new Date(monthView.selected+'T12:00:00'),weekStart=new Date(anchor.getFullYear(),anchor.getMonth(),anchor.getDate()-anchor.getDay()),weekEnd=new Date(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()+6);
- const {year,month,selected}=monthView,root=calEl('section','moily-stack calendar-view'),label=mode==='연간'?year+'년':mode==='주간'?calDate(weekStart)+' ~ '+calDate(weekEnd):year+'년 '+(month+1)+'월';
+ const {year,month,selected}=monthView,root=calEl('section','moily-stack calendar-view'),label=mode==='연간'?year+'년':mode==='주간'?(weekStart.getFullYear()!==today.getFullYear()||weekEnd.getFullYear()!==today.getFullYear()?weekStart.getFullYear()+'년 ':'')+(weekStart.getMonth()+1)+'월 '+weekStart.getDate()+'일 – '+(weekEnd.getFullYear()!==weekStart.getFullYear()?weekEnd.getFullYear()+'년 ':'')+(weekEnd.getMonth()+1)+'월 '+weekEnd.getDate()+'일':year+'년 '+(month+1)+'월';
  const clubs=new Map((homeData.clubs||[]).filter(c=>c.status==='active'&&!c.deletedAt).map(c=>[c.id,c]));
  if(Array.isArray(homeData.clubs)&&!clubs.has(monthView.clubFilter))monthView.clubFilter='';
  const availableTypes=(homeData.activityTypes||[]).filter(t=>!t.deletedAt&&!t.isHidden&&clubs.has(t.clubId)&&(!monthView.clubFilter||t.clubId===monthView.clubFilter));

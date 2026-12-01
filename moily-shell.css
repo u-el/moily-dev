@@ -379,3 +379,4 @@ button.calendar-nav-title{cursor:pointer}button.calendar-nav-title:hover{backgro
 .calendar-block-body{display:grid;gap:1px;min-width:0}
 .calendar-block-title{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .calendar-block-meta{font-size:12px;color:var(--moily-muted,#6B7280);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+strong.calendar-nav-title{font-size:18px}
