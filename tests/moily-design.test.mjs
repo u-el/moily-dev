@@ -23,5 +23,14 @@ await ok(()=>{assert.ok(layer.includes('.moily .moily-button{border-radius:999px
 // Every page loads the same design CSS version (and the offline cache holds that one).
 await ok(()=>{const v=readFileSync('sw.js','utf8').match(/moily-design\.css\?v=([\w-]+)/)[1];for(const f of ['moily-shell.html','moily-login.html','moily-share.html','moily-components.html','dev-calendar.html'])assert.ok(readFileSync(f,'utf8').includes('moily-design.css?v='+v),f);});
 
+// ---------- 11-15-2 header and tabs ----------
+const {navigationItem}=await import('../moily-components.mjs');
+await ok(()=>{const it=navigationItem({label:'홈',href:'#home',active:true,icon:moilyIcon('home')});assert.equal(it.children[0].getAttribute('class'),'moily-icon');assert.equal(it.textContent,'홈');assert.equal(it.getAttribute('aria-current'),'page');});
+await ok(()=>{const it=navigationItem({label:'MY',href:'#my'});assert.equal(it.children.length,1);});
+const shellJs=readFileSync('moily-shell.mjs','utf8'),shellHtml=readFileSync('moily-shell.html','utf8');
+await ok(()=>assert.ok(shellJs.includes("const routes={home:'홈',calendar:'캘린더',clubs:'동호회',activity:'기록',my:'MY'};")));
+await ok(()=>{for(const [href,icon] of [['#search','search'],['#inbox','bell'],['#my','user']])assert.ok(shellHtml.includes('href="'+href+'" data-icon="'+icon+'"'),href);assert.ok(!shellHtml.includes('href="#bookmarks"'));});
+await ok(()=>{const shellCss=readFileSync('moily-shell.css','utf8');const layer2=shellCss.slice(shellCss.indexOf('/* 11-15-2'));assert.ok(layer2.includes('#shell-nav .moily-nav-item[aria-current=page]{background:var(--moily-action,#1F5D3E);color:#fff}'));assert.ok(layer2.includes('.shell-tool-label{position:absolute'));});
+
 console.log(n+' design assertions passed');
 process.exit(0);

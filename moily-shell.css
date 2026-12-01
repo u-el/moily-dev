@@ -191,3 +191,32 @@ a.goal-card{text-decoration:none}.home-goal-featured.goal-card .moily-progress{a
 /* 11-14-5 inbox badge */
 .shell-header-tools .shell-tool{position:relative}
 .shell-header-tools .shell-tool[data-count]::after{content:attr(data-count);position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--moily-brand,#32866C);color:#fff;font-size:11px;line-height:18px;text-align:center}
+/* 11-15-2 concept B header and tabs */
+.shell-header .shell-home-link{color:var(--moily-brand,#32866C);font-weight:800}
+.shell-header-tools{gap:4px}
+.shell-header-tools .shell-tool{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--moily-text);justify-content:center}
+.shell-header-tools .shell-tool:hover{background:var(--moily-mist,#E5ECEA)}
+.shell-header-tools .shell-tool[aria-current=page]{background:var(--moily-mist,#E5ECEA);color:var(--moily-action,#1F5D3E)}
+.shell-header-tools .shell-tool:focus-visible{outline:2px solid var(--moily-action,#1F5D3E);outline-offset:2px}
+.shell-tool-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.shell-header-tools .shell-tool[data-count]::after{top:2px;right:2px}
+#shell-nav .moily-nav-item .moily-icon{width:22px;height:22px;flex:none}
+#shell-nav .moily-nav-label{line-height:1.2}
+@media(max-width:1199.98px){
+ #shell-nav .moily-nav{background:var(--moily-card);color:var(--moily-text);border:1px solid var(--moily-border);box-shadow:0 8px 24px rgba(31,93,62,.12);border-radius:24px}
+ #shell-nav .moily-nav-item{background:transparent;color:var(--moily-muted,#6b7280);border-radius:16px;gap:4px}
+ #shell-nav .moily-nav-item[aria-current=page]{background:var(--moily-action,#1F5D3E);color:#fff}
+ #shell-nav .moily-nav-item:focus-visible{outline:2px solid var(--moily-action,#1F5D3E);outline-offset:-2px}
+}
+@media(max-width:767px){#shell-nav .moily-nav{min-height:68px;padding:8px}}
+@media(min-width:768px) and (max-width:1199.98px){#shell-nav .moily-nav{min-height:0;align-items:stretch;padding:8px}#shell-nav .moily-nav-item{min-height:60px}}
+@media(min-width:1200px){
+ #shell-nav{background:var(--moily-card);color:var(--moily-text);border-right:1px solid var(--moily-border)}
+ #shell-nav .shell-home-link{color:var(--moily-brand,#32866C);font-weight:800}
+ #shell-nav .moily-nav{gap:6px}
+ #shell-nav .moily-nav-item{color:var(--moily-text);border-radius:999px}
+ #shell-nav .moily-nav-item:hover{background:var(--moily-mist,#E5ECEA)}
+ #shell-nav .moily-nav-item[aria-current=page]{background:var(--moily-action,#1F5D3E);color:#fff}
+ #shell-nav .moily-nav-item:focus-visible{outline:2px solid var(--moily-action,#1F5D3E);outline-offset:2px}
+ .shell-desktop-brand .shell-home-link:focus-visible{outline-color:var(--moily-action,#1F5D3E)}
+}

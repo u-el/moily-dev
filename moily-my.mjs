@@ -63,7 +63,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
   el('p','my-hero-stats',clubs===null||activities===null?'확인 중…':'동호회 '+clubs+' · 활동 '+activities+(certs?' · 인증 '+certs:'')));
  root.append(hero);
  const chips=el('nav','moily-panel my-chips');chips.setAttribute('aria-label','바로가기');
- for(const [label,target] of [['즐겨찾기','clubs-favorite'],['테마','theme'],['알림',notify?'notify':null],['보관함','clubs-archived']]){
+ for(const [label,target] of [['즐겨찾기','clubs-favorite'],['북마크','bookmarks'],['테마','theme'],['알림',notify?'notify':null],['보관함','clubs-archived']]){
   const b=el('button','my-chip',label);b.type='button';if(target)b.onclick=()=>go(target);else{b.disabled=true;b.title='준비 중';}chips.append(b);
  }
  root.append(chips);

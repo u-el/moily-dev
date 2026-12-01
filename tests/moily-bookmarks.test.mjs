@@ -53,7 +53,8 @@ await ok(()=>{assert.equal(moilyIsBookmarked(data,'schedule','s1'),true);assert.
 // ---------- Wiring ----------
 const shell=readFileSync('moily-shell.mjs','utf8'),sync=readFileSync('sync.mjs','utf8'),rules=readFileSync('firestore.rules','utf8').replace(/\s+/g,' ');
 await ok(()=>{assert.ok(shell.includes("bookmarks:'북마크'"));assert.ok(shell.includes("moilyBookmarkButton(homeData,'schedule',x.id,"));assert.ok(shell.includes("from==='bookmarks'?'‹ 북마크'"));});
-await ok(()=>assert.ok(readFileSync('moily-shell.html','utf8').includes('<a class="shell-tool" href="#bookmarks">북마크</a>')));
+// 11-15-2: bookmarks moved from the header to the MY shortcuts.
+await ok(()=>{assert.ok(readFileSync('moily-my.mjs','utf8').includes("['북마크','bookmarks']"));assert.ok(readFileSync('moily-shell.mjs','utf8').includes("if(intent==='bookmarks')"));});
 // The id check in setMoilyBookmark must accept ordinary ids (2026-12-01: a lost backslash made it /^[-w]…$/ and refused every id).
 await ok(()=>{const re=new RegExp(sync.match(/!\/(\^\[[^\]]*\]\{1,200\}\$)\/\.test\(targetId\)/)[1]);for(const id of ['legacy-00000000-0000-4000-8000-000000000001','abc_DEF-9'])assert.ok(re.test(id),id);assert.ok(!re.test('a/b'));});
 await ok(()=>{assert.ok(sync.includes("['bookmarks',['bookmarks'],true]"));assert.ok(sync.includes("moilyWithdrawCollections=Object.freeze(['bookmarks',"));});

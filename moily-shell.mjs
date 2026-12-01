@@ -6,7 +6,8 @@ import {goalAchievementChanges} from './moily-goals.mjs?v=11-9-5';
 import {renderActivity,renderCompletion} from './moily-activity.mjs?v=11-14-4';
 import {renderShareManager,renderShareImport,renderSourcePanel} from './moily-share.mjs?v=11-10-5';
 import {navigation} from './moily-components.mjs';
-import {renderMy} from './moily-my.mjs?v=11-14-2';
+import {moilyIcon} from './moily-icons.mjs?v=11-15-1';
+import {renderMy} from './moily-my.mjs?v=11-15-2';
 import {moilyInstallInfo,moilyPromptInstall} from './moily-pwa.mjs?v=11-13-4b';
 import {moilyOfflineGuard,moilyOfflineBanner,moilyOfflineMessage,moilyToast} from './moily-offline.mjs?v=11-13-3';
 import {renderSearch} from './moily-search.mjs?v=11-14-3';
@@ -15,7 +16,10 @@ import {moilyStartReminders,moilyNotifyPrefs,moilySaveNotifyPrefs,moilyNotifySup
 import {renderInbox} from './moily-inbox.mjs?v=11-14-5';
 const settingsNode=document.getElementById('shell-settings');
 const $=id=>document.getElementById(id)||settingsNode?.querySelector('#'+id)||null;
-const routes={home:'홈',clubs:'동호회',calendar:'캘린더',activity:'활동 기록',my:'마이'};
+// 11-15-2 concept B tabs: 홈 · 캘린더 · 동호회 · 기록 · MY with line icons.
+const routes={home:'홈',calendar:'캘린더',clubs:'동호회',activity:'기록',my:'MY'};
+const routeIcons={home:'home',calendar:'calendar',clubs:'clubs',activity:'record',my:'user'};
+for(const a of document.querySelectorAll('.shell-header-tools .shell-tool[data-icon]'))a.prepend(moilyIcon(a.dataset.icon));
 /* 11-14-3 pages reached from the header (not tabs in the bottom bar). */
 const pageRoutes={search:'검색',bookmarks:'북마크',inbox:'알림'};
 let stopTheme=()=>{},themeApi=null,themeReady=false,themeBusy=false;
@@ -61,6 +65,7 @@ const backToMyTrash=()=>backToMy('trash');
 function goMy(intent){
  if(intent==='account'){location.href='moily-account.html';return;}
  if(intent==='theme'){myState.view='display';if(current==='my')refreshMy();else location.hash='my/display';return;}
+ if(intent==='bookmarks'){history.pushState({moilyFromMy:myState.view||'home'},'','#bookmarks');render();return;}
  if(intent==='notify'){myState.view='notify';myState.notifyMsg='';if(current==='my')refreshMy();else location.hash='my/notify';return;}
  if(!Object.hasOwn(myIntents,intent))return;
  pendingIntent=intent;history.pushState({moilyFromMy:myState.view||'home'},'','#'+myIntents[intent]);render();
@@ -352,7 +357,7 @@ function refreshCalendar(){
 function render(){if(!uid)return;myGoingBack=false;const next=route();if(current==='my'&&next==='my'){if((myState.view||null)!==routedMyView){openMyView(routedMyView);refreshMy();window.scrollTo(0,0);}return;}if(current===next&&!routedShare)return;if(current)scrolls.set(current,window.scrollY);current=next;monthView.creating=false;monthView.completing=false;const base=next.startsWith('clubs/')?'clubs':next;clubState.selectedId=base==='clubs'&&next!==base?next.slice(6):null;clubState.detailTab='home';clubState.creating=false;clubState.edit=null;clubState.editError='';clubState.manageTypes=false;if(!activityState.busy){activityState.creating=false;activityState.editing=false;activityState.detailId=null;activityState.trash=false;activityState.trashBack=null;activityState.goals=false;activityState.goalCreating=false;activityState.goalEdit=null;activityState.message='';}
 $('shell-title').textContent=routes[base]||pageRoutes[base];document.title=(routes[base]||pageRoutes[base])+' · 모일리';
 for(const a of document.querySelectorAll('.shell-header-tools .shell-tool')){if(a.getAttribute('href')==='#'+next)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
-$('shell-nav-items').replaceChildren(navigation(Object.entries(routes).map(([key,label])=>({label,active:key===base,href:'#'+key}))));
+$('shell-nav-items').replaceChildren(navigation(Object.entries(routes).map(([key,label])=>({label,active:key===base,href:'#'+key,icon:moilyIcon(routeIcons[key])}))));
 const panel=document.createElement('section');panel.className='moily-panel';const p=document.createElement('p');p.textContent='이 메뉴의 실제 기능은 이후 개발 단계에서 연결됩니다.';panel.append(p);
 if(next==='calendar'){const a=document.createElement('a');a.href='./dev-calendar.html';a.textContent='기존 개발용 캘린더 열기';panel.append(a);}
 if(next==='my'){const a=document.createElement('a');a.href='moily-account.html';a.textContent='로그인 계정 연결';panel.append(a);}

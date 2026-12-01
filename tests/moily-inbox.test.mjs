@@ -50,7 +50,7 @@ await ok(()=>{const big=mem();for(let i=0;i<60;i++)moilyLogReminders([{key:'x'+i
 // ---------- Wiring ----------
 const shell=readFileSync('moily-shell.mjs','utf8');
 await ok(()=>{assert.ok(shell.includes("inbox:'알림'"));assert.ok(shell.includes("from==='inbox'?'‹ 알림'"));assert.ok(shell.includes("addEventListener('moily-reminders'"));});
-await ok(()=>assert.ok(readFileSync('moily-shell.html','utf8').includes('<a class="shell-tool" href="#inbox">알림</a>')));
+await ok(()=>assert.ok(readFileSync('moily-shell.html','utf8').includes('<a class="shell-tool" href="#inbox" data-icon="bell" aria-label="알림">')));
 await ok(()=>assert.ok(readFileSync('moily-notify.mjs','utf8').includes("moilyLogReminders(due,now,store);")));
 
 console.log(n+' inbox assertions passed');
