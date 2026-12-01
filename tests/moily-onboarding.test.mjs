@@ -9,7 +9,7 @@ await ok(()=>{assert.ok(html.includes('카카오로 시작하기'));assert.ok(js
 await ok(()=>{assert.ok(html.includes('id="login-hint"'));assert.ok(js.includes("$('login-hint').hidden=!!user"));assert.ok(!html.includes('Apple'));assert.ok(!html.includes('이메일로'));});
 await ok(()=>{const s=html.match(/<ol class="ob-steps"[^>]*>/g);assert.equal(s.length,4);s.forEach((x,i)=>assert.ok(x.includes('4단계 중 '+(i+1)+'단계')));});
 await ok(()=>{for(const l of ['약관 동의','프로필','관심 활동','완료'])assert.ok(html.includes('<span class="ob-step-label">'+l+'</span>'),l);assert.ok(!/STEP 0\d \/ 04/.test(html));});
-await ok(()=>{assert.equal((html.match(/aria-current="step"/g)||[]).length,4);assert.ok(html.includes('/* 11-20-1 login screen and step frame */'));assert.ok(html.includes('moily-login.mjs?v=11-20-5b'));});
+await ok(()=>{assert.equal((html.match(/aria-current="step"/g)||[]).length,4);assert.ok(html.includes('/* 11-20-1 login screen and step frame */'));assert.ok(html.includes('moily-login.mjs?v=11-20-5c'));});
 
 // ---------- 11-20-2 consent screen ----------
 const sync=readFileSync('sync.mjs','utf8'),rules=readFileSync('firestore.rules','utf8');
@@ -45,5 +45,5 @@ await ok(()=>{assert.ok(html.includes('<h2 id="welcome-title" class="moily-headi
 await ok(()=>{assert.ok(html.indexOf('id="welcome-start"')<html.indexOf('id="welcome-club"'));assert.ok(html.includes('href="./moily-shell.html#clubs-new">첫 모임 만들기</a>'));assert.ok(html.includes('id="welcome-legacy" class="ob-text-link"'));});
 await ok(()=>{assert.ok(js.includes("draftProfile=saved;await finishOnboarding();"));assert.ok(js.includes("$('welcome-club').hidden=!!result.club;"));assert.ok(js.includes("'님, 모일리 회원이 되었어요.'"));assert.ok(js.includes("c.hash='#clubs-new'"));});
 await ok(()=>{const sh=readFileSync('moily-shell.mjs','utf8');assert.ok(sh.includes("if(key==='clubs-new'){pendingIntent='club';"));assert.ok(sh.includes("if(intent==='club'&&next==='clubs')clubState.creating=true;"));});
-await ok(()=>{assert.ok(html.includes('/* 11-20-5 welcome screen */'));assert.ok(!html.includes('#welcome-club{'));assert.ok(!html.includes('#club-'));});
+await ok(()=>{assert.ok(html.includes('<svg class="ob-welcome-art" viewBox="0 0 280 130"'));assert.ok(html.includes('M124 76L136 87L158 62'));assert.ok(html.includes('/* 11-20-5 welcome screen */'));assert.ok(!html.includes('#welcome-club{'));assert.ok(!html.includes('#club-'));});
 console.log(n+' onboarding tests passed');
