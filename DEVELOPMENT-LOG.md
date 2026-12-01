@@ -290,3 +290,6 @@ fbcb2b4 deployed (all workflows green). On the site (390px) the week strip and t
 
 ## 2026-12-01 — 11-16-3c home calendar dots
 131ea88 deployed (all workflows green). User asked for the home calendar card to show schedules in the activity type colours (먹벙, 놀이벙, 백패킹 …) like the calendar page. moily-home: the single square marker per day is replaced by up to three round dots in the activity type colour (club colour when the type has none, + beyond three), with a light ring on the selected day; day buttons read "5일, 일정 2개". homeDotColor exported for tests. Tests: design 55 (2 new). Home 11-16-3c, shell 11-16-3c, shell CSS 11-16-3c.
+
+## 2026-12-01 — STEP 11-16-3 accepted / 11-16-4 year view and check
+75346f9 deployed (all workflows green); user reported the 11-16-3 checklist and the home calendar dots passed. 11-16-4: the year view months are tiles instead of outlined buttons — month name, schedule count, up to four dots in the distinct activity type colours of that month; this month has a green ring, the month you came from is filled green; 3 columns on phones, 4 on tablets, 6 on PC. The year list below is grouped under month headings (12월 · 4개) using the same schedule cards; the list view already used them (11-16-2). Tests: design 59 (4 new); all 13 unit suites pass locally. Shell 11-16-4, shell CSS 11-16-4, calendar view 11-16-4.

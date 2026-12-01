@@ -383,3 +383,18 @@ strong.calendar-nav-title{font-size:18px}
 /* 11-16-3c home calendar card: activity type colour dots */
 .moily .moily-home .home-calendar-grid .moily-day{gap:4px}
 .moily .moily-home .home-calendar-grid .moily-day[aria-pressed=true] .calendar-dot{box-shadow:0 0 0 1.5px var(--moily-card)}
+/* 11-16-4 year view tiles and month groups */
+.moily .calendar-year-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.calendar-year-month{display:grid;justify-items:center;gap:2px;min-width:0;min-height:76px;padding:10px 4px;border:1px solid var(--moily-border);border-radius:16px;background:var(--moily-card);color:var(--moily-text);font:inherit;cursor:pointer}
+.calendar-year-month:hover{background:var(--moily-mist,#E5ECEA)}
+.calendar-year-month:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}
+.calendar-year-month[aria-current=date]{border-color:var(--moily-action);box-shadow:inset 0 0 0 1px var(--moily-action)}
+.calendar-year-month[data-selected=true]{background:var(--moily-action);color:var(--moily-on-action);border-color:var(--moily-action)}
+.calendar-year-month[data-selected=true] .calendar-year-count{color:inherit;opacity:.85}
+.calendar-year-month[data-selected=true] .calendar-dot{box-shadow:0 0 0 1.5px var(--moily-card)}
+.calendar-year-name{font-size:16px;font-weight:700}
+.calendar-year-count{font-size:13px;color:var(--moily-muted,#6B7280)}
+@media(min-width:768px){.moily .calendar-year-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1200px){.moily .calendar-year-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.moily .calendar-month-group{margin:10px 0 0;font-size:15px;font-weight:700;color:var(--moily-muted,#6B7280)}
+.moily .calendar-month-group:first-child{margin-top:0}

@@ -103,5 +103,12 @@ const home3c=await import('../moily-home.mjs?v=11-16-3c');
 await ok(()=>{const d={...homeData,activityTypes:[{id:'t1',clubId:'c1',name:'산행',color:'#BCA8E8'}]};const sm=home3c.homeSummary(d);assert.equal(home3c.homeDotColor(d,sm,{clubId:'c1',activityTypeId:'t1'}),'#BCA8E8');assert.equal(home3c.homeDotColor(d,sm,{clubId:'c1',activityTypeId:'none'}),'#2F6B4F');assert.equal(home3c.homeDotColor(d,sm,{clubId:'c2'}),'');});
 await ok(()=>{const d={...homeData,activityTypes:[{id:'t1',clubId:'c1',name:'산행',color:'#BCA8E8'}]};const r=document.createElement('main');r.append(home3c.renderHome(d,{},null,{selected:dk(2)}));const day2=Number(dk(2).slice(8));const cell=r.find(x=>x.className==='moily-day'&&x.getAttribute('aria-label')===day2+'일, 일정 1개');assert.ok(cell);assert.equal(cell.find(y=>y.className==='calendar-dot').style.background,'#BCA8E8');});
 
+// ---------- 11-16-4 year view ----------
+const cv4=await import('../moily-calendar-view.mjs?v=11-16-4');
+await ok(async()=>{let got=null;const b=cv4.calendarYearTile({month:11,count:4,colors:['#2F6B4F','#BCA8E8','#2F6B4F','x','#A5D8F3','#F4D36A','#123456'],current:true,selected:true,onSelect:m=>{got=m;}});assert.equal(b.textContent,'12월4개');assert.equal(b.getAttribute('aria-current'),'date');assert.equal(b.dataset.selected,'true');assert.equal(b.all(x=>x.className==='calendar-dot').length,4);assert.ok(b.getAttribute('aria-label').startsWith('12월, 일정 4개'));await b.click();assert.equal(got,11);});
+await ok(()=>{const b=cv4.calendarYearTile({month:0});assert.equal(b.textContent,'1월—');assert.ok(b.getAttribute('aria-label').includes('일정 확인 중'));});
+await ok(()=>{const g=cv4.calendarMonthGroups([{startDate:'2026-12-05'},{startDate:'2026-02-01'},{startDate:'2026-12-29'}]);assert.deepEqual(g.map(x=>x.label+':'+x.items.length),['2월:1','12월:2']);});
+await ok(()=>{const js=readFileSync('moily-shell.mjs','utf8');assert.ok(js.includes('annual.append(calendarYearTile({'));assert.ok(js.includes("calEl('h3','calendar-month-group'"));});
+
 console.log(n+' design assertions passed');
 process.exit(0);

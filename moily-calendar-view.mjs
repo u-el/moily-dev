@@ -121,3 +121,19 @@ export function calendarTimelineView({events,info=()=>({}),onOpen}){
  }
  return root;
 }
+
+/* ---------- 11-16-4 year view: month tiles and month groups ---------- */
+/* colors: distinct activity type colours of that month (up to four dots). */
+export function calendarYearTile({month,count=null,colors=[],current=false,selected=false,onSelect}){
+ const b=el('button','calendar-year-month');b.type='button';if(current)b.setAttribute('aria-current','date');if(selected)b.dataset.selected='true';
+ b.setAttribute('aria-label',(month+1)+'월, '+(count==null?'일정 확인 중':'일정 '+count+'개')+', 월 보기로 이동');
+ b.append(el('span','calendar-year-name',(month+1)+'월'),el('span','calendar-year-count',count==null?'—':count+'개'));
+ const dots=el('span','calendar-dots');dots.setAttribute('aria-hidden','true');
+ for(const c of [...new Set(colors.map(hex).filter(Boolean))].slice(0,4)){const d=el('span','calendar-dot');d.style.background=c;dots.append(d);}
+ b.append(dots);if(onSelect)b.onclick=()=>onSelect(month);return b;
+}
+/* Schedules grouped by the month they start in, in order: [{key:'2026-12', label:'12월', items}]. */
+export function calendarMonthGroups(events){
+ const groups=new Map();for(const s of events){const k=String(s.startDate).slice(0,7);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s);}
+ return [...groups].sort((a,b)=>a[0].localeCompare(b[0])).map(([key,items])=>({key,label:Number(key.slice(5,7))+'월',items}));
+}
