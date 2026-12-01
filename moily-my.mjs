@@ -4,6 +4,7 @@ import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
 import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-18-6';
 import {moilyBookmarkItems} from './moily-bookmarks.mjs?v=11-14-4';
 import {moilyLegacyBackup,moilyLegacyClubs} from './moily-legacy-core.mjs?v=11-18-4';
+import {nicknameProblem,cleanBio,NICK_MAX,BIO_MAX} from './moily-profile-core.mjs?v=11-20-3';
 /* 11-11 My page (Figma V2 / 08 / 마이): summary, shortcuts, sync status, settings menus, trash hub and logout. */
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 const paths={
@@ -184,9 +185,9 @@ export function renderAccount(data,state,{api,refresh}){
  const profile=data.profile;
  if(!a.dirty&&profile){a.nickname=profile.nickname||'';a.interests=[...(profile.interests||[])];a.bio=profile.bio||'';}
  const form=el('section','moily-panel moily-stack my-form');form.append(el('h3','moily-card-title','프로필'));
- const nameWrap=el('label','moily-field'),name=el('input','moily-input'),count=el('span','moily-caption',String((a.nickname||'').trim().length)+'/20');
+ const nameWrap=el('label','moily-field'),name=el('input','moily-input'),count=el('span','moily-caption',String(Array.from((a.nickname||'').trim()).length)+'/'+NICK_MAX);
  name.maxLength=20;name.value=a.nickname||'';name.disabled=!!a.savingProfile||!profile;
- name.oninput=()=>{a.nickname=name.value;a.dirty=true;count.textContent=name.value.trim().length+'/20';};
+ name.oninput=()=>{a.nickname=name.value;a.dirty=true;count.textContent=Array.from(name.value.trim()).length+'/'+NICK_MAX;};
  nameWrap.append(el('span','moily-caption','닉네임'),name,count);
  const bioWrap=el('label','moily-field'),bio=el('input','moily-input'),bioCount=el('span','moily-caption',String((a.bio||'').trim().length)+'/40');
  bio.maxLength=40;bio.value=a.bio||'';bio.placeholder='예: 산과 여행, 새로운 도전을 좋아해요';bio.disabled=!!a.savingProfile||!profile;
@@ -202,10 +203,12 @@ export function renderAccount(data,state,{api,refresh}){
  const save=button(a.savingProfile?'저장 중…':'프로필 저장',{onClick:async()=>{
   const nick=String(a.nickname||'').trim();
   if(a.savingProfile)return;
-  if(!nick||nick.length>20){a.profileMsg='닉네임은 1~20자로 입력해 주세요.';refresh();return;}
+  /* 11-20-3: a changed name follows the sign-up rule (2~12, 한글 · 영문 · 숫자); an unchanged older name stays. */
+  const problem=nick===String(profile?.nickname||'').trim()&&nick?'':nicknameProblem(nick);
+  if(problem){a.profileMsg=problem;refresh();return;}
+  if(cleanBio(a.bio).length>BIO_MAX){a.profileMsg='소개는 '+BIO_MAX+'자까지 쓸 수 있어요.';refresh();return;}
   a.savingProfile=true;a.profileMsg='';refresh();
-  if(String(a.bio||'').trim().length>40){a.profileMsg='소개는 40자까지 쓸 수 있어요.';refresh();return;}
-  try{await api.saveProfile(nick,a.interests||[],String(a.bio||'').trim());a.dirty=false;a.profileMsg='프로필을 저장했어요.';}
+  try{await api.saveProfile(nick,a.interests||[],cleanBio(a.bio));a.dirty=false;a.profileMsg='프로필을 저장했어요.';}
   catch{a.profileMsg='저장하지 못했어요. 연결 상태를 확인해 주세요.';}
   a.savingProfile=false;refresh();
  }});save.disabled=!!a.savingProfile||!profile;

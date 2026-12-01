@@ -9,7 +9,7 @@ import {renderShareManager,renderShareImport,renderSourcePanel} from './moily-sh
 import {navigation} from './moily-components.mjs';
 import {moilyIcon} from './moily-icons.mjs?v=11-18-2';
 import {calendarMonthCells,calendarWeekdayRow,calendarCell,calendarEventCard,calendarFab,calendarDayTitle,calendarTimelineView,calendarYearTile,calendarMonthGroups} from './moily-calendar-view.mjs?v=11-16-4';
-import {renderMy,myInitial} from './moily-my.mjs?v=11-19-4';
+import {renderMy,myInitial} from './moily-my.mjs?v=11-20-3';
 import {moilyInstallInfo,moilyPromptInstall} from './moily-pwa.mjs?v=11-13-4b';
 import {moilyOfflineGuard,moilyOfflineBanner,moilyOfflineMessage,moilyToast} from './moily-offline.mjs?v=11-13-3';
 import {renderSearch} from './moily-search.mjs?v=11-17-1';

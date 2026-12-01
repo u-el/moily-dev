@@ -69,9 +69,10 @@ await ok(()=>assert.ok(acc.text().includes('2026년 10월 2일')));
 await ok(()=>assert.equal(acc.btn('회원 탈퇴').disabled,true));
 // Profile: blank name refused, trimmed name and interests saved.
 const nameInput=()=>acc.host.find(x=>x.tagName==='INPUT'&&x.maxLength===20);
-await ok(async()=>{const i=nameInput();i.value='   ';i.oninput();await acc.btn('프로필 저장').click();await tick();assert.equal(saved.length,0);assert.ok(acc.text().includes('1~20자'));});
-await ok(async()=>{const i=nameInput();i.value='  새 이름 ';i.oninput();const run=acc.host.find(x=>x.tagName==='LABEL'&&x.textContent==='러닝').children[0];run.checked=true;run.onchange();
- await acc.btn('프로필 저장').click();await tick();assert.deepEqual(saved,[['새 이름',['hiking','running'],'']]);assert.ok(acc.text().includes('프로필을 저장했어요.'));});
+await ok(async()=>{const i=nameInput();i.value='   ';i.oninput();await acc.btn('프로필 저장').click();await tick();assert.equal(saved.length,0);assert.ok(acc.text().includes('닉네임을 입력해 주세요.'));});
+await ok(async()=>{const i=nameInput();for(const [v,m] of [['가','2~12자'],['열세글자를넘는아주긴닉네임','2~12자'],['새 이름','한글, 영문, 숫자만']]){i.value=v;i.oninput();await acc.btn('프로필 저장').click();await tick();assert.equal(saved.length,0);assert.ok(acc.text().includes(m),v);}});
+await ok(async()=>{const i=nameInput();i.value='  새이름 ';i.oninput();const run=acc.host.find(x=>x.tagName==='LABEL'&&x.textContent==='러닝').children[0];run.checked=true;run.onchange();
+ await acc.btn('프로필 저장').click();await tick();assert.deepEqual(saved,[['새이름',['hiking','running'],'']]);assert.ok(acc.text().includes('프로필을 저장했어요.'));});
 // Marketing toggle.
 await ok(async()=>{const box=acc.host.find(x=>x.tagName==='LABEL'&&x.textContent.includes('이벤트·혜택')).children[0];box.checked=true;await box.onchange();await tick();assert.deepEqual(marketing,[true]);assert.ok(acc.text().includes('수신에 동의했어요'));});
 // Linking: a provider used by another account is refused with a clear message; retry succeeds.
