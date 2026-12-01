@@ -226,5 +226,13 @@ await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .
  await ok(()=>{const s=readFileSync('moily-shell.mjs','utf8');assert.ok(s.includes("openSchedule:id=>{pendingDetail=id;pendingDetailFrom='activity';location.hash='calendar';}"));assert.ok(s.includes("from==='activity'?'‹ 기록'"));});
 }
 
+// 11-18-3a: empty 인증 대상 → the schedule title; no repeated title
+{
+ const {certificationOverview}=await import('../moily-activity.mjs?v=11-18-3a');
+ const data={activities:[{id:'a1',clubId:'c1',scheduleId:'s0',customValues:{completedDate:'2026-10-24'}}],schedules:[{id:'s0',clubId:'c1',title:'치악산',startDate:'2026-10-24',status:'completed'},{id:'s1',clubId:'c1',title:'팔봉산',startDate:'2026-12-05',endDate:'2026-12-06',status:'planned',customValues:{certificationType:'100대 명산',certificationTarget:''}},{id:'s2',clubId:'c1',title:'연인산 · 명지산',startDate:'2026-12-12',status:'planned',customValues:{certificationType:'100대 명산'}}],certifications:[{id:'x1',catalogId:'classic',targetId:'치악산',status:'valid',activityId:'a1',certifiedAt:new Date(2026,9,24)}]};
+ const o=certificationOverview(data,{today:'2026-12-01'})[0];
+ await ok(()=>{assert.deepEqual(o.planned.map(x=>[x.target,x.guess]),[['팔봉산',true]]);});
+ await ok(()=>{const s=readFileSync('moily-activity.mjs','utf8');assert.ok(s.includes("c.title!==c.target&&c.title"));assert.ok(s.includes("p.title!==p.target&&p.title"));});
+}
 console.log(n+' design assertions passed');
 process.exit(0);

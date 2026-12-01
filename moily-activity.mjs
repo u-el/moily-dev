@@ -288,7 +288,9 @@ export function certificationOverview(data,{clubId='',today=localDate(new Date()
   for(const s of data.schedules||[]){
    const cv=s.customValues||{};if(s.deletedAt||s.status!=='planned'||(clubId&&s.clubId!==clubId)||certificationCatalog(cv.certificationType)?.id!==cat.id)continue;
    const end=s.endDate&&s.endDate>=s.startDate?s.endDate:s.startDate;if(typeof end!=='string'||end<today)continue;
-   for(const target of certificationTargets(cv.certificationTarget))if(!have.has(target))planned.push({target,day:s.startDate,scheduleId:s.id,title:s.title||'일정'});
+   /* 인증 대상 left empty: the schedule title is the place (e.g. 팔봉산). */
+   const targets=certificationTargets(cv.certificationTarget),guess=!targets.length&&certificationTargets(s.title).length===1;
+   for(const target of guess?certificationTargets(s.title):targets)if(!have.has(target))planned.push({target,day:s.startDate,scheduleId:s.id,title:s.title||'일정',guess});
   }
   planned.sort((x,y)=>x.day.localeCompare(y.day)||x.target.localeCompare(y.target));
   return {id:cat.id,label:cat.label,goal:cat.goal,count:have.size,done,planned};
@@ -307,12 +309,12 @@ function renderCerts(data,state,refresh,api){
  const section=(title,count)=>{const s=el('section','cert-section'),h=el('div','activity-section-head');const t=el('h3','moily-card-title',title);if(count!=null)t.append(el('span','cert-section-count',' '+count));h.append(t);s.append(h);return [s,h];};
  const [plan]=section('예정된 인증',sel.planned.length);
  if(!sel.planned.length)plan.append(el('p','moily-panel','캘린더에 예정된 '+sel.label+' 인증 일정이 없어요.'));
- else{const list=el('div','moily-panel goal-list');for(const p of sel.planned){const row=el('button','goal-row cert-row');row.type='button';const body=el('span','goal-row-body cert-row-body');body.append(el('span','goal-row-title',p.target),el('span','cert-row-meta',p.day.slice(5).replace('-','.')+'('+weekday(p.day)+') · '+p.title));row.append(icon('calendar','is-planned'),body,el('span','moily-tag cert-planned-tag','예정'));row.setAttribute('aria-label',p.target+', '+p.day+' '+p.title+', 일정 보기');row.onclick=()=>api.openSchedule?.(p.scheduleId);list.append(row);}plan.append(list);}
+ else{const list=el('div','moily-panel goal-list');for(const p of sel.planned){const row=el('button','goal-row cert-row');row.type='button';const body=el('span','goal-row-body cert-row-body');body.append(el('span','goal-row-title',p.target),el('span','cert-row-meta',[p.day.slice(5).replace('-','.')+'('+weekday(p.day)+')',p.title!==p.target&&p.title,p.guess&&'인증 대상은 일정 제목으로'].filter(Boolean).join(' · ')));row.append(icon('calendar','is-planned'),body,el('span','moily-tag cert-planned-tag','예정'));row.setAttribute('aria-label',p.target+', '+p.day+' '+p.title+', 일정 보기');row.onclick=()=>api.openSchedule?.(p.scheduleId);list.append(row);}plan.append(list);}
  root.append(plan);
  const [done,head]=section('인증한 곳',sel.done.length);
  if(sel.done.length>10){const all=el('button','activity-more-link',state.certAll?'접기':'전체보기');all.type='button';all.setAttribute('aria-expanded',String(!!state.certAll));if(!state.certAll)all.append(moilyIcon('chevron',{size:16}));all.onclick=()=>{state.certAll=!state.certAll;refresh();};head.append(all);}
  if(!sel.done.length)done.append(el('p','moily-panel','아직 인증한 곳이 없어요.'));
- else{const list=el('div','moily-panel goal-list');for(const c of state.certAll?sel.done:sel.done.slice(0,10)){const row=el('button','goal-row cert-row');row.type='button';row.disabled=!c.activityId;const body=el('span','goal-row-body cert-row-body');body.append(el('span','goal-row-title',c.target),el('span','cert-row-meta',[c.day.replace(/-/g,'.'),c.title].filter(Boolean).join(' · ')));const mark=el('span','goal-done-mark');mark.append(moilyIcon('check',{size:18,label:'인증'}));row.append(icon('hike','is-done'),body,mark);row.setAttribute('aria-label',c.target+', '+(c.day||'날짜 없음')+' 인증'+(c.activityId?', 기록 보기':''));if(c.activityId)row.onclick=()=>{state.detailId=c.activityId;state.editing=false;state.message='';refresh();window.scrollTo(0,0);};list.append(row);}done.append(list);}
+ else{const list=el('div','moily-panel goal-list');for(const c of state.certAll?sel.done:sel.done.slice(0,10)){const row=el('button','goal-row cert-row');row.type='button';row.disabled=!c.activityId;const body=el('span','goal-row-body cert-row-body');body.append(el('span','goal-row-title',c.target),el('span','cert-row-meta',[c.day.replace(/-/g,'.'),c.title!==c.target&&c.title].filter(Boolean).join(' · ')));const mark=el('span','goal-done-mark');mark.append(moilyIcon('check',{size:18,label:'인증'}));row.append(icon('hike','is-done'),body,mark);row.setAttribute('aria-label',c.target+', '+(c.day||'날짜 없음')+' 인증'+(c.activityId?', 기록 보기':''));if(c.activityId)row.onclick=()=>{state.detailId=c.activityId;state.editing=false;state.message='';refresh();window.scrollTo(0,0);};list.append(row);}done.append(list);}
  root.append(done);
  return root;
 }
