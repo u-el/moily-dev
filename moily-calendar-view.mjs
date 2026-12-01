@@ -65,7 +65,7 @@ export function calendarFab({disabled=false,onClick}){
    Schedules without a start time or over several days go to the 종일 row. Hours run from 07:00 to 22:00 and stretch
    to cover earlier or later schedules; runs of empty hours fold into one short row (as in the concept), hours with a
    schedule get full height. Overlapping schedules sit side by side. */
-export const calendarHourHeight=64,calendarGapHeight=36;
+export const calendarHourHeight=64,calendarGapHeight=36,calendarCoverHeight=40;
 const minutes=t=>/^\d{2}:\d{2}$/.test(t||'')?Number(t.slice(0,2))*60+Number(t.slice(3)):null;
 const hhmm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
 export function calendarTimeline(events){
@@ -82,10 +82,12 @@ export function calendarTimeline(events){
  let cluster=[],clusterEnd=-1;const flush=()=>{const lanes=[];for(const x of cluster){let i=lanes.findIndex(end=>end<=x.start);if(i<0){i=lanes.length;lanes.push(0);}lanes[i]=x.end;x.lane=i;}for(const x of cluster)x.lanes=lanes.length;cluster=[];};
  for(const x of timed){if(cluster.length&&x.start>=clusterEnd)flush();cluster.push(x);clusterEnd=Math.max(clusterEnd,x.end);}if(cluster.length)flush();
  const from=Math.min(7,...timed.map(x=>Math.floor(x.start/60))),to=Math.max(22,...timed.map(x=>Math.min(24,Math.ceil(x.end/60))));
- const busy=h=>timed.some(x=>x.start<(h+1)*60&&x.end>h*60);
+ const busy=h=>timed.some(x=>x.start<(h+1)*60&&x.end>h*60),starts=h=>timed.some(x=>x.start>=h*60&&x.start<(h+1)*60);
+ /* 11-16-3b: hours where a schedule starts are full height; hours only continuing a schedule fold into one 40px row. */
  const rows=[];let top=0;
  for(let h=from;h<to;){
-  if(busy(h)){rows.push({start:h,end:h+1,top,height:calendarHourHeight});top+=calendarHourHeight;h++;}
+  if(starts(h)){rows.push({start:h,end:h+1,top,height:calendarHourHeight});top+=calendarHourHeight;h++;}
+  else if(busy(h)){let e=h;while(e<to&&busy(e)&&!starts(e))e++;rows.push({start:h,end:e,top,height:calendarCoverHeight});top+=calendarCoverHeight;h=e;}
   else{let e=h;while(e<to&&!busy(e))e++;rows.push({start:h,end:e,top,height:calendarGapHeight,folded:e-h>1});top+=calendarGapHeight;h=e;}
  }
  const y=m=>{for(const r of rows)if(m>=r.start*60&&m<=r.end*60)return r.top+(m-r.start*60)/((r.end-r.start)*60)*r.height;return top;};

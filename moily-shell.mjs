@@ -7,7 +7,7 @@ import {renderActivity,renderCompletion} from './moily-activity.mjs?v=11-14-4';
 import {renderShareManager,renderShareImport,renderSourcePanel} from './moily-share.mjs?v=11-10-5';
 import {navigation} from './moily-components.mjs';
 import {moilyIcon} from './moily-icons.mjs?v=11-16-1';
-import {calendarMonthCells,calendarWeekdayRow,calendarCell,calendarEventCard,calendarFab,calendarDayTitle,calendarTimelineView} from './moily-calendar-view.mjs?v=11-16-3';
+import {calendarMonthCells,calendarWeekdayRow,calendarCell,calendarEventCard,calendarFab,calendarDayTitle,calendarTimelineView} from './moily-calendar-view.mjs?v=11-16-3b';
 import {renderMy} from './moily-my.mjs?v=11-15-4';
 import {moilyInstallInfo,moilyPromptInstall} from './moily-pwa.mjs?v=11-13-4b';
 import {moilyOfflineGuard,moilyOfflineBanner,moilyOfflineMessage,moilyToast} from './moily-offline.mjs?v=11-13-3';
