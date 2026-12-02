@@ -1,3 +1,4 @@
+import {moilyIsDev} from './moily-env.mjs?v=11-27-1';
 import {moilyAsk} from './moily-ask.mjs?v=11-25-10';
 import {button} from './moily-components.mjs';
 import {moilyIcs,moilyExportSchedules,moilyParseBackup} from './moily-data-core.mjs?v=11-19-1';
@@ -168,7 +169,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
   state.loggingOut=true;refresh();
   try{await onLogout();}catch{state.loggingOut=false;state.message='로그아웃하지 못했어요. 다시 시도해 주세요.';refresh();}
  });logout.disabled=!!state.loggingOut;logout.classList.add('my-logout');
- root.append(menuGroup('고객지원',[menuRow('support','고객센터','자주 묻는 질문, 1:1 문의',null,'출시 전 연결'),menuRow('doc','이용약관 및 정책','이용약관, 개인정보 처리방침',null,'출시 전 연결'),menuRow('info','버전','moily. 개발 버전 '+version,null),logout]));
+ root.append(menuGroup('고객지원',[menuRow('support','고객센터','자주 묻는 질문, 1:1 문의',null,'출시 전 연결'),menuRow('doc','이용약관 및 정책','이용약관, 개인정보 처리방침',null,'출시 전 연결'),menuRow('info','버전','moily. '+version+(moilyIsDev()?' · 개발 사이트':''),null),logout]));
  if(state.message){const m=el('p','moily-caption',state.message);m.setAttribute('role','status');root.append(m);}
  return root;
 }

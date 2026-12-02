@@ -313,3 +313,8 @@ console.log('11-26-2 tests ok');
 // ---------- 11-26-4 ----------
 await ok(()=>{assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .clubs-kind-chip[aria-pressed="true"]{background:var(--moily-action,#2F6B4F);border-color:var(--moily-action,#2F6B4F);color:var(--moily-on-action,#fff)}'));});
 console.log('11-26-4 tests ok');
+// ---------- 11-27-1 개발용 표시 정리 ----------
+await ok(async()=>{const env=await import('../moily-env.mjs?v=test-1127-1');assert.ok(env.moilyIsDev('u-el.github.io'));assert.ok(env.moilyIsDev('localhost'));assert.ok(env.moilyIsDev('app.localhost'));assert.ok(!env.moilyIsDev('moily.web.app'));assert.ok(!env.moilyIsDev(''));
+ for(const f of ['moily-shell.mjs','moily-my.mjs','moily-login.mjs']){const s=readFileSync(f,'utf8');assert.ok(!s.includes('개발 버전'),f);assert.ok(!s.includes('이후 개발 단계'),f);assert.ok(!s.includes('개발용 보안 규칙'),f);assert.ok(!s.includes('기존 개발용 캘린더'),f);}
+ assert.ok(readFileSync('moily-shell.mjs','utf8').includes("b.className='shell-dev-badge';b.textContent='개발';"));});
+console.log('11-27-1 tests ok');

@@ -97,5 +97,5 @@ try{api=await import('./sync.mjs?v=11-26-3');api.observeAccount(async user=>{
  const consent=await api.getMoilyConsent(user.uid);if(current!==generation)return;
  if(consent?.termsVersion==='test-1'&&consent?.privacyVersion==='test-1'&&consent.termsAccepted===true&&consent.privacyAccepted===true){await resumeProfile();}
  else{status('가입을 위해 약관에 동의해 주세요.');$('consent').hidden=false;}
- }catch(e){if(current!==generation)return;$('login-retry').hidden=false;status('프로필을 확인하지 못했어요. 연결 및 개발용 보안 규칙을 확인한 뒤 새로고침해 주세요.');}
+ }catch(e){if(current!==generation)return;$('login-retry').hidden=false;status('프로필을 확인하지 못했어요. 연결 상태를 확인한 뒤 새로고침해 주세요.');}
  });}catch{$('login-retry').hidden=false;status('인증을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');}

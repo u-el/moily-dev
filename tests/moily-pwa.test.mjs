@@ -81,7 +81,7 @@ await ok(()=>{const page=readFileSync('moily-shell.html','utf8').match(/moily-pw
  await ok(()=>{assert.ok(root.includes('href="moily.webmanifest"'));assert.ok(!root.includes('app.js'));});
  // The old development calendar moved, and the worker and links follow it.
  await ok(()=>{assert.ok(readFileSync('dev-calendar.html','utf8').includes('moily-entry.mjs'));assert.ok(sw.includes("'./dev-calendar.html'"));
-  assert.ok(readFileSync('moily-shell.mjs','utf8').includes("a.href='./dev-calendar.html'"));
+  assert.ok(!readFileSync('moily-shell.mjs','utf8').includes("a.href='./dev-calendar.html'"));/* 11-27-1 link removed; the page stays */
   assert.equal(JSON.parse(readFileSync('oreunaerim-calendar.webmanifest','utf8')).start_url,'./dev-calendar.html');});
 }
 

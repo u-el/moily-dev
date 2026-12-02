@@ -280,7 +280,7 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
  await ok(()=>assert.deepEqual(groups.map(g=>g.getAttribute('aria-label')),['나의 모일리','활동 및 데이터','고객지원']));
  const labels=g=>g.all(x=>x.className==='my-row-label').map(x=>x.textContent);
  await ok(()=>{assert.deepEqual(labels(groups[0]),['회원 정보 관리','화면 및 테마','알림 설정']);assert.deepEqual(labels(groups[1]),['나의 활동 통계','외부 캘린더','백업 및 복원','기존 기록 가져오기','휴지통']);assert.deepEqual(labels(groups[2]),['고객센터','이용약관 및 정책','버전','로그아웃']);});
- await ok(()=>{assert.ok(groups[1].textContent.includes('월별 · 연간 활동 리포트'));assert.ok(groups[2].textContent.includes('출시 전 연결'));assert.equal(m.btn('고객센터'),null);assert.equal(m.btn('이용약관 및 정책'),null);assert.ok(groups[2].textContent.includes('moily. 개발 버전 test'));});
+ await ok(()=>{assert.ok(groups[1].textContent.includes('월별 · 연간 활동 리포트'));assert.ok(groups[2].textContent.includes('출시 전 연결'));assert.equal(m.btn('고객센터'),null);assert.equal(m.btn('이용약관 및 정책'),null);assert.ok(groups[2].textContent.includes('moily. test')&&!groups[2].textContent.includes('개발 버전'));});
  await ok(async()=>{await m.btn('나의 활동 통계').click();assert.deepEqual(m.calls.go,['activity-stats']);});
  await ok(()=>{const lo=m.btn('로그아웃');assert.ok(String(lo.className).includes('my-logout'));assert.ok(lo.parent===groups[2]);});
  await ok(()=>{const css=readFileSync('moily-shell.css','utf8');assert.ok(css.includes('/* 11-19-3 MY menu groups */'));assert.ok(!m.text().includes('개인정보 · 고객 지원'));});

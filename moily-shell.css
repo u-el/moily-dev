@@ -974,3 +974,6 @@ strong.calendar-nav-title{font-size:18px}
 .moily .clubs-kind-filter::-webkit-scrollbar{display:none}
 .moily .clubs-kind-chip{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--moily-border);background:var(--moily-card);color:var(--moily-text);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 .moily .clubs-kind-chip[aria-pressed="true"]{background:var(--moily-action,#2F6B4F);border-color:var(--moily-action,#2F6B4F);color:var(--moily-on-action,#fff)}/* 11-26-4 dark: on-action text like the segment */
+/* 11-27-1 개발 사이트 mark */
+.moily .shell-dev-badge{align-self:center;margin-left:6px;padding:2px 8px;border-radius:999px;border:1px solid var(--moily-border);color:var(--moily-muted,#6b7280);font-size:11px;font-weight:700;line-height:1.4;white-space:nowrap}
+.moily .shell-header-row:has(.shell-dev-badge) .shell-header-tools{margin-left:auto}
