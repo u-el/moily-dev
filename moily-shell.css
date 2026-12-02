@@ -939,5 +939,5 @@ strong.calendar-nav-title{font-size:18px}
 /* 11-25-5b 홈 나의 모임: 모임 추가 글자를 가운데로 (사용자 요청) */
 .moily .moily-home .home-club-add .home-club-body{justify-items:center;text-align:center}
 /* 11-25-6 휴지통: 복구하기 · 완전 삭제 한 줄 */
-.moily .trash-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.moily .trash-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;align-self:stretch;width:100%}
 .moily .trash-actions>.moily-button{width:100%;min-width:0;white-space:nowrap}
