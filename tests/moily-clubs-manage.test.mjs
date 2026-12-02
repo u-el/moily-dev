@@ -214,3 +214,6 @@ await ok(async()=>{let f=view();const looks=f.filter(x=>x.className==='clubs-typ
 const sy=readFileSync('sync.mjs','utf8');
 await ok(()=>{assert.ok(sy.includes("if(icon!==old.icon&&!moilyActivityIconNames.includes(icon))throw new Error('Invalid activity type');"));assert.ok(sy.includes('tx.update(ref,{name,isHidden:draft.isHidden,icon:icon??null,color:color??null,version:old.version+1,updatedAt:serverTimestamp()});'));});}
 console.log('11-25-4 tests ok');
+// ---------- 11-25-5b ----------
+await ok(()=>{const c6=readFileSync('moily-shell.css','utf8');assert.ok(c6.includes('.moily .moily-home .home-club-add .home-club-body{justify-items:center;text-align:center}'));assert.ok(readFileSync('moily-shell.html','utf8').includes('moily-shell.css?v=11-25-5b'));});
+console.log('11-25-5b tests ok');

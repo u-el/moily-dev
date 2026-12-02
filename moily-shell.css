@@ -936,3 +936,5 @@ strong.calendar-nav-title{font-size:18px}
 .moily .clubs-type-look:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}
 .moily .clubs-type-lookbox{display:grid;gap:6px;padding:10px;border:1px solid var(--moily-border);border-radius:14px;background:var(--moily-bg,var(--moily-card))}
 .moily .clubs-type-lookbox .clubs-icon-group:first-child{margin-top:0}
+/* 11-25-5b 홈 나의 모임: 모임 추가 글자를 가운데로 (사용자 요청) */
+.moily .moily-home .home-club-add .home-club-body{justify-items:center;text-align:center}
