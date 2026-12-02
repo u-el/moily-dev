@@ -964,3 +964,6 @@ strong.calendar-nav-title{font-size:18px}
 .moily .schedule-trash-head>.moily-button{flex:none;min-height:40px;padding:0 14px;white-space:nowrap}
 /* 11-25-14 empty schedule trash: message on the count row */
 .moily .schedule-trash-empty{margin:0;color:var(--moily-muted,#6B7A70);font-size:14px}
+/* 11-25-15 dark mode: the light 40% dim hardly showed on a dark page, so the dialog melted into it */
+.moily[data-theme="dark"] .moily-ask::backdrop{background:rgba(0,0,0,.65)}
+@media (prefers-color-scheme:dark){.moily[data-theme="system"] .moily-ask::backdrop{background:rgba(0,0,0,.65)}}
