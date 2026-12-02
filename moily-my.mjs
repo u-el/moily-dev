@@ -1,8 +1,8 @@
 import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
 import {button} from './moily-components.mjs';
 import {moilyIcs,moilyExportSchedules,moilyParseBackup} from './moily-data-core.mjs?v=11-19-1';
-import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-25-1';
-import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-25-1';
+import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName} from './moily-icons.mjs?v=11-25-2';
+import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-25-2';
 import {moilyBookmarkItems} from './moily-bookmarks.mjs?v=11-23-3';
 import {moilyLegacyBackup,moilyLegacyClubs} from './moily-legacy-core.mjs?v=11-18-4';
 import {nicknameProblem,cleanBio,NICK_MAX,BIO_MAX,MOILY_INTERESTS} from './moily-profile-core.mjs?v=11-20-4';
@@ -47,7 +47,7 @@ export function myActivityGlance(data,today=todayText()){
  for(const a of data.activities){
   if(a.deletedAt||a.status==='cancelled'||!activityDay(a).startsWith(year))continue;
   const ty=(data.activityTypes||[]).find(x=>x.id===a.activityTypeId&&x.clubId===a.clubId),club=(data.clubs||[]).find(c=>c.id===a.clubId);
-  const name=ty?.name||'활동',cur=by.get(name)||{name,count:0,kind:[ty?.name,club?.category].map(x=>x?moilyActivityKind(x):'more').find(k=>k!=='more')||'record'};cur.count++;by.set(name,cur);
+  const name=ty?.name||'활동',cur=by.get(name)||{name,count:0,kind:(k=>k==='more'?'record':k)(moilyTypeIconName(ty,club))};cur.count++;by.set(name,cur);
  }
  return [...by.values()].sort((x,y)=>y.count-x.count||x.name.localeCompare(y.name)).slice(0,4);
 }
@@ -55,7 +55,7 @@ export function myGoalAchievement(data){
  if(!Array.isArray(data.goals))return null;
  const goals=data.goals.filter(g=>!g.deletedAt&&g.status!=='archived');if(!goals.length)return {percent:0,rows:[],count:0};
  const all=goals.map(g=>goalProgress(g,data)),percent=Math.round(all.reduce((s,p)=>s+p.ratio,0)/all.length*100);
- const rows=sortGoals(goals,data).slice(0,3).map(g=>{const p=goalProgress(g,data),club=g.clubId&&(data.clubs||[]).find(c=>c.id===g.clubId);return {id:g.id,title:g.title,current:p.current,target:p.target,done:p.done,kind:p.metric[4]?'hike':club?moilyActivityKind(club.category):'record'};});
+ const rows=sortGoals(goals,data).slice(0,3).map(g=>{const p=goalProgress(g,data),club=g.clubId&&(data.clubs||[]).find(c=>c.id===g.clubId);return {id:g.id,title:g.title,current:p.current,target:p.target,done:p.done,kind:p.metric[4]?'hike':club?moilyClubIconName(club):'record'};});
  return {percent,rows,count:goals.length};
 }
 export function mySyncStatus(data,online){

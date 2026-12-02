@@ -1,8 +1,8 @@
 import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
 import {button} from './moily-components.mjs';
-import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-25-1';
+import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-25-2';
 import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-23-3';
-import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-25-1';
+import {moilyIcon,moilyActivityKind,moilyTypeIconName} from './moily-icons.mjs?v=11-25-2';
 import {renderStatsTab} from './moily-stats.mjs?v=11-18-7';
 import {moilyChallengeTemplates,moilyChallengeTemplate,moilyChallengeFields,moilyChallengeLimits,moilyValidChallengeDraft} from './moily-challenges.mjs?v=11-19-1';
 
@@ -80,7 +80,7 @@ export function renderActivity(data,state,refresh,api){
  if(tab==='certs'){root.append(renderCerts(data,state,refresh,api));return root;}
 
  const typeOf=a=>(data.activityTypes||[]).find(x=>x.id===a.activityTypeId&&x.clubId===a.clubId);
- const kindOf=a=>{const ty=typeOf(a);return moilyActivityKind(ty?.name||(data.clubs||[]).find(c=>c.id===a.clubId)?.category);};
+ const kindOf=a=>moilyTypeIconName(typeOf(a),(data.clubs||[]).find(c=>c.id===a.clubId));
  const colorOf=ty=>/^#[0-9a-f]{6}$/i.test(ty?.color||'')?ty.color:'';
  const tile=(kind,color,size=24)=>{const s=el('span','activity-tile');s.dataset.kind=kind;if(color)s.setAttribute('style','--type-color:'+color);s.append(moilyIcon(kind,{size}));return s;};
  const startCreate=preset=>{if(!clubs.length)return;state.creating=true;state.createPreset=preset||null;state.message='';refresh();window.scrollTo(0,0);};
@@ -97,7 +97,7 @@ export function renderActivity(data,state,refresh,api){
  const activeIds=new Set(clubs.map(c=>c.id)),used=new Map();for(const a of rows)used.set(a.clubId+'|'+a.activityTypeId,(used.get(a.clubId+'|'+a.activityTypeId)||0)+1);
  const types=(data.activityTypes||[]).filter(ty=>activeIds.has(ty.clubId)&&!ty.isHidden&&!ty.deletedAt&&(!state.clubFilter||ty.clubId===state.clubFilter))
   .sort((x,y)=>(used.get(y.clubId+'|'+y.id)||0)-(used.get(x.clubId+'|'+x.id)||0)||(x.sortOrder||0)-(y.sortOrder||0)).slice(0,4);
- if(types.length){const quick=el('div','activity-quick');for(const ty of types){const b=el('button','activity-quick-item');b.type='button';b.setAttribute('aria-label',clubNameOf(data,ty.clubId)+' '+ty.name+' 기록하기');b.append(tile(moilyActivityKind(ty.name),colorOf(ty),26),el('span','activity-quick-name',clubNameOf(data,ty.clubId)+' · '+ty.name));/* 11-23-3d 모임 · 활동 */b.onclick=()=>startCreate({clubId:ty.clubId,activityTypeId:ty.id});quick.append(b);}root.append(quick);}
+ if(types.length){const quick=el('div','activity-quick');for(const ty of types){const b=el('button','activity-quick-item');b.type='button';b.setAttribute('aria-label',clubNameOf(data,ty.clubId)+' '+ty.name+' 기록하기');b.append(tile(moilyTypeIconName(ty,(data.clubs||[]).find(c=>c.id===ty.clubId)),colorOf(ty),26),el('span','activity-quick-name',clubNameOf(data,ty.clubId)+' · '+ty.name));/* 11-23-3d 모임 · 활동 */b.onclick=()=>startCreate({clubId:ty.clubId,activityTypeId:ty.id});quick.append(b);}root.append(quick);}
 
  /* Summary: count per activity type for the chosen period (올해 by default). */
  const period=['year','month','all'].includes(state.period)?state.period:'year',now=localDate(new Date());
@@ -240,7 +240,7 @@ function renderForm(data,clubs,state,refresh,api,edit){
   const drawTypes=()=>{
    const list=(data.activityTypes||[]).filter(x=>x.clubId===club.value&&!x.isHidden&&!x.deletedAt).sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
    if(!list.some(x=>x.id===type.value))type.value=preset&&club.value===preset.clubId&&list.some(x=>x.id===preset.activityTypeId)?preset.activityTypeId:(list[0]?.id||'');
-   tiles.replaceChildren(...list.map(x=>{const b=el('button','clubs-type-tile');b.type='button';b.setAttribute('role','radio');const on=x.id===type.value;b.setAttribute('aria-checked',String(on));b.append(moilyIcon(moilyActivityKind(x.name),{size:26}),el('span','',x.name));if(on){const ok=el('span','clubs-type-check');ok.append(moilyIcon('check',{size:14}));b.append(ok);}b.onclick=()=>{type.value=x.id;drawTypes();};return b;}));
+   tiles.replaceChildren(...list.map(x=>{const b=el('button','clubs-type-tile');b.type='button';b.setAttribute('role','radio');const on=x.id===type.value;b.setAttribute('aria-checked',String(on));b.append(moilyIcon(moilyTypeIconName(x,clubs.find(c=>c.id===x.clubId)),{size:26}),el('span','',x.name));if(on){const ok=el('span','clubs-type-check');ok.append(moilyIcon('check',{size:14}));b.append(ok);}b.onclick=()=>{type.value=x.id;drawTypes();};return b;}));
    if(!list.length)tiles.append(el('p','moily-caption','이 모임에 활동 유형이 없어요. 모임 설정 → 활동 유형 관리에서 추가해 주세요.'));
   };
   if(!fixed)club.onchange=()=>{type.value='';drawTypes();};drawTypes();

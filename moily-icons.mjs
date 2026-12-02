@@ -82,7 +82,7 @@ export function moilyActivityKind(categoryOrName){
  if(/배드민턴/.test(v))return 'badminton';
  if(/볼링/.test(v))return 'bowling';
  if(/클라이밍|볼더링|암벽/.test(v))return 'climb';
- if(/게임/.test(v))return 'game';
+ if(/게임|놀이/.test(v))return 'game';
  if(/캠핑|글램핑|차박/.test(v))return 'camp';
  if(/낚시/.test(v))return 'fish';
  if(/스키|스노보드|보드/.test(v))return 'ski';
@@ -95,10 +95,24 @@ export function moilyActivityKind(categoryOrName){
  if(/독서|북클럽|책모임/.test(v))return 'book';
  if(/사진|출사/.test(v))return 'photo';
  if(/음악|노래|합주|악기/.test(v))return 'music';
- if(/공연|전시|뮤지컬|영화|콘서트/.test(v))return 'show';
+ if(/공연|전시|뮤지컬|영화|콘서트|문화/.test(v))return 'show';
  if(/봉사/.test(v))return 'volunteer';
  if(/스터디|공부|세미나/.test(v))return 'study';
  return 'more';
+}
+/* 11-25-2 one place that decides which icon a club or an activity type shows (decision 4, 6).
+   Clubs and types made before 11-25 carry their template's old icon (mountain · footprints · bike · circle-dot · travel · shapes),
+   which was never chosen by the user, so that value counts as "not picked". */
+const LEGACY_ICON={hiking:'mountain',running:'footprints',cycling:'bike',tennis:'circle-dot',travel:'travel',other:'shapes'};
+const picked=(icon,category)=>typeof icon==='string'&&moilyActivityIconNames.includes(icon)&&icon!==LEGACY_ICON[category]?icon:'';
+/* club: its picked icon, else from its kind (등산 → 산). */
+export function moilyClubIconName(club){return picked(club?.icon,club?.category)||moilyActivityKind(club?.category||'');}
+/* activity type: its picked icon, else from its name (먹벙 → 맛집), else the club's icon. The club comes before the name only when
+   the name tells nothing, so 오르내림 · 먹벙 stays a bowl even if 오르내림 picked a mountain. */
+export function moilyTypeIconName(type,club){
+ const own=picked(type?.icon,club?.category);if(own)return own;
+ const byName=moilyActivityKind(type?.name||'');if(byName!=='more')return byName;
+ return club?moilyClubIconName(club):'more';
 }
 /* <svg class="moily-icon"> for a name above (unknown names draw nothing). label → role=img with a name, else hidden. */
 export function moilyIcon(name,{label='',size=24}={}){
