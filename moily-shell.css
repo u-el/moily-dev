@@ -912,3 +912,5 @@ strong.calendar-nav-title{font-size:18px}
 .moily .calendar-empty{align-self:stretch;text-align:center}
 /* 11-23-3d 나의 활동 quick cards: 모임 · 활동, up to two lines */
 .moily .activity-quick-item>.activity-quick-name{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/* 11-23-3e quick card names a little smaller */
+.moily .activity-quick-item>.activity-quick-name{font-size:12px}

@@ -134,4 +134,5 @@ console.log('11-23-3c tests ok');
 // ---------- 11-23-3d quick cards ----------
 {const act=readFileSync('moily-activity.mjs','utf8'),c3=readFileSync('moily-shell.css','utf8');
 await ok(()=>{assert.ok(act.includes("el('span','activity-quick-name',clubNameOf(data,ty.clubId)+' · '+ty.name)"));assert.ok(!act.includes("ty.name+' 기록')"));assert.ok(c3.includes('.moily .activity-quick-item>.activity-quick-name{white-space:normal'));});}
+await ok(()=>{const c4=readFileSync('moily-shell.css','utf8');assert.ok(c4.includes('.moily .activity-quick-item>.activity-quick-name{font-size:12px}'));assert.ok(readFileSync('moily-shell.html','utf8').includes('moily-shell.css?v=11-23-3e'));});
 console.log('11-23-3d tests ok');
