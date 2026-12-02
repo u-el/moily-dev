@@ -79,7 +79,7 @@ export const CLUB_INTRO_MAX=40;
 /* 11-22-2 the 모임 등록 pieces, shared with 모임 정보 수정 (decision 4: same look). */
 function identityFields(draft,state,kindOf){
  const banner=el('div','clubs-create-banner');banner.setAttribute('aria-hidden','true');const bannerIcon=el('span','clubs-create-banner-icon');banner.append(bannerIcon);
- const paint=()=>{banner.style.background='color-mix(in srgb,'+draft.color+' 30%,var(--moily-card))';bannerIcon.style.color=draft.color;bannerIcon.replaceChildren(moilyIcon(kindOf(),{size:44}));};
+ const paint=()=>{banner.style.background='color-mix(in srgb,'+draft.color+' 30%,var(--moily-card))';/* 11-22-5: the icon mixes the club color with the text color, so dark greens stay readable on dark cards */bannerIcon.style.color='color-mix(in srgb,'+draft.color+' 75%,var(--moily-text))';bannerIcon.replaceChildren(moilyIcon(kindOf(),{size:44}));};
  const nameLabel=el('label','clubs-field'),name=el('input','moily-input');nameLabel.append(el('span','clubs-field-label','모임 이름 *'),name);name.required=true;name.maxLength=60;name.placeholder='예) 주말 산행 모임';name.value=draft.name;name.oninput=()=>{draft.name=name.value;};
  const max=Math.max(CLUB_INTRO_MAX,String(draft.description||'').length);
  const introLabel=el('label','clubs-field'),introHead=el('span','clubs-field-label'),count=el('span','clubs-field-count'),intro=el('input','moily-input');introHead.append('한 줄 소개 ',el('small','','(선택)'));introLabel.append(introHead,intro,count);intro.maxLength=max;intro.placeholder='모임을 간단히 소개해 주세요.';intro.value=draft.description||'';const counted=()=>{count.textContent=intro.value.length+'/'+CLUB_INTRO_MAX;};intro.oninput=()=>{draft.description=intro.value;counted();};counted();
@@ -231,7 +231,7 @@ function renderDetail(data,templates,state,redraw,update,saveType,setPreference,
  /* 11-22-4e: ‹ 모임 목록 is back inside the banner (user choice); the name row sits below the banner (11-22-4d), so they never meet. */
  root.append(banner);
  /* identity */
- const id=el('div','clubs-detail-id'),badge=el('span','clubs-detail-badge');badge.style.color=color;badge.style.background='color-mix(in srgb,'+color+' 18%,var(--moily-card))';badge.append(moilyIcon(kind,{size:30}));
+ const id=el('div','clubs-detail-id'),badge=el('span','clubs-detail-badge');badge.style.color='color-mix(in srgb,'+color+' 75%,var(--moily-text))';badge.style.background='color-mix(in srgb,'+color+' 18%,var(--moily-card))';badge.append(moilyIcon(kind,{size:30}));
  const idText=el('div','clubs-detail-id-text');idText.append(el('h2','clubs-detail-name',c.name),el('p','clubs-detail-desc',c.description||'우리의 모임 기록'));id.append(badge,idText);root.append(id);
  const tags=el('div','clubs-detail-tags');const tag=(text,cls='')=>{const s=el('span','moily-tag clubs-detail-tag'+cls,text);return s;};
  const tagIcon=tag('',' is-kind');tagIcon.append(moilyIcon(kind,{size:14}),el('span','',Object.hasOwn(templates,c.category)?templates[c.category].label:'기타'));tags.append(tagIcon);
