@@ -344,3 +344,6 @@ await ok(async()=>{const read=f=>readFileSync(f,'utf8');
  const r=read('firestore.rules');assert.match(r,/d\.termsVersion == 'v1' && d\.privacyVersion == 'v1'/);assert.match(r,/resource\.data\.termsVersion != 'v1' \|\| resource\.data\.privacyVersion != 'v1'\) && validConsent\(\)/);
 });
 console.log('11-27-5 tests ok');
+// 11-27-5b privacy blanks filled
+await ok(()=>{const p=readFileSync('moily-privacy.html','utf8');assert.ok(!p.includes('기재]'));assert.ok(!p.includes('GitHub'));assert.ok(p.includes('Google LLC (Firebase Hosting)'));assert.ok(p.includes('서울 리전'));assert.ok(p.includes('최대 7일'));assert.ok(p.includes('제28조의8'));});
+console.log('11-27-5b tests ok');
