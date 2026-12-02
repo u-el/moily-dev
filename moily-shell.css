@@ -866,3 +866,6 @@ strong.calendar-nav-title{font-size:18px}
 .moily a.clubs-act-card:focus-visible,.moily .clubs-goal-add:focus-visible,.moily .clubs-cert-card .clubs-more-link:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}
 /* 11-22-4b 인증 현황 rows fill the card */
 .moily .clubs-cert-card>*{align-self:stretch}.moily .clubs-cert-row .moily-progress{width:100%}
+/* 11-22-4c back link above the banner, 홈 cards fill their width */
+.moily .clubs-detail-banner{justify-content:flex-end}
+.moily .clubs-home-card>*{align-self:stretch}
