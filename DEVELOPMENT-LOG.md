@@ -563,3 +563,19 @@ Follow-up (user, 11-21-3g): on step 3, 이전 / 등록하기 were round pills an
 - New icons flag and clock (moily-icons 11-23-1). moily-goals moved to 11-23-1 in every importer, and clubs, activity, home and my moved with it.
 - Tests: goalKind, goalRow (href, kind, "/ 4회 (25%)"), icons and CSS in clubs-manage; the design test reads 목표 관리.
 - Live at 375px: 기록 → 목표 shows 목표 관리, 섬앤산 완등 진행률 13 / 100개 (13%) and 백대명산 100 / 100개 (100%) with the check. Both are 인증 goals, so the other kind colors were not seen live. No overflow. Unit tests and deploy green on b5b351b.
+
+11-23-1 complete (user confirmed).
+
+## 11-23-2 활동기록 작성 화면 (모임관리 시안 추가 화면)
+- Head (decision 5): one line, a back arrow and 활동기록 작성 (기록 수정 when editing), instead of the ‹ 활동 기록 button over a big heading.
+- First card: 활동 제목 (선택, 60 characters, e.g. 치악산 비로봉) and 활동 날짜 * (decisions 2 and 3).
+- Second card (decision 4): 모임 becomes a fixed chip when the form opens with a club (club tab +, schedule). Otherwise it stays a select that defaults to the first club. 활동 유형 * uses the 11-22 tiles with the check badge, backed by a hidden activityTypeId, and the first type is preselected.
+- 거리 · 소요 시간 · 후기 · 경비 are folded into 더 입력하기. The fold opens by itself when an edited record has any of them. 저장하기 is full width (52px). Photos stay out (decision 1).
+- sync.mjs (11-23-2) stores the title in customValues.title and leaves it out when empty. Edits keep the other customValues and drop the title when it is cleared. No rule change: the rules keep customValues a free map.
+- sync.mjs moved to 11-23-2 in shell, account, entry, login and share-page. moily-activity, clubs, home and my also moved to 11-23-2.
+- Tests (clubs-manage) cover the head, the club chip with no club select, tiles that switch the hidden type, 더 입력하기, 저장하기, the select fallback without a preset, and the sync title handling.
+- Live at 375px, nothing saved:
+  - From 오르내림 → 활동기록 → +: 활동기록 작성 with chip 오르내림, tiles 산행 ✓ · 백패킹 · 먹벙 · 놀이벙, 저장하기 335px, no overflow. The back arrow returned to 기록.
+  - 기록 → 활동 기록하기: a 모임 select (개인 일정).
+  - 마장터 → 기록 수정: 기록 수정, 오르내림 · 백패킹, 더 입력하기 closed, 변경사항 저장. Back returned to 기록 상세.
+- Unit tests and deploy green on 735e5b6.
