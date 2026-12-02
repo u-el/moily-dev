@@ -9,7 +9,7 @@ const validClubIcon=icon=>Object.values(moilyClubTemplates).some(t=>t.icon===ico
 export {moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyToken,moilyShareTokenPattern} from './moily-share-core.mjs?v=11-10-5';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, OAuthProvider, onAuthStateChanged, signInWithPopup, linkWithPopup, reauthenticateWithPopup, deleteUser, reload, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence, collection, doc, getDoc, getDocFromCache, getDocFromServer, getDocs, getDocsFromServer, query, where, writeBatch, serverTimestamp, Timestamp, onSnapshot, runTransaction, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence, collection, doc, getDoc, getDocFromCache, getDocFromServer, getDocs, getDocsFromServer, query, where, limit, writeBatch, serverTimestamp, Timestamp, onSnapshot, runTransaction, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const app = initializeApp({
   apiKey: "AIzaSyD4uA0-Pyc-Gs0Ek_ZAZ3tgEh4dSb7o8i8",
@@ -387,7 +387,23 @@ export async function updateMoilyClub(uid,id,changes){
  });
 }
 
+/* 11-25-3d 세부 활동 유형 삭제 (모임 정보 수정): a soft delete (deletedAt), refused with 'Activity type in use' while a schedule
+   that is not in the trash still uses the type. Records keep their type id, and lookups by id still find the name. */
+export async function deleteMoilyActivityType(uid,clubId,draft){
+ const id=draft?.id;
+ if(auth.currentUser?.uid!==uid||!/^[-\w]+$/.test(clubId)||!/^[-\w]+$/.test(id||'')||!Number.isInteger(draft.version))throw new Error('Invalid activity type');
+ const used=await getDocs(query(collection(db,'accounts',uid,'schedulesV2'),where('activityTypeId','==',id),where('deletedAt','==',null),limit(1)));
+ if(!used.empty)throw new Error('Activity type in use');
+ const clubRef=doc(db,'accounts',uid,'clubs',clubId),ref=doc(db,'accounts',uid,'activityTypes',id);
+ return runTransaction(db,async tx=>{
+ const [clubSnap,snap]=await Promise.all([tx.get(clubRef),tx.get(ref)]),club=clubSnap.data(),old=snap.data();
+ if(auth.currentUser?.uid!==uid||!club||club.deletedAt||club.status!=='active')throw new Error('Invalid club');
+ if(!old||old.clubId!==clubId||old.deletedAt||old.version!==draft.version)throw new Error('Activity changed');
+ tx.update(ref,{deletedAt:serverTimestamp(),version:old.version+1,updatedAt:serverTimestamp()});
+ });
+}
 export async function saveMoilyActivityType(uid,clubId,draft){
+ if(draft?.deleted===true)return deleteMoilyActivityType(uid,clubId,draft);
  const name=String(draft.name||'').trim(),id=draft.id;
  if(auth.currentUser?.uid!==uid||!name||name.length>40||!/^[-\w]+$/.test(clubId)||!/^[-\w]+$/.test(id)||typeof draft.isHidden!=='boolean')throw new Error('Invalid activity type');
  const clubRef=doc(db,'accounts',uid,'clubs',clubId),ref=doc(db,'accounts',uid,'activityTypes',id);

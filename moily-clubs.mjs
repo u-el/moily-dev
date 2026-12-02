@@ -300,19 +300,31 @@ function renderEdit(state,templates,redraw,update,c,data={},saveType=null){
  const msg=el('p','moily-caption',state.editError||'');msg.setAttribute('role','status');
  form.onsubmit=async e=>{e.preventDefault();if(state.editBusy)return;if(!draft.name.trim()){msg.textContent='모임 이름을 입력해 주세요.';return;}state.editBusy=true;state.editError='';redraw();try{await update(draft.id,{...draft});state.edit=null;}catch{state.editError='저장 실패. 연결 상태 또는 다른 기기의 변경 사항을 확인해 주세요.';}finally{state.editBusy=false;redraw();}};
  root.append(form);
- if(saveType)root.append(renderTypes(data,c,state,redraw,saveType,'세부 활동 유형'));
+ if(saveType)root.append(renderTypes(data,c,state,redraw,saveType,'세부 활동 유형',{deletable:true}));
  root.append(save,msg);return root;
 }
 
-function renderTypes(data,c,state,redraw,saveType,title='활동 유형 관리'){
+function renderTypes(data,c,state,redraw,saveType,title='활동 유형 관리',{deletable=false}={}){
  const panel=el('section','moily-panel moily-stack clubs-types-card');panel.append(el('h3','moily-card-title',title));
  if(!Array.isArray(data.activityTypes)||data.errors?.activityTypes){panel.append(el('p','moily-caption','활동 유형을 불러오는 중이거나 조회에 실패했어요.'));return panel;}
  const types=data.activityTypes.filter(t=>t.clubId===c.id&&!t.deletedAt).sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
  const msg=el('p','moily-caption','');msg.setAttribute('role','status');
  function row(t){const form=el('form','moily-stack'),input=el('input','moily-input'),save=el('button','moily-button','저장');input.value=t.name;input.placeholder='활동 유형 이름';input.setAttribute('aria-label','활동 유형 이름');input.required=true;input.maxLength=40;save.type='submit';form.append(input,save);
  async function persist(hidden){if(state.typeBusy)return;const name=input.value.trim();if(!name||types.some(x=>x.id!==t.id&&x.name===name)){msg.textContent='이름을 입력하고 중복 여부를 확인해 주세요.';return;}state.typeBusy=true;try{await saveType(c.id,{...t,name,isHidden:hidden});redraw();}catch{msg.textContent='저장 실패. 다시 시도해 주세요.';}finally{state.typeBusy=false;}}
- form.onsubmit=e=>{e.preventDefault();persist(!!t.isHidden);};if(t.version!=null){const toggle=el('button','moily-button moily-button--secondary',t.isHidden?'다시 표시':'숨기기');toggle.type='button';toggle.onclick=()=>persist(!t.isHidden);form.append(toggle);}return form;}
- types.forEach(t=>panel.append(row(t)));panel.append(el('h4','moily-card-title','새 활동 유형'),row({id:crypto.randomUUID(),name:'',isHidden:false}),msg);return panel;
+ form.onsubmit=e=>{e.preventDefault();persist(!!t.isHidden);};
+ /* 11-25-3d in 모임 정보 수정 the second button is 삭제 (user request). A type that a schedule still uses is not deleted: the message asks
+    to change those schedules' type first. The last type stays, so the club can still take schedules. */
+ if(deletable&&t.version!=null){const del=el('button','moily-button moily-button--secondary clubs-type-delete','삭제');del.type='button';del.setAttribute('aria-label',t.name+' 삭제');
+  const inUse=n=>'\''+t.name+'\' 유형으로 등록된 일정이 '+(n?n+'개 ':'')+'있어요. 그 일정의 활동 유형을 먼저 바꾼 뒤 삭제해 주세요.';
+  del.onclick=async()=>{if(state.typeBusy)return;msg.textContent='';
+   if(types.length<=1){msg.textContent='활동 유형은 하나 이상 있어야 해요.';return;}
+   const n=(data.schedules||[]).filter(s=>s.activityTypeId===t.id&&s.clubId===c.id&&!s.deletedAt).length;if(n){msg.textContent=inUse(n);return;}
+   if(!await moilyAsk('\''+t.name+'\' 유형을 삭제할까요? 이 유형으로 남긴 기록은 그대로 남아요.'))return;
+   state.typeBusy=true;try{await saveType(c.id,{...t,deleted:true});redraw();}catch(e){msg.textContent=e?.message==='Activity type in use'?inUse(0):'삭제하지 못했어요. 다시 시도해 주세요.';}finally{state.typeBusy=false;}};
+  form.append(del);return form;}
+ if(t.version!=null){const toggle=el('button','moily-button moily-button--secondary',t.isHidden?'다시 표시':'숨기기');toggle.type='button';toggle.onclick=()=>persist(!t.isHidden);form.append(toggle);}return form;}
+ /* 11-25-3d the message sits under the title so a 삭제 answer is seen right away */
+ panel.append(msg);types.forEach(t=>panel.append(row(t)));panel.append(el('h4','moily-card-title','새 활동 유형'),row({id:crypto.randomUUID(),name:'',isHidden:false}));return panel;
 }
 
 function archiveButton(c,state,redraw,setArchived){
