@@ -11,7 +11,7 @@ import {moilyIcon,moilyActivityKind,moilyTypeIconName} from './moily-icons.mjs?v
 import {moilyAsk} from './moily-ask.mjs?v=11-25-10';
 import {calendarMonthCells,calendarWeekdayRow,calendarCell,calendarEventCard,calendarFab,calendarDayTitle,calendarTimelineView,calendarYearTile,calendarMonthGroups} from './moily-calendar-view.mjs?v=11-25-11';
 import {renderMy,myInitial} from './moily-my.mjs?v=11-25-11';
-import {moilyInstallInfo,moilyPromptInstall} from './moily-pwa.mjs?v=11-13-4b';
+import {moilyInstallInfo,moilyPromptInstall} from './moily-pwa.mjs?v=11-25-13';
 import {moilyOfflineGuard,moilyOfflineBanner,moilyOfflineMessage,moilyToast} from './moily-offline.mjs?v=11-13-3';
 import {renderSearch} from './moily-search.mjs?v=11-23-3';
 import {moilyBookmarkButton,renderBookmarks} from './moily-bookmarks.mjs?v=11-23-3';

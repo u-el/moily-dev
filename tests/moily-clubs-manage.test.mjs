@@ -288,3 +288,6 @@ console.log('11-25-11 tests ok');
 // ---------- 11-25-12 ----------
 await ok(()=>{const s=readFileSync('moily-shell.mjs','utf8'),c=readFileSync('moily-shell.css','utf8');assert.ok(s.includes("const head=calEl('div','moily-panel schedule-trash-head');"));assert.ok(s.includes("empty.classList.add('trash-purge');head.append(empty);}"));assert.ok(c.includes('.moily .schedule-trash-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}'));});
 console.log('11-25-12 tests ok');
+// ---------- 11-25-13 ----------
+await ok(()=>{const p=readFileSync('moily-pwa.mjs','utf8');assert.ok(p.includes('width:max-content;'));assert.ok(p.includes('white-space:nowrap;'));assert.ok(p.includes("close.style.cssText='flex:none;display:inline-flex;align-items:center;justify-content:center;"));});
+console.log('11-25-13 tests ok');

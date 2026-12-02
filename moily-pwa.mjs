@@ -18,13 +18,13 @@ export async function moilyNewerVersion(current,fetchPage=()=>fetch('moily-shell
 function showUpdate(doc=document){
  if(doc.getElementById('moily-update'))return;
  const bar=doc.createElement('div');bar.id='moily-update';bar.setAttribute('role','status');
- bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 104px);z-index:50;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:10px 12px 10px 16px;border-radius:16px;background:var(--moily-forest,#183C2B);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:14px';
- const text=doc.createElement('span');text.textContent='새 버전이 있어요.';
+ bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 104px);z-index:50;/* 11-25-13 one line: left:50% left only half the screen for the bar, so the text wrapped */display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;white-space:nowrap;line-height:1.2;padding:8px 8px 8px 16px;border-radius:16px;background:var(--moily-forest,#183C2B);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:14px';
+ const text=doc.createElement('span');text.textContent='새 버전이 있어요.';text.style.cssText='flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis';
  const go=doc.createElement('button');go.type='button';go.textContent='새로고침';
- go.style.cssText='border:0;border-radius:12px;padding:8px 12px;background:#fff;color:var(--moily-forest,#183C2B);font:inherit;font-weight:600;min-height:36px';
+ go.style.cssText='flex:none;display:inline-flex;align-items:center;justify-content:center;margin:0;line-height:1;border:0;border-radius:12px;padding:0 14px;background:#fff;color:var(--moily-forest,#183C2B);font:inherit;font-weight:600;min-height:36px';
  go.onclick=()=>location.reload();
  const close=doc.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','닫기');
- close.style.cssText='border:0;background:transparent;color:#fff;font-size:20px;min-width:32px;min-height:36px';
+ close.style.cssText='flex:none;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0;line-height:1;border:0;background:transparent;color:#fff;font-size:22px;width:36px;height:36px;min-height:36px';
  close.onclick=()=>bar.remove();
  bar.append(text,go,close);doc.body.append(bar);
 }
