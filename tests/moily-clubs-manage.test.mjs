@@ -5,7 +5,7 @@ const cl=readFileSync('moily-clubs.mjs','utf8'),css=readFileSync('moily-shell.cs
 
 // ---------- 11-22-1 모임 목록 버튼, 모임 등록 ----------
 await ok(()=>{assert.ok(sync.includes("travel:{label:'여행',icon:'travel',color:'#3E8E9E',activities:['여행','맛집','캠핑']}"));assert.ok(icons.includes("if(/^(travel)$|여행/.test(v))return 'travel';"));assert.ok(icons.includes(" travel:'<rect"));});
-await ok(()=>{assert.ok(cl.includes("import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-22-2';"));assert.ok(sh.includes("./moily-clubs.mjs?v=11-22-3b"));for(const f of ['moily-shell.mjs','moily-account.mjs','moily-entry.mjs','moily-login.mjs','moily-share-page.mjs'])assert.ok(readFileSync(f,'utf8').includes('sync.mjs?v=11-22-1'),f);});
+await ok(()=>{assert.ok(cl.includes("import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-22-2';"));assert.ok(sh.includes("./moily-clubs.mjs?v=11-22-4"));for(const f of ['moily-shell.mjs','moily-account.mjs','moily-entry.mjs','moily-login.mjs','moily-share-page.mjs'])assert.ok(readFileSync(f,'utf8').includes('sync.mjs?v=11-22-1'),f);});
 await ok(()=>{assert.ok(cl.includes("head.append(el('h2','clubs-list-title','나의 모임 '+clubs.length+'개'))"));assert.ok(cl.includes("el('span','','새 모임 등록하기')"));assert.ok(!cl.includes("clubs-start-banner"));});
 await ok(()=>{assert.ok(cl.includes("export const CLUB_COLORS=['#2F6B4F','#8FCB9B','#E9B949','#EFA49B','#9A83C7','#629FC7'];"));assert.ok(cl.includes("export const CLUB_INTRO_MAX=40;"));assert.ok(cl.includes("el('span','clubs-field-label','모임 이름 *')"));assert.ok(cl.includes("el('span','clubs-field-label','활동 유형 *')"));assert.ok(cl.includes("icon:tp.icon,activities:[...tp.activities]"));assert.ok(!cl.includes("'활동 유형 (쉼표로 구분)'"));});
 await ok(()=>{assert.ok(css.includes('/* 11-22-1 모임 목록 버튼, 모임 등록 */'));assert.ok(css.includes('.moily .clubs-type-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'));});
@@ -58,3 +58,18 @@ console.log('11-22-2 detail tests ok');
  await ok(()=>{assert.ok(sh.includes("if(intent==='calendar-club'&&next==='calendar'&&clubIntent)"));assert.ok(sh.includes("clubState.detailTab=clubState.returnTab||'home';"));assert.ok(sh.includes("a[data-intent],a[data-detail]"));assert.ok(sh.includes("startsWith('club:')?'‹ 모임'"));assert.ok(css.includes('/* 11-22-3 모임 일정 tab'));});
 }
 console.log('11-22-3 schedule tab tests ok');
+// ---------- 11-22-4 활동기록 · 목표 tabs ----------
+{
+ const cl4=await import('../moily-clubs.mjs?v=test-1122-4');
+ const acts=[{id:'a1',clubId:'c1',activityTypeId:'t1',actualDistance:5,customValues:{completedDate:'2026-10-01'}},{id:'a2',clubId:'c1',activityTypeId:'t2',customValues:{completedDate:'2026-11-01'}},{id:'a3',clubId:'c2',customValues:{completedDate:'2026-11-02'}},{id:'a4',clubId:'c1',deletedAt:1,customValues:{completedDate:'2026-11-03'}}];
+ await ok(()=>{assert.deepEqual(cl4.clubActivityRows(acts,'c1').map(a=>a.id),['a2','a1']);assert.deepEqual(cl4.clubActivityRows(acts,'c1',{sort:'old'}).map(a=>a.id),['a1','a2']);assert.deepEqual(cl4.clubActivityRows(acts,'c1',{type:'t1'}).map(a=>a.id),['a1']);});
+ const all=x=>{const r=[];(function w(n){r.push(n);for(const c of n.children||[])w(c);})(x);return r;};
+ const data={clubs:[{id:'c1',name:'오르내림',category:'hiking',color:'#2F6B4F',status:'active',version:1}],schedules:[],activities:acts,certifications:[{id:'x',clubId:'c1',activityId:'a1',catalogId:'100',targetId:'m1',status:'valid'}],goals:[{id:'g1',clubId:'c1',title:'월간 산행',metricType:'count',period:'all',targetValue:10},{id:'g2',clubId:'c2',title:'다른',metricType:'count',period:'all',targetValue:1}],activityTypes:[{id:'t1',clubId:'c1',name:'등산'},{id:'t2',clubId:'c1',name:'트레킹'}],challenges:[]};
+ const state={selectedId:'c1',detailTab:'activities'};let nodes=all(cl4.renderClubs(data,{},state,()=>{},null,null,null,null,null,null));
+ await ok(()=>{const cards=nodes.filter(n=>/clubs-act-card/.test(n.className||''));assert.deepEqual(cards.map(n=>n.dataset.activity),['a2','a1']);assert.ok(nodes.some(n=>n._text==='인증'));assert.ok(nodes.some(n=>n._text==='5km'));const add=nodes.find(n=>n.dataset?.intent==='activity');assert.equal(add.dataset.club,'c1');assert.ok(nodes.some(n=>n._text==='기록 2개'));});
+ state.detailTab='goals';nodes=all(cl4.renderClubs(data,{},state,()=>{},null,null,null,null,null,null));
+ await ok(()=>{const text=nodes.map(n=>n._text||'').join('|');assert.ok(text.includes('목표 1개'));assert.ok(text.includes('월간 산행'));assert.ok(!text.includes('다른'));const add=nodes.find(n=>n.dataset?.intent==='goal');assert.equal(add.dataset.club,'c1');});
+ const goalsSrc=readFileSync('moily-goals.mjs','utf8');
+ await ok(()=>{assert.ok(sh.includes("activityState.createPreset=clubIntent?{clubId:clubIntent}:null;"));assert.ok(sh.includes("activityState.goalPresetClub=clubIntent||'';"));assert.ok(sh.includes("if(a.dataset.activity)pendingActivity=a.dataset.activity;"));assert.ok(goalsSrc.includes("edit?.clubId||state.goalPresetClub||state.clubFilter||''"));assert.ok(css.includes('/* 11-22-4 모임 활동기록 · 목표 tabs */'));});
+}
+console.log('11-22-4 activity and goal tab tests ok');

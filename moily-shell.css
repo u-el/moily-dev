@@ -852,3 +852,15 @@ strong.calendar-nav-title{font-size:18px}
 .moily .clubs-sched-status.is-cancelled{color:color-mix(in srgb,var(--moily-muted,#6B7280) 80%,var(--moily-text))}
 /* 11-22-3b list fills the width */
 .moily .clubs-sched-tab>*{align-self:stretch}
+/* 11-22-4 모임 활동기록 · 목표 tabs */
+.moily .clubs-act-tab,.moily .clubs-goal-tab{gap:12px}.moily .clubs-act-tab>*,.moily .clubs-goal-tab>*{align-self:stretch}
+.moily .clubs-cert-row{display:grid;gap:6px}.moily .clubs-cert-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.moily .clubs-cert-name{min-width:0;font-weight:700;overflow-wrap:anywhere}.moily .clubs-cert-count{white-space:nowrap;color:var(--moily-action)}
+.moily .clubs-act-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.moily .clubs-act-picks{display:flex;gap:8px;min-width:0}.moily .clubs-act-picks .clubs-range{min-width:0;max-width:150px}
+.moily .clubs-act-count{margin:0}
+.moily .clubs-act-card{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px;color:inherit;text-decoration:none}
+.moily .clubs-act-body{min-width:0}.moily .clubs-act-side{display:grid;justify-items:end;gap:4px;font-size:14px;white-space:nowrap}
+.moily .clubs-goal-add{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--moily-action);color:var(--moily-on-action,#fff);font-size:14px;font-weight:700;text-decoration:none}
+.moily .clubs-goal-tab .goal-card{color:inherit;text-decoration:none}
+.moily a.clubs-act-card:focus-visible,.moily .clubs-goal-add:focus-visible,.moily .clubs-cert-card .clubs-more-link:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}

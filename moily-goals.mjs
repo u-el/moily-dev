@@ -108,14 +108,14 @@ function options(select,rows,value){select.replaceChildren(...rows.map(([v,label
 
 function renderGoalForm(data,state,refresh,api,edit){
  const root=el('section','moily-stack activity-form goal-form'),form=el('form','moily-stack');
- const leave=()=>{if(state.busy)return;state.goalCreating=false;state.goalEdit=null;refresh();};
+ const leave=()=>{if(state.busy)return;state.goalCreating=false;state.goalEdit=null;state.goalPresetClub='';refresh();};
  root.append(button('‹ 목표',{variant:'secondary',onClick:leave}),el('h2','moily-heading',edit?'목표 수정':'목표 만들기'),form);
  const panel=el('section','moily-panel moily-stack');form.append(panel);
  const title=field(panel,'목표 이름 *','title','text',edit?.title||'',true);title.maxLength=200;title.placeholder='예: 섬앤산 완등, 월간 러닝 50km';
  const metric=field(panel,'목표 종류','metricType','select');options(metric,GOAL_METRICS.filter(m=>!m[4]||edit?.metricType===m[0]).map(m=>[m[0],m[1]]),edit?.metricType||'count');
  const period=field(panel,'기간','period','select');options(period,PERIODS,edit?.period||'month');
  const clubs=(data.clubs||[]).filter(c=>c.status==='active'&&!c.deletedAt);
- const club=field(panel,'모임','clubId','select');options(club,[['','전체 모임'],...clubs.map(c=>[c.id,c.name])],edit?.clubId||state.clubFilter||'');
+ const club=field(panel,'모임','clubId','select');options(club,[['','전체 모임'],...clubs.map(c=>[c.id,c.name])],edit?.clubId||state.goalPresetClub||state.clubFilter||'');
  const target=field(panel,'목표 값 *','targetValue','number',edit?String(edit.targetValue):'',true);target.min='0.1';target.max='1000000';target.step='0.1';
  const baseline=field(panel,'이미 달성한 값','baseline','number',edit&&edit.baseline?String(edit.baseline):'');baseline.min='0';baseline.max='1000000';baseline.step='0.1';
  const hint=el('p','moily-caption');panel.append(hint);
@@ -139,7 +139,7 @@ function renderGoalForm(data,state,refresh,api,edit){
    const wasPrimary=!!edit&&primaryId(data)===edit.id;
    let note=edit?'목표를 수정했어요.':'목표를 만들었어요.';
    if(primary.checked!==wasPrimary)await api.setPrimaryGoal(primary.checked?id:null).catch(()=>{note='목표는 저장했지만 대표 목표 설정은 실패했어요.';});
-   state.busy=false;state.goalCreating=false;state.goalEdit=null;state.message=note;refresh();window.scrollTo(0,0);}
+   state.busy=false;state.goalCreating=false;state.goalEdit=null;state.goalPresetClub='';state.message=note;refresh();window.scrollTo(0,0);}
   catch{state.busy=false;save.disabled=false;msg.textContent='저장하지 못했어요. 입력값과 연결 상태를 확인해 주세요.';}
  };
  if(edit){

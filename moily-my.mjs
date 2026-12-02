@@ -2,7 +2,7 @@ import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
 import {button} from './moily-components.mjs';
 import {moilyIcs,moilyExportSchedules,moilyParseBackup} from './moily-data-core.mjs?v=11-19-1';
 import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
-import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-21-3f';
+import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-22-4';
 import {moilyBookmarkItems} from './moily-bookmarks.mjs?v=11-14-4';
 import {moilyLegacyBackup,moilyLegacyClubs} from './moily-legacy-core.mjs?v=11-18-4';
 import {nicknameProblem,cleanBio,NICK_MAX,BIO_MAX,MOILY_INTERESTS} from './moily-profile-core.mjs?v=11-20-4';
