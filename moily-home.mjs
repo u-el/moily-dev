@@ -1,6 +1,6 @@
 import {calendarDay,tag} from './moily-components.mjs';
 import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-25-2b';
-import {moilyIcon,moilyActivityIcon,moilyActivityKind,moilyClubIconName} from './moily-icons.mjs?v=11-25-2b';
+import {moilyIcon,moilyActivityIcon,moilyClubIconName} from './moily-icons.mjs?v=11-25-2b';
 /* 11-15-3 home in concept B: banner slides with activity shortcuts, this week, my clubs, goal rings, calendar, quick add.
    Card keys (hero, clubs, calendar, upcoming, goals) and the per-device layout settings are unchanged. */
 const el=(tag,cls,value)=>{const n=document.createElement(tag);n.className=cls;if(value!=null)n.textContent=value;return n;};
@@ -41,22 +41,11 @@ function banner(data,summary,ready){
  track.addEventListener('scroll',()=>{const i=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));[...dots.children].forEach((d,k)=>{if(k===i)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current');});},{passive:true});
  wrap.append(track,dots);return wrap;
 }
-/* 등산 · 러닝 · 자전거 · 테니스 · 더보기 → the first club of that kind, or club creation. */
-function activityRow(summary){
- const nav=el('nav','home-activities');nav.setAttribute('aria-label','활동별 모임');
- for(const [kind,label] of [['hike','등산'],['run','러닝'],['bike','자전거'],['tennis','테니스'],['more','더보기']]){
-  const club=kind==='more'?null:summary.clubs.find(c=>moilyActivityKind(c.category)===kind);
-  const a=link('home-activity',kind==='more'||club?'#clubs'+(club?'/'+encodeURIComponent(club.id):''):'#clubs');
-  if(kind!=='more'&&!club){a.dataset.intent='club';a.setAttribute('aria-label',label+' 모임 추가');}
-  else a.setAttribute('aria-label',club?label+' · '+club.name:'모임 전체 보기');
-  a.append(moilyActivityIcon(kind),el('span','home-activity-label',label));nav.append(a);
- }
- return nav;
-}
+/* 11-25-3e the 등산 · 러닝 · 자전거 · 테니스 · 더보기 row is gone (user request): 나의 모임 comes right after the banner. */
 export function renderHome(data,templates,layout,calendarState={},onOpenSchedule=null){
  const root=el('div','moily-home'),summary=homeSummary(data),ready=Array.isArray(data.clubs)&&Array.isArray(data.schedules);
  const hero=el('section','moily-stack home-hero');
- hero.append(el('p','home-greeting',(data.profile?.nickname||'회원')+'님, 안녕하세요!'),banner(data,summary,ready),activityRow(summary));
+ hero.append(el('p','home-greeting',(data.profile?.nickname||'회원')+'님, 안녕하세요!'),banner(data,summary,ready));
  const cards={hero,clubs:homeClubs(data,templates,summary,ready),calendar:homeCalendar(data,summary,calendarState),upcoming:homeUpcoming(data,summary,onOpenSchedule),goals:homeGoals(data)};
  const h=layout?.homeLayout,order=[...new Set([...(h?.order||[]),...Object.keys(cards)])].filter(k=>Object.hasOwn(cards,k));
  root.dataset.cardSize=['compact','standard','large'].includes(h?.cardSize)?h.cardSize:'standard';

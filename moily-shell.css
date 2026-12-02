@@ -243,9 +243,6 @@ a.goal-card{text-decoration:none}.home-goal-featured.goal-card .moily-progress{a
 .home-banner-dot::before{content:'';width:7px;height:7px;border-radius:999px;background:var(--moily-mint,#B2CFBA);transition:width .2s}
 .home-banner-dot[aria-current=true]::before{width:18px;background:var(--moily-action,#1F5D3E)}
 .home-banner-dot:focus-visible{outline:2px solid var(--moily-action,#1F5D3E);border-radius:8px}
-.home-activities{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.moily .moily-home a.home-activity{display:grid;justify-items:center;gap:6px;min-height:44px;padding:4px 0;color:var(--moily-text);text-decoration:none;font-size:12px;border-radius:16px}
-.moily .moily-home a.home-activity:focus-visible{outline:2px solid var(--moily-action,#1F5D3E)}
 .home-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .moily .moily-home a.home-more{display:inline-flex;align-items:center;gap:2px;min-height:44px;color:var(--moily-muted,#6b7280);font-size:13px;text-decoration:none}
 .home-week-list,.home-goal-grid{display:grid;gap:10px;min-width:0}
@@ -931,3 +928,5 @@ strong.calendar-nav-title{font-size:18px}
 .moily .clubs-types-card form{display:flex;flex-direction:row;align-items:center;gap:6px}
 .moily .clubs-types-card form .moily-input{flex:1;min-width:0}
 .moily .clubs-types-card form .moily-button{flex:none;min-height:40px;padding:0 12px;font-size:14px;white-space:nowrap}
+/* 11-25-3e the ‹ 모임 목록 tab on the club banner has no border */
+.moily .clubs-detail-banner>.moily-button{border:0;box-shadow:none}
