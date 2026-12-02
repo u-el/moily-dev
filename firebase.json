@@ -17,6 +17,7 @@
       ".firebaserc",
       "firestore.rules",
       "**/.*",
+      "**/.*/**",
       "**/node_modules/**",
       "tests/**",
       "*.md",
