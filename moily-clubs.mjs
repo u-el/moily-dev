@@ -3,6 +3,8 @@ import {scheduleCard,goalCard} from './moily-components.mjs';
 import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName,moilyActivityIconGroups,moilyClubKindLabel} from './moily-icons.mjs?v=11-25-11';
 import {goalRow,goalProgress,sortGoals} from './moily-goals.mjs?v=11-25-11';
 import {activityDate,certificationOverview} from './moily-activity.mjs?v=11-25-11';
+/* 11-26-1 kinds where a distance means something */
+export const DISTANCE_KINDS=new Set(['hike','run','bike','swim','surf','drive','camp','travel']);
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;};
 export function renderClubs(data,templates,state,redraw,create,update,saveType,setPreference,setArchived,setTrashed,purge=null){
  if(state.selectedId&&!state.creating)return renderDetail(data,templates,state,redraw,update,saveType,setPreference,setArchived,setTrashed,purge);
@@ -300,7 +302,9 @@ function renderDetail(data,templates,state,redraw,update,saveType,setPreference,
   const sum=el('section','moily-panel moily-stack clubs-home-card'),sumHead=el('div','clubs-card-head'),range=el('select','clubs-range');range.setAttribute('aria-label','활동 요약 기간');const year=String(new Date().getFullYear());for(const [v,label] of [['year','올해 기록'],['all','전체 기록']]){const o=el('option','',label);o.value=v;range.append(o);}range.value=state.summaryRange||'year';range.onchange=()=>{state.summaryRange=range.value;redraw();};
   sumHead.append(el('h3','moily-card-title','활동 요약'),range);sum.append(sumHead);
   if(!ready('activities'))sum.append(waiting('activities'));else{const s=clubSummary(data,c.id,range.value==='year'?year:'');const grid=el('div','clubs-stats');
-   for(const [icon,label,value] of [[kind,'활동',s.activities+'회'],['check','인증',s.certifications+'좌'],['run','거리',s.distance.toLocaleString('ko-KR')+'km']]){const cell=el('div','clubs-stat');const ic=el('span','clubs-stat-icon');ic.append(moilyIcon(icon,{size:22}));cell.append(ic,el('span','clubs-stat-label',label),el('strong','clubs-stat-value',value));grid.append(cell);}sum.append(grid);}
+   /* 11-26-1 decision 1: 거리 only for distance sports (by the club's icon or kind) or when some distance was recorded */
+   const showDistance=s.distance>0||DISTANCE_KINDS.has(kind)||DISTANCE_KINDS.has(moilyActivityKind(c.category));if(!showDistance)grid.classList.add('clubs-stats--two');
+   for(const [icon,label,value] of [[kind,'활동',s.activities+'회'],['check','인증',s.certifications+'좌'],...(showDistance?[['run','거리',s.distance.toLocaleString('ko-KR')+'km']]:[])]){const cell=el('div','clubs-stat');const ic=el('span','clubs-stat-icon');ic.append(moilyIcon(icon,{size:22}));cell.append(ic,el('span','clubs-stat-label',label),el('strong','clubs-stat-value',value));grid.append(cell);}sum.append(grid);}
   root.append(sum);
  }
  if(active==='schedules')root.append(clubSchedulesTab(c,data,state,redraw,ready('schedules')?null:waiting('schedules')));

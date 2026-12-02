@@ -967,3 +967,5 @@ strong.calendar-nav-title{font-size:18px}
 /* 11-25-15 dark mode: the light 40% dim hardly showed on a dark page, so the dialog melted into it */
 .moily[data-theme="dark"] .moily-ask::backdrop{background:rgba(0,0,0,.65)}
 @media (prefers-color-scheme:dark){.moily[data-theme="system"] .moily-ask::backdrop{background:rgba(0,0,0,.65)}}
+/* 11-26-1 활동 요약 without 거리: two cells */
+.moily .clubs-stats.clubs-stats--two{grid-template-columns:repeat(2,minmax(0,1fr))}

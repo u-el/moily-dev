@@ -297,3 +297,8 @@ console.log('11-25-14 tests ok');
 // ---------- 11-25-15 ----------
 await ok(()=>{const c=readFileSync('moily-shell.css','utf8'),p=readFileSync('moily-icon-preview.html','utf8');assert.ok(c.includes('.moily[data-theme="dark"] .moily-ask::backdrop{background:rgba(0,0,0,.65)}'));assert.ok(p.includes("const total=moilyActivityIconNames.length;"));assert.ok(!p.includes('11-25-1 · 모임'));});
 console.log('11-25-15 tests ok');
+// ---------- 11-26-1 거리 칸 ----------
+await ok(async()=>{const s=readFileSync('moily-clubs.mjs','utf8');assert.ok(s.includes("const showDistance=s.distance>0||DISTANCE_KINDS.has(kind)||DISTANCE_KINDS.has(moilyActivityKind(c.category));"));
+ const m=await import('../moily-clubs.mjs?v=test-1126-1');for(const k of ['hike','run','bike','swim'])assert.ok(m.DISTANCE_KINDS.has(k));for(const k of ['book','tennis','more','board'])assert.ok(!m.DISTANCE_KINDS.has(k));
+ assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .clubs-stats.clubs-stats--two{grid-template-columns:repeat(2,minmax(0,1fr))}'));});
+console.log('11-26-1 tests ok');
