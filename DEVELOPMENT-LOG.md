@@ -553,3 +553,13 @@ Follow-up (user, 11-21-3g): on step 3, 이전 / 등록하기 were round pills an
 - CI green on 1b289f4.
 
 11-22 complete (user confirmed 2026-12-02): club management redesign done. The list, the one-page create screen, the detail header and settings, and the 홈 · 일정 · 활동기록 · 목표 tabs are live. Dark mode and integration were checked.
+
+## 11-23-1 목표 카드 · 목표 관리 (모임관리 시안 추가 화면)
+- Plan agreed 2026-12-02 with the recommended options (roadmap "11-23 목표 관리 · 활동기록 작성").
+- New shared goalRow in moily-goals (decision 6). The icon follows the goal kind (goalKind): 횟수 = flag, 거리 = run, 시간 = clock, 인증 = mountain.
+- Each kind has its own color, mixed with the card and text colors so it also reads in dark mode. Under the title: "진행률 13 / 100개 (13%)", then the bar, and a check when achieved.
+- 기록 → 목표 tab: the heading is now 목표 관리 with 목표 추가 (decision 7, no separate screen). Rows still open the goal for editing.
+- The club 목표 tab uses the same rows inside one panel, linking to 기록 → 목표. Home keeps its own goal tiles, which already show %.
+- New icons flag and clock (moily-icons 11-23-1). moily-goals moved to 11-23-1 in every importer, and clubs, activity, home and my moved with it.
+- Tests: goalKind, goalRow (href, kind, "/ 4회 (25%)"), icons and CSS in clubs-manage; the design test reads 목표 관리.
+- Live at 375px: 기록 → 목표 shows 목표 관리, 섬앤산 완등 진행률 13 / 100개 (13%) and 백대명산 100 / 100개 (100%) with the check. Both are 인증 goals, so the other kind colors were not seen live. No overflow. Unit tests and deploy green on b5b351b.
