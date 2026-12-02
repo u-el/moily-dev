@@ -5,7 +5,7 @@ const cl=readFileSync('moily-clubs.mjs','utf8'),css=readFileSync('moily-shell.cs
 
 // ---------- 11-22-1 모임 목록 버튼, 모임 등록 ----------
 await ok(()=>{assert.ok(sync.includes("travel:{label:'여행',icon:'travel',color:'#3E8E9E',activities:['여행','맛집','캠핑']}"));assert.ok(icons.includes("if(/^(travel)$|여행/.test(v))return 'travel';"));assert.ok(icons.includes(" travel:'<rect"));});
-await ok(()=>{assert.ok(cl.includes("import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-23-1';"));assert.ok(sh.includes("./moily-clubs.mjs?v=11-23-3"));for(const f of ['moily-shell.mjs','moily-account.mjs','moily-entry.mjs','moily-login.mjs','moily-share-page.mjs'])assert.ok(readFileSync(f,'utf8').includes('sync.mjs?v=11-23-2'),f);});
+await ok(()=>{assert.ok(cl.includes("import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-23-1';"));assert.ok(sh.includes("./moily-clubs.mjs?v=11-23-3b"));for(const f of ['moily-shell.mjs','moily-account.mjs','moily-entry.mjs','moily-login.mjs','moily-share-page.mjs'])assert.ok(readFileSync(f,'utf8').includes('sync.mjs?v=11-23-2'),f);});
 await ok(()=>{assert.ok(cl.includes("head.append(el('h2','clubs-list-title','나의 모임 '+clubs.length+'개'))"));assert.ok(cl.includes("el('span','','새 모임 등록하기')"));assert.ok(!cl.includes("clubs-start-banner"));});
 await ok(()=>{assert.ok(cl.includes("export const CLUB_COLORS=['#2F6B4F','#8FCB9B','#E9B949','#EFA49B','#9A83C7','#629FC7'];"));assert.ok(cl.includes("export const CLUB_INTRO_MAX=40;"));assert.ok(cl.includes("el('span','clubs-field-label','모임 이름 *')"));assert.ok(cl.includes("el('span','clubs-field-label','활동 유형 *')"));assert.ok(cl.includes("icon:tp.icon,activities:[...tp.activities]"));assert.ok(!cl.includes("'활동 유형 (쉼표로 구분)'"));});
 await ok(()=>{assert.ok(css.includes('/* 11-22-1 모임 목록 버튼, 모임 등록 */'));assert.ok(css.includes('.moily .clubs-type-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'));});
@@ -113,3 +113,13 @@ console.log('11-23-2 activity form tests ok');
  await ok(()=>{const t3=text(cl.renderClubs(data,{},{selectedId:'c1',detailTab:'activities'},()=>{},null,null,null,null,null,null));assert.ok(t3.includes('치악산 비로봉'));});
 }
 console.log('11-23-3 activity title tests ok');
+// ---------- 11-23-3b 나의 활동 요약: 모임 · 활동 ----------
+{
+ const act=await import('../moily-activity.mjs?v=test-1123-3b');
+ const all=x=>{const r=[];(function w(n){r.push(n);for(const c of n.children||[])w(c);})(x);return r;};
+ const y=String(new Date().getFullYear());
+ const data={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active'},{id:'c2',name:'개인 일정',category:'hiking',status:'active'}],activityTypes:[{id:'t1',clubId:'c1',name:'산행'},{id:'t2',clubId:'c2',name:'산행'},{id:'t3',clubId:'c1',name:'백패킹'}],schedules:[],certifications:[],goals:[],challenges:[],
+ activities:[{id:'a',clubId:'c1',activityTypeId:'t1',customValues:{completedDate:y+'-01-02'}},{id:'b',clubId:'c1',activityTypeId:'t1',customValues:{completedDate:y+'-01-03'}},{id:'c',clubId:'c2',activityTypeId:'t2',customValues:{completedDate:y+'-01-04'}},{id:'d',clubId:'c1',activityTypeId:'t3',customValues:{completedDate:y+'-01-05'}}]};
+ await ok(()=>{const names=all(act.renderActivity(data,{},()=>{},{})).filter(n=>n.className==='activity-summary-name').map(n=>n._text);assert.deepEqual(names,['오르내림 · 산행','개인 일정 · 산행','오르내림 · 백패킹']);});
+}
+console.log('11-23-3b summary label tests ok');

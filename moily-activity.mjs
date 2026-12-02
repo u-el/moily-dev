@@ -105,7 +105,7 @@ export function renderActivity(data,state,refresh,api){
  const summary=el('section','moily-panel activity-summary'),head=el('div','activity-section-head');
  const select=el('select','activity-period');select.setAttribute('aria-label','요약 기간');options(select,[['year','올해'],['month','이번 달'],['all','전체']]);select.value=period;select.onchange=()=>{state.period=select.value;refresh();};
  head.append(el('h3','moily-card-title','나의 활동 요약'),select);summary.append(head);
- const byType=new Map();for(const a of inPeriod){const ty=typeOf(a),key=ty?.name||typeNameOf(data,a);const cur=byType.get(key)||{name:key,count:0,kind:kindOf(a),color:colorOf(ty)};cur.count++;byType.set(key,cur);}
+ /* 11-23-3b one cell per club + type, labelled 오르내림 · 산행 */const byType=new Map();for(const a of inPeriod){const ty=typeOf(a),type=ty?.name||typeNameOf(data,a),key=a.clubId+' '+type;const cur=byType.get(key)||{name:clubNameOf(data,a.clubId)+' · '+type,count:0,kind:kindOf(a),color:colorOf(ty)};cur.count++;byType.set(key,cur);}
  const top=[...byType.values()].sort((x,y)=>y.count-x.count||x.name.localeCompare(y.name)).slice(0,4);
  if(!top.length)summary.append(el('p','moily-caption',period==='month'?'이번 달 기록이 아직 없어요.':period==='year'?'올해 기록이 아직 없어요.':'아직 기록한 활동이 없어요.'));
  else{const grid=el('div','activity-summary-grid');for(const x of top){const cell=el('div','activity-summary-item');const icon=el('span','activity-summary-icon');icon.dataset.kind=x.kind;if(x.color)icon.setAttribute('style','--type-color:'+x.color);icon.append(moilyIcon(x.kind,{size:26}));cell.append(icon,el('span','activity-summary-name',x.name),el('strong','',x.count+'회'));grid.append(cell);}summary.append(grid);}
