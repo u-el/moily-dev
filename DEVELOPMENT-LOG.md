@@ -603,3 +603,4 @@ Follow-up (user, 11-21-3g): on step 3, 이전 / 등록하기 were round pills an
 - 11-23-3d (aa09395, user request): 기록 → 나의 활동 quick cards read 모임 · 활동 like the summary (오르내림 · 산행, 개인 일정 · 등산, 오르내림 · 백패킹, 오르내림 · 먹벙 live at 375px) instead of "산행 기록". Labels wrap to two lines (keep-all), no clipping. The 11-23-3c test had a raw NUL byte; it is now the \u0000 escape. Unit tests and deploy green.
 - 11-23-3e (user request): 나의 활동 quick card names 13px → 12px.
 - 11-23 complete: user confirmed on 2026-12-02 ("다 됨 11-23 완료"). Roadmap table and 현재 위치 updated. Next candidate noted: Kakao open-chat schedules (iPhone saves to the built-in calendar, so the plan is a .ics "내 캘린더에 추가" export plus paste-to-fill on the schedule form).
+- 11-24 (external calendars: .ics export, Kakao/Band paste) drafted, then deferred by the user on 2026-12-02 until after the real app launch and growth. Draft kept in the roadmap.
