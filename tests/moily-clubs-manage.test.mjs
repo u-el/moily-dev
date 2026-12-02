@@ -324,3 +324,6 @@ await ok(()=>{const lg=readFileSync('moily-login.html','utf8'),tm=readFileSync('
  for(const s of [tm,pv]){assert.ok(s.includes('mailto:uel.shyoo@gmail.com'));assert.ok(s.includes('버전 v1'));assert.ok(s.includes('moily-doc.css?v='));}
  assert.ok(pv.includes('Google LLC (Firebase)'));assert.ok(pv.includes('회원 탈퇴 때까지'));});
 console.log('11-27-2 tests ok');
+// ---------- 11-27-2c 운영자 이름 ----------
+await ok(()=>{const tm=readFileSync('moily-terms.html','utf8'),pv=readFileSync('moily-privacy.html','utf8');assert.ok(!tm.includes('[실제 운영 주체 명칭]'));assert.ok(tm.includes('<li>운영자: 유서현</li>'));assert.ok(pv.includes('개인정보 보호책임자: 유서현(모일리 운영자)'));});
+console.log('11-27-2c tests ok');
