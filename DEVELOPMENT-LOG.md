@@ -490,3 +490,14 @@ Follow-up (user, 11-21-3g): on step 3, 이전 / 등록하기 were round pills an
 - New 여행 template (icon travel = suitcase; 여행 · 맛집 · 캠핑; #3E8E9E). The club category is free text in the rules, so no rule change was needed.
 - sync.mjs moved to 11-22-1 in shell, account, entry, login and share-page. moily-icons 11-22-1 adds travel to moilyActivityKind and moilyActivityIcon.
 - New tests/moily-clubs-manage.test.mjs (6, in CI) renders the create screen in the fake DOM, picks 여행 and checks that the template's types, icon and the default color are sent.
+
+11-22-1 complete (user confirmed).
+
+## 11-22-2 모임 상세 헤더 · 설정 · 탭 · 홈 (모임관리 시안)
+- Header (decision 4): a color banner with ‹ 모임 목록, a pencil (모임 정보 수정) and a gear (모임 설정). Under it the identity badge, name, one-line intro and tags (category + 대표 모임).
+- The gear opens a settings card: 활동 유형 관리, 대표 모임 (hidden when already primary), 즐겨찾기, 보관하기, 삭제하기.
+- The pencil opens 모임 정보 수정, built from the same parts as 모임 등록 (banner, 이름, 한 줄 소개 with counter, 대표 색상). The activity kind is shown as a caption; detailed types stay in 활동 유형 관리.
+- Underline tabs 홈 · 일정 · 활동기록 · 목표 (decision 5). 홈 shows 다가오는 일정 (3, 전체보기 jumps to 일정) and 활동 요약 with 올해/전체: 활동 n회, 인증 n좌 (distinct valid catalog targets), 거리 km.
+- 일정, 활동기록 and 목표 tabs show basic lists for now; their full layouts are 11-22-3 and 11-22-4.
+- tests/moily-clubs-manage.test.mjs gained 11-22-2 checks (summary counts, banner tools, tabs, home text, settings, edit counter 9/40). CI green on 253b6ea.
+- Live at 375px: list 나의 모임 2개; 모임 등록 with 여행 picked; 오르내림 detail shows pencil + gear, tags 등산 · 대표 모임, 활동 38회 · 인증 37좌 · 거리 0km; settings menu and edit view open without overflow. Nothing was saved.
