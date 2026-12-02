@@ -318,3 +318,9 @@ await ok(async()=>{const env=await import('../moily-env.mjs?v=test-1127-1');asse
  for(const f of ['moily-shell.mjs','moily-my.mjs','moily-login.mjs']){const s=readFileSync(f,'utf8');assert.ok(!s.includes('개발 버전'),f);assert.ok(!s.includes('이후 개발 단계'),f);assert.ok(!s.includes('개발용 보안 규칙'),f);assert.ok(!s.includes('기존 개발용 캘린더'),f);}
  assert.ok(readFileSync('moily-shell.mjs','utf8').includes("b.className='shell-dev-badge';b.textContent='개발';"));});
 console.log('11-27-1 tests ok');
+// ---------- 11-27-2 약관 · 개인정보 처리방침 ----------
+await ok(()=>{const lg=readFileSync('moily-login.html','utf8'),tm=readFileSync('moily-terms.html','utf8'),pv=readFileSync('moily-privacy.html','utf8');
+ assert.ok(!lg.includes('개발용'));assert.ok(lg.includes('href="moily-terms.html"'));assert.ok(lg.includes('href="moily-privacy.html"'));
+ for(const s of [tm,pv]){assert.ok(s.includes('mailto:uel.shyoo@gmail.com'));assert.ok(s.includes('버전 v1'));assert.ok(s.includes('moily-doc.css?v='));}
+ assert.ok(pv.includes('Google LLC (Firebase)'));assert.ok(pv.includes('회원 탈퇴 때까지'));});
+console.log('11-27-2 tests ok');

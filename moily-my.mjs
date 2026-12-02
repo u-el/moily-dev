@@ -169,7 +169,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
   state.loggingOut=true;refresh();
   try{await onLogout();}catch{state.loggingOut=false;state.message='로그아웃하지 못했어요. 다시 시도해 주세요.';refresh();}
  });logout.disabled=!!state.loggingOut;logout.classList.add('my-logout');
- root.append(menuGroup('고객지원',[menuRow('support','고객센터','자주 묻는 질문, 1:1 문의',null,'출시 전 연결'),menuRow('doc','이용약관 및 정책','이용약관, 개인정보 처리방침',null,'출시 전 연결'),menuRow('info','버전','moily. '+version+(moilyIsDev()?' · 개발 사이트':''),null),logout]));
+ root.append(menuGroup('고객지원',[/* 11-27-2 고객센터 = mail to the contact address; 이용약관 · 개인정보 처리방침 pages */menuRow('support','문의하기','uel.shyoo@gmail.com',()=>{location.href='mailto:uel.shyoo@gmail.com?subject='+encodeURIComponent('[모일리 문의]');}),menuRow('doc','이용약관','서비스 이용 조건',()=>{location.href='moily-terms.html';}),menuRow('doc','개인정보 처리방침','어떤 정보를 어떻게 다루는지',()=>{location.href='moily-privacy.html';}),menuRow('info','버전','moily. '+version+(moilyIsDev()?' · 개발 사이트':''),null),logout]));
  if(state.message){const m=el('p','moily-caption',state.message);m.setAttribute('role','status');root.append(m);}
  return root;
 }

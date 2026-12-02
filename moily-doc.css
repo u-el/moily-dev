@@ -1,0 +1,14 @@
+/* 11-27-2 이용약관 · 개인정보 처리방침 pages */
+body.moily{margin:0;background:var(--moily-page,#F2F6F2);color:var(--moily-text,#17211B);font-family:var(--moily-font,'Pretendard Variable',system-ui,sans-serif)}
+.doc{box-sizing:border-box;max-width:720px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom,0px));line-height:1.65;font-size:15px;overflow-wrap:anywhere}
+.doc-back{display:inline-flex;align-items:center;min-height:44px;color:var(--moily-action,#2F6B4F);font-weight:700;text-decoration:none}
+.doc h1{margin:8px 0 4px;font-size:24px}
+.doc h2{margin:28px 0 8px;font-size:17px}
+.doc-meta{color:var(--moily-muted,#6b7280);font-size:13px}
+.doc ul{padding-left:20px;margin:8px 0}
+.doc li{margin:4px 0}
+.doc a{color:var(--moily-action,#2F6B4F)}
+.doc table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px;background:var(--moily-card,#fff);border-radius:12px;overflow:hidden}
+.doc th,.doc td{padding:8px;border-bottom:1px solid var(--moily-border,#dde5df);text-align:left;vertical-align:top}
+.doc th{font-weight:700;background:var(--moily-soft,transparent)}
+@media(max-width:480px){.doc table,.doc thead,.doc tbody,.doc tr,.doc th,.doc td{display:block}.doc thead{display:none}.doc tr{padding:8px 0;border-bottom:1px solid var(--moily-border,#dde5df)}.doc td{border:0;padding:2px 10px}.doc td:first-child{font-weight:700}}
