@@ -5,7 +5,7 @@ const cl=readFileSync('moily-clubs.mjs','utf8'),css=readFileSync('moily-shell.cs
 
 // ---------- 11-22-1 모임 목록 버튼, 모임 등록 ----------
 await ok(()=>{assert.ok(sync.includes("travel:{label:'여행',icon:'travel',color:'#3E8E9E',activities:['여행','맛집','캠핑']}"));assert.ok(icons.includes("if(/^(travel)$|여행/.test(v))return 'travel';"));assert.ok(icons.includes(" travel:'<rect"));});
-await ok(()=>{assert.ok(cl.includes("import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-23-1';"));assert.ok(sh.includes("./moily-clubs.mjs?v=11-23-1"));for(const f of ['moily-shell.mjs','moily-account.mjs','moily-entry.mjs','moily-login.mjs','moily-share-page.mjs'])assert.ok(readFileSync(f,'utf8').includes('sync.mjs?v=11-22-1'),f);});
+await ok(()=>{assert.ok(cl.includes("import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-23-1';"));assert.ok(sh.includes("./moily-clubs.mjs?v=11-23-2"));for(const f of ['moily-shell.mjs','moily-account.mjs','moily-entry.mjs','moily-login.mjs','moily-share-page.mjs'])assert.ok(readFileSync(f,'utf8').includes('sync.mjs?v=11-23-2'),f);});
 await ok(()=>{assert.ok(cl.includes("head.append(el('h2','clubs-list-title','나의 모임 '+clubs.length+'개'))"));assert.ok(cl.includes("el('span','','새 모임 등록하기')"));assert.ok(!cl.includes("clubs-start-banner"));});
 await ok(()=>{assert.ok(cl.includes("export const CLUB_COLORS=['#2F6B4F','#8FCB9B','#E9B949','#EFA49B','#9A83C7','#629FC7'];"));assert.ok(cl.includes("export const CLUB_INTRO_MAX=40;"));assert.ok(cl.includes("el('span','clubs-field-label','모임 이름 *')"));assert.ok(cl.includes("el('span','clubs-field-label','활동 유형 *')"));assert.ok(cl.includes("icon:tp.icon,activities:[...tp.activities]"));assert.ok(!cl.includes("'활동 유형 (쉼표로 구분)'"));});
 await ok(()=>{assert.ok(css.includes('/* 11-22-1 모임 목록 버튼, 모임 등록 */'));assert.ok(css.includes('.moily .clubs-type-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'));});
@@ -83,3 +83,19 @@ console.log('11-22-4 activity and goal tab tests ok');
  await ok(()=>{const icons=readFileSync('moily-icons.mjs','utf8');assert.ok(icons.includes(" flag:'"));assert.ok(icons.includes(" clock:'"));assert.ok(css.includes('/* 11-23-1 goal rows'));});
 }
 console.log('11-23-1 goal row tests ok');
+// ---------- 11-23-2 활동기록 작성 ----------
+{
+ const act=await import('../moily-activity.mjs?v=test-1123-2');
+ const all=x=>{const r=[];(function w(n){r.push(n);for(const c of n.children||[])w(c);})(x);return r;};
+ const data={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active'},{id:'c2',name:'러닝',category:'running',status:'active'}],activityTypes:[{id:'t1',clubId:'c1',name:'산행',sortOrder:1},{id:'t2',clubId:'c1',name:'백패킹',sortOrder:2},{id:'t3',clubId:'c2',name:'러닝'}],activities:[],schedules:[],certifications:[],goals:[],challenges:[]};
+ const state={creating:true,createPreset:{clubId:'c1'}};let nodes=all(act.renderActivity(data,state,()=>{},{}));
+ const text=()=>nodes.map(n=>n._text||'').join('|');
+ await ok(()=>{assert.ok(text().includes('활동기록 작성'));assert.ok(nodes.some(n=>n.className==='activity-form-back'));assert.ok(text().includes('활동 제목 (선택)'));assert.ok(text().includes('오르내림'));assert.ok(!nodes.some(n=>n.tagName==='SELECT'&&n.name==='clubId'));});
+ await ok(()=>{const hidden=nodes.find(n=>n.name==='activityTypeId');assert.equal(hidden.value,'t1');const tiles=nodes.filter(n=>n.className==='clubs-type-tile');assert.deepEqual(tiles.map(n=>n.attributes['aria-checked']),['true','false']);tiles[1].onclick();assert.equal(hidden.value,'t2');});
+ await ok(()=>{assert.ok(text().includes('더 입력하기 (거리 · 시간 · 후기 · 경비)'));assert.ok(text().includes('저장하기'));});
+ const s2={creating:true};nodes=all(act.renderActivity(data,s2,()=>{},{}));
+ await ok(()=>{assert.ok(nodes.some(n=>n.tagName==='SELECT'&&n.name==='clubId'));assert.equal(nodes.find(n=>n.name==='activityTypeId').value,'t1');});
+ const syncSrc=readFileSync('sync.mjs','utf8');
+ await ok(()=>{assert.ok(syncSrc.includes("customValues:title?{completedDate,title}:{completedDate}"));assert.ok(syncSrc.includes("if(next.customValues.title)cv.title=next.customValues.title;else delete cv.title;"));assert.ok(css.includes('/* 11-23-2 활동기록 작성 */'));});
+}
+console.log('11-23-2 activity form tests ok');

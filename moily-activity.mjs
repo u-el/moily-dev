@@ -220,37 +220,49 @@ function renderForm(data,clubs,state,refresh,api,edit){
  const root=el('section','moily-stack activity-form');
  const form=el('form','moily-stack');
  const leave=()=>{if(state.busy)return;if(edit)state.editing=false;else state.creating=false;refresh();};
- root.append(button(edit?'‹ 기록 상세':'‹ 활동 기록',{variant:'secondary',onClick:leave}),el('h2','moily-heading',edit?'기록 수정':'활동 기록하기'),form);
+ /* 11-23-2 활동기록 작성 (모임관리 시안): one-line head, 활동 제목 · 날짜 first, the club as a chip when it is already chosen,
+    activity types as tiles, 거리 · 시간 · 후기 · 경비 folded into 더 입력하기, a full-width 저장하기. */
+ const head=el('div','activity-form-head'),back=el('button','activity-form-back');back.type='button';back.setAttribute('aria-label',edit?'기록 상세로 돌아가기':'기록으로 돌아가기');back.append(moilyIcon('chevron',{size:22}));back.onclick=leave;
+ head.append(back,el('h2','activity-form-title',edit?'기록 수정':'활동기록 작성'));root.append(head,form);
  const basic=el('section','moily-panel moily-stack');form.append(basic);
- let club=null,type=null;
- if(edit)basic.append(el('p','activity-item-title',clubNameOf(data,edit.clubId)+' · '+typeNameOf(data,edit)));
- else{
-  club=field(basic,'모임 *','clubId','select','',true);type=field(basic,'활동 유형 *','activityTypeId','select','',true);
-  options(club,clubs.map(c=>[c.id,c.name]));const preset=state.createPreset;if(preset&&clubs.some(c=>c.id===preset.clubId))club.value=preset.clubId;else if(state.clubFilter&&clubs.some(c=>c.id===state.clubFilter))club.value=state.clubFilter;
-  const updateTypes=()=>options(type,(data.activityTypes||[]).filter(t=>t.clubId===club.value&&!t.isHidden&&!t.deletedAt).sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0)).map(t=>[t.id,t.name]));
-  club.onchange=updateTypes;updateTypes();if(preset&&club.value===preset.clubId&&[...type.children].some(o=>o.value===preset.activityTypeId))type.value=preset.activityTypeId;
- }
  const today=localDate(new Date());
+ const title=field(basic,'활동 제목 (선택)','title','text',edit?.customValues?.title||'');title.maxLength=60;title.placeholder='예) 치악산 비로봉';
  const date=field(basic,'활동 날짜 *','completedDate','date',edit?activityDate(edit):today,true);date.max=today;
+ let club=null,type=null;
+ const pick=el('section','moily-panel moily-stack activity-pick');form.append(pick);
+ if(edit)pick.append(el('p','activity-item-title',clubNameOf(data,edit.clubId)+' · '+typeNameOf(data,edit)));
+ else{
+  const preset=state.createPreset,fixed=preset&&clubs.some(c=>c.id===preset.clubId)?preset.clubId:'';
+  if(fixed){club=el('input','');club.type='hidden';club.name='clubId';club.value=fixed;const row=el('div','activity-pick-row');row.append(el('span','clubs-field-label','모임'),el('span','moily-tag activity-club-chip',clubNameOf(data,fixed)));pick.append(row,club);}
+  else{club=field(pick,'모임 *','clubId','select','',true);options(club,clubs.map(c=>[c.id,c.name]));if(state.clubFilter&&clubs.some(c=>c.id===state.clubFilter))club.value=state.clubFilter;if(!club.value&&clubs[0])club.value=clubs[0].id;}
+  type=el('input','');type.type='hidden';type.name='activityTypeId';type.value='';
+  const tiles=el('div','clubs-type-tiles activity-type-tiles');tiles.setAttribute('role','radiogroup');tiles.setAttribute('aria-label','활동 유형');pick.append(el('span','clubs-field-label','활동 유형 *'),tiles,type);
+  const drawTypes=()=>{
+   const list=(data.activityTypes||[]).filter(x=>x.clubId===club.value&&!x.isHidden&&!x.deletedAt).sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
+   if(!list.some(x=>x.id===type.value))type.value=preset&&club.value===preset.clubId&&list.some(x=>x.id===preset.activityTypeId)?preset.activityTypeId:(list[0]?.id||'');
+   tiles.replaceChildren(...list.map(x=>{const b=el('button','clubs-type-tile');b.type='button';b.setAttribute('role','radio');const on=x.id===type.value;b.setAttribute('aria-checked',String(on));b.append(moilyIcon(moilyActivityKind(x.name),{size:26}),el('span','',x.name));if(on){const ok=el('span','clubs-type-check');ok.append(moilyIcon('check',{size:14}));b.append(ok);}b.onclick=()=>{type.value=x.id;drawTypes();};return b;}));
+   if(!list.length)tiles.append(el('p','moily-caption','이 모임에 활동 유형이 없어요. 모임 설정 → 활동 유형 관리에서 추가해 주세요.'));
+  };
+  if(!fixed)club.onchange=()=>{type.value='';drawTypes();};drawTypes();
+ }
 
- const measure=el('section','moily-panel moily-stack');form.append(measure);
+ const more=el('details','moily-panel moily-stack activity-more');more.append(el('summary','','더 입력하기 (거리 · 시간 · 후기 · 경비)'));form.append(more);
+ if(edit&&(Number.isFinite(edit.actualDistance)||Number.isFinite(edit.actualDuration)||edit.review||edit.actualCost!=null))more.open=true;
  const v=x=>x==null?'':String(x);
- const distance=field(measure,'이동 거리 (km)','actualDistance','number',v(edit?.actualDistance));distance.min='0';distance.max='100000';distance.step='0.01';distance.placeholder='km';
- const time=el('fieldset','activity-duration');time.append(el('legend','','소요 시간'));measure.append(time);
+ const distance=field(more,'이동 거리 (km)','actualDistance','number',v(edit?.actualDistance));distance.min='0';distance.max='100000';distance.step='0.01';distance.placeholder='km';
+ const time=el('fieldset','activity-duration');time.append(el('legend','','소요 시간'));more.append(time);
  const d=edit&&Number.isFinite(edit.actualDuration)?edit.actualDuration:null;
  const hours=field(time,'시간','durationHours','number',d===null?'':String(Math.floor(d/60)));hours.min='0';hours.max='166';hours.step='1';hours.placeholder='시간';
  const mins=field(time,'분','durationMinutes','number',d===null?'':String(d%60));mins.min='0';mins.max='59';mins.step='1';mins.placeholder='분';
-
- const more=el('details','moily-panel moily-stack');more.append(el('summary','','후기 · 경비'));form.append(more);if(edit&&(edit.review||edit.actualCost!=null))more.open=true;
  const review=field(more,'후기','review','textarea',edit?.review||'');review.maxLength=3000;
  const cost=field(more,'경비 (원)','actualCost','number',v(edit?.actualCost));cost.min='0';cost.max='1000000000';cost.step='1';
 
  const msg=el('p','');msg.setAttribute('role','status');
- const save=button(edit?'변경사항 저장':'기록 저장',{variant:'primary'});save.type='submit';form.append(msg,save);
+ const save=button(edit?'변경사항 저장':'저장하기',{variant:'primary'});save.type='submit';save.classList.add('activity-save');form.append(msg,save);
  const id=edit?edit.id:crypto.randomUUID();
  form.onsubmit=async e=>{
   e.preventDefault();if(state.busy)return;
-  if(type&&!type.value){msg.textContent='활동 유형을 선택해 주세요. 모임에 활동 유형이 없다면 모임 관리에서 추가해 주세요.';return;}
+  if(type&&!type.value){msg.textContent='활동 유형을 골라 주세요. 모임에 활동 유형이 없다면 모임 관리에서 추가해 주세요.';return;}
   if(date.value>today){msg.textContent='오늘 이후 날짜는 기록할 수 없어요.';return;}
   const {durationHours,durationMinutes,...values}=Object.fromEntries(new FormData(form));
   const total=durationHours===''&&durationMinutes===''?'':Number(durationHours||0)*60+Number(durationMinutes||0);

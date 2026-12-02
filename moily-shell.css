@@ -883,3 +883,14 @@ strong.calendar-nav-title{font-size:18px}
 .moily .goal-row-icon[data-kind=duration]{--goal-kind:#8A6CC2}
 .moily .goal-row-icon[data-kind=cert]{--goal-kind:#2F8A55}
 .moily .clubs-goal-tab .goal-list{padding:0}
+/* 11-23-2 활동기록 작성 */
+.moily .activity-form-head{display:flex;align-items:center;gap:4px;margin-left:-8px}
+.moily .activity-form-back{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--moily-text);cursor:pointer}
+.moily .activity-form-back .moily-icon{transform:rotate(180deg)}
+.moily .activity-form-back:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}
+.moily .activity-form-title{margin:0;font-size:22px;font-weight:800}
+.moily .activity-pick>*{align-self:stretch}
+.moily .activity-pick-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.moily .activity-club-chip{font-weight:700}
+.moily .activity-more>summary{font-weight:700}
+.moily .activity-save{align-self:stretch;min-height:52px;border-radius:14px}

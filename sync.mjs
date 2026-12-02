@@ -522,9 +522,9 @@ function moilyActivityRecord(uid,draft,scheduleId){
  const {id,clubId,activityTypeId,completedDate}=draft;
  const validDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
  const num=(v,max,int)=>{if(v==null||v==='')return null;const n=Number(v);if(!Number.isFinite(n)||n<0||n>max||(int&&!Number.isSafeInteger(n)))throw new Error('Invalid activity');return int?n:Math.round(n*100)/100;};
- const review=String(draft.review||'').trim();
+ const review=String(draft.review||'').trim(),title=String(draft.title||'').trim().slice(0,60);/* 11-23-2 optional 활동 제목 lives in customValues (rules keep that map free) */
  if(auth.currentUser?.uid!==uid||![id,clubId,activityTypeId].every(x=>typeof x==='string'&&/^[-\w]+$/.test(x))||!validDate(completedDate)||review.length>3000)throw new Error('Invalid activity');
- return {id,clubId,activityTypeId,completedAt:new Date(completedDate+'T12:00:00'),scheduleId,actualDistance:num(draft.actualDistance,100000,false),actualDuration:num(draft.actualDuration,10000,true),actualCost:num(draft.actualCost,1000000000,true),review,attachmentIds:[],customValues:{completedDate},status:'completed',schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null};
+ return {id,clubId,activityTypeId,completedAt:new Date(completedDate+'T12:00:00'),scheduleId,actualDistance:num(draft.actualDistance,100000,false),actualDuration:num(draft.actualDuration,10000,true),actualCost:num(draft.actualCost,1000000000,true),review,attachmentIds:[],customValues:title?{completedDate,title}:{completedDate},status:'completed',schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null};
 }
 function validActivityTarget(c,t,clubId){return c.data()?.status==='active'&&!c.data()?.deletedAt&&t.exists()&&t.data().clubId===clubId&&!t.data().isHidden&&!t.data().deletedAt;}
 /* 11-13-3 offline creates: the browser's own flag says we are offline; the local copy stands in for the server check,
@@ -595,7 +595,7 @@ export async function updateMoilyActivity(uid,id,expectedVersion,draft){
   const old=(await tx.get(ref)).data();
   if(auth.currentUser?.uid!==uid||!old||old.deletedAt||old.version!==expectedVersion)throw new Error('Activity changed');
   const next=moilyActivityRecord(uid,{...draft,id,clubId:old.clubId,activityTypeId:old.activityTypeId},old.scheduleId??null);
-  tx.update(ref,{completedAt:next.completedAt,actualDistance:next.actualDistance,actualDuration:next.actualDuration,actualCost:next.actualCost,review:next.review,customValues:{...(old.customValues||{}),completedDate:next.customValues.completedDate},updatedAt:serverTimestamp(),version:old.version+1});
+  tx.update(ref,{completedAt:next.completedAt,actualDistance:next.actualDistance,actualDuration:next.actualDuration,actualCost:next.actualCost,review:next.review,customValues:(()=>{const cv={...(old.customValues||{}),completedDate:next.customValues.completedDate};if(next.customValues.title)cv.title=next.customValues.title;else delete cv.title;return cv;})(),updatedAt:serverTimestamp(),version:old.version+1});
  });
 }
 async function changeMoilyActivity(uid,id,expectedVersion,certificationIds,operation){
