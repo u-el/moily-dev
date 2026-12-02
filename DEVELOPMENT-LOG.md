@@ -535,3 +535,19 @@ Follow-up (user, 11-21-3g): on step 3, 이전 / 등록하기 were round pills an
 - 11-22-4c (user feedback): ‹ 모임 목록 moved out of the banner to a full-width button above it, so it can never cover the club name; the banner keeps only the pencil and gear. In 홈 the 다가오는 일정 rows (were 219px) and the 활동 요약 grid (170px) now fill the card (align-self:stretch). Live at 360px: rows and stats 286px, no overflow. Unit tests and deploy green on 59b8cca.
 - 11-22-4d (user feedback with screenshot: the name row touched the green banner): the identity row no longer pulls up into the banner (margin-top 0, no top padding, no badge ring), so the badge and name sit fully below it. CSS only (moily-shell.css 11-22-4d), deployed. Not seen live: the browser pane had been signed out, so the user checks on the phone.
 - 11-22-4e (user request): ‹ 모임 목록 is back inside the banner, top left, with the pencil and gear on the right. The name row stays below the banner (11-22-4d), so the button cannot cover the name.
+
+11-22-4 complete (user confirmed).
+
+## 11-22-5 모임 관리 다크 모드 · 통합 점검
+- Code audit of all 11-22 CSS and inline styles: everything uses theme tokens except the #fff fallback for on-action text.
+- One fix: the detail badge icon and the create-banner icon used the raw club color, which is too dark on dark cards (#2F6B4F). They now mix 75% club color with the text color (moily-clubs 11-22-5).
+- Live at 375px on 1b289f4, theme switched to dark on the page only (not saved, reloaded afterwards):
+  - A contrast scan (text vs. the nearest opaque background, threshold 3:1) found nothing on 홈, the settings menu, 일정, 활동기록, 목표, 모임 정보 수정, the list and 모임 등록.
+  - Screenshots of the detail and the create screen read well.
+- Light mode: the name row sits 18px below the banner; ‹ 모임 목록 is inside the banner (11-22-4e).
+- Integration on both clubs (오르내림, 개인 일정):
+  - All four tabs render with data and no overflow.
+  - A 일정 row opened 일정 상세 with ‹ 모임, which returned to the 일정 tab.
+  - An activity card opened 기록 상세.
+  - The console had only Cross-Origin-Opener-Policy messages from the sign-in popup.
+- CI green on 1b289f4.
