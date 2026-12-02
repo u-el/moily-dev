@@ -347,3 +347,6 @@ console.log('11-27-5 tests ok');
 // 11-27-5b privacy blanks filled
 await ok(()=>{const p=readFileSync('moily-privacy.html','utf8');assert.ok(!p.includes('기재]'));assert.ok(!p.includes('GitHub'));assert.ok(p.includes('Google LLC (Firebase Hosting)'));assert.ok(p.includes('서울 리전'));assert.ok(p.includes('최대 7일'));assert.ok(p.includes('제28조의8'));});
 console.log('11-27-5b tests ok');
+// 11-27-6a link buttons without underline
+await ok(()=>{assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily a.moily-button{text-decoration:none}'));for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-27-6a'));});
+console.log('11-27-6a tests ok');
