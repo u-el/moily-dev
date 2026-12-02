@@ -183,14 +183,16 @@ function clubActivitiesTab(c,data,state,redraw,waitingNote){
  }
  const types=(data.activityTypes||[]).filter(x=>x.clubId===c.id&&!x.deletedAt);
  if(state.actType&&!types.some(x=>x.id===state.actType))state.actType='';
- const bar=el('div','clubs-act-bar'),type=el('select','clubs-range');type.setAttribute('aria-label','활동 유형');for(const [v,label] of [['','전체 유형'],...types.map(x=>[x.id,x.name])]){const o=el('option','',label);o.value=v;type.append(o);}type.value=state.actType||'';type.onchange=()=>{state.actType=type.value;redraw();};
+ const bar=el('div','clubs-act-bar'),type=el('select','clubs-range');type.setAttribute('aria-label','활동 유형');for(const [v,label] of [['','전체 유형'],...types.map(x=>[x.id,x.name])]){const o=el('option','',label);o.value=v;type.append(o);}type.value=state.actType||'';type.onchange=()=>{state.actType=type.value;state.actLimit=20;redraw();};
  const sort=el('select','clubs-range');sort.setAttribute('aria-label','정렬');for(const [v,label] of [['new','최신순'],['old','오래된순']]){const o=el('option','',label);o.value=v;sort.append(o);}sort.value=state.actSort==='old'?'old':'new';sort.onchange=()=>{state.actSort=sort.value;redraw();};
  const pick=el('div','clubs-act-picks');pick.append(type,sort);bar.append(pick);if(c.status==='active')bar.append(addTool(c.name+' 활동 기록하기','activity',c.id));box.append(bar);
  const rows=clubActivityRows(data.activities,c.id,{type:state.actType||'',sort:state.actSort});
  box.append(el('p','moily-caption clubs-act-count','기록 '+rows.length+'개'));
  if(!rows.length)box.append(el('p','moily-panel',state.actType?'이 유형의 활동 기록이 없어요.':'등록된 활동 기록이 없어요.'));
  const certified=new Set((data.certifications||[]).filter(x=>x.status==='valid'&&!x.deletedAt).map(x=>x.activityId));
- for(const a of rows){
+/* 11-22-4b: 20 cards at a time, 더 보기 adds 20 more. */
+ const limit=Math.max(20,Number(state.actLimit)||20);
+ for(const a of rows.slice(0,limit)){
   const ty=types.find(x=>x.id===a.activityTypeId),linked=a.scheduleId&&(data.schedules||[]).find(s=>s.id===a.scheduleId);
   const card=el('a','moily-panel clubs-act-card');card.href='#activity';card.dataset.activity=a.id;card.setAttribute('aria-label',(linked?.title||ty?.name||'활동 기록')+' 기록 보기');
   const icon=el('span','clubs-sched-icon');icon.append(moilyIcon(moilyActivityKind(ty?.name||''),{size:22}));
@@ -198,6 +200,7 @@ function clubActivitiesTab(c,data,state,redraw,waitingNote){
   const side=el('div','clubs-act-side');if(Number.isFinite(a.actualDistance))side.append(el('strong','',a.actualDistance.toLocaleString('ko-KR')+'km'));if(certified.has(a.id))side.append(el('span','clubs-sched-status','인증'));
   card.append(icon,body,side);box.append(card);
  }
+ if(rows.length>limit){const more=el('button','moily-button moily-button--secondary clubs-act-more','더 보기 ('+(rows.length-limit)+'개 남음)');more.type='button';more.onclick=()=>{state.actLimit=limit+20;redraw();};box.append(more);}
  return box;
 }
 /* 11-22-4 목표 tab (decision 8): this club's goals as progress cards, 진행 중 first; 목표 추가 opens the goal form with this club. */
