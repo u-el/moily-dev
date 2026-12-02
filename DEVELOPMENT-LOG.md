@@ -581,3 +581,20 @@ Follow-up (user, 11-21-3g): on step 3, 이전 / 등록하기 were round pills an
 - Unit tests and deploy green on 735e5b6.
 - 11-23-2b (user request): in 기록 상세 the full-width ☆ 북마크 button became a round 44px button with just ☆ / ★, on the top-right of the 오르내림 · 백패킹 card. It is gold when on, and its aria-label still reads 북마크에 추가 / 북마크 해제. moilyBookmarkButton gained {round:true}; the schedule detail keeps its labelled button. Live at 375px it sits 12px from the card's top and right edges; not clicked live (that would save a bookmark), the click is covered by the bookmarks test.
 - 11-23-2c (user request): 일정 상세 also uses the round ☆ / ★ on the top-right of its green card. The action row is now 수정 · 공유 · 삭제 in three equal columns (108px each at 375px). 기록 상세 shows 기록 수정 · 기록 삭제 side by side (164px each). The shell imports moily-bookmarks 11-23-2b. Checked live on 팔봉산 and 마장터: no overflow, and nothing was clicked that saves.
+
+11-23-2 complete (user confirmed, with 11-23-2b/2c).
+
+## 11-23-3 활동 제목 표시 · 다크 모드 · 통합 점검
+- Decision 8. A record's 활동 제목 (customValues.title) now comes first; without one, the old fallbacks still apply. It is used in:
+  - 기록 list title and the ⋯ menu label;
+  - 기록 상세 hero: the title, then a 모임 · 유형 line, then the date;
+  - search results, which also match the title;
+  - 북마크 items;
+  - the club 활동기록 tab card (the type stays in the meta line).
+- Home has no per-record names, so nothing changed there. moily-search, moily-bookmarks, moily-my and moily-activity moved to 11-23-3.
+- Tests (clubs-manage) use a record titled 치악산 비로봉 linked to 치악산 일정 and check the list, detail, search for 비로봉, bookmarks and the club tab.
+- Live at 375px, with dark mode switched on the page only (not saved, reloaded afterwards):
+  - A contrast scan (3:1) found nothing on 기록 목록, 목표 관리, 기록 상세, 기록 수정 (더 입력하기 open), 기록 작성, the club 목표 tab and 일정 상세.
+  - The dark screenshot of 기록 상세 shows the round star and 기록 수정 · 기록 삭제 in one row. No overflow.
+  - No record has a title yet: a live title would need a save, so it is covered by tests and the user checks after writing one.
+- CI green on e3e56b5.
