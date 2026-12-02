@@ -30,7 +30,7 @@ await ok(async()=>{const state={filter:'archived',myBack:{filter:'archived',labe
 
 // ---------- 11-14-1: club detail adds a schedule for that club; home with no clubs points to club creation ----------
 {
- const detail=mount(draw=>renderClubs(data,{},{selectedId:'c1',detailTab:'home'},draw,null,null,null,null,null,null));
+ const detail=mount(draw=>renderClubs(data,{},{selectedId:'c1',detailTab:'schedules'},draw,null,null,null,null,null,null));
  const a=detail.host.find(x=>x.tagName==='A'&&x.textContent==='+ 일정 등록');
  await ok(()=>{assert.ok(a);assert.equal(a.href,'#calendar');assert.equal(a.dataset.intent,'schedule');assert.equal(a.dataset.club,'c1');});
  await ok(()=>assert.ok(!detail.host.textContent.includes('준비 중')));
