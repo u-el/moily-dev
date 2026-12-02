@@ -1,4 +1,5 @@
 import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
+import {moilyFirebaseConfig} from './moily-env.mjs?v=11-27-3';
 import {moilyShareIdPattern,moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyShare,moilyShareTokenKind,moilyDecodeLegacyToken} from './moily-share-core.mjs?v=11-10-5';
 import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data-core.mjs?v=11-19-1';
 import {moilyChallengeTemplates,moilyValidChallengeDraft,moilyChallengeLimits} from './moily-challenges.mjs?v=11-19-1';
@@ -11,14 +12,8 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebas
 import { getAuth, GoogleAuthProvider, OAuthProvider, onAuthStateChanged, signInWithPopup, linkWithPopup, reauthenticateWithPopup, deleteUser, reload, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence, collection, doc, getDoc, getDocFromCache, getDocFromServer, getDocs, getDocsFromServer, query, where, limit, writeBatch, serverTimestamp, Timestamp, onSnapshot, runTransaction, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
-const app = initializeApp({
-  apiKey: "AIzaSyD4uA0-Pyc-Gs0Ek_ZAZ3tgEh4dSb7o8i8",
-  authDomain: "moily-dev-be0d4.firebaseapp.com",
-  projectId: "moily-dev-be0d4",
-  storageBucket: "moily-dev-be0d4.firebasestorage.app",
-  messagingSenderId: "837889312863",
-  appId: "1:837889312863:web:3c3d310f5dd9e06b8cf3ea"
-});
+/* 11-27-3 the Firebase project follows the address: development site → moily-dev-be0d4, otherwise production */
+const app = initializeApp(moilyFirebaseConfig());
 const auth = getAuth(app);
 // 마지막으로 받은 계정 일정을 기기에 저장해 두고 오프라인에서도 보여 줌
 const db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});

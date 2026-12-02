@@ -327,3 +327,8 @@ console.log('11-27-2 tests ok');
 // ---------- 11-27-2c 운영자 이름 ----------
 await ok(()=>{const tm=readFileSync('moily-terms.html','utf8'),pv=readFileSync('moily-privacy.html','utf8');assert.ok(!tm.includes('[실제 운영 주체 명칭]'));assert.ok(tm.includes('<li>운영자: 유서현</li>'));assert.ok(pv.includes('개인정보 보호책임자: 유서현(모일리 운영자)'));});
 console.log('11-27-2c tests ok');
+// ---------- 11-27-3 개발/운영 설정 ----------
+await ok(async()=>{const env=await import('../moily-env.mjs?v=test-1127-3');assert.equal(env.moilyFirebaseConfig('u-el.github.io').projectId,'moily-dev-be0d4');assert.equal(env.moilyFirebaseConfig('localhost').projectId,'moily-dev-be0d4');
+ if(env.MOILY_FIREBASE.prod)assert.notEqual(env.moilyFirebaseConfig('moily.web.app').projectId,'moily-dev-be0d4');else assert.throws(()=>env.moilyFirebaseConfig('moily.web.app'),/production Firebase settings/);
+ const s=readFileSync('sync.mjs','utf8');assert.ok(s.includes('const app = initializeApp(moilyFirebaseConfig());'));assert.ok(!s.includes('AIzaSy'));});
+console.log('11-27-3 tests ok');
