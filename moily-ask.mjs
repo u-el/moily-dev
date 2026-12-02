@@ -10,7 +10,10 @@ export function moilyAsk(message,{ok='확인',cancel='취소',danger=false,match
   const row=doc.createElement('div');row.className='moily-ask-row';
   const no=doc.createElement('button');no.type='button';no.className='moily-button moily-button--secondary';no.textContent=cancel;
   const yes=doc.createElement('button');yes.type='button';yes.className='moily-button'+(danger?' moily-ask-danger':'');yes.textContent=ok;
-  let done=false;const finish=v=>{if(done)return;done=true;try{d.close();}catch{}d.remove();resolve(v);};
+  /* 11-27-6b: put keyboard focus back where it was (or on the page heading if that part of the screen was redrawn). */
+  const opener=doc.activeElement;
+  let done=false;const finish=v=>{if(done)return;done=true;try{d.close();}catch{}d.remove();resolve(v);
+   setTimeout(()=>{const back=opener&&opener.isConnected&&opener!==doc.body?opener:doc.getElementById('shell-title')||doc.querySelector('main');try{back?.focus?.({preventScroll:true});}catch{}},0);};
   no.onclick=()=>finish(false);yes.onclick=()=>finish(true);
   d.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
   d.addEventListener('click',e=>{if(e.target===d)finish(false);});

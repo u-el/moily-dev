@@ -1,4 +1,4 @@
-import {moilyAsk} from './moily-ask.mjs?v=11-25-10';
+import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {scheduleCard,goalCard} from './moily-components.mjs';
 import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName,moilyActivityIconGroups,moilyClubKindLabel} from './moily-icons.mjs?v=11-25-11';
 import {goalRow,goalProgress,sortGoals} from './moily-goals.mjs?v=11-25-11';

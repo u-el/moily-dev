@@ -1,5 +1,5 @@
 import {moilyIsDev} from './moily-env.mjs?v=11-27-3b';
-import {moilyAsk} from './moily-ask.mjs?v=11-25-10';
+import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {button} from './moily-components.mjs';
 import {moilyIcs,moilyExportSchedules,moilyParseBackup} from './moily-data-core.mjs?v=11-19-1';
 import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName} from './moily-icons.mjs?v=11-25-11';
@@ -81,7 +81,7 @@ function menuRow(name,label,desc,onClick,meta=''){
  b.append(icon(name),text);if(meta)b.append(el('span','my-row-meta',meta));if(onClick)b.append(icon('chevron'));
  return b;
 }
-function menuGroup(title,rows){const panel=el('section','moily-panel my-group my-menu-group');panel.setAttribute('aria-label',title);panel.append(el('h3','my-menu-title',title),...rows);return panel;}
+function menuGroup(title,rows){const panel=el('section','moily-panel my-group my-menu-group');panel.setAttribute('aria-label',title);panel.append(el('h2','my-menu-title',title),...rows);return panel;}
 function group(title,rows){const panel=el('section','moily-panel my-group');panel.append(el('h3','moily-caption my-group-title',title),...rows);return panel;}
 function renderTrash(data,state,{go,refresh}){
  const root=el('section','moily-stack my-page');
@@ -127,7 +127,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  root.append(tiles);
  /* 나의 활동 한눈에: this year by type → 기록 통계. */
  const glance=myActivityGlance(data),gSec=el('section','my-summary');
- const gHead=el('button','my-summary-head');gHead.type='button';const gMore=el('span','my-summary-more');gMore.append(icon('chevron'));gHead.append(el('h3','moily-card-title','나의 활동 한눈에'),gMore);gHead.setAttribute('aria-label','나의 활동 한눈에, 통계 보기');gHead.onclick=()=>go('activity-stats');gSec.append(gHead);
+ const gHead=el('button','my-summary-head');gHead.type='button';const gMore=el('span','my-summary-more');gMore.append(icon('chevron'));gHead.append(el('h2','moily-card-title','나의 활동 한눈에'),gMore);gHead.setAttribute('aria-label','나의 활동 한눈에, 통계 보기');gHead.onclick=()=>go('activity-stats');gSec.append(gHead);
  const gBody=el('div','moily-panel my-glance');
  if(glance===null)gBody.append(el('p','moily-caption','확인 중…'));
  else if(!glance.length)gBody.append(el('p','moily-caption','올해 기록한 활동이 아직 없어요.'));
@@ -135,7 +135,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  gSec.append(gBody);root.append(gSec);
  /* 나의 목표 달성률: mean progress donut + top 3 → 기록 목표. */
  const ach=myGoalAchievement(data),aSec=el('section','my-summary');
- const aHead=el('div','my-summary-head is-split');aHead.append(el('h3','moily-card-title','나의 목표 달성률'));
+ const aHead=el('div','my-summary-head is-split');aHead.append(el('h2','moily-card-title','나의 목표 달성률'));
  const all=el('button','activity-more-link','전체보기');all.type='button';all.append(moilyIcon('chevron',{size:16}));all.onclick=()=>go('activity-goals');aHead.append(all);aSec.append(aHead);
  const aBody=el('div','moily-panel my-goals');
  if(ach===null)aBody.append(el('p','moily-caption','확인 중…'));

@@ -10,16 +10,16 @@ export function renderInbox(data,{open,openSettings,prefs,store=globalThis.local
  const root=el('section','moily-stack inbox-page');
 
  const week=el('section','moily-panel moily-stack search-group');
- if(!Array.isArray(data.schedules)||!Array.isArray(data.clubs))week.append(el('h3','moily-card-title','다가오는 일정'),el('p','moily-caption','일정을 불러오는 중…'));
+ if(!Array.isArray(data.schedules)||!Array.isArray(data.clubs))week.append(el('h2','moily-card-title','다가오는 일정'),el('p','moily-caption','일정을 불러오는 중…'));
  else{const list=moilyUpcomingWeek(data,{now});
-  week.append(el('h3','moily-card-title','다가오는 일정 · 7일 '+list.length));
+  week.append(el('h2','moily-card-title','다가오는 일정 · 7일 '+list.length));
   if(!list.length)week.append(el('p','moily-caption','앞으로 7일 동안 예정된 일정이 없어요.'));
   for(const s of list)week.append(item(s.title,s.sub,()=>open('schedule',s.id),s.when));}
  root.append(week);
 
  const sent=el('section','moily-panel moily-stack search-group');
  const log=moilyReminderLog(store,now),live=new Set((data.schedules||[]).filter(s=>!s.deletedAt).map(s=>s.id));
- sent.append(el('h3','moily-card-title','받은 일정 알림 · 이 기기'));
+ sent.append(el('h2','moily-card-title','받은 일정 알림 · 이 기기'));
  if(!log.length)sent.append(el('p','moily-caption',prefs.enabled?'아직 받은 알림이 없어요. 일정이 다가오면 여기에도 남아요.':'일정 알림이 꺼져 있어요. 알림 설정에서 켜면 받은 알림이 여기에 모여요.'));
  for(const r of log)sent.append(item(r.title,r.body,live.has(r.id)?()=>open('schedule',r.id):null,ago(r.at,now)));
  if(log.length)sent.append(el('p','moily-caption','최근 14일 동안 이 기기에서 받은 알림이에요.'));

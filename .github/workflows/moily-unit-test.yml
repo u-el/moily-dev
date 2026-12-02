@@ -54,3 +54,5 @@ jobs:
         run: node tests/moily-schedule-form.test.mjs
       - name: Club manage tests
         run: node tests/moily-clubs-manage.test.mjs
+      - name: Keyboard and screen reader
+        run: node tests/moily-a11y.test.mjs

@@ -1,4 +1,4 @@
-import {moilyAsk} from './moily-ask.mjs?v=11-25-10';
+import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {button} from './moily-components.mjs';
 /* 11-10 schedule sharing: card shared by the in-app share screen and the public share page. */
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};

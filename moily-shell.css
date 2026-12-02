@@ -981,3 +981,10 @@ strong.calendar-nav-title{font-size:18px}
 .moily a.moily-button{text-decoration:none}
 /* 11-27-6b the search box had lost its box: .moily-field .moily-input (made for inputs inside a panel) took away its border and padding */
 .moily .search-field .moily-input{min-height:44px;padding:10px 12px;border:1px solid var(--moily-border);border-radius:12px}
+/* 11-27-6b keyboard: on filled controls (selected day, today, selected tab, primary buttons) the focus ring was the
+   same green as the fill (today's 1px outline even replaced it), so it could not be seen. Draw it outside, in text colour. */
+.moily .moily-day:focus-visible,.moily .moily-day[aria-current]:focus-visible,.moily .moily-day[aria-pressed=true]:focus-visible,
+
+.moily .moily-button:not(.moily-button--secondary):focus-visible{outline:3px solid var(--moily-text);outline-offset:2px}
+#shell-title:focus{outline:none}
+@media(max-width:1199.98px){#shell-nav .moily-nav-item[aria-current=page]:focus-visible{outline:3px solid var(--moily-text);outline-offset:2px}}

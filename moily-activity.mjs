@@ -1,4 +1,4 @@
-import {moilyAsk} from './moily-ask.mjs?v=11-25-10';
+import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {button} from './moily-components.mjs';
 import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-25-11';
 import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-23-3';
