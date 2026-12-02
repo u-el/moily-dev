@@ -579,3 +579,4 @@ Follow-up (user, 11-21-3g): on step 3, 이전 / 등록하기 were round pills an
   - 기록 → 활동 기록하기: a 모임 select (개인 일정).
   - 마장터 → 기록 수정: 기록 수정, 오르내림 · 백패킹, 더 입력하기 closed, 변경사항 저장. Back returned to 기록 상세.
 - Unit tests and deploy green on 735e5b6.
+- 11-23-2b (user request): in 기록 상세 the full-width ☆ 북마크 button became a round 44px button with just ☆ / ★, on the top-right of the 오르내림 · 백패킹 card. It is gold when on, and its aria-label still reads 북마크에 추가 / 북마크 해제. moilyBookmarkButton gained {round:true}; the schedule detail keeps its labelled button. Live at 375px it sits 12px from the card's top and right edges; not clicked live (that would save a bookmark), the click is covered by the bookmarks test.
