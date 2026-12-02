@@ -366,7 +366,8 @@ function renderScheduleTrash(){
  const stamp=v=>v?.toMillis?v.toMillis():new Date(v).getTime()||0;
  if(homeData.errors?.schedules||!Array.isArray(homeData.schedules)){root.append(calEl('p','moily-panel',homeData.errors?.schedules?'일정을 불러오지 못했어요.':'불러오는 중…'));$('shell-content').replaceChildren(root);return;}
  const rows=homeData.schedules.filter(s=>s.deletedAt).sort((a,b)=>stamp(b.deletedAt)-stamp(a.deletedAt));
- root.append(calEl('p','moily-panel','삭제된 일정 · 총 '+rows.length+'개'));
+ /* 11-25-12 삭제된 일정 · 총 n개 and 휴지통 비우기 on one row (user request) */
+ const head=calEl('div','moily-panel schedule-trash-head');head.append(calEl('p','schedule-trash-count','삭제된 일정 · 총 '+rows.length+'개'));root.append(head);
  if(!rows.length)root.append(calEl('p','moily-panel','휴지통이 비어 있어요.'));
  const account=uid,g=generation;
  const top=calEl('p','moily-caption',monthView.purgeMessage||'');top.setAttribute('role','status');
@@ -377,7 +378,7 @@ function renderScheduleTrash(){
   catch{if(g!==generation||uid!==account)return;monthView.purgeMessage='삭제하지 못했어요. 연결 상태를 확인해 주세요.';}
   delete monthView.purging;refreshCalendar();refreshHome();
  };
- if(rows.length){const empty=button('휴지통 비우기 ('+rows.length+')',{variant:'secondary',disabled:!!monthView.purging,onClick:()=>purge(rows.map(s=>s.id),'휴지통의 일정 '+rows.length+'개를 모두 완전히 삭제할까요?')});empty.classList.add('trash-purge');root.append(empty);}
+ if(rows.length){const empty=button('휴지통 비우기 ('+rows.length+')',{variant:'secondary',disabled:!!monthView.purging,onClick:()=>purge(rows.map(s=>s.id),'휴지통의 일정 '+rows.length+'개를 모두 완전히 삭제할까요?')});empty.classList.add('trash-purge');head.append(empty);}
  root.append(top);
  for(const x of rows){
   const club=(homeData.clubs||[]).find(c=>c.id===x.clubId),type=(homeData.activityTypes||[]).find(t=>t.id===x.activityTypeId&&t.clubId===x.clubId);

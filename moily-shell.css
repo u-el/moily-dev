@@ -958,3 +958,7 @@ strong.calendar-nav-title{font-size:18px}
 .moily .clubs-kind-note[hidden]{display:none}
 .moily .clubs-kind-note .moily-caption{margin:0}
 .moily .clubs-kind-add{min-height:40px;white-space:normal;line-height:1.35;padding:8px 12px}
+/* 11-25-12 schedule trash: count and 휴지통 비우기 on one row */
+.moily .schedule-trash-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.moily .schedule-trash-count{margin:0;font-weight:700}
+.moily .schedule-trash-head>.moily-button{flex:none;min-height:40px;padding:0 14px;white-space:nowrap}

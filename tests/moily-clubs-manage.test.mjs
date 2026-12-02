@@ -285,3 +285,6 @@ await ok(async()=>{const ic=await import('../moily-icons.mjs?v=test-1125-11');
   f.filter(x=>x.className==='clubs-type-tile')[0].onclick();assert.equal(note.hidden,true);});}
 await ok(()=>{const cs=readFileSync('moily-shell.css','utf8');assert.ok(!cs.includes('--moily-bg'));});
 console.log('11-25-11 tests ok');
+// ---------- 11-25-12 ----------
+await ok(()=>{const s=readFileSync('moily-shell.mjs','utf8'),c=readFileSync('moily-shell.css','utf8');assert.ok(s.includes("const head=calEl('div','moily-panel schedule-trash-head');"));assert.ok(s.includes("empty.classList.add('trash-purge');head.append(empty);}"));assert.ok(c.includes('.moily .schedule-trash-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}'));});
+console.log('11-25-12 tests ok');
