@@ -5,7 +5,7 @@ import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName} from '.
 import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-25-11';
 import {moilyBookmarkItems} from './moily-bookmarks.mjs?v=11-23-3';
 import {moilyLegacyBackup,moilyLegacyClubs} from './moily-legacy-core.mjs?v=11-18-4';
-import {nicknameProblem,cleanBio,NICK_MAX,BIO_MAX,MOILY_INTERESTS} from './moily-profile-core.mjs?v=11-20-4';
+import {nicknameProblem,cleanBio,NICK_MAX,BIO_MAX,MOILY_INTERESTS} from './moily-profile-core.mjs?v=11-26-3';
 /* 11-11 My page (Figma V2 / 08 / 마이): summary, shortcuts, sync status, settings menus, trash hub and logout. */
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 const paths={

@@ -30,13 +30,13 @@ await ok(()=>{for(const k of ['id="ob-avatar-letter"','id="nickname-clear"','max
 await ok(()=>{assert.ok(js.includes('cleanBio(bio.value)'));assert.ok(js.includes("$('ob-avatar-empty').toggleAttribute('hidden',!!c)"));assert.ok(js.includes("profileNext.disabled=profileSaving||!!problem"));assert.ok(js.includes("bio.value=draftProfile?.bio||''"));assert.ok(sync.includes('...(bio?{bio}:{}),updatedAt:serverTimestamp()});'));});
 
 // ---------- 11-20-4 interests step ----------
-const core=await import('../moily-profile-core.mjs?v=11-20-4');
-await ok(()=>{assert.equal(core.MOILY_INTERESTS.length,12);assert.deepEqual(core.MOILY_INTEREST_VALUES.slice(0,5),['hiking','running','cycling','tennis','golf']);assert.equal(core.interestLabel('food'),'맛집/먹방');assert.equal(core.interestLabel('x'),'');});
-await ok(()=>{assert.ok(core.validInterests([]));assert.ok(core.validInterests(core.MOILY_INTEREST_VALUES));assert.ok(!core.validInterests(['swimming']));assert.ok(!core.validInterests('hiking'));assert.ok(!core.validInterests(Array(13).fill('hiking')));});
+const core=await import('../moily-profile-core.mjs?v=11-26-3');
+await ok(()=>{assert.equal(core.MOILY_INTERESTS.length,20);assert.equal(core.MOILY_INTEREST_VALUES.at(-1),'other');assert.deepEqual(core.MOILY_INTEREST_VALUES.slice(0,5),['hiking','running','cycling','tennis','golf']);assert.equal(core.interestLabel('food'),'맛집/먹방');assert.equal(core.interestLabel('x'),'');});
+await ok(()=>{assert.ok(core.validInterests([]));assert.ok(core.validInterests(core.MOILY_INTEREST_VALUES));assert.ok(core.validInterests(['swimming','boardgame']));assert.ok(!core.validInterests(['skiing']));assert.ok(!core.validInterests('hiking'));assert.ok(!core.validInterests(Array(21).fill('hiking')));});
 await ok(()=>{const vals=[...html.matchAll(/<label class="ob-tile"><input type="checkbox" value="(\w+)">/g)].map(m=>m[1]);assert.deepEqual(vals,[...core.MOILY_INTEREST_VALUES]);for(const [,l] of core.MOILY_INTERESTS)assert.ok(html.includes('<span class="ob-tile-label">'+l+'</span>'),l);});
-await ok(()=>{assert.ok(html.indexOf('id="profile-next"')<html.indexOf('id="interests-step"'));assert.equal((html.match(/class="ob-tile-check"/g)||[]).length,12);assert.ok(html.includes('.ob-tile:has(input:checked) .ob-tile-check{display:block}'));});
+await ok(()=>{assert.ok(html.indexOf('id="profile-next"')<html.indexOf('id="interests-step"'));assert.equal((html.match(/class="ob-tile-check"/g)||[]).length,20);assert.ok(html.includes('.ob-tile:has(input:checked) .ob-tile-check{display:block}'));});
 await ok(()=>{assert.ok(js.includes("const interestsNext=button('다음'"));assert.ok(js.includes("const interestsBack=button('이전'"));});
-await ok(()=>{const r=readFileSync('firestore.rules','utf8');assert.ok(r.includes("d.interests.size() <= 12"));for(const v of core.MOILY_INTEREST_VALUES)assert.ok(r.includes("'"+v+"'"),v);const s2=readFileSync('sync.mjs','utf8');assert.equal((s2.match(/!validInterests\(interests\)/g)||[]).length,2);assert.ok(!s2.includes("interests.length>5"));});
+await ok(()=>{const r=readFileSync('firestore.rules','utf8');assert.ok(r.includes("d.interests.size() <= 20"));for(const v of core.MOILY_INTEREST_VALUES)assert.ok(r.includes("'"+v+"'"),v);const s2=readFileSync('sync.mjs','utf8');assert.equal((s2.match(/!validInterests\(interests\)/g)||[]).length,2);assert.ok(!s2.includes("interests.length>5"));});
 await ok(()=>{const my=readFileSync('moily-my.mjs','utf8');assert.ok(my.includes('const interestLabels=MOILY_INTERESTS;'));});
 
 // ---------- 11-20-5 welcome screen ----------

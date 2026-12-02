@@ -2,7 +2,7 @@ import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
 import {moilyShareIdPattern,moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyShare,moilyShareTokenKind,moilyDecodeLegacyToken} from './moily-share-core.mjs?v=11-10-5';
 import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data-core.mjs?v=11-19-1';
 import {moilyChallengeTemplates,moilyValidChallengeDraft,moilyChallengeLimits} from './moily-challenges.mjs?v=11-19-1';
-import {validInterests} from './moily-profile-core.mjs?v=11-20-4';
+import {validInterests} from './moily-profile-core.mjs?v=11-26-3';
 import {moilyActivityIconNames} from './moily-icons.mjs?v=11-25-11';
 /* 11-25-3 a club icon is a template icon (not picked) or one of the pickable icons */
 const validClubIcon=icon=>Object.values(moilyClubTemplates).some(t=>t.icon===icon)||moilyActivityIconNames.includes(icon);

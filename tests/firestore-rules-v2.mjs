@@ -43,10 +43,11 @@ try {
  await assertSucceeds(updateDoc(doc(a,profile),{nickname:'테스트',interests:['hiking','running'],updatedAt:serverTimestamp()}));
  await assertFails(updateDoc(doc(a,profile),{nickname:'x'.repeat(21),updatedAt:serverTimestamp()}));
  await assertFails(updateDoc(doc(a,profile),{interests:['invalid'],updatedAt:serverTimestamp()}));
- await assertFails(updateDoc(doc(a,profile),{interests:Array(13).fill('hiking'),updatedAt:serverTimestamp()}));
- // 11-20-4 twelve interests
+ await assertFails(updateDoc(doc(a,profile),{interests:Array(21).fill('hiking'),updatedAt:serverTimestamp()}));
+ // 11-20-4 twelve interests (11-26-3: twenty)
  await assertSucceeds(updateDoc(doc(a,profile),{interests:['hiking','running','cycling','tennis','golf','travel','study','photo','camping','food','culture','other'],updatedAt:serverTimestamp()}));
- await assertFails(updateDoc(doc(a,profile),{interests:['swimming'],updatedAt:serverTimestamp()}));
+ await assertSucceeds(updateDoc(doc(a,profile),{interests:['swimming','yoga','fitness','climbing','soccer','badminton','reading','boardgame'],updatedAt:serverTimestamp()}));
+  await assertFails(updateDoc(doc(a,profile),{interests:['skiing'],updatedAt:serverTimestamp()}));
  await assertSucceeds(updateDoc(doc(a,profile),{nickname:'테스트',interests:['hiking','running'],updatedAt:serverTimestamp()}));
  await assertFails(updateDoc(doc(a,profile),{onboardingCompleted:true,updatedAt:serverTimestamp()}));
  await assertFails(updateDoc(doc(a,profile),{createdAt:Timestamp.fromMillis(1),updatedAt:serverTimestamp()}));
