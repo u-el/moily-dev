@@ -1,7 +1,9 @@
 /* Minimal DOM for rendering tests in Node: enough for the moily view modules (no layout, no CSS). */
 class FakeNode{
  constructor(tag){this.tagName=String(tag).toUpperCase();this.children=[];this.attributes={};this.listeners={};this.className='';this._text='';this.disabled=false;this.value='';this.checked=false;this.style={};this.dataset={};this.parent=null;
-  this.classList={add:(...c)=>{this.className=[...new Set([...this.className.split(' ').filter(Boolean),...c])].join(' ');},contains:c=>this.className.split(' ').includes(c)};}
+  this.classList={add:(...c)=>{this.className=[...new Set([...this.className.split(' ').filter(Boolean),...c])].join(' ');},contains:c=>this.className.split(' ').includes(c),
+   remove:(...c)=>{this.className=this.className.split(' ').filter(x=>x&&!c.includes(x)).join(' ');},
+   toggle:(c,on)=>{const want=on===undefined?!this.classList.contains(c):!!on;if(want)this.classList.add(c);else this.classList.remove(c);return want;}};}
  append(...nodes){for(const n of nodes){if(n==null)continue;const node=typeof n==='string'?Object.assign(new FakeNode('#text'),{_text:n}):n;node.parent?.children.splice(node.parent.children.indexOf(node),1);node.parent=this;this.children.push(node);}}
  insertBefore(node,ref){this.append(node);const i=ref?this.children.indexOf(ref):-1;if(i>=0){this.children.pop();this.children.splice(i,0,node);}return node;}
  replaceChildren(...nodes){for(const c of this.children)c.parent=null;this.children=[];this.append(...nodes);}

@@ -5,6 +5,7 @@ import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data
 import {moilyChallengeTemplates,moilyValidChallengeDraft,moilyChallengeLimits} from './moily-challenges.mjs?v=11-19-1';
 import {validInterests} from './moily-profile-core.mjs?v=11-26-3';
 import {moilyActivityIconNames} from './moily-icons.mjs?v=11-25-11';
+import {moilyCoverPath} from './moily-photo.mjs?v=11-28-1';
 /* 11-25-3 a club icon is a template icon (not picked) or one of the pickable icons */
 const validClubIcon=icon=>Object.values(moilyClubTemplates).some(t=>t.icon===icon)||moilyActivityIconNames.includes(icon);
 export {moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyToken,moilyShareTokenPattern} from './moily-share-core.mjs?v=11-10-5';
@@ -17,6 +18,23 @@ const app = initializeApp(moilyFirebaseConfig());
 const auth = getAuth(app);
 // 마지막으로 받은 계정 일정을 기기에 저장해 두고 오프라인에서도 보여 줌
 const db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})});
+/* 11-28-1 사진 (Firebase Storage): the SDK loads only when a photo is uploaded or deleted. */
+let storageApi=null;
+async function moilyStorage(){if(!storageApi){const S=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js');storageApi={S,storage:S.getStorage(app)};}return storageApi;}
+const storageMissing=e=>['storage/object-not-found','storage/bucket-not-found','storage/project-not-found'].includes(e?.code);
+async function uploadMoilyCover(uid,clubId,blob){
+ if(!(blob instanceof Blob)||blob.type!=='image/jpeg'||!blob.size||blob.size>=2*1024*1024)throw new Error('Invalid photo');
+ const {S,storage}=await moilyStorage(),path=moilyCoverPath(uid,clubId),r=S.ref(storage,path);
+ await S.uploadBytes(r,blob,{contentType:'image/jpeg',cacheControl:'private, max-age=31536000'});
+ return {path,url:await S.getDownloadURL(r)};
+}
+async function deleteMoilyFile(path){if(!path)return;try{const {S,storage}=await moilyStorage();await S.deleteObject(S.ref(storage,path));}catch{}}
+/* Every file under a folder (and its sub-folders). A folder or bucket that does not exist counts as already empty. */
+export async function deleteMoilyFolder(prefix){
+ const {S,storage}=await moilyStorage();
+ const walk=async r=>{const l=await S.listAll(r);await Promise.all(l.items.map(i=>S.deleteObject(i).catch(e=>{if(!storageMissing(e))throw e;})));for(const p of l.prefixes)await walk(p);};
+ try{await walk(S.ref(storage,prefix));}catch(e){if(!storageMissing(e))throw e;}
+}
 const provider = new GoogleAuthProvider();
 provider.setCustomParameters({prompt:'select_account'});
 
@@ -65,6 +83,9 @@ export async function withdrawMoilyAccount(uid,onProgress=()=>{}){
  if(auth.currentUser?.uid!==uid)throw new Error('Account changed');
  onProgress('start',0,0);
  await setDoc(doc(db,'accounts',uid,'settings','moilyWithdrawal'),{requestedAt:serverTimestamp()});
+ /* 11-28-1 photos first: once the login is gone nobody can reach them to delete them */
+ onProgress('photos',0,0);
+ await deleteMoilyFolder('accounts/'+uid);
  const owners=await getDocsFromServer(query(collection(db,'shareOwnersV2'),where('ownerId','==',uid)));
  await deleteMoilyRefs(owners.docs.flatMap(d=>[doc(db,'sharesV2',d.id),doc(db,'shareOwnersV2',d.id)]));
  const refs=[];
@@ -357,23 +378,25 @@ export function observeMoilyHome(uid,onData,onError){
 }
 
 function customClubKind(k){return typeof k==='string'&&k.trim()===k&&k.length>=1&&k.length<=20&&!Object.hasOwn(moilyClubTemplates,k)&&k!=='__custom';}
-export async function createMoilyClub(uid,{id,category,name,description,color,icon,activities}){
+export async function createMoilyClub(uid,{id,category,name,description,color,icon,activities,coverBlob=null}){
  name=name.trim();description=description.trim();
  /* 11-25-8 a typed kind (1~20 chars) is kept as the category and uses the 기타 template */
  const template=Object.hasOwn(moilyClubTemplates,category)?moilyClubTemplates[category]:customClubKind(category)?moilyClubTemplates.other:null;
  if(auth.currentUser?.uid!==uid||!template||!name||name.length>60||description.length>300||!/^#[0-9a-f]{6}$/i.test(color)||!validClubIcon(icon)||!Array.isArray(activities)||activities.length<1||activities.length>20||activities.some(a=>typeof a!=='string'||!a.trim()||a.length>40)||new Set(activities).size!==activities.length||!/^[a-f0-9-]{36}$/.test(id))throw new Error('Invalid club');
  const ref=doc(db,'accounts',uid,'clubs',id),refs=activities.map((_,i)=>doc(db,'accounts',uid,'activityTypes',id+'-'+i));
- return runTransaction(db,async tx=>{
+ /* 11-28-1 대표 사진: uploaded first, then saved with the club; removed again if the club is not saved */
+ const cover=coverBlob?await uploadMoilyCover(uid,id,coverBlob):null;let saved=false;
+ try{return await runTransaction(db,async tx=>{saved=false;
  const [existing,profile,...prior]=await Promise.all([tx.get(ref),tx.get(doc(db,'accounts',uid,'settings','moilyProfile')),...refs.map(r=>tx.get(r))]);
  if(auth.currentUser?.uid!==uid||profile.data()?.onboardingCompleted!==true)throw new Error('Account changed');
  if(existing.exists())return existing.data();
  if(prior.some(x=>x.exists()))throw new Error('Template conflict');
  const common={schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null};
- const club={id,name,description,category,color,icon,status:'active',isPrimary:false,isFavorite:false,sortOrder:Date.now()};
- tx.set(ref,{...club,...common});
+ const club={id,name,description,category,color,icon,status:'active',isPrimary:false,isFavorite:false,sortOrder:Date.now(),...(cover?{cover}:{})};
+ tx.set(ref,{...club,...common});saved=true;
  activities.forEach((name,i)=>tx.set(refs[i],{...common,id:refs[i].id,clubId:id,name,color:category==='hiking'&&template.activities.includes(name)?['#2F6B4F','#BCA8E8','#F4D36A','#A5D8F3'][template.activities.indexOf(name)]:color,icon:template.icon,templateId:category,sortOrder:i,isHidden:false}));
  return club;
- });
+ });}catch(e){saved=false;throw e;}finally{if(cover&&!saved)deleteMoilyFile(cover.path);}
 }
 
 export async function updateMoilyClub(uid,id,changes){
@@ -383,11 +406,15 @@ export async function updateMoilyClub(uid,id,changes){
  /* 11-25-8 활동 유형 can change: a template key or a typed kind */
  const category=changes.category;if(category!==undefined&&!Object.hasOwn(moilyClubTemplates,category)&&!customClubKind(category))throw new Error('Invalid club');
  const ref=doc(db,'accounts',uid,'clubs',id);
- return runTransaction(db,async tx=>{
- const snap=await tx.get(ref),old=snap.data();
+ /* 11-28-1 대표 사진: coverBlob = a new photo, coverRemove = take it off. The old file is deleted once the club points elsewhere. */
+ const cover=changes.coverBlob?await uploadMoilyCover(uid,id,changes.coverBlob):null,touch=!!cover||changes.coverRemove===true;let before=null,saved=false;
+ try{await runTransaction(db,async tx=>{
+ const snap=await tx.get(ref),old=snap.data();saved=false;
  if(auth.currentUser?.uid!==uid||!old||old.deletedAt||old.status!=='active'||old.version!==changes.version)throw new Error('Club changed');
- tx.update(ref,{name,description,color,icon,...(category===undefined?{}:{category}),version:old.version+1,updatedAt:serverTimestamp()});
- });
+ before=old.cover?.path||null;
+ tx.update(ref,{name,description,color,icon,...(category===undefined?{}:{category}),...(touch?{cover:cover||null}:{}),version:old.version+1,updatedAt:serverTimestamp()});saved=true;
+ });}catch(e){saved=false;throw e;}finally{if(cover&&!saved)deleteMoilyFile(cover.path);}
+ if(touch&&before&&before!==cover?.path)deleteMoilyFile(before);
 }
 
 /* 11-25-3d 세부 활동 유형 삭제 (모임 정보 수정): a soft delete (deletedAt), refused with 'Activity type in use' while a schedule
@@ -975,6 +1002,8 @@ export async function purgeMoilyClub(uid,plan,confirmation,onProgress=()=>{}){
  // Children first and the club last, so a retry after a partial failure still finds the club in the trash.
  const refs=['certifications','activities','schedulesV2','goals','customFields','activityTypes'].flatMap(c=>plan.parts[c]);
  await deleteMoilyRefs(refs,onProgress);
+ /* 11-28-1 the club's photos go before the club, so a failed delete can be retried from the trash */
+ await deleteMoilyFolder('accounts/'+uid+'/clubs/'+plan.club.id);
  const batch=writeBatch(db);batch.delete(plan.club);await batch.commit();
  return refs.length+1;
 }

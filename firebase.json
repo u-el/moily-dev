@@ -2,9 +2,15 @@
   "firestore": {
     "rules": "firestore.rules"
   },
+  "storage": {
+    "rules": "storage.rules"
+  },
   "emulators": {
     "firestore": {
       "port": 8080
+    },
+    "storage": {
+      "port": 9199
     },
     "ui": {
       "enabled": false
@@ -16,6 +22,7 @@
       "firebase.json",
       ".firebaserc",
       "firestore.rules",
+      "storage.rules",
       "**/.*",
       "**/.*/**",
       "**/node_modules/**",
@@ -25,7 +32,8 @@
       "moily-components.html",
       "moily-icon-preview.html",
       "package.json",
-      "package-lock.json"
+      "package-lock.json",
+      "design/**"
     ],
     "headers": [
       {

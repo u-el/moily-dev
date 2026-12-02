@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - firestore.rules
+      - storage.rules
       - firebase.json
       - tests/**
       - .github/workflows/moily-rules-test.yml
@@ -27,3 +28,5 @@ jobs:
         run: npm install --no-save --package-lock=false firebase@11 @firebase/rules-unit-testing@4 firebase-tools@14
       - name: Run isolated rules tests
         run: npx firebase emulators:exec --config firebase.json --project demo-moily --only firestore "node tests/firestore-rules-v2.mjs"
+      - name: Run photo storage rules tests
+        run: npx firebase emulators:exec --config firebase.json --project demo-moily --only storage "node tests/storage-rules.mjs"

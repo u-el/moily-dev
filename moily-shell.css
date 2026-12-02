@@ -988,3 +988,13 @@ strong.calendar-nav-title{font-size:18px}
 .moily .moily-button:not(.moily-button--secondary):focus-visible{outline:3px solid var(--moily-text);outline-offset:2px}
 #shell-title:focus{outline:none}
 @media(max-width:1199.98px){#shell-nav .moily-nav-item[aria-current=page]:focus-visible{outline:3px solid var(--moily-text);outline-offset:2px}}
+/* 11-28-1 모임 대표 사진: list thumbnail, form banner preview, detail banner. The photo sits under the buttons. */
+.moily .clubs-card-cover.has-photo{overflow:hidden;padding:0}
+.moily .clubs-card-photo{display:block;width:100%;height:100%;object-fit:cover}
+.moily .clubs-create-banner,.moily .clubs-detail-banner{position:relative;overflow:hidden}
+.moily .clubs-banner-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.moily .clubs-detail-banner>:not(.clubs-banner-photo){position:relative;z-index:1}
+.moily .clubs-create-banner.has-photo{height:168px}
+.moily .clubs-detail-banner.has-photo{min-height:168px}
+.moily .clubs-photo-row{display:flex;flex-wrap:wrap;gap:8px}
+.moily .clubs-photo-msg:empty{display:none}

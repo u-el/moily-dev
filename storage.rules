@@ -1,0 +1,18 @@
+rules_version = '2';
+// 11-28-1 photos. Every file lives under accounts/{uid}/ and only that account can see, list or delete it.
+// Club covers: accounts/{uid}/clubs/{clubId}/cover-{13-digit time}.jpg, a JPEG the app has already shrunk (under 2 MB).
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /accounts/{uid}/{allPaths=**} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+    }
+    match /accounts/{uid}/clubs/{clubId}/{file} {
+      allow create: if request.auth != null && request.auth.uid == uid
+        && resource == null
+        && clubId.matches('[A-Za-z0-9_-]{1,100}')
+        && file.matches('cover-[0-9]{13}[.]jpg')
+        && request.resource.size > 0 && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType == 'image/jpeg';
+    }
+  }
+}

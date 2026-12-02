@@ -264,7 +264,7 @@ export function renderAccount(data,state,{api,refresh}){
 }
 /* 11-14-2 회원 탈퇴 (decision: delete at once). Says what goes and what stays, offers a backup first, and needs
    "탈퇴" typed; the tap then opens the sign-in popup (a recent sign-in is required), so there is no confirm dialog in between. */
-const withdrawSteps={start:'기록을 지울 준비를 하고 있어요…',data:'기록을 지우는 중…',device:'이 기기에 저장된 데이터를 정리하는 중…',account:'로그인 계정을 삭제하는 중…'};
+const withdrawSteps={start:'기록을 지울 준비를 하고 있어요…',photos:'사진을 지우는 중…',data:'기록을 지우는 중…',device:'이 기기에 저장된 데이터를 정리하는 중…',account:'로그인 계정을 삭제하는 중…'};
 function renderWithdraw(data,state,{api,refresh,online}){
  const w=state.withdraw||={typed:'',busy:false,msg:'',done:false};
  const root=el('section','moily-stack my-page my-withdraw');
