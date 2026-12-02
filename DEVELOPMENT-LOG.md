@@ -598,3 +598,4 @@ Follow-up (user, 11-21-3g): on step 3, 이전 / 등록하기 were round pills an
   - The dark screenshot of 기록 상세 shows the round star and 기록 수정 · 기록 삭제 in one row. No overflow.
   - No record has a title yet: a live title would need a save, so it is covered by tests and the user checks after writing one.
 - CI green on e3e56b5.
+- 11-23-3b (user request): 기록 → 나의 활동 요약 now counts per club + type and labels each cell 모임 · 활동 (오르내림 · 산행 37회, 개인 일정 · 등산 7회, 오르내림 · 백패킹 1회 live at 375px). Before, cells were keyed by type name alone, so the same name in two clubs was merged. Labels wrap on two lines (keep-all) instead of being cut off. Test added in clubs-manage.
