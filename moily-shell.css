@@ -962,3 +962,5 @@ strong.calendar-nav-title{font-size:18px}
 .moily .schedule-trash-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .moily .schedule-trash-count{margin:0;font-weight:700}
 .moily .schedule-trash-head>.moily-button{flex:none;min-height:40px;padding:0 14px;white-space:nowrap}
+/* 11-25-14 empty schedule trash: message on the count row */
+.moily .schedule-trash-empty{margin:0;color:var(--moily-muted,#6B7A70);font-size:14px}

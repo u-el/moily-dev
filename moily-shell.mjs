@@ -368,7 +368,8 @@ function renderScheduleTrash(){
  const rows=homeData.schedules.filter(s=>s.deletedAt).sort((a,b)=>stamp(b.deletedAt)-stamp(a.deletedAt));
  /* 11-25-12 삭제된 일정 · 총 n개 and 휴지통 비우기 on one row (user request) */
  const head=calEl('div','moily-panel schedule-trash-head');head.append(calEl('p','schedule-trash-count','삭제된 일정 · 총 '+rows.length+'개'));root.append(head);
- if(!rows.length)root.append(calEl('p','moily-panel','휴지통이 비어 있어요.'));
+ /* 11-25-14 empty: 휴지통이 비어 있어요 sits on the same row (user request) */
+ if(!rows.length)head.append(calEl('p','schedule-trash-empty','휴지통이 비어 있어요.'));
  const account=uid,g=generation;
  const top=calEl('p','moily-caption',monthView.purgeMessage||'');top.setAttribute('role','status');
  const purge=async(ids,label)=>{

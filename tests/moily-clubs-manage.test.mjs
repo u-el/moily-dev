@@ -291,3 +291,6 @@ console.log('11-25-12 tests ok');
 // ---------- 11-25-13 ----------
 await ok(()=>{const p=readFileSync('moily-pwa.mjs','utf8');assert.ok(p.includes('width:max-content;'));assert.ok(p.includes('white-space:nowrap;'));assert.ok(p.includes("close.style.cssText='flex:none;display:inline-flex;align-items:center;justify-content:center;"));});
 console.log('11-25-13 tests ok');
+// ---------- 11-25-14 ----------
+await ok(()=>{const s=readFileSync('moily-shell.mjs','utf8');assert.ok(s.includes("if(!rows.length)head.append(calEl('p','schedule-trash-empty','휴지통이 비어 있어요.'));"));assert.ok(!s.includes("root.append(calEl('p','moily-panel','휴지통이 비어 있어요.'))"));});
+console.log('11-25-14 tests ok');
