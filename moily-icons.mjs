@@ -57,13 +57,13 @@ const P={
 };
 export const moilyIconNames=Object.freeze(Object.keys(P));
 /* 11-25-1 the icons a club or activity type can pick, in four groups (decision 1). Labels are what the picker shows. */
-/* 11-25-2b 모임 · 취미 groups are locked for now (user, 2026-12-02): drawn, but not offered in the picker and not matched by name.
-   Unlock a group by setting locked:false. 기타 (more) stays as the fallback. */
+/* 11-25-2b a group can be locked (locked:true): drawn, but not offered in the picker and not matched by name. 기타 (more) stays as the fallback.
+   11-25-4b 모임 · 취미 unlocked again (user, 2026-12-02), so every group is open now. */
 const ICON_GROUPS=[
  {label:'운동',icons:[['run','러닝'],['bike','자전거'],['tennis','테니스'],['swim','수영'],['yoga','요가 · 필라테스'],['gym','헬스'],['golf','골프'],['soccer','축구 · 풋살'],['basketball','농구'],['badminton','배드민턴'],['bowling','볼링'],['climb','클라이밍']]},
  {label:'야외',icons:[['hike','산행 · 등산'],['camp','캠핑'],['fish','낚시'],['ski','스키 · 보드'],['travel','여행'],['dog','반려견']]},
- {label:'모임',locked:true,icons:[['food','맛집 · 먹벙'],['cafe','카페'],['drink','술자리'],['meet','정기 모임'],['flash','번개']]},
- {label:'취미',locked:true,icons:[['book','독서'],['photo','사진'],['music','음악'],['show','공연 · 전시'],['volunteer','봉사'],['study','스터디'],['game','게임']]}
+ {label:'모임',icons:[['food','맛집 · 먹벙'],['cafe','카페'],['drink','술자리'],['meet','정기 모임'],['flash','번개']]},
+ {label:'취미',icons:[['book','독서'],['photo','사진'],['music','음악'],['show','공연 · 전시'],['volunteer','봉사'],['study','스터디'],['game','게임']]}
 ].map(g=>Object.freeze({label:g.label,locked:!!g.locked,icons:Object.freeze(g.icons.map(x=>Object.freeze(x)))}));
 /* the groups the picker offers, and the locked ones (shown greyed on the preview page only) */
 export const moilyActivityIconGroups=Object.freeze(ICON_GROUPS.filter(g=>!g.locked));
