@@ -121,8 +121,9 @@ const localDay=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 export function clubScheduleRow(s,data,from=''){
  /* 11-22-3: with from, the row is a link that opens the schedule detail; its back button returns here. */
  const row=el(from?'a':'article','clubs-sched-row'),[y,m,d]=String(s.startDate||'').split('-').map(Number),day=Number.isFinite(d)?shortDays[new Date(y,m-1,d).getDay()]:'';
- let label=Number.isFinite(m)?pad(m)+'.'+pad(d):'미정';if(s.endDate&&s.endDate!==s.startDate){const [,m2,d2]=s.endDate.split('-').map(Number);label+='~'+pad(m2)+'.'+pad(d2);}
- const date=el('div','clubs-sched-date');date.append(el('strong','',label),el('span','',day?'('+day+')':''));
+ /* 11-22-3b: a range shows ~end on the second line instead of the weekday, so the date column never overflows. */
+ let sub=day?'('+day+')':'';if(s.endDate&&s.endDate!==s.startDate){const [,m2,d2]=s.endDate.split('-').map(Number);sub='~'+pad(m2)+'.'+pad(d2);}
+ const date=el('div','clubs-sched-date');date.append(el('strong','',Number.isFinite(m)?pad(m)+'.'+pad(d):'미정'),el('span','',sub));
  const type=(data.activityTypes||[]).find(t=>t.clubId===s.clubId&&t.id===s.activityTypeId);
  const icon=el('span','clubs-sched-icon');icon.append(moilyIcon(moilyActivityKind(type?.name||''),{size:22}));
  const body=el('div','clubs-sched-body');body.append(el('h4','clubs-sched-title',s.title||'일정'));if(s.location)body.append(el('p','clubs-sched-place',s.location));
