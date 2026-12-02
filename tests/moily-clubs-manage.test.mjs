@@ -302,3 +302,11 @@ await ok(async()=>{const s=readFileSync('moily-clubs.mjs','utf8');assert.ok(s.in
  const m=await import('../moily-clubs.mjs?v=test-1126-1');for(const k of ['hike','run','bike','swim'])assert.ok(m.DISTANCE_KINDS.has(k));for(const k of ['book','tennis','more','board'])assert.ok(!m.DISTANCE_KINDS.has(k));
  assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .clubs-stats.clubs-stats--two{grid-template-columns:repeat(2,minmax(0,1fr))}'));});
 console.log('11-26-1 tests ok');
+// ---------- 11-26-2 종류 필터 ----------
+await ok(async()=>{const cl=readFileSync('moily-clubs.mjs','utf8'),ac=readFileSync('moily-activity.mjs','utf8');
+ assert.ok(cl.includes("if(filter!=='trashed'&&kinds.length>=2){"));assert.ok(cl.includes("const clubs=state.kindFilter?base.filter(c=>moilyClubKindLabel(c,templates)===state.kindFilter):base;"));
+ assert.ok(ac.includes("(!scope||scope.has(a.clubId))"));assert.ok(readFileSync('moily-shell.mjs','utf8').includes('{templates:homeTemplates,bookmark:'));
+ const m=await import('../moily-activity.mjs?v=test-1126-2');const data={clubs:[{id:'a',status:'active',category:'hiking'},{id:'b',status:'active',category:'독서'},{id:'c',status:'active',category:'독서'},{id:'d',status:'archived',category:'독서'}]};const tp={hiking:{label:'등산'}};
+ assert.equal(m.activityScope(data,{},tp),null);assert.deepEqual([...m.activityScope(data,{kindFilter:'독서'},tp)],['b','c']);assert.deepEqual([...m.activityScope(data,{kindFilter:'등산'},tp)],['a']);assert.deepEqual([...m.activityScope(data,{clubFilter:'b',kindFilter:'등산'},tp)],['b']);
+ const ov=m.certificationOverview({certifications:[],challenges:[]},{clubIds:new Set(['a'])});assert.ok(Array.isArray(ov));});
+console.log('11-26-2 tests ok');

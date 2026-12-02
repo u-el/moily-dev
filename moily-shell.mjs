@@ -1,9 +1,9 @@
 import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
 import {button,calendarDay,scheduleCard} from './moily-components.mjs';
-import {renderClubs} from './moily-clubs.mjs?v=11-26-1';
+import {renderClubs} from './moily-clubs.mjs?v=11-26-2';
 import {renderHome} from './moily-home.mjs?v=11-25-11';
 import {goalAchievementChanges} from './moily-goals.mjs?v=11-25-11';
-import {renderActivity,renderCompletion,certificationLabel,certificationOptions,certificationOptionValue} from './moily-activity.mjs?v=11-25-11';
+import {renderActivity,renderCompletion,certificationLabel,certificationOptions,certificationOptionValue} from './moily-activity.mjs?v=11-26-2';
 import {moilyChallengesToAdopt} from './moily-challenges.mjs?v=11-19-1';
 import {renderShareManager,renderShareImport,renderSourcePanel} from './moily-share.mjs?v=11-25-10';
 import {navigation} from './moily-components.mjs';
@@ -62,7 +62,7 @@ function reconcileGoals(){if(!uid||!themeApi)return;const account=uid;for(const 
 function refreshAvatar(){const a=document.querySelector('.shell-header-tools .shell-tool[href="#my"]');if(!a)return;const c=myInitial(homeData.profile?.nickname);let m=a.querySelector('.shell-avatar');
  if(!c){m?.remove();a.querySelector('svg')?.removeAttribute('hidden');return;}
  if(!m){m=document.createElement('span');m.className='shell-avatar';m.setAttribute('aria-hidden','true');a.prepend(m);}m.textContent=c;a.querySelector('svg')?.setAttribute('hidden','');}
-function refreshActivity(){if(uid&&current==='activity'){const view=renderActivity(homeData,activityState,refreshActivity,{bookmark:(kind,id,on)=>themeApi.setMoilyBookmark(uid,kind,id,on),create:draft=>themeApi.createMoilyActivity(uid,draft),update:(id,version,draft)=>themeApi.updateMoilyActivity(uid,id,version,draft),trash:(id,version,certs)=>themeApi.trashMoilyActivity(uid,id,version,certs),restore:(id,version,certs)=>themeApi.restoreMoilyActivity(uid,id,version,certs),purge:ids=>themeApi.purgeMoilyActivities(uid,ids),saveGoal:(draft,version)=>themeApi.saveMoilyGoal(uid,draft,version),trashGoal:(id,version)=>themeApi.trashMoilyGoal(uid,id,version),setPrimaryGoal:id=>themeApi.setMoilyPrimaryGoal(uid,id),saveChallenges:drafts=>themeApi.saveMoilyChallenges(uid,drafts),updateChallenge:(id,version,draft)=>themeApi.updateMoilyChallenge(uid,id,version,draft),removeChallenge:(id,version)=>themeApi.removeMoilyChallenge(uid,id,version),openSchedule:id=>{pendingDetail=id;pendingDetailFrom='activity';location.hash='calendar';}});$('shell-content').replaceChildren(view);$('shell-title-tools').replaceChildren(...(view.tools||[]));}}
+function refreshActivity(){if(uid&&current==='activity'){const view=renderActivity(homeData,activityState,refreshActivity,{templates:homeTemplates,bookmark:(kind,id,on)=>themeApi.setMoilyBookmark(uid,kind,id,on),create:draft=>themeApi.createMoilyActivity(uid,draft),update:(id,version,draft)=>themeApi.updateMoilyActivity(uid,id,version,draft),trash:(id,version,certs)=>themeApi.trashMoilyActivity(uid,id,version,certs),restore:(id,version,certs)=>themeApi.restoreMoilyActivity(uid,id,version,certs),purge:ids=>themeApi.purgeMoilyActivities(uid,ids),saveGoal:(draft,version)=>themeApi.saveMoilyGoal(uid,draft,version),trashGoal:(id,version)=>themeApi.trashMoilyGoal(uid,id,version),setPrimaryGoal:id=>themeApi.setMoilyPrimaryGoal(uid,id),saveChallenges:drafts=>themeApi.saveMoilyChallenges(uid,drafts),updateChallenge:(id,version,draft)=>themeApi.updateMoilyChallenge(uid,id,version,draft),removeChallenge:(id,version)=>themeApi.removeMoilyChallenge(uid,id,version),openSchedule:id=>{pendingDetail=id;pendingDetailFrom='activity';location.hash='calendar';}});$('shell-content').replaceChildren(view);$('shell-title-tools').replaceChildren(...(view.tools||[]));}}
 let myState={};
 const myIntents={'activity-stats':'activity','activity-goals':'activity','activity-certs':'activity','clubs-favorite':'clubs','clubs-archived':'clubs','clubs-trashed':'clubs','schedule-trash':'calendar','activity-trash':'activity'};
 /* My sub-views live at #my/<view> so the browser/phone back button and reloads land on the same screen. */
