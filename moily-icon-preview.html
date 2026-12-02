@@ -17,19 +17,20 @@ h2{font-size:15px;margin:14px 0 8px}h2:first-child{margin-top:0}
 .cell .ico{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(47,107,79,.14);color:#2F6B4F}
 .sheet.dark .cell .ico{background:rgba(143,208,170,.16);color:#9FD8B5}
 .cell code{font-size:10px;opacity:.6}
+.grid.is-locked{opacity:.4}
 .big{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
 </style></head>
 <body><main>
 <h1>아이콘 모아 보기</h1>
-<p class="note">11-25-1 · 모임 · 활동 유형에서 고를 수 있는 선 아이콘이에요. 밝은 화면과 어두운 화면 둘 다 보여요.</p>
+<p class="note">11-25-1 · 모임 · 활동 유형에서 고를 수 있는 선 아이콘이에요. 흐리게 보이는 묶음은 잠겨 있어 아직 고를 수 없어요. 밝은 화면과 어두운 화면 둘 다 보여요.</p>
 <section class="sheet" id="light"></section>
 <section class="sheet dark" id="dark"></section>
 <section class="sheet"><h2>크게 보기 (48px)</h2><div class="big" id="big"></div></section>
 </main>
 <script type="module">
-import {moilyIcon,moilyActivityIconGroups} from './moily-icons.mjs?v=11-25-2';
+import {moilyIcon,moilyActivityIconGroups,moilyLockedIconGroups} from './moily-icons.mjs?v=11-25-2b';
 for(const id of ['light','dark']){const box=document.getElementById(id);
- for(const g of moilyActivityIconGroups){const h=document.createElement('h2');h.textContent=g.label+' ('+g.icons.length+')';const grid=document.createElement('div');grid.className='grid';
+ for(const g of [...moilyActivityIconGroups,...moilyLockedIconGroups]){const h=document.createElement('h2');h.textContent=g.label+' ('+g.icons.length+')'+(g.locked?' · 잠김':'');const grid=document.createElement('div');grid.className='grid'+(g.locked?' is-locked':'');
   for(const [name,label] of g.icons){const c=document.createElement('div');c.className='cell';const i=document.createElement('span');i.className='ico';i.append(moilyIcon(name,{size:26}));const l=document.createElement('span');l.textContent=label;const n=document.createElement('code');n.textContent=name;c.append(i,l,n);grid.append(c);}
   box.append(h,grid);}}
 const big=document.getElementById('big');for(const g of moilyActivityIconGroups)for(const [name,label] of g.icons)big.append(moilyIcon(name,{size:48,label}));

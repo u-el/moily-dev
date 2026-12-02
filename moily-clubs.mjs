@@ -1,8 +1,8 @@
 import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
 import {scheduleCard,goalCard} from './moily-components.mjs';
-import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName} from './moily-icons.mjs?v=11-25-2';
-import {goalRow,goalProgress,sortGoals} from './moily-goals.mjs?v=11-25-2';
-import {activityDate,certificationOverview} from './moily-activity.mjs?v=11-25-2';
+import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName} from './moily-icons.mjs?v=11-25-2b';
+import {goalRow,goalProgress,sortGoals} from './moily-goals.mjs?v=11-25-2b';
+import {activityDate,certificationOverview} from './moily-activity.mjs?v=11-25-2b';
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;};
 export function renderClubs(data,templates,state,redraw,create,update,saveType,setPreference,setArchived,setTrashed,purge=null){
  if(state.selectedId&&!state.creating)return renderDetail(data,templates,state,redraw,update,saveType,setPreference,setArchived,setTrashed,purge);
