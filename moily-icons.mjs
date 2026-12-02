@@ -73,13 +73,14 @@ const P={
 export const moilyIconNames=Object.freeze(Object.keys(P));
 /* 11-25-1 the icons a club or activity type can pick, in four groups (decision 1). Labels are what the picker shows. */
 /* 11-25-2b a group can be locked (locked:true): drawn, but not offered in the picker and not matched by name. 기타 (more) stays as the fallback.
-   11-25-4b 모임 · 취미 unlocked again (user, 2026-12-02), so every group is open now. */
+   11-25-4b 모임 · 취미 unlocked again (user, 2026-12-02), so every group is open now.
+   11-25-11 the 14 추가 후보 are placed (운동 +6, 야외 +2, 취미 +2, new 창작 · 배움) and unlocked after the user checked them. */
 const ICON_GROUPS=[
- {label:'운동',icons:[['run','러닝'],['bike','자전거'],['tennis','테니스'],['swim','수영'],['yoga','요가 · 필라테스'],['gym','헬스'],['golf','골프'],['soccer','축구 · 풋살'],['basketball','농구'],['badminton','배드민턴'],['bowling','볼링'],['climb','클라이밍']]},
- {label:'야외',icons:[['hike','산행 · 등산'],['camp','캠핑'],['fish','낚시'],['ski','스키 · 보드'],['travel','여행'],['dog','반려견']]},
+ {label:'운동',icons:[['run','러닝'],['bike','자전거'],['tennis','테니스'],['swim','수영'],['yoga','요가 · 필라테스'],['gym','헬스'],['golf','골프'],['soccer','축구 · 풋살'],['basketball','농구'],['badminton','배드민턴'],['bowling','볼링'],['climb','클라이밍'],['pingpong','탁구'],['baseball','야구 · 소프트볼'],['volleyball','배구'],['billiards','당구'],['dance','댄스'],['martial','무술 · 격투기']]},
+ {label:'야외',icons:[['hike','산행 · 등산'],['camp','캠핑'],['fish','낚시'],['ski','스키 · 보드'],['travel','여행'],['dog','반려견'],['surf','서핑 · 수상 스포츠'],['drive','드라이브 · 바이크']]},
  {label:'모임',icons:[['food','맛집 · 먹벙'],['cafe','카페'],['drink','술자리'],['meet','정기 모임'],['flash','번개']]},
- {label:'취미',icons:[['book','독서'],['photo','사진'],['music','음악'],['show','공연 · 전시'],['volunteer','봉사'],['study','스터디'],['game','게임']]},
- {label:'추가 후보',locked:true,icons:[['pingpong','탁구'],['baseball','야구 · 소프트볼'],['volleyball','배구'],['billiards','당구'],['dance','댄스'],['martial','무술 · 격투기'],['surf','서핑 · 수상 스포츠'],['drive','드라이브 · 바이크'],['cook','요리 · 베이킹'],['draw','그림 · 드로잉'],['craft','공예 · 뜨개'],['plant','원예 · 식물'],['language','외국어 · 언어교환'],['invest','재테크 · 투자']]}
+ {label:'취미',icons:[['book','독서'],['photo','사진'],['music','음악'],['show','공연 · 전시'],['volunteer','봉사'],['study','스터디'],['game','게임'],['cook','요리 · 베이킹'],['plant','원예 · 식물']]},
+ {label:'창작 · 배움',icons:[['draw','그림 · 드로잉'],['craft','공예 · 뜨개'],['language','외국어 · 언어교환'],['invest','재테크 · 투자']]}
 ].map(g=>Object.freeze({label:g.label,locked:!!g.locked,icons:Object.freeze(g.icons.map(x=>Object.freeze(x)))}));
 /* the groups the picker offers, and the locked ones (shown greyed on the preview page only) */
 export const moilyActivityIconGroups=Object.freeze(ICON_GROUPS.filter(g=>!g.locked));
@@ -91,10 +92,14 @@ export function moilyActivityKind(categoryOrName){const k=activityKindByName(Str
 function activityKindByName(v){
  if(/^(hiking)$|산행|등산|백패킹|트레킹/.test(v))return 'hike';
  if(/^(running)$|러닝|달리기|마라톤/.test(v))return 'run';
+ if(/오토바이|모터|드라이브|캠핑카/.test(v))return 'drive';
  if(/^(cycling)$|자전거|라이딩|사이클/.test(v))return 'bike';
+ if(/바이크/.test(v))return 'drive';
  if(/^(tennis)$|테니스/.test(v))return 'tennis';
  if(/^(travel)$|여행/.test(v))return 'travel';
  /* 11-25-1 more names (decision 5). Order matters: 보드게임 before 보드, 번개 모임 before 모임. Generic words like 술 · 책 · 기타 are left out on purpose (기술 · 산책 · 기타 모임). */
+ /* 11-25-11 the 14 added icons. 서핑 before 수영 (스쿠버 다이빙) and 스키 (패들보드); 오토바이 · 캠핑카 before 자전거 (모터사이클) and 캠핑. */
+ if(/서핑|카약|패들|스쿠버|요트|웨이크|수상 ?스포츠/.test(v))return 'surf';
  if(/수영|스노클|다이빙/.test(v))return 'swim';
  if(/요가|필라테스|명상/.test(v))return 'yoga';
  if(/헬스|웨이트|크로스핏/.test(v))return 'gym';
@@ -104,6 +109,12 @@ function activityKindByName(v){
  if(/배드민턴/.test(v))return 'badminton';
  if(/볼링/.test(v))return 'bowling';
  if(/클라이밍|볼더링|암벽/.test(v))return 'climb';
+ if(/탁구/.test(v))return 'pingpong';
+ if(/야구|소프트볼/.test(v))return 'baseball';
+ if(/배구/.test(v))return 'volleyball';
+ if(/당구|포켓볼/.test(v))return 'billiards';
+ if(/댄스|춤|발레|살사|탱고/.test(v))return 'dance';
+ if(/무술|태권도|복싱|주짓수|유도|검도|합기도|격투|무에타이/.test(v))return 'martial';
  if(/게임|놀이/.test(v))return 'game';
  if(/캠핑|글램핑|차박/.test(v))return 'camp';
  if(/낚시/.test(v))return 'fish';
@@ -118,6 +129,12 @@ function activityKindByName(v){
  if(/사진|출사/.test(v))return 'photo';
  if(/음악|노래|합주|악기/.test(v))return 'music';
  if(/공연|전시|뮤지컬|영화|콘서트|문화/.test(v))return 'show';
+ if(/요리|베이킹|쿠킹|제빵|제과|홈쿡/.test(v))return 'cook';
+ if(/원예|식물|가드닝|텃밭|플랜테리어|꽃꽂이|화분/.test(v))return 'plant';
+ if(/그림|드로잉|미술|수채화|페인팅|스케치/.test(v))return 'draw';
+ if(/공예|뜨개|자수|도자기|목공|퀼트|가죽/.test(v))return 'craft';
+ if(/외국어|영어|일본어|중국어|언어/.test(v))return 'language';
+ if(/재테크|투자|주식|부동산|경제/.test(v))return 'invest';
  if(/봉사/.test(v))return 'volunteer';
  if(/스터디|공부|세미나/.test(v))return 'study';
  return 'more';
@@ -152,3 +169,6 @@ export function moilyActivityIcon(kind,{label=''}={}){
  span.append(moilyIcon(k,{label}));
  return span;
 }
+/* 11-25-11 the name of a club's kind: the template label (등산), a typed kind (독서, 11-25-8), else 기타. Use this wherever a kind is shown,
+   so future stats and filters treat typed kinds the same way. */
+export function moilyClubKindLabel(club,templates){const k=club?.category;if(templates&&Object.hasOwn(templates,k))return templates[k].label;const s=String(k||'').trim();return s&&s!=='__custom'?s:'기타';}

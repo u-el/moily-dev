@@ -28,7 +28,7 @@ h2{font-size:15px;margin:14px 0 8px}h2:first-child{margin-top:0}
 <section class="sheet"><h2>크게 보기 (48px)</h2><div class="big" id="big"></div></section>
 </main>
 <script type="module">
-import {moilyIcon,moilyActivityIconGroups,moilyLockedIconGroups} from './moily-icons.mjs?v=11-25-9b';
+import {moilyIcon,moilyActivityIconGroups,moilyLockedIconGroups} from './moily-icons.mjs?v=11-25-11';
 for(const id of ['light','dark']){const box=document.getElementById(id);
  for(const g of [...moilyActivityIconGroups,...moilyLockedIconGroups]){const h=document.createElement('h2');h.textContent=g.label+' ('+g.icons.length+')'+(g.locked?' · 잠김':'');const grid=document.createElement('div');grid.className='grid'+(g.locked?' is-locked':'');
   for(const [name,label] of g.icons){const c=document.createElement('div');c.className='cell';const i=document.createElement('span');i.className='ico';i.append(moilyIcon(name,{size:26}));const l=document.createElement('span');l.textContent=label;const n=document.createElement('code');n.textContent=name;c.append(i,l,n);grid.append(c);}

@@ -32,6 +32,6 @@ await ok(async()=>{const sel=host.find(x=>x.tagName==='SELECT');assert.deepEqual
 await ok(()=>{state.statYear=2024;draw();assert.equal(host.find(x=>x.tagName==='SELECT').value,'2026');});
 await ok(()=>{const h=document.createElement('main');h.append(renderStatsTab([],{},()=>{},today));assert.ok(h.textContent.includes('2026년에는 기록한 활동이 없어요.'));assert.ok(h.textContent.includes('기록이 쌓이면'));});
 // wiring
-await ok(()=>{const a=readFileSync('moily-activity.mjs','utf8');assert.ok(a.includes("import {renderStatsTab} from './moily-stats.mjs?v=11-18-7';"));assert.ok(a.includes("if(tab==='stats'){root.append(renderStatsTab("));assert.ok(!a.includes('monthlyChart'));const css=readFileSync('moily-shell.css','utf8');assert.ok(css.includes('/* 11-18-7 통계 tab */'));assert.ok(css.includes('.moily[data-theme="dark"]{--stat-1:'));});
+await ok(()=>{const a=readFileSync('moily-activity.mjs','utf8');assert.ok(a.replace(/\?v=[\w-]+/g,'?v=@').includes("import {renderStatsTab} from './moily-stats.mjs?v=@';"));assert.ok(a.includes("if(tab==='stats'){root.append(renderStatsTab("));assert.ok(!a.includes('monthlyChart'));const css=readFileSync('moily-shell.css','utf8');assert.ok(css.includes('/* 11-18-7 통계 tab */'));assert.ok(css.includes('.moily[data-theme="dark"]{--stat-1:'));});
 console.log(n+' stats assertions passed');
 process.exit(0);

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 let n=0;const ok=async f=>{await f();n++;};
 const cl=readFileSync('moily-clubs.mjs','utf8'),css=readFileSync('moily-shell.css','utf8'),sync=readFileSync('sync.mjs','utf8'),icons=readFileSync('moily-icons.mjs','utf8'),sh=readFileSync('moily-shell.mjs','utf8');
 
 // ---------- 11-22-1 모임 목록 버튼, 모임 등록 ----------
 await ok(()=>{assert.ok(sync.includes("travel:{label:'여행',icon:'travel',color:'#3E8E9E',activities:['여행','맛집','캠핑']}"));assert.ok(icons.includes("if(/^(travel)$|여행/.test(v))return 'travel';"));assert.ok(icons.includes(" travel:'<rect"));});
-await ok(()=>{assert.ok(cl.includes("import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName,moilyActivityIconGroups} from './moily-icons.mjs?v=11-25-9b';"));assert.ok(sh.includes("./moily-clubs.mjs?v=11-25-10"));for(const f of ['moily-shell.mjs','moily-account.mjs','moily-entry.mjs','moily-login.mjs','moily-share-page.mjs'])assert.ok(readFileSync(f,'utf8').includes('sync.mjs?v=11-25-9b'),f);});
+await ok(()=>{assert.ok(cl.replace(/\?v=[\w-]+/g,'?v=@').includes("import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName,moilyActivityIconGroups,moilyClubKindLabel} from './moily-icons.mjs?v=@';"));assert.ok(sh.replace(/\?v=[\w-]+/g,'?v=@').includes("./moily-clubs.mjs?v=@"));for(const f of ['moily-shell.mjs','moily-account.mjs','moily-entry.mjs','moily-login.mjs','moily-share-page.mjs'])assert.ok(readFileSync(f,'utf8').replace(/\?v=[\w-]+/g,'?v=@').includes('sync.mjs?v=@'),f);});
 await ok(()=>{assert.ok(cl.includes("head.append(el('h2','clubs-list-title','나의 모임 '+clubs.length+'개'))"));assert.ok(cl.includes("el('span','','새 모임 등록하기')"));assert.ok(!cl.includes("clubs-start-banner"));});
 await ok(()=>{assert.ok(cl.includes("export const CLUB_COLORS=['#2F6B4F','#8FCB9B','#E9B949','#EFA49B','#9A83C7','#629FC7'];"));assert.ok(cl.includes("export const CLUB_INTRO_MAX=40;"));assert.ok(cl.includes("el('span','clubs-field-label','모임 이름 *')"));assert.ok(cl.includes("el('span','clubs-field-label','활동 유형 *')"));assert.ok(cl.includes("icon:draft.icon||tp.icon,activities:Object.hasOwn(templates,category)?[...tp.activities]:[category]"));assert.ok(!cl.includes("'활동 유형 (쉼표로 구분)'"));});
 await ok(()=>{assert.ok(css.includes('/* 11-22-1 모임 목록 버튼, 모임 등록 */'));assert.ok(css.includes('.moily .clubs-type-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'));});
@@ -138,17 +138,17 @@ await ok(()=>{const c4=readFileSync('moily-shell.css','utf8');assert.ok(c4.inclu
 console.log('11-23-3d tests ok');
 // ---------- 11-25-1 activity icons ----------
 {const ic=await import('../moily-icons.mjs?v=11-25-1-t');
-await ok(()=>{assert.deepEqual(ic.moilyActivityIconGroups.map(g=>g.label),['운동','야외','모임','취미']);assert.deepEqual(ic.moilyLockedIconGroups.map(g=>g.label),['추가 후보']);assert.equal(ic.moilyActivityIconNames.length,31);assert.equal(new Set(ic.moilyActivityIconNames).size,31);assert.ok(ic.moilyActivityIconNames.includes('more'));for(const g of ic.moilyLockedIconGroups)for(const [n] of g.icons){assert.ok(ic.moilyIconNames.includes(n),n);assert.ok(!ic.moilyActivityIconNames.includes(n),n);}for(const n of ic.moilyActivityIconNames)assert.ok(ic.moilyIconNames.includes(n),n);});
+await ok(()=>{assert.deepEqual(ic.moilyActivityIconGroups.map(g=>g.label),['운동','야외','모임','취미','창작 · 배움']);assert.deepEqual(ic.moilyLockedIconGroups.map(g=>g.label),[]);assert.equal(ic.moilyActivityIconNames.length,45);assert.equal(new Set(ic.moilyActivityIconNames).size,45);assert.ok(ic.moilyActivityIconNames.includes('more'));for(const g of ic.moilyLockedIconGroups)for(const [n] of g.icons){assert.ok(ic.moilyIconNames.includes(n),n);assert.ok(!ic.moilyActivityIconNames.includes(n),n);}for(const n of ic.moilyActivityIconNames)assert.ok(ic.moilyIconNames.includes(n),n);});
 await ok(()=>{const cases={'수영':'swim','필라테스':'yoga','헬스':'gym','스크린골프':'golf','풋살':'soccer','농구':'basketball','배드민턴':'badminton','볼링':'bowling','클라이밍':'climb','보드게임':'game','캠핑':'camp','낚시':'fish','스노보드':'ski','강아지 산책':'dog','먹벙':'food','맛집':'food','카페':'cafe','술자리':'drink','번개 모임':'flash','정기 모임':'meet','정모':'meet','독서':'book','출사':'photo','합주':'music','전시':'show','봉사':'volunteer','스터디':'study','산책':'more','기술 세미나':'study','기타 모임':'more','놀이벙':'game','other':'more','산행':'hike','러닝':'run'};for(const [k,v] of Object.entries(cases))assert.equal(ic.moilyActivityKind(k),v,k);});
 await ok(()=>{for(const n of ic.moilyActivityIconNames){assert.equal(ic.moilyActivityIcon(n).dataset.kind,n);}assert.equal(ic.moilyActivityIcon('bell').dataset.kind,'more');});
-await ok(()=>{const p=readFileSync('moily-icon-preview.html','utf8');assert.ok(p.includes("from './moily-icons.mjs?v=11-25-9b'"));assert.ok(p.includes('moilyActivityIconGroups'));});}
+await ok(()=>{const p=readFileSync('moily-icon-preview.html','utf8');assert.ok(p.replace(/\?v=[\w-]+/g,'?v=@').includes("from './moily-icons.mjs?v=@'"));assert.ok(p.includes('moilyActivityIconGroups'));});}
 console.log('11-25-1 tests ok');
 // ---------- 11-25-2 shared icon choice ----------
 {const ic=await import('../moily-icons.mjs?v=11-25-2-t');
 await ok(()=>{assert.equal(ic.moilyClubIconName({category:'hiking',icon:'mountain'}),'hike');assert.equal(ic.moilyClubIconName({category:'travel',icon:'travel'}),'travel');assert.equal(ic.moilyClubIconName({category:'hiking',icon:'camp'}),'camp');assert.equal(ic.moilyClubIconName({category:'other',icon:'shapes'}),'more');assert.equal(ic.moilyClubIconName({category:'other',icon:'nope'}),'more');assert.equal(ic.moilyClubIconName(null),'more');});
 await ok(()=>{const club={category:'hiking',icon:'climb'};assert.equal(ic.moilyTypeIconName({name:'먹벙',icon:'mountain'},club),'food');assert.equal(ic.moilyTypeIconName({name:'먹벙',icon:'cafe'},club),'cafe');assert.equal(ic.moilyTypeIconName({name:'먹벙',icon:'swim'},club),'swim');assert.equal(ic.moilyTypeIconName({name:'정산'},club),'climb');assert.equal(ic.moilyTypeIconName({name:'정산'},{category:'running'}),'run');assert.equal(ic.moilyTypeIconName({name:'맛집',icon:'travel'},{category:'travel'}),'food');assert.equal(ic.moilyTypeIconName(null,null),'more');});
 const files=['moily-activity.mjs','moily-clubs.mjs','moily-home.mjs','moily-my.mjs','moily-shell.mjs'].map(f=>readFileSync(f,'utf8'));
-await ok(()=>{const [act,cl2,home,my,sh2]=files;assert.ok(!sh2.includes('extraIcons'));assert.ok(sh2.includes('kind:moilyTypeIconName(type(event),clubs.get(event.clubId))'));assert.ok(act.includes('moilyTypeIconName(typeOf(a)'));assert.equal((cl2.match(/moilyClubIconName\(c\)/g)||[]).length,2);/* 11-25-3: the edit banner now reads draft.icon */assert.ok(home.includes('kind=moilyClubIconName(c)'));assert.ok(my.includes('moilyTypeIconName(ty,club)'));for(const f of files)assert.ok(!/moily-icons\.mjs\?v=(?!11-25-9b')/.test(f));});
+await ok(()=>{const [act,cl2,home,my,sh2]=files;assert.ok(!sh2.includes('extraIcons'));assert.ok(sh2.includes('kind:moilyTypeIconName(type(event),clubs.get(event.clubId))'));assert.ok(act.includes('moilyTypeIconName(typeOf(a)'));assert.equal((cl2.match(/moilyClubIconName\(c\)/g)||[]).length,2);/* 11-25-3: the edit banner now reads draft.icon */assert.ok(home.includes('kind=moilyClubIconName(c)'));assert.ok(my.includes('moilyTypeIconName(ty,club)'));/* versions: see the one-version-per-module test (11-25-11) */});
 const cv=await import('../moily-calendar-view.mjs?v=11-25-2-t');
 await ok(()=>{assert.equal(cv.calendarEventCard({schedule:{id:'k1',title:'t',startDate:'2026-12-05'},typeName:'먹벙',category:'hiking',kind:'cafe'}).dataset.kind,'cafe');assert.equal(cv.calendarEventCard({schedule:{id:'k2',title:'t',startDate:'2026-12-05'},typeName:'먹벙',category:'hiking'}).dataset.kind,'food');});}
 console.log('11-25-2 tests ok');
@@ -159,13 +159,13 @@ console.log('11-25-2b tests ok');
 {const {renderClubs}=await import('../moily-clubs.mjs?v=test-1125-3');const moilyClubTemplates={hiking:{label:'등산',icon:'mountain',color:'#2F6B4F',activities:['산행','먹벙']},travel:{label:'여행',icon:'travel',color:'#3E8E9E',activities:['여행']}};let sent=null;const state={creating:true};let root;const draw=()=>{root=renderClubs({clubs:[]},moilyClubTemplates,state,draw,async d=>{sent=d;});};draw();
 const nodes=()=>{const a=[];(function walk(x){a.push(x);for(const c of x.children||x.childNodes||[])walk(c);})(root);return a;};
 await ok(async()=>{let toggle=nodes().find(x=>x.className==='clubs-icon-toggle');assert.equal(toggle.textContent,'아이콘 바꾸기');assert.equal(toggle.getAttribute('aria-expanded'),'false');assert.equal(nodes().filter(x=>x.className==='clubs-icon-cell').length,0);
- toggle.onclick();toggle=nodes().find(x=>x.className==='clubs-icon-toggle');assert.equal(toggle.getAttribute('aria-expanded'),'true');const cells=nodes().filter(x=>x.className==='clubs-icon-cell');assert.equal(cells.length,30);
- assert.deepEqual(nodes().filter(x=>x.className==='clubs-icon-group').map(x=>x.textContent),['운동','야외','모임','취미']);assert.equal(cells.find(c=>c.getAttribute('aria-checked')==='true').getAttribute('aria-label'),'산행 · 등산');
+ toggle.onclick();toggle=nodes().find(x=>x.className==='clubs-icon-toggle');assert.equal(toggle.getAttribute('aria-expanded'),'true');const cells=nodes().filter(x=>x.className==='clubs-icon-cell');assert.equal(cells.length,44);
+ assert.deepEqual(nodes().filter(x=>x.className==='clubs-icon-group').map(x=>x.textContent),['운동','야외','모임','취미','창작 · 배움']);assert.equal(cells.find(c=>c.getAttribute('aria-checked')==='true').getAttribute('aria-label'),'산행 · 등산');
  cells.find(c=>c.getAttribute('aria-label')==='수영').onclick();assert.equal(state.draft.icon,'swim');assert.equal(nodes().filter(x=>x.className==='clubs-icon-cell').length,0);
  state.draft.name='수영 모임';await nodes().find(x=>x.className==='clubs-create').onsubmit({preventDefault(){}});assert.equal(sent.icon,'swim');assert.equal(sent.category,'hiking');});
 await ok(async()=>{state.creating=true;state.draft=null;draw();nodes().filter(x=>x.className==='clubs-type-tile')[1].onclick();state.draft.name='여행';await nodes().find(x=>x.className==='clubs-create').onsubmit({preventDefault(){}});assert.equal(sent.icon,'travel');});
 const sy=readFileSync('sync.mjs','utf8');
-await ok(()=>{assert.ok(sy.includes("import {moilyActivityIconNames} from './moily-icons.mjs?v=11-25-9b';"));assert.equal((sy.split('!validClubIcon(icon)').length-1),2);assert.ok(sy.includes(':color,icon:template.icon,templateId:category,'));assert.ok(sy.includes('icon:(moilyClubTemplates[club.category]||moilyClubTemplates.other).icon'));});
+await ok(()=>{assert.ok(sy.replace(/\?v=[\w-]+/g,'?v=@').includes("import {moilyActivityIconNames} from './moily-icons.mjs?v=@';"));assert.equal((sy.split('!validClubIcon(icon)').length-1),2);assert.ok(sy.includes(':color,icon:template.icon,templateId:category,'));assert.ok(sy.includes('icon:(moilyClubTemplates[club.category]||moilyClubTemplates.other).icon'));});
 await ok(()=>{const c2=readFileSync('moily-clubs.mjs','utf8');assert.equal((c2.split('iconPicker(draft,state,redraw,').length-1),3)/* definition + create + edit */;assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .clubs-icon-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))'));});}
 console.log('11-25-3 tests ok');
 // ---------- 11-25-3b 세부 활동 유형 inside 모임 정보 수정 ----------
@@ -207,7 +207,7 @@ const view=()=>{const r=renderClubs(data,{hiking:{label:'등산',icon:'mountain'
 await ok(async()=>{let f=view();const looks=f.filter(x=>x.className==='clubs-type-look');assert.equal(looks.length,2);assert.equal(looks[1].getAttribute('aria-label'),'먹벙 아이콘 · 색 바꾸기');assert.equal(looks[1].getAttribute('aria-expanded'),'false');
  const form=f.filter(x=>x.tagName==='FORM'||x.className==='moily-stack').find(x=>(x.children||[]).includes(looks[1]));assert.equal(form.children[0],looks[1]);
  assert.equal(f.filter(x=>x.className==='clubs-icon-cell').length,0);looks[1].onclick();assert.equal(state.typeLookOpen,'t2');
- f=view();const box=f.find(x=>x.className==='clubs-type-lookbox');assert.ok(box);const cells=f.filter(x=>x.className==='clubs-icon-cell');assert.equal(cells.length,30);assert.equal(cells.find(x=>x.getAttribute('aria-checked')==='true').getAttribute('aria-label'),'맛집 · 먹벙');
+ f=view();const box=f.find(x=>x.className==='clubs-type-lookbox');assert.ok(box);const cells=f.filter(x=>x.className==='clubs-icon-cell');assert.equal(cells.length,44);assert.equal(cells.find(x=>x.getAttribute('aria-checked')==='true').getAttribute('aria-label'),'맛집 · 먹벙');
  const inBox=[];(function walk(x){inBox.push(x);for(const c of x.children||[])walk(c);})(box);const sw=inBox.filter(x=>x.className==='clubs-swatch');assert.equal(sw.length,6);
  await cells.find(x=>x.getAttribute('aria-label')==='캠핑').onclick();assert.equal(sent.at(-1)[0],'c1');assert.equal(sent.at(-1)[1].icon,'camp');assert.equal(sent.at(-1)[1].name,'먹벙');assert.equal(sent.at(-1)[1].version,2);
  await sw[3].onclick();assert.equal(sent.at(-1)[1].color,'#EFA49B');assert.equal(sent.length,2);});
@@ -215,10 +215,10 @@ const sy=readFileSync('sync.mjs','utf8');
 await ok(()=>{assert.ok(sy.includes("if(icon!==old.icon&&!moilyActivityIconNames.includes(icon))throw new Error('Invalid activity type');"));assert.ok(sy.includes('tx.update(ref,{name,isHidden:draft.isHidden,icon:icon??null,color:color??null,version:old.version+1,updatedAt:serverTimestamp()});'));});}
 console.log('11-25-4 tests ok');
 // ---------- 11-25-5b ----------
-await ok(()=>{const c6=readFileSync('moily-shell.css','utf8');assert.ok(c6.includes('.moily .moily-home .home-club-add .home-club-body{justify-items:center;text-align:center}'));assert.ok(readFileSync('moily-shell.html','utf8').includes('moily-shell.css?v=11-25-10'));});
+await ok(()=>{const c6=readFileSync('moily-shell.css','utf8');assert.ok(c6.includes('.moily .moily-home .home-club-add .home-club-body{justify-items:center;text-align:center}'));assert.ok(readFileSync('moily-shell.html','utf8').replace(/\?v=[\w-]+/g,'?v=@').includes('moily-shell.css?v=@'));});
 console.log('11-25-5b tests ok');
 // ---------- 11-25-6 ----------
-await ok(()=>{const s6=readFileSync('moily-shell.mjs','utf8'),a6=readFileSync('moily-activity.mjs','utf8'),c7=readFileSync('moily-shell.css','utf8');assert.ok(s6.includes('actions.append(restore,forever);'));assert.ok(s6.includes('card.append(actions,notice);'));assert.ok(a6.includes('actions.append(...[restore,forever].filter(Boolean));'));assert.ok(a6.includes('card.append(actions,msg);'));assert.ok(c7.includes('.moily .trash-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;align-self:stretch;width:100%}'));assert.ok(s6.includes('moily-activity.mjs?v=11-25-'));});
+await ok(()=>{const s6=readFileSync('moily-shell.mjs','utf8'),a6=readFileSync('moily-activity.mjs','utf8'),c7=readFileSync('moily-shell.css','utf8');assert.ok(s6.includes('actions.append(restore,forever);'));assert.ok(s6.includes('card.append(actions,notice);'));assert.ok(a6.includes('actions.append(...[restore,forever].filter(Boolean));'));assert.ok(a6.includes('card.append(actions,msg);'));assert.ok(c7.includes('.moily .trash-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;align-self:stretch;width:100%}'));assert.ok(s6.replace(/\?v=[\w-]+/g,'?v=@').includes('moily-activity.mjs?v=@'));});
 console.log('11-25-6 tests ok');
 // ---------- 11-25-7 ----------
 await ok(()=>{const c8=readFileSync('moily-clubs.mjs','utf8');assert.ok(c8.includes("trashed:'삭제한 모임'}[filter]"));assert.ok(c8.includes("'삭제한 모임이 없어요.'"));assert.ok(c8.includes("go.href='#my/trash'"));assert.ok(!c8.includes("'휴지통이 비어 있어요.'"));});
@@ -255,8 +255,8 @@ await ok(()=>{const sy=readFileSync('sync.mjs','utf8'),sh=readFileSync('moily-sh
 console.log('11-25-8 tests ok');
 // ---------- 11-25-9 추가 후보 14 (locked until the user checks them) ----------
 await ok(async()=>{const ic=await import('../moily-icons.mjs?v=test-1125-9');const nw=['pingpong','baseball','volleyball','billiards','dance','martial','surf','drive','cook','draw','craft','plant','language','invest'];
- assert.deepEqual(ic.moilyLockedIconGroups[0].icons.map(x=>x[0]),nw);for(const n of nw){assert.ok(ic.moilyIconNames.includes(n),n);assert.ok(!ic.moilyActivityIconNames.includes(n),n);}
- assert.equal(ic.moilyActivityIconNames.length,31);assert.equal(ic.moilyActivityKind('탁구'),'more');});
+ /* 11-25-11 placed and unlocked */for(const n of nw){assert.ok(ic.moilyIconNames.includes(n),n);assert.ok(ic.moilyActivityIconNames.includes(n),n);}
+ assert.equal(ic.moilyActivityIconNames.length,45);assert.equal(ic.moilyActivityKind('탁구'),'pingpong');});
 console.log('11-25-9 tests ok');
 // ---------- 11-25-10 삭제한 모임 wording + in-app name check ----------
 await ok(async()=>{const cl=readFileSync('moily-clubs.mjs','utf8'),ask=readFileSync('moily-ask.mjs','utf8');
@@ -265,3 +265,23 @@ await ok(async()=>{const cl=readFileSync('moily-clubs.mjs','utf8'),ask=readFileS
  const {moilyAsk}=await import('../moily-ask.mjs?v=test-1125-10');const old=globalThis.prompt;
  globalThis.prompt=()=>'오르내림';assert.equal(await moilyAsk('x',{match:'오르내림'}),true);globalThis.prompt=()=>'오르';assert.equal(await moilyAsk('x',{match:'오르내림'}),false);globalThis.prompt=()=>null;assert.equal(await moilyAsk('x',{match:'오르내림'}),false);globalThis.prompt=old;});
 console.log('11-25-10 tests ok');
+// ---------- 11-25-11 ----------
+/* one version per module everywhere (a stale ?v= keeps an old copy in the browser cache) — replaces pinned version numbers in the tests */
+await ok(()=>{const seen={};for(const f of readdirSync('.').filter(f=>/\.(mjs|html)$/.test(f))){for(const m of readFileSync(f,'utf8').matchAll(/([\w-]+\.(?:mjs|css))\?v=([\w-]+)/g)){(seen[m[1]]??=new Set()).add(m[2]);}}
+ for(const [k,v] of Object.entries(seen))assert.equal(v.size,1,k+' '+[...v].join(','));});
+await ok(async()=>{const ic=await import('../moily-icons.mjs?v=test-1125-11');
+ assert.deepEqual(ic.moilyActivityIconGroups.map(g=>g.label),['운동','야외','모임','취미','창작 · 배움']);assert.deepEqual(ic.moilyLockedIconGroups,[]);assert.equal(ic.moilyActivityIconNames.length,45);
+ const cases={'탁구':'pingpong','사회인 야구':'baseball','배구':'volleyball','포켓볼':'billiards','스윙댄스':'dance','주짓수':'martial','서핑':'surf','패들보드':'surf','스쿠버 다이빙':'surf','수영':'swim','오토바이 투어':'drive','모터사이클':'drive','캠핑카':'drive','바이크':'drive','자전거 라이딩':'bike','캠핑':'camp','베이킹':'cook','텃밭':'plant','수채화':'draw','미술관 전시':'show','뜨개':'craft','영어 스터디':'language','주식 스터디':'invest','스터디':'study','보드게임':'game','스노보드':'ski'};
+ for(const [k,v] of Object.entries(cases))assert.equal(ic.moilyActivityKind(k),v,k);
+ assert.equal(ic.moilyClubKindLabel({category:'hiking'},{hiking:{label:'등산'}}),'등산');assert.equal(ic.moilyClubKindLabel({category:'독서'},{hiking:{label:'등산'}}),'독서');assert.equal(ic.moilyClubKindLabel({},{}),'기타');assert.equal(ic.moilyClubKindLabel({category:'__custom'},{}),'기타');});
+{const {renderClubs}=await import('../moily-clubs.mjs?v=test-1125-11');
+ const tpl={hiking:{label:'등산',icon:'mountain',activities:['산행','먹벙']},running:{label:'러닝',icon:'footprints',activities:['러닝','훈련']},other:{label:'기타',icon:'shapes',activities:['정기 모임']}};
+ const club={id:'c1',name:'오르내림',category:'hiking',icon:'mountain',color:'#2F6B4F',status:'active',version:1};const data={clubs:[club],activityTypes:[{id:'t1',clubId:'c1',name:'산행',version:1},{id:'t2',clubId:'c1',name:'러닝',version:1}],schedules:[]};
+ const walk=r=>{const f=[];(function w(x){f.push(x);for(const c of x.children||x.childNodes||[])w(c);})(r);return f;};
+ await ok(async()=>{const state={selectedId:'c1',edit:{id:'c1',name:'오르내림',description:'',color:'#2F6B4F',icon:'mountain',version:1}};const saved=[];let n=0;const draw=()=>walk(renderClubs(data,tpl,state,()=>{n++;},null,async()=>{},async(...a)=>{saved.push(a);}));
+  let f=draw();const note=f.find(x=>x.className==='clubs-kind-note');assert.equal(note.hidden,true);
+  f.filter(x=>x.className==='clubs-type-tile')[1].onclick();assert.equal(note.hidden,false);const add=walk(note).find(x=>String(x.className).includes('clubs-kind-add'));assert.equal(add.textContent,'러닝 기본 유형 더하기 (훈련)');
+  await add.onclick();assert.deepEqual(saved.map(a=>[a[0],a[1].name,a[1].isHidden]),[['c1','훈련',false]]);
+  f.filter(x=>x.className==='clubs-type-tile')[0].onclick();assert.equal(note.hidden,true);});}
+await ok(()=>{const cs=readFileSync('moily-shell.css','utf8');assert.ok(!cs.includes('--moily-bg'));});
+console.log('11-25-11 tests ok');

@@ -1,5 +1,5 @@
 import {button} from './moily-components.mjs';
-import {nicknameProblem,cleanBio,profileInitial,NICK_MAX,BIO_MAX} from './moily-profile-core.mjs?v=11-20-3';
+import {nicknameProblem,cleanBio,profileInitial,NICK_MAX,BIO_MAX} from './moily-profile-core.mjs?v=11-20-4';
 const $=id=>document.getElementById(id);
 let api, busy=false, account=null, ready=false, generation=0, leaving=false;
 const withdrawn=location.hash==='#withdrawn';
@@ -87,7 +87,7 @@ async function finishOnboarding(){
  $('welcome-club').hidden=!!result.club;
  $('welcome').hidden=false;status('가입 완료');globalThis.scrollTo?.(0,0);
 }
-try{api=await import('./sync.mjs?v=11-25-9b');api.observeAccount(async user=>{
+try{api=await import('./sync.mjs?v=11-25-11');api.observeAccount(async user=>{
  const current=++generation;account=user;$('login-retry').hidden=true;draftProfile=null;$('welcome').hidden=true;$('welcome-name').textContent='';$('profile-step').hidden=true;$('interests-step').hidden=true;nickname.value='';bio.value='';interests.forEach(x=>x.checked=false);refreshProfile();$('consent').hidden=true;choices.forEach(x=>x.checked=false);refreshConsent();ready=true;refreshLogin();
  $('google').hidden=!!user;kakao.hidden=!!user;$('login-hint').hidden=!!user;$('continue').hidden=true;$('logout').hidden=!user;
  if(!user){status('카카오 또는 Google 계정으로 시작해 주세요.');return;}

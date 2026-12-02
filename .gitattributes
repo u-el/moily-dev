@@ -1,0 +1,9 @@
+# 11-25-11 one line ending on both PCs: LF in git and on disk (core.autocrlf is ignored for these files)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.webp binary
+*.jpeg binary
+*.gif binary
+*.pdf binary

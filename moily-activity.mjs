@@ -1,8 +1,8 @@
 import {moilyAsk} from './moily-ask.mjs?v=11-25-10';
 import {button} from './moily-components.mjs';
-import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-25-10';
+import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-25-11';
 import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-23-3';
-import {moilyIcon,moilyActivityKind,moilyTypeIconName} from './moily-icons.mjs?v=11-25-9b';
+import {moilyIcon,moilyActivityKind,moilyTypeIconName} from './moily-icons.mjs?v=11-25-11';
 import {renderStatsTab} from './moily-stats.mjs?v=11-18-7';
 import {moilyChallengeTemplates,moilyChallengeTemplate,moilyChallengeFields,moilyChallengeLimits,moilyValidChallengeDraft} from './moily-challenges.mjs?v=11-19-1';
 

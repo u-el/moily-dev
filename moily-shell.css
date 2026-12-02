@@ -607,7 +607,7 @@ strong.calendar-nav-title{font-size:18px}
 .my-profile:hover{background:var(--moily-mist,#E5ECEA)}
 .my-profile:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}
 .my-profile-mark{position:relative;flex:none}
-.my-profile-pen{position:absolute;right:-2px;bottom:-2px;display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--moily-bg,#fff);border-radius:50%;background:var(--moily-card);color:var(--moily-text);box-shadow:0 2px 6px rgb(0 0 0/.12)}
+.my-profile-pen{position:absolute;right:-2px;bottom:-2px;display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--moily-card);border-radius:50%;background:var(--moily-card);color:var(--moily-text);box-shadow:0 2px 6px rgb(0 0 0/.12)}
 .my-profile-pen .my-icon{width:16px;height:16px}
 .my-profile-body{display:grid;gap:6px;flex:1 1 auto;min-width:0}
 .my-profile-name{font-size:22px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -807,7 +807,7 @@ strong.calendar-nav-title{font-size:18px}
 .moily .clubs-detail-tool[aria-expanded=true]{background:var(--moily-action);color:var(--moily-on-action,#fff)}
 .moily .clubs-detail-tool:focus-visible,.moily .clubs-tab:focus-visible,.moily .clubs-more-link:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}
 .moily .clubs-detail-id{display:flex;align-items:center;gap:14px;margin-top:-34px;padding:0 6px}
-.moily .clubs-detail-badge{display:grid;place-items:center;flex:none;width:64px;height:64px;border-radius:50%;border:3px solid var(--moily-bg,var(--moily-card))}
+.moily .clubs-detail-badge{display:grid;place-items:center;flex:none;width:64px;height:64px;border-radius:50%;border:3px solid var(--moily-card)}
 .moily .clubs-detail-id-text{min-width:0;padding-top:30px}.moily .clubs-detail-name{margin:0;font-size:22px;font-weight:800;overflow-wrap:anywhere}.moily .clubs-detail-desc{margin:2px 0 0;font-size:14px;color:color-mix(in srgb,var(--moily-muted,#6B7280) 80%,var(--moily-text))}
 .moily .clubs-detail-tags{display:flex;flex-wrap:wrap;gap:6px}.moily .clubs-detail-tag{display:inline-flex;align-items:center;gap:4px}
 .moily .clubs-settings{gap:8px}.moily .clubs-settings .moily-button{align-self:stretch;min-height:44px;border-radius:12px}
@@ -934,7 +934,7 @@ strong.calendar-nav-title{font-size:18px}
 .moily .clubs-type-look{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;cursor:pointer}
 .moily .clubs-type-look[aria-expanded=true]{box-shadow:0 0 0 2px var(--moily-action)}
 .moily .clubs-type-look:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}
-.moily .clubs-type-lookbox{display:grid;gap:6px;padding:10px;border:1px solid var(--moily-border);border-radius:14px;background:var(--moily-bg,var(--moily-card))}
+.moily .clubs-type-lookbox{display:grid;gap:6px;padding:10px;border:1px solid var(--moily-border);border-radius:14px;background:var(--moily-page,var(--moily-card))}
 .moily .clubs-type-lookbox .clubs-icon-group:first-child{margin-top:0}
 /* 11-25-5b 홈 나의 모임: 모임 추가 글자를 가운데로 (사용자 요청) */
 .moily .moily-home .home-club-add .home-club-body{justify-items:center;text-align:center}
@@ -953,3 +953,8 @@ strong.calendar-nav-title{font-size:18px}
 /* 11-25-10 type-to-confirm field in the in-app dialog */
 .moily .moily-ask-input{width:100%;box-sizing:border-box;margin:0 0 14px}
 .moily .moily-ask-row>.moily-button:disabled{opacity:.45;cursor:not-allowed}
+/* 11-25-11 kind change note in 모임 정보 수정 */
+.moily .clubs-kind-note{display:grid;gap:8px}
+.moily .clubs-kind-note[hidden]{display:none}
+.moily .clubs-kind-note .moily-caption{margin:0}
+.moily .clubs-kind-add{min-height:40px;white-space:normal;line-height:1.35;padding:8px 12px}
