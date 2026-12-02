@@ -410,7 +410,12 @@ export async function saveMoilyActivityType(uid,clubId,draft){
  return runTransaction(db,async tx=>{
  const [clubSnap,snap]=await Promise.all([tx.get(clubRef),tx.get(ref)]),club=clubSnap.data(),old=snap.data();
  if(auth.currentUser?.uid!==uid||!club||club.deletedAt||club.status!=='active')throw new Error('Invalid club');
- if(old){if(old.clubId!==clubId||old.deletedAt||old.version!==draft.version)throw new Error('Activity changed');tx.update(ref,{name,isHidden:draft.isHidden,version:old.version+1,updatedAt:serverTimestamp()});}
+ if(old){if(old.clubId!==clubId||old.deletedAt||old.version!==draft.version)throw new Error('Activity changed');
+  /* 11-25-4 a type's own icon and color: a pickable icon or the one it already has, and a #rrggbb color */
+  const icon=draft.icon===undefined||draft.icon===old.icon?old.icon:draft.icon,color=draft.color===undefined?old.color:draft.color;
+  if(icon!==old.icon&&!moilyActivityIconNames.includes(icon))throw new Error('Invalid activity type');
+  if(color!==old.color&&!/^#[0-9a-f]{6}$/i.test(String(color)))throw new Error('Invalid activity type');
+  tx.update(ref,{name,isHidden:draft.isHidden,icon:icon??null,color:color??null,version:old.version+1,updatedAt:serverTimestamp()});}
  else{if(draft.version!=null)throw new Error('Activity missing');tx.set(ref,{id,clubId,name,color:club.color,icon:(moilyClubTemplates[club.category]||moilyClubTemplates.other).icon,templateId:club.category,sortOrder:Date.now(),isHidden:false,schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null});}
  });
 }

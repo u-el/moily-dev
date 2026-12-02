@@ -97,12 +97,18 @@ export function iconPicker(draft,state,redraw,current,{busy=()=>false,label='아
  now.append(moilyIcon(current(),{size:24}));
  const toggle=el('button','clubs-icon-toggle',open?'닫기':'아이콘 바꾸기');toggle.type='button';toggle.setAttribute('aria-expanded',String(open));toggle.onclick=()=>{if(busy())return;state.iconOpen=open?null:draft.id;redraw();};
  head.append(el('span','clubs-field-label',label),now,toggle);box.append(head);
- if(open)for(const g of moilyActivityIconGroups){
-  const grid=el('div','clubs-icon-grid');grid.setAttribute('role','radiogroup');grid.setAttribute('aria-label',g.label+' 아이콘');
-  for(const [n,l] of g.icons){const b=el('button','clubs-icon-cell');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(current()===n));b.setAttribute('aria-label',l);b.append(moilyIcon(n,{size:24}),el('span','clubs-icon-name',l));b.onclick=()=>{if(busy())return;draft.icon=n;state.iconOpen=null;redraw();};grid.append(b);}
-  box.append(el('p','clubs-icon-group',g.label),grid);
- }
+ if(open)box.append(...iconGrid(current(),n=>{if(busy())return;draft.icon=n;state.iconOpen=null;redraw();}));
  return box;
+}
+/* 11-25-4 the grid alone (group label + 5-column radio grid per unlocked group), used by the club picker and by each activity type. */
+function iconGrid(current,onPick){
+ const out=[];
+ for(const g of moilyActivityIconGroups){
+  const grid=el('div','clubs-icon-grid');grid.setAttribute('role','radiogroup');grid.setAttribute('aria-label',g.label+' 아이콘');
+  for(const [n,l] of g.icons){const b=el('button','clubs-icon-cell');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(current===n));b.setAttribute('aria-label',l);b.append(moilyIcon(n,{size:24}),el('span','clubs-icon-name',l));b.onclick=()=>onPick(n);grid.append(b);}
+  out.push(el('p','clubs-icon-group',g.label),grid);
+ }
+ return out;
 }
 function renderCreate(templates,state,redraw,create){
  const root=el('section','moily-clubs-view clubs-create-view'),form=el('form','clubs-create'),fields=el('fieldset','clubs-create-fields');
@@ -324,7 +330,27 @@ function renderTypes(data,c,state,redraw,saveType,title='활동 유형 관리',{
   form.append(del);return form;}
  if(t.version!=null){const toggle=el('button','moily-button moily-button--secondary',t.isHidden?'다시 표시':'숨기기');toggle.type='button';toggle.onclick=()=>persist(!t.isHidden);form.append(toggle);}return form;}
  /* 11-25-3d the message sits under the title so a 삭제 answer is seen right away */
- panel.append(msg);types.forEach(t=>panel.append(row(t)));panel.append(el('h4','moily-card-title','새 활동 유형'),row({id:crypto.randomUUID(),name:'',isHidden:false}));return panel;
+ /* 11-25-4 아이콘 · 색 per type (decisions 2, 3 + the user's color question): the round button before the name shows the type's icon on its
+    color and opens the icon grid and the color swatches under the row. A pick is saved at once (with the saved name, so an unsaved
+    rename is not sent by accident). */
+ const colorOf=t=>/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:(/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#2F6B4F');
+ async function saveLook(t,patch){if(state.typeBusy)return;state.typeBusy=true;msg.textContent='';try{await saveType(c.id,{...t,isHidden:!!t.isHidden,...patch});redraw();}catch{msg.textContent='저장 실패. 다시 시도해 주세요.';}finally{state.typeBusy=false;}}
+ function typeRow(t){
+  const form=row(t);if(t.version==null)return [form];
+  const open=state.typeLookOpen===t.id,color=colorOf(t),look=el('button','clubs-type-look');look.type='button';look.setAttribute('aria-label',t.name+' 아이콘 · 색 바꾸기');look.setAttribute('aria-expanded',String(open));
+  look.style.background='color-mix(in srgb,'+color+' 22%,var(--moily-card))';look.style.color='color-mix(in srgb,'+color+' 75%,var(--moily-text))';look.append(moilyIcon(moilyTypeIconName(t,c),{size:22}));
+  look.onclick=()=>{if(state.typeBusy)return;state.typeLookOpen=open?null:t.id;redraw();};
+  form.insertBefore(look,form.firstChild||form.children?.[0]||null);
+  if(!open)return [form];
+  const box=el('div','clubs-type-lookbox');
+  box.append(el('p','clubs-icon-group',t.name+' 아이콘'),...iconGrid(moilyTypeIconName(t,c),n=>saveLook(t,{icon:n})));
+  const sw=el('div','clubs-swatches');sw.setAttribute('role','radiogroup');sw.setAttribute('aria-label',t.name+' 색');
+  const custom=el('input','clubs-swatch-custom'+(CLUB_COLORS.includes(color.toUpperCase())?'':' is-picked'));custom.type='color';custom.value=color;custom.setAttribute('aria-label','색 직접 고르기');custom.onchange=()=>saveLook(t,{color:custom.value.toUpperCase()});
+  sw.append(...CLUB_COLORS.map((x,i)=>{const b=el('button','clubs-swatch');b.type='button';b.style.background=x;b.setAttribute('role','radio');b.setAttribute('aria-label','색 '+(i+1));b.setAttribute('aria-checked',String(color.toUpperCase()===x));b.onclick=()=>saveLook(t,{color:x});return b;}),custom);
+  box.append(el('p','clubs-icon-group','색'),sw);
+  return [form,box];
+ }
+ panel.append(msg);types.forEach(t=>panel.append(...typeRow(t)));panel.append(el('h4','moily-card-title','새 활동 유형'),row({id:crypto.randomUUID(),name:'',isHidden:false}));return panel;
 }
 
 function archiveButton(c,state,redraw,setArchived){

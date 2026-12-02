@@ -930,3 +930,9 @@ strong.calendar-nav-title{font-size:18px}
 .moily .clubs-types-card form .moily-button{flex:none;min-height:40px;padding:0 12px;font-size:14px;white-space:nowrap}
 /* 11-25-3e the ‹ 모임 목록 tab on the club banner has no border */
 .moily .clubs-detail-banner>.moily-button{border:0;box-shadow:none;text-decoration:none}
+/* 11-25-4 활동 유형 아이콘 · 색 */
+.moily .clubs-type-look{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;cursor:pointer}
+.moily .clubs-type-look[aria-expanded=true]{box-shadow:0 0 0 2px var(--moily-action)}
+.moily .clubs-type-look:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}
+.moily .clubs-type-lookbox{display:grid;gap:6px;padding:10px;border:1px solid var(--moily-border);border-radius:14px;background:var(--moily-bg,var(--moily-card))}
+.moily .clubs-type-lookbox .clubs-icon-group:first-child{margin-top:0}
