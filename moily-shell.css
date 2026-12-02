@@ -941,3 +941,6 @@ strong.calendar-nav-title{font-size:18px}
 /* 11-25-6 휴지통: 복구하기 · 완전 삭제 한 줄 */
 .moily .trash-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;align-self:stretch;width:100%}
 .moily .trash-actions>.moily-button{width:100%;min-width:0;white-space:nowrap}
+/* 11-25-7 삭제한 모임: where deleted schedules are */
+.moily .clubs-trash-note{text-align:center}
+.moily .clubs-trash-my{color:var(--moily-action);font-weight:700;text-underline-offset:3px}
