@@ -49,7 +49,7 @@ function clubCard(c,data,templates,state,redraw,{setPreference,setArchived,setTr
  const body=el('span','clubs-card-body'),name=el('span','clubs-card-name');
  if(primary){const crown=moilyIcon('crown',{size:18,label:'대표 모임'});crown.classList.add('clubs-crown');name.append(crown);}
  name.append(el('span','clubs-card-title',c.name));
- const type=Object.hasOwn(templates,c.category)?templates[c.category].label:'기타';
+ const type=Object.hasOwn(templates,c.category)?templates[c.category].label:(String(c.category||'').trim()||'기타');
  const nextLine=el('span','clubs-card-next');nextLine.append(moilyIcon('calendar',{size:16}),el('span','',!ready?'일정 확인 중…':next?'다음 모임 '+next.label+' '+(next.schedule.title||'일정'):'예정된 모임 없음'));
  body.append(name,el('span','clubs-card-meta',type+' · '+(ready?'예정 일정 '+planned+'개':'일정 확인 중')+(c.isFavorite?' · 즐겨찾기':'')),nextLine);
  if(active&&next?.soon)body.append(el('span','clubs-sr','7일 안에 일정이 있어요'));
@@ -112,22 +112,38 @@ function iconGrid(current,onPick){
  }
  return out;
 }
+/* 11-25-8 활동 유형 tiles + 직접 입력 (user request), shared by 모임 등록 and 모임 정보 수정. A typed kind is stored as the club's
+   category itself (rules accept any text there); labels fall back to that text and the icon follows its name (독서 → 책). */
+const CUSTOM_KIND='__custom';
+function draftCategory(draft,templates){
+ if(draft.category!==CUSTOM_KIND)return Object.hasOwn(templates,draft.category)?draft.category:'';
+ const v=String(draft.customKind||'').trim();return v&&v.length<=20&&!Object.hasOwn(templates,v)&&v!==CUSTOM_KIND?v:null;
+}
+function kindField(draft,templates,busy,paint){
+ const typeBox=el('div','clubs-field'),tiles=el('div','clubs-type-tiles');tiles.setAttribute('role','radiogroup');tiles.setAttribute('aria-label','활동 유형');typeBox.append(el('span','clubs-field-label','활동 유형 *'),tiles);
+ const custom=el('input','moily-input clubs-kind-input');custom.type='text';custom.maxLength=20;custom.placeholder='예: 독서, 보드게임, 수영';custom.setAttribute('aria-label','활동 유형 직접 입력');custom.value=draft.customKind||'';
+ custom.oninput=()=>{draft.customKind=custom.value;paint();};
+ /* the kind's template icon was not picked by the user, so it follows the kind; a picked icon stays */
+ const tplIcon=k=>(templates[k]||templates.other)?.icon;
+ const tile=(key,label,icon)=>{const b=el('button','clubs-type-tile');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(draft.category===key));b.append(moilyIcon(icon,{size:26}),el('span','',label));if(draft.category===key){const ok=el('span','clubs-type-check');ok.append(moilyIcon('check',{size:14}));b.append(ok);}
+  b.onclick=()=>{if(busy())return;if(!draft.icon||draft.icon===tplIcon(draft.category))draft.icon=tplIcon(key);draft.category=key;draw();paint();if(key===CUSTOM_KIND)custom.focus?.();};return b;};
+ const draw=()=>{tiles.replaceChildren(...Object.entries(templates).map(([key,tp])=>tile(key,tp.label,moilyActivityKind(key))),tile(CUSTOM_KIND,'직접 입력','edit'));custom.hidden=draft.category!==CUSTOM_KIND;};
+ draw();typeBox.append(custom);return typeBox;
+}
 function renderCreate(templates,state,redraw,create){
  const root=el('section','moily-clubs-view clubs-create-view'),form=el('form','clubs-create'),fields=el('fieldset','clubs-create-fields');
  const first=Object.keys(templates)[0];
  const draft=state.draft??={id:crypto.randomUUID(),category:first,name:'',description:'',color:CLUB_COLORS[0],icon:templates[first].icon};
  const back=el('button','moily-button moily-button--secondary','‹ 모임 목록');back.type='button';back.disabled=!!state.busy;back.onclick=()=>{state.creating=false;state.draft=null;state.error='';redraw();};
  root.append(back,el('h2','moily-heading','모임 등록'));
- const {banner,nameLabel,introLabel,colorBox,name,paint}=identityFields(draft,state,()=>moilyClubIconName({category:draft.category,icon:draft.icon}));
- const typeBox=el('div','clubs-field'),tiles=el('div','clubs-type-tiles');tiles.setAttribute('role','radiogroup');tiles.setAttribute('aria-label','활동 유형');typeBox.append(el('span','clubs-field-label','활동 유형 *'),tiles);
- const drawTiles=()=>{tiles.replaceChildren(...Object.entries(templates).map(([key,tp])=>{const b=el('button','clubs-type-tile');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(draft.category===key));b.append(moilyIcon(moilyActivityKind(key),{size:26}),el('span','',tp.label));if(draft.category===key){const ok=el('span','clubs-type-check');ok.append(moilyIcon('check',{size:14}));b.append(ok);}b.onclick=()=>{if(state.busy)return;draft.category=key;draft.icon=tp.icon;drawTiles();paint();};return b;}));};
- drawTiles();
+ const {banner,nameLabel,introLabel,colorBox,name,paint}=identityFields(draft,state,()=>moilyClubIconName({category:draftCategory(draft,templates)||'',icon:draft.icon}));
+ const typeBox=kindField(draft,templates,()=>!!state.busy,paint);
  const submit=el('button','moily-button clubs-create-submit',state.busy?'등록 중…':'등록하기');submit.type='submit';
- const picker=iconPicker(draft,state,redraw,()=>moilyClubIconName({category:draft.category,icon:draft.icon}),{busy:()=>!!state.busy});
+ const picker=iconPicker(draft,state,redraw,()=>moilyClubIconName({category:draftCategory(draft,templates)||'',icon:draft.icon}),{busy:()=>!!state.busy});
  fields.append(banner,nameLabel,typeBox,picker,introLabel,colorBox,submit);fields.disabled=!!state.busy;form.append(fields);
  const msg=el('p','moily-caption',state.error||'');msg.setAttribute('role','status');form.append(msg);
- form.onsubmit=async e=>{e.preventDefault();if(state.busy)return;const tp=templates[draft.category];if(!draft.name.trim()||!tp){msg.textContent='모임 이름과 활동 유형을 확인해 주세요.';name.focus();return;}
-  state.busy=true;state.error='';redraw();try{await create({id:draft.id,category:draft.category,name:draft.name,description:draft.description.slice(0,CLUB_INTRO_MAX),color:draft.color,icon:draft.icon||tp.icon,activities:[...tp.activities]});state.creating=false;state.draft=null;state.filter='all';}catch{state.error='저장하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.';}finally{state.busy=false;redraw();}};
+ form.onsubmit=async e=>{e.preventDefault();if(state.busy)return;const category=draftCategory(draft,templates),tp=templates[category]||(category?templates.other:null);if(!draft.name.trim()||!tp){msg.textContent=category===null?'직접 입력한 활동 유형을 1~20자로 적어 주세요.':'모임 이름과 활동 유형을 확인해 주세요.';(category===null?typeBox.querySelector?.('input'):name)?.focus?.();return;}
+  state.busy=true;state.error='';redraw();try{await create({id:draft.id,category,name:draft.name,description:draft.description.slice(0,CLUB_INTRO_MAX),color:draft.color,icon:draft.icon||tp.icon,activities:Object.hasOwn(templates,category)?[...tp.activities]:[category]});state.creating=false;state.draft=null;state.filter='all';}catch{state.error='저장하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.';}finally{state.busy=false;redraw();}};
  root.append(form);return root;
 }
 
@@ -257,7 +273,7 @@ function renderDetail(data,templates,state,redraw,update,saveType,setPreference,
  const id=el('div','clubs-detail-id'),badge=el('span','clubs-detail-badge');badge.style.color='color-mix(in srgb,'+color+' 75%,var(--moily-text))';badge.style.background='color-mix(in srgb,'+color+' 18%,var(--moily-card))';badge.append(moilyIcon(kind,{size:30}));
  const idText=el('div','clubs-detail-id-text');idText.append(el('h2','clubs-detail-name',c.name),el('p','clubs-detail-desc',c.description||'우리의 모임 기록'));id.append(badge,idText);root.append(id);
  const tags=el('div','clubs-detail-tags');const tag=(text,cls='')=>{const s=el('span','moily-tag clubs-detail-tag'+cls,text);return s;};
- const tagIcon=tag('',' is-kind');tagIcon.append(moilyIcon(kind,{size:14}),el('span','',Object.hasOwn(templates,c.category)?templates[c.category].label:'기타'));tags.append(tagIcon);
+ const tagIcon=tag('',' is-kind');tagIcon.append(moilyIcon(kind,{size:14}),el('span','',Object.hasOwn(templates,c.category)?templates[c.category].label:(String(c.category||'').trim()||'기타')));tags.append(tagIcon);
  if(c.isPrimary&&c.status==='active')tags.append(tag('대표 모임'));if(c.isFavorite)tags.append(tag('즐겨찾기'));if(c.status==='archived')tags.append(tag('보관됨'));if(c.status==='trashed')tags.append(tag('휴지통'));root.append(tags);
  if(state.preferenceError)root.append(el('p','moily-caption',state.preferenceError));
  /* settings menu (decision 4) */
@@ -268,7 +284,7 @@ function renderDetail(data,templates,state,redraw,update,saveType,setPreference,
   }
   if(c.status!=='trashed')menu.append(archiveButton(c,state,redraw,setArchived));menu.append(trashButton(c,state,redraw,setTrashed));if(c.status==='trashed'&&purge)menu.append(purgeButton(c,state,redraw,purge));
   root.append(menu);
-  if(state.manageTypes&&c.status==='active'){root.append(renderTypes(data,c,state,redraw,saveType));return root;}
+  if(state.manageTypes&&c.status==='active'){root.append(renderTypes(data,c,state,redraw,saveType,'활동 유형 관리',{deletable:true}));return root;}
  }
  /* tabs */
  const tabs=el('div','clubs-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','모임 상세 메뉴');
@@ -297,16 +313,18 @@ function renderEdit(state,templates,redraw,update,c,data={},saveType=null){
  const draft=state.edit,root=el('section','moily-clubs-view clubs-create-view'),form=el('form','clubs-create'),fields=el('fieldset','clubs-create-fields');
  const back=el('button','moily-button moily-button--secondary','‹ 모임 상세');back.type='button';back.disabled=!!state.editBusy;back.onclick=()=>{state.edit=null;state.editError='';redraw();};
  root.append(back,el('h2','moily-heading','모임 정보 수정'));
- const {banner,nameLabel,introLabel,colorBox}=identityFields(draft,state,()=>moilyClubIconName({category:c?.category,icon:draft.icon}));
- const kind=el('p','moily-caption clubs-edit-kind','활동 유형 · '+(Object.hasOwn(templates,c?.category)?templates[c.category].label:'기타'));
+ /* 11-25-8 활동 유형 can be changed here too (user request); a typed kind comes back into 직접 입력 */
+ if(draft.category===undefined){const k=c?.category;if(Object.hasOwn(templates,k)){draft.category=k;draft.customKind='';}else if(String(k||'').trim()){draft.category=CUSTOM_KIND;draft.customKind=k;}else{draft.category='other';draft.customKind='';}}
+ const {banner,nameLabel,introLabel,colorBox,paint}=identityFields(draft,state,()=>moilyClubIconName({category:draftCategory(draft,templates)||'',icon:draft.icon}));
+ const kind=kindField(draft,templates,()=>!!state.editBusy,paint);
  const save=el('button','moily-button clubs-create-submit',state.editBusy?'저장 중…':'변경사항 저장');save.type='submit';
- const picker=iconPicker(draft,state,redraw,()=>moilyClubIconName({category:c?.category,icon:draft.icon}),{busy:()=>!!state.editBusy});
+ const picker=iconPicker(draft,state,redraw,()=>moilyClubIconName({category:draftCategory(draft,templates)||'',icon:draft.icon}),{busy:()=>!!state.editBusy});
  /* 11-25-3b 세부 활동 유형 is edited right here (user request), in its own card after the form: the rows are forms of their own,
     so the card cannot sit inside this form. 변경사항 저장 comes last and submits the form through form=. */
  form.id='clubs-edit-form-'+String(c?.id||'club').replace(/[^\w-]/g,'');save.setAttribute('form',form.id);save.disabled=!!state.editBusy;
  fields.append(banner,nameLabel,kind,picker,introLabel,colorBox);fields.disabled=!!state.editBusy;form.append(fields);
  const msg=el('p','moily-caption',state.editError||'');msg.setAttribute('role','status');
- form.onsubmit=async e=>{e.preventDefault();if(state.editBusy)return;if(!draft.name.trim()){msg.textContent='모임 이름을 입력해 주세요.';return;}state.editBusy=true;state.editError='';redraw();try{await update(draft.id,{...draft});state.edit=null;}catch{state.editError='저장 실패. 연결 상태 또는 다른 기기의 변경 사항을 확인해 주세요.';}finally{state.editBusy=false;redraw();}};
+ form.onsubmit=async e=>{e.preventDefault();if(state.editBusy)return;if(!draft.name.trim()){msg.textContent='모임 이름을 입력해 주세요.';return;}const category=draftCategory(draft,templates);if(!category){msg.textContent='직접 입력한 활동 유형을 1~20자로 적어 주세요.';return;}state.editBusy=true;state.editError='';redraw();try{const {customKind,...rest}=draft;await update(draft.id,{...rest,category});state.edit=null;}catch{state.editError='저장 실패. 연결 상태 또는 다른 기기의 변경 사항을 확인해 주세요.';}finally{state.editBusy=false;redraw();}};
  root.append(form);
  if(saveType)root.append(renderTypes(data,c,state,redraw,saveType,'세부 활동 유형',{deletable:true}));
  root.append(save,msg);return root;

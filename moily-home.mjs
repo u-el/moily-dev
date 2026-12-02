@@ -56,9 +56,9 @@ export function renderHome(data,templates,layout,calendarState={},onOpenSchedule
  for(const [label,route,intent] of [['일정 등록','calendar','schedule'],['활동 기록','activity','activity'],['모임 추가','clubs','club'],['목표 추가','activity','goal']]){const a=el('a','moily-button moily-button--secondary',label);a.href='#'+route;a.dataset.intent=intent;grid.append(a);}
  quick.append(grid);root.append(quick);return root;
 }
-function sectionHead(title,href,more){const head=el('div','home-section-head');head.append(el('h2','moily-card-title',title));if(href){const a=link('home-more',href,more||'전체 보기');a.append(moilyIcon('chevron',{size:16}));head.append(a);}return head;}
+function sectionHead(title,href,more,intent){const head=el('div','home-section-head');head.append(el('h2','moily-card-title',title));if(href){const a=link('home-more',href,more||'전체 보기');if(intent)a.dataset.intent=intent;a.append(moilyIcon('chevron',{size:16}));head.append(a);}return head;}
 function homeClubs(data,templates,summary,ready){
- const section=el('section','home-clubs');section.append(sectionHead('나의 모임','#clubs'));
+ const section=el('section','home-clubs');/* 11-25-8 전체 보기 opens 나의 모임, not the last filter (e.g. 삭제한 모임) */section.append(sectionHead('나의 모임','#clubs','','clubs-all'));
  if(data.errors?.clubs||data.errors?.schedules)section.append(el('p','moily-caption','일부 데이터를 불러오지 못했어요. 새로고침해 주세요.'));
  if(!Array.isArray(data.clubs)){section.append(el('p','moily-caption','모임 확인 중…'));return section;}
  if(!summary.clubs.length){const empty=el('div','moily-panel moily-stack');const add=el('a','moily-button','모임 추가');add.href='#clubs';add.dataset.intent='club';empty.append(el('p','','아직 등록된 모임이 없어요.'),el('p','moily-caption','첫 모임을 추가하고 일정을 모아 보세요.'),add);section.append(empty);return section;}
@@ -70,7 +70,7 @@ function homeClubs(data,templates,summary,ready){
   if(/^#[0-9a-f]{6}$/i.test(c.color||''))cover.style.background='color-mix(in srgb,'+c.color+' 22%,var(--moily-card))';
   cover.append(moilyIcon(kind,{size:36}));
   const body=el('span','home-club-body');
-  body.append(el('span','moily-caption',i===0&&c.isPrimary?'대표 모임':(Object.hasOwn(templates,c.category)?templates[c.category].label:'기타')),el('span','home-club-name',c.name),tag(ready&&!(data.errors?.clubs||data.errors?.schedules)?'예정 일정 '+count+'개':'일정 확인 중…'));
+  body.append(el('span','moily-caption',i===0&&c.isPrimary?'대표 모임':(Object.hasOwn(templates,c.category)?templates[c.category].label:(String(c.category||'').trim()||'기타'))),el('span','home-club-name',c.name),tag(ready&&!(data.errors?.clubs||data.errors?.schedules)?'예정 일정 '+count+'개':'일정 확인 중…'));
   a.append(cover,body);row.append(a);
  });
  const add=link('home-club-card home-club-add','#clubs');add.dataset.intent='club';add.setAttribute('aria-label','모임 추가');

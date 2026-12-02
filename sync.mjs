@@ -357,9 +357,11 @@ export function observeMoilyHome(uid,onData,onError){
  return ()=>{active=false;stops.forEach(stop=>stop());};
 }
 
+function customClubKind(k){return typeof k==='string'&&k.trim()===k&&k.length>=1&&k.length<=20&&!Object.hasOwn(moilyClubTemplates,k)&&k!=='__custom';}
 export async function createMoilyClub(uid,{id,category,name,description,color,icon,activities}){
  name=name.trim();description=description.trim();
- const template=Object.hasOwn(moilyClubTemplates,category)?moilyClubTemplates[category]:null;
+ /* 11-25-8 a typed kind (1~20 chars) is kept as the category and uses the 기타 template */
+ const template=Object.hasOwn(moilyClubTemplates,category)?moilyClubTemplates[category]:customClubKind(category)?moilyClubTemplates.other:null;
  if(auth.currentUser?.uid!==uid||!template||!name||name.length>60||description.length>300||!/^#[0-9a-f]{6}$/i.test(color)||!validClubIcon(icon)||!Array.isArray(activities)||activities.length<1||activities.length>20||activities.some(a=>typeof a!=='string'||!a.trim()||a.length>40)||new Set(activities).size!==activities.length||!/^[a-f0-9-]{36}$/.test(id))throw new Error('Invalid club');
  const ref=doc(db,'accounts',uid,'clubs',id),refs=activities.map((_,i)=>doc(db,'accounts',uid,'activityTypes',id+'-'+i));
  return runTransaction(db,async tx=>{
@@ -379,11 +381,13 @@ export async function updateMoilyClub(uid,id,changes){
  if(auth.currentUser?.uid!==uid||!/^[a-zA-Z0-9_-]+$/.test(id))throw new Error('Invalid account or club');
  const name=changes.name.trim(),description=changes.description.trim(),{color,icon}=changes;
  if(!name||name.length>60||description.length>300||!/^#[0-9a-f]{6}$/i.test(color)||!validClubIcon(icon))throw new Error('Invalid club');
+ /* 11-25-8 활동 유형 can change: a template key or a typed kind */
+ const category=changes.category;if(category!==undefined&&!Object.hasOwn(moilyClubTemplates,category)&&!customClubKind(category))throw new Error('Invalid club');
  const ref=doc(db,'accounts',uid,'clubs',id);
  return runTransaction(db,async tx=>{
  const snap=await tx.get(ref),old=snap.data();
  if(auth.currentUser?.uid!==uid||!old||old.deletedAt||old.status!=='active'||old.version!==changes.version)throw new Error('Club changed');
- tx.update(ref,{name,description,color,icon,version:old.version+1,updatedAt:serverTimestamp()});
+ tx.update(ref,{name,description,color,icon,...(category===undefined?{}:{category}),version:old.version+1,updatedAt:serverTimestamp()});
  });
 }
 

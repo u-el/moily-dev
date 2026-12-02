@@ -944,3 +944,9 @@ strong.calendar-nav-title{font-size:18px}
 /* 11-25-7 삭제한 모임: where deleted schedules are */
 .moily .clubs-trash-note{text-align:center}
 .moily .clubs-trash-my{color:var(--moily-action);font-weight:700;text-underline-offset:3px}
+/* 11-25-8 모임 설정 buttons two per row; 직접 입력 field */
+.moily .clubs-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.moily .clubs-settings>.moily-button{width:100%;min-width:0;padding:0 8px;white-space:nowrap}
+.moily .clubs-settings>:not(.moily-button){grid-column:1/-1}
+.moily .clubs-kind-input{margin-top:8px}
+.moily .clubs-kind-input[hidden]{display:none}
