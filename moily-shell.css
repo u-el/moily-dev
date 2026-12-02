@@ -869,3 +869,5 @@ strong.calendar-nav-title{font-size:18px}
 /* 11-22-4c back link above the banner, 홈 cards fill their width */
 .moily .clubs-detail-banner{justify-content:flex-end}
 .moily .clubs-home-card>*{align-self:stretch}
+/* 11-22-4d identity row sits fully below the banner (no overlap) */
+.moily .clubs-detail-id{margin-top:0;padding:0 2px}.moily .clubs-detail-id-text{padding-top:0}.moily .clubs-detail-badge{border:0}
