@@ -501,3 +501,15 @@ Follow-up (user, 11-21-3g): on step 3, 이전 / 등록하기 were round pills an
 - 일정, 활동기록 and 목표 tabs show basic lists for now; their full layouts are 11-22-3 and 11-22-4.
 - tests/moily-clubs-manage.test.mjs gained 11-22-2 checks (summary counts, banner tools, tabs, home text, settings, edit counter 9/40). CI green on 253b6ea.
 - Live at 375px: list 나의 모임 2개; 모임 등록 with 여행 picked; 오르내림 detail shows pencil + gear, tags 등산 · 대표 모임, 활동 38회 · 인증 37좌 · 거리 0km; settings menu and edit view open without overflow. Nothing was saved.
+
+11-22-2 complete (user confirmed).
+
+## 11-22-3 모임 상세 일정 탭 (모임관리 시안)
+- Decision 6. The tab has a month bar (‹ 2026년 12월 ›) with two round tools: a calendar button and a green + button.
+- The calendar button uses the new intent calendar-club; the shell opens the calendar with the club filter set to this club.
+- + keeps the 11-14-1 intent: the schedule form opens with this club chosen.
+- Chips 전체 · 예정 n · 완료 n count the schedules of the shown month (a schedule counts when its date range overlaps the month). Deleted schedules are left out; completed and cancelled ones carry a 완료 / 취소 badge.
+- Rows (date column, type icon, title, place) are now links. They also open from 홈 다가오는 일정. The schedule detail back button reads ‹ 모임 and returns to the club with the 일정 tab open (clubState.returnTab).
+- 11-22-3b: a multi-day schedule shows ~end date on the second line instead of the weekday (12.05~12.06 overflowed the 64px column), and the list now fills the width.
+- clubMonthSchedules is exported and tested. tests/moily-clubs-manage.test.mjs covers the month filter, chip counts, row links, the + and calendar intents, and month stepping. trash-back finds the + link by its intent instead of its old text.
+- Live at 375px on 오르내림: 12월 shows 전체 / 예정 4 / 완료 0 with 4 rows; 11월 shows 완료 3. A row opened 일정 상세 with ‹ 모임, which returned to the 일정 tab. The calendar button opened the calendar filtered to 오르내림. No overflow, nothing saved. CI green on c16aeda; unit tests and deploy green on 6bc1608.
