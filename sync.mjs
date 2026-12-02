@@ -5,7 +5,7 @@ import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data
 import {moilyChallengeTemplates,moilyValidChallengeDraft,moilyChallengeLimits} from './moily-challenges.mjs?v=11-19-1';
 import {validInterests} from './moily-profile-core.mjs?v=11-26-3';
 import {moilyActivityIconNames} from './moily-icons.mjs?v=11-25-11';
-import {moilyCoverPath} from './moily-photo.mjs?v=11-28-1';
+import {moilyCoverPath,moilyCoverPos} from './moily-photo.mjs?v=11-28-1b';
 /* 11-25-3 a club icon is a template icon (not picked) or one of the pickable icons */
 const validClubIcon=icon=>Object.values(moilyClubTemplates).some(t=>t.icon===icon)||moilyActivityIconNames.includes(icon);
 export {moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyToken,moilyShareTokenPattern} from './moily-share-core.mjs?v=11-10-5';
@@ -378,14 +378,14 @@ export function observeMoilyHome(uid,onData,onError){
 }
 
 function customClubKind(k){return typeof k==='string'&&k.trim()===k&&k.length>=1&&k.length<=20&&!Object.hasOwn(moilyClubTemplates,k)&&k!=='__custom';}
-export async function createMoilyClub(uid,{id,category,name,description,color,icon,activities,coverBlob=null}){
+export async function createMoilyClub(uid,{id,category,name,description,color,icon,activities,coverBlob=null,coverX,coverY}){
  name=name.trim();description=description.trim();
  /* 11-25-8 a typed kind (1~20 chars) is kept as the category and uses the 기타 template */
  const template=Object.hasOwn(moilyClubTemplates,category)?moilyClubTemplates[category]:customClubKind(category)?moilyClubTemplates.other:null;
  if(auth.currentUser?.uid!==uid||!template||!name||name.length>60||description.length>300||!/^#[0-9a-f]{6}$/i.test(color)||!validClubIcon(icon)||!Array.isArray(activities)||activities.length<1||activities.length>20||activities.some(a=>typeof a!=='string'||!a.trim()||a.length>40)||new Set(activities).size!==activities.length||!/^[a-f0-9-]{36}$/.test(id))throw new Error('Invalid club');
  const ref=doc(db,'accounts',uid,'clubs',id),refs=activities.map((_,i)=>doc(db,'accounts',uid,'activityTypes',id+'-'+i));
  /* 11-28-1 대표 사진: uploaded first, then saved with the club; removed again if the club is not saved */
- const cover=coverBlob?await uploadMoilyCover(uid,id,coverBlob):null;let saved=false;
+ const cover=coverBlob?{...await uploadMoilyCover(uid,id,coverBlob),...moilyCoverPos({x:coverX,y:coverY})}:null;let saved=false;
  try{return await runTransaction(db,async tx=>{saved=false;
  const [existing,profile,...prior]=await Promise.all([tx.get(ref),tx.get(doc(db,'accounts',uid,'settings','moilyProfile')),...refs.map(r=>tx.get(r))]);
  if(auth.currentUser?.uid!==uid||profile.data()?.onboardingCompleted!==true)throw new Error('Account changed');
@@ -407,12 +407,15 @@ export async function updateMoilyClub(uid,id,changes){
  const category=changes.category;if(category!==undefined&&!Object.hasOwn(moilyClubTemplates,category)&&!customClubKind(category))throw new Error('Invalid club');
  const ref=doc(db,'accounts',uid,'clubs',id);
  /* 11-28-1 대표 사진: coverBlob = a new photo, coverRemove = take it off. The old file is deleted once the club points elsewhere. */
- const cover=changes.coverBlob?await uploadMoilyCover(uid,id,changes.coverBlob):null,touch=!!cover||changes.coverRemove===true;let before=null,saved=false;
+ /* 11-28-1b coverX/coverY = the part of the photo kept in view; moving it alone keeps the same file */
+ const pos=Number.isFinite(changes.coverX)&&Number.isFinite(changes.coverY)?moilyCoverPos({x:changes.coverX,y:changes.coverY}):null;
+ const cover=changes.coverBlob?{...await uploadMoilyCover(uid,id,changes.coverBlob),...(pos||{x:50,y:50})}:null,touch=!!cover||changes.coverRemove===true;let before=null,saved=false;
  try{await runTransaction(db,async tx=>{
  const snap=await tx.get(ref),old=snap.data();saved=false;
  if(auth.currentUser?.uid!==uid||!old||old.deletedAt||old.status!=='active'||old.version!==changes.version)throw new Error('Club changed');
  before=old.cover?.path||null;
- tx.update(ref,{name,description,color,icon,...(category===undefined?{}:{category}),...(touch?{cover:cover||null}:{}),version:old.version+1,updatedAt:serverTimestamp()});saved=true;
+ const moved=!touch&&pos&&old.cover?.path&&(old.cover.x!==pos.x||old.cover.y!==pos.y)?{cover:{path:old.cover.path,url:old.cover.url,...pos}}:{};
+ tx.update(ref,{name,description,color,icon,...(category===undefined?{}:{category}),...(touch?{cover:cover||null}:moved),version:old.version+1,updatedAt:serverTimestamp()});saved=true;
  });}catch(e){saved=false;throw e;}finally{if(cover&&!saved)deleteMoilyFile(cover.path);}
  if(touch&&before&&before!==cover?.path)deleteMoilyFile(before);
 }

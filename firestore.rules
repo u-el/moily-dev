@@ -119,7 +119,7 @@ service cloud.firestore {
     match /accounts/{uid}/clubs/{id} {
       // 11-28-1 대표 사진: the Storage path of this club's cover and its download link (or no cover).
       function validCover(d) {
-        return !("cover" in d) || d.cover == null || (d.cover is map && d.cover.keys().hasOnly(["path","url"]) && d.cover.path is string && d.cover.path.matches("accounts/" + uid + "/clubs/" + id + "/cover-[0-9]{13}[.]jpg") && d.cover.url is string && d.cover.url.size() < 2000 && d.cover.url.matches("https://firebasestorage[.]googleapis[.]com/.*"));
+        return !("cover" in d) || d.cover == null || (d.cover is map && d.cover.keys().hasAll(["path","url"]) && d.cover.keys().hasOnly(["path","url","x","y"]) && (!("x" in d.cover) || (d.cover.x is number && d.cover.x >= 0 && d.cover.x <= 100)) && (!("y" in d.cover) || (d.cover.y is number && d.cover.y >= 0 && d.cover.y <= 100)) && d.cover.path is string && d.cover.path.matches("accounts/" + uid + "/clubs/" + id + "/cover-[0-9]{13}[.]jpg") && d.cover.url is string && d.cover.url.size() < 2000 && d.cover.url.matches("https://firebasestorage[.]googleapis[.]com/.*"));
       }
       function valid() {
         let d = request.resource.data;

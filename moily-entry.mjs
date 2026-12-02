@@ -7,7 +7,7 @@ function login(){const target=new URL('moily-login.html',location.href);target.h
 // 11-10-4: old calendar share links (#s=..., #schedule=...) open in the new share page, signed in or not.
 if(/^#(s|schedule)=/.test(location.hash)){const target=new URL('moily-share.html',location.href);target.hash=location.hash;location.replace(target);}
 else try{
- const api=await import('./sync.mjs?v=11-28-1');
+ const api=await import('./sync.mjs?v=11-28-1b');
  api.observeAccount(async user=>{
  const g=++generation;lock();
  if(!user){login();return;}

@@ -22,7 +22,7 @@ await ok(()=>{assert.ok(fsRules.includes('"sortOrder","cover","id"'));assert.ok(
 await ok(()=>{assert.ok(sync.includes("await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js')"));assert.ok(!/^import .*firebase-storage/m.test(sync));});
 await ok(()=>{const w=sync.slice(sync.indexOf('export async function withdrawMoilyAccount'));assert.ok(w.indexOf("await deleteMoilyFolder('accounts/'+uid);")>0);assert.ok(w.indexOf("await deleteMoilyFolder('accounts/'+uid);")<w.indexOf('await deleteMoilyRefs(refs'));assert.ok(w.indexOf("deleteMoilyFolder")<w.indexOf('await deleteUser(user)'));});
 await ok(()=>{const p=sync.slice(sync.indexOf('export async function purgeMoilyClub'));assert.ok(p.indexOf("await deleteMoilyFolder('accounts/'+uid+'/clubs/'+plan.club.id);")>0);assert.ok(p.indexOf('deleteMoilyFolder')<p.indexOf('batch.delete(plan.club)'));});
-await ok(()=>{assert.ok(sync.includes("const cover=coverBlob?await uploadMoilyCover(uid,id,coverBlob):null"));assert.ok(sync.includes("finally{if(cover&&!saved)deleteMoilyFile(cover.path);}"));assert.ok(sync.includes("if(touch&&before&&before!==cover?.path)deleteMoilyFile(before);"));});
+await ok(()=>{assert.ok(sync.includes("const cover=coverBlob?{...await uploadMoilyCover(uid,id,coverBlob),...moilyCoverPos({x:coverX,y:coverY})}:null"));assert.ok(sync.includes("finally{if(cover&&!saved)deleteMoilyFile(cover.path);}"));assert.ok(sync.includes("if(touch&&before&&before!==cover?.path)deleteMoilyFile(before);"));});
 await ok(()=>assert.ok(readFileSync('moily-my.mjs','utf8').includes("photos:'사진을 지우는 중…'")));
 
 // ---------- screens ----------
@@ -53,6 +53,27 @@ await ok(async()=>{let changes=null;const state={selectedId:'c1',edit:{id:'c1',n
  assert.equal(state.edit.coverRemove,true);assert.equal(all.find(x=>String(x.className).includes('clubs-photo-pick')).textContent,'사진 고르기');
  await all.find(x=>x.tagName==='FORM').onsubmit({preventDefault(){}});assert.equal(changes.coverRemove,true);assert.equal(changes.coverBlob,null);});
 await ok(()=>{const css=readFileSync('moily-shell.css','utf8');for(const s of ['.moily .clubs-card-photo{display:block;width:100%;height:100%;object-fit:cover}','.moily .clubs-banner-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}','.moily .clubs-detail-banner>:not(.clubs-banner-photo){position:relative;z-index:1}'])assert.ok(css.includes(s),s);});
+
+// ---------- 11-28-1b position and the home cards ----------
+const {moilyCoverPos,moilyCoverImg}=await import('../moily-photo.mjs?v=test-1128b');
+await ok(()=>{assert.deepEqual(moilyCoverPos(null),{x:50,y:50});assert.deepEqual(moilyCoverPos({x:-5,y:140.6}),{x:0,y:100});assert.deepEqual(moilyCoverPos({x:'30',y:NaN}),{x:50,y:50});assert.equal(moilyCoverImg(url,'a',{x:20,y:70}).style.objectPosition,'20% 70%');});
+const placed={...club,cover:{...club.cover,x:20,y:80}};
+await ok(()=>{const all=walk(renderClubs({clubs:[placed],schedules:[]},templates,{},()=>{},async()=>{}));assert.equal(all.find(x=>x.className==='clubs-card-photo').style.objectPosition,'20% 80%');});
+await ok(()=>{const all=walk(renderClubs({clubs:[placed],schedules:[]},templates,{selectedId:'c1'},()=>{},async()=>{}));assert.equal(all.find(x=>x.className==='clubs-banner-photo').style.objectPosition,'20% 80%');});
+await ok(async()=>{const {renderHome}=await import('../moily-home.mjs?v=test-1128b');const host=document.createElement('main');
+ host.append(renderHome({clubs:[placed,{...club,id:'c2',name:'개인',cover:null}],schedules:[],activities:[],goals:[],activityTypes:[]},templates,null,{},null));
+ const imgs=walk(host).filter(x=>x.className==='home-club-photo');assert.equal(imgs.length,1);assert.equal(imgs[0].src,url);assert.equal(imgs[0].style.objectPosition,'20% 80%');});
+// edit: the banner moves the photo with arrow keys and 가운데로, and the save sends the position without a new file
+await ok(async()=>{let changes=null;const state={selectedId:'c1',edit:{id:'c1',name:'오르내림',description:'',color:'#2F6B4F',icon:'mountain',version:3}};
+ const all=walk(renderClubs({clubs:[placed],schedules:[],activityTypes:[]},templates,state,()=>{},async()=>{},async(id,c)=>{changes=c;}));
+ const banner=all.find(x=>String(x.className).startsWith('clubs-create-banner'));assert.equal(banner.tabIndex,0);assert.equal(banner.getAttribute('aria-hidden'),null);assert.ok(banner.getAttribute('aria-label').includes('사진 위치'));
+ assert.equal(state.edit.coverX,20);assert.equal(state.edit.coverY,80);
+ banner.onkeydown({key:'ArrowLeft',shiftKey:false,preventDefault(){}});banner.onkeydown({key:'ArrowDown',shiftKey:true,preventDefault(){}});
+ assert.equal(state.edit.coverX,25);assert.equal(state.edit.coverY,60);assert.equal(banner.getAttribute('aria-valuetext'),'가로 25%, 세로 60%');
+ const center=all.find(x=>String(x.className).includes('clubs-photo-center'));assert.equal(center.hidden,false);center.onclick();assert.equal(state.edit.coverX,50);
+ banner.onkeydown({key:'ArrowRight',shiftKey:false,preventDefault(){}});
+ await all.find(x=>x.tagName==='FORM').onsubmit({preventDefault(){}});assert.equal(changes.coverX,45);assert.equal(changes.coverY,50);assert.equal(changes.coverBlob,undefined);});
+await ok(()=>{assert.ok(sync.includes("const moved=!touch&&pos&&old.cover?.path&&(old.cover.x!==pos.x||old.cover.y!==pos.y)?{cover:{path:old.cover.path,url:old.cover.url,...pos}}:{};"));assert.ok(fsRules.includes('d.cover.keys().hasOnly(["path","url","x","y"])'));});
 
 console.log(n+' photo assertions passed');
 process.exit(0);

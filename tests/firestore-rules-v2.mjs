@@ -484,7 +484,13 @@ try {
   const good={path:'accounts/alice/clubs/cv1/cover-1796212492657.jpg',url:'https://firebasestorage.googleapis.com/v0/b/x/o/a?alt=media&token=t'};
   await assertSucceeds(setDoc(doc(a,p),{...base,cover:good}));
   await assertSucceeds(updateDoc(doc(a,p),{cover:null,version:2,updatedAt:serverTimestamp()}));
+  // 11-28-1b photo position x/y (0–100)
+  await assertSucceeds(updateDoc(doc(a,p),{cover:{...good,x:30,y:100},version:3,updatedAt:serverTimestamp()}));
+  await assertSucceeds(updateDoc(doc(a,p),{cover:{...good,x:0,y:0},version:4,updatedAt:serverTimestamp()}));
+  for(const bad of [{...good,x:101},{...good,y:-1},{...good,x:'50'},{url:good.url,x:50,y:50},{path:good.path}])
+   await assertFails(updateDoc(doc(a,p),{cover:bad,version:5,updatedAt:serverTimestamp()}));
   for(const bad of [{...good,path:'accounts/bob/clubs/cv1/cover-1796212492657.jpg'},{...good,path:'accounts/alice/clubs/other/cover-1796212492657.jpg'},{...good,url:'https://evil.example/x.jpg'},{...good,extra:1},'https://firebasestorage.googleapis.com/x'])
-   await assertFails(updateDoc(doc(a,p),{cover:bad,version:3,updatedAt:serverTimestamp()}));}
+   await assertFails(updateDoc(doc(a,p),{cover:bad,version:5,updatedAt:serverTimestamp()}));
+  await assertSucceeds(updateDoc(doc(a,p),{cover:{...good,x:50,y:50},version:5,updatedAt:serverTimestamp()}));}
  console.log('All rules assertions and preference isolation checks passed');
 } finally { await env.cleanup(); }

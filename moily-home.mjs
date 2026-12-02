@@ -1,6 +1,7 @@
 import {calendarDay,tag} from './moily-components.mjs';
 import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-25-11';
 import {moilyIcon,moilyActivityIcon,moilyClubIconName,moilyClubKindLabel} from './moily-icons.mjs?v=11-25-11';
+import {moilyCoverUrl,moilyCoverImg,moilyCoverPos} from './moily-photo.mjs?v=11-28-1b';
 /* 11-15-3 home in concept B: banner slides with activity shortcuts, this week, my clubs, goal rings, calendar, quick add.
    Card keys (hero, clubs, calendar, upcoming, goals) and the per-device layout settings are unchanged. */
 const el=(tag,cls,value)=>{const n=document.createElement(tag);n.className=cls;if(value!=null)n.textContent=value;return n;};
@@ -68,7 +69,8 @@ function homeClubs(data,templates,summary,ready){
   const a=link('home-club-card','#clubs/'+encodeURIComponent(c.id));a.setAttribute('aria-label',c.name+' · 상세 보기');
   const cover=el('span','home-club-cover');cover.dataset.kind=kind;
   if(/^#[0-9a-f]{6}$/i.test(c.color||''))cover.style.background='color-mix(in srgb,'+c.color+' 22%,var(--moily-card))';
-  cover.append(moilyIcon(kind,{size:36}));
+  /* 11-28-1b 대표 사진 shows here too, at the position picked in the club form */
+  const photo=moilyCoverUrl(c);if(photo){cover.classList.add('has-photo');cover.append(moilyCoverImg(photo,'home-club-photo',moilyCoverPos(c.cover)));}else cover.append(moilyIcon(kind,{size:36}));
   const body=el('span','home-club-body');
   body.append(el('span','moily-caption',i===0&&c.isPrimary?'대표 모임':(moilyClubKindLabel(c,templates))),el('span','home-club-name',c.name),tag(ready&&!(data.errors?.clubs||data.errors?.schedules)?'예정 일정 '+count+'개':'일정 확인 중…'));
   a.append(cover,body);row.append(a);

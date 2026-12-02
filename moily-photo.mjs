@@ -35,6 +35,16 @@ export async function moilyShrinkPhoto(file,{max=MOILY_PHOTO_MAX_SIDE,doc=global
  }finally{bitmap.close?.();}
 }
 
+/* 11-28-1b a club cover as shown everywhere (home, club list, club detail): only Firebase Storage links, and the part of the
+   photo to keep in view (x, y in % for object-position, 50/50 = centre). */
+export const moilyCoverUrl=c=>{const u=c?.cover?.url;return typeof u==='string'&&/^https:\/\/firebasestorage\.googleapis\.com\//.test(u)?u:'';};
+const pct=v=>Number.isFinite(v)?Math.min(100,Math.max(0,Math.round(v))):50;
+export const moilyCoverPos=cover=>({x:pct(cover?.x),y:pct(cover?.y)});
+export function moilyCoverImg(url,cls,pos={x:50,y:50},doc=globalThis.document){
+ const i=doc.createElement('img');i.className=cls;i.src=url;i.alt='';i.loading='lazy';i.decoding='async';i.draggable=false;
+ const p=moilyCoverPos(pos);i.style.objectPosition=p.x+'% '+p.y+'%';return i;
+}
+
 export function moilyPhotoMessage(e){
  const c=e?.code||'';
  if(c==='moily/photo-unreadable')return '이 사진은 열 수 없어요. JPG나 PNG 사진을 골라 주세요.';

@@ -14,6 +14,7 @@ class FakeNode{
  get innerHTML(){return this._html||'';}
  setAttribute(k,v){this.attributes[k]=String(v);if(k==='class')this.className=String(v);}
  getAttribute(k){return this.attributes[k]??null;}
+ removeAttribute(k){delete this.attributes[k];if(k==='tabindex')delete this.tabIndex;}
  addEventListener(type,fn){(this.listeners[type]||=[]).push(fn);}
  fire(type){const handler=this['on'+type];const out=[];if(handler)out.push(handler.call(this,{type,target:this,preventDefault(){}}));for(const fn of this.listeners[type]||[])out.push(fn.call(this,{type,target:this,preventDefault(){}}));return Promise.all(out);}
  click(){if(this.disabled)return Promise.resolve();return this.fire('click');}

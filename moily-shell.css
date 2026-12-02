@@ -998,3 +998,11 @@ strong.calendar-nav-title{font-size:18px}
 .moily .clubs-detail-banner.has-photo{min-height:168px}
 .moily .clubs-photo-row{display:flex;flex-wrap:wrap;gap:8px}
 .moily .clubs-photo-msg:empty{display:none}
+/* 11-28-1b 대표 사진 on the home 나의 모임 cards, and the form banner as the position control */
+.moily .moily-home .home-club-cover.has-photo{position:relative;overflow:hidden;padding:0}
+.moily .home-club-photo{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.moily .clubs-create-banner.has-photo{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.moily .clubs-create-banner.has-photo:active{cursor:grabbing}
+.moily .clubs-create-banner.has-photo:focus-visible{outline:3px solid var(--moily-text);outline-offset:2px}
+.moily .clubs-banner-photo{pointer-events:none}
+.moily .clubs-photo-hint{margin:0}
