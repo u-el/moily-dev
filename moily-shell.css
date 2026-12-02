@@ -899,3 +899,7 @@ strong.calendar-nav-title{font-size:18px}
 .moily .bookmark-round{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--moily-card) 92%,transparent);color:var(--moily-text);font:inherit;font-size:22px;line-height:1;cursor:pointer}
 .moily .bookmark-round.is-on{color:#D9A21B}
 .moily .bookmark-round:focus-visible{outline:2px solid var(--moily-card);outline-offset:2px}
+/* 11-23-2c schedule detail: 수정 · 공유 · 삭제 in one row (star moved to the hero); 기록 수정 · 기록 삭제 in one row */
+.moily .schedule-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.moily .activity-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-self:stretch}
+.moily .activity-actions>.moily-button{min-width:0;min-height:44px}

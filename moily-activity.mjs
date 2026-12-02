@@ -179,7 +179,7 @@ function renderDetail(data,a,state,refresh,api){
   try{await api.trash(a.id,a.version,certsOf(data,a.id).map(c=>c.id));state.busy=false;state.detailId=null;state.message='활동 기록을 휴지통으로 옮겼어요.';refresh();}
   catch{state.busy=false;edit.disabled=trash.disabled=false;msg.textContent='삭제하지 못했어요. 다른 기기에서 변경되었거나 연결 상태에 문제가 있을 수 있어요.';}
  }});
- trash.classList.add('schedule-trash-button');root.append(edit,trash,msg);
+ trash.classList.add('schedule-trash-button');/* 11-23-2c 기록 수정 · 기록 삭제 side by side */const acts=el('div','activity-actions');acts.append(edit,trash);root.append(acts,msg);
  return root;
 }
 

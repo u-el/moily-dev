@@ -3,7 +3,7 @@ import {button,calendarDay,scheduleCard} from './moily-components.mjs';
 import {renderClubs} from './moily-clubs.mjs?v=11-23-2b';
 import {renderHome} from './moily-home.mjs?v=11-23-2b';
 import {goalAchievementChanges} from './moily-goals.mjs?v=11-23-1';
-import {renderActivity,renderCompletion,certificationLabel,certificationOptions,certificationOptionValue} from './moily-activity.mjs?v=11-23-2b';
+import {renderActivity,renderCompletion,certificationLabel,certificationOptions,certificationOptionValue} from './moily-activity.mjs?v=11-23-2c';
 import {moilyChallengesToAdopt} from './moily-challenges.mjs?v=11-19-1';
 import {renderShareManager,renderShareImport,renderSourcePanel} from './moily-share.mjs?v=11-21-3f';
 import {navigation} from './moily-components.mjs';
@@ -14,7 +14,7 @@ import {renderMy,myInitial} from './moily-my.mjs?v=11-23-2b';
 import {moilyInstallInfo,moilyPromptInstall} from './moily-pwa.mjs?v=11-13-4b';
 import {moilyOfflineGuard,moilyOfflineBanner,moilyOfflineMessage,moilyToast} from './moily-offline.mjs?v=11-13-3';
 import {renderSearch} from './moily-search.mjs?v=11-17-1';
-import {moilyBookmarkButton,renderBookmarks} from './moily-bookmarks.mjs?v=11-14-4';
+import {moilyBookmarkButton,renderBookmarks} from './moily-bookmarks.mjs?v=11-23-2b';
 import {moilyStartReminders,moilyNotifyPrefs,moilySaveNotifyPrefs,moilyNotifySupport,moilyAskNotifyPermission,moilyNotifyLeads,moilyUnseenReminders,moilyMarkRemindersSeen} from './moily-notify.mjs?v=11-14-5';
 import {renderInbox} from './moily-inbox.mjs?v=11-14-5';
 const settingsNode=document.getElementById('shell-settings');
@@ -327,7 +327,7 @@ function renderScheduleDetail(){
  const x=(homeData.schedules||[]).find(s=>s.id===monthView.detailId&&!s.deletedAt&&s.status!=='cancelled');const club=(homeData.clubs||[]).find(c=>c.id===x?.clubId&&c.status==='active'&&!c.deletedAt);
  if(!x||!club){root.append(calEl('p','moily-panel','일정을 확인할 수 없어요.'));$('shell-content').replaceChildren(root);return;}
  const cv=x.customValues||{},status=({planned:'예정',completed:'완료',interested:'관심',undecided:'미정'})[x.status]||'미정',date=x.startDate+(x.endDate&&x.endDate!==x.startDate?' ~ '+x.endDate:'');
- const hero=calEl('section','schedule-detail-hero moily-stack');hero.append(calEl('h3','',x.title),calEl('p','',date+' · '+status));const bmBtn=moilyBookmarkButton(homeData,'schedule',x.id,on=>themeApi.setMoilyBookmark(uid,'schedule',x.id,on)),editBtn=button('수정',{variant:'secondary',onClick:()=>openScheduleForm(x)}),shareBtn=button('공유',{variant:'secondary',onClick:()=>{monthView.share={scheduleId:x.id,includeMemo:false,list:null};refreshCalendar();}});editBtn.setAttribute('aria-label','일정 수정');shareBtn.setAttribute('aria-label','일정 공유');root.append(hero,bmBtn,editBtn,shareBtn);{const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');if(x.status!=='completed'&&x.startDate<=today)root.append(button('활동 완료',{variant:'primary',onClick:()=>openCompletion(x)}));}
+ const hero=calEl('section','schedule-detail-hero moily-stack');hero.append(calEl('h3','',x.title),calEl('p','',date+' · '+status));const bmBtn=moilyBookmarkButton(homeData,'schedule',x.id,on=>themeApi.setMoilyBookmark(uid,'schedule',x.id,on),{round:true}),editBtn=button('수정',{variant:'secondary',onClick:()=>openScheduleForm(x)}),shareBtn=button('공유',{variant:'secondary',onClick:()=>{monthView.share={scheduleId:x.id,includeMemo:false,list:null};refreshCalendar();}});editBtn.setAttribute('aria-label','일정 수정');shareBtn.setAttribute('aria-label','일정 공유');root.append(hero,bmBtn,editBtn,shareBtn);{const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');if(x.status!=='completed'&&x.startDate<=today)root.append(button('활동 완료',{variant:'primary',onClick:()=>openCompletion(x)}));}
  const account=uid,g=generation,notice=calEl('p','moily-caption');notice.setAttribute('role','status');
  if(x.sourceId){
   if(monthView.source?.scheduleId!==x.id||(monthView.source.loadedAt&&!monthView.source.busy&&Date.now()-monthView.source.loadedAt>30000))monthView.source={scheduleId:x.id};
@@ -346,7 +346,7 @@ function renderScheduleDetail(){
   }catch{if(g!==generation||uid!==account)return;delete monthView.deleting;trash.disabled=false;notice.textContent='삭제하지 못했어요. 일정이 변경되었거나 연결 상태에 문제가 있을 수 있어요.';}
  }});trash.classList.add('schedule-trash-button');trash.textContent='삭제';trash.setAttribute('aria-label','일정 삭제');root.append(trash,notice);
  /* 11-21-3c user: 북마크 · 수정 · 공유 · 삭제 share one row under the title; 활동 완료 stays the one wide button. */
- const actions=calEl('div','schedule-actions');hero.after(actions);actions.append(bmBtn,editBtn,shareBtn,trash);
+ /* 11-23-2c: the star sits on the hero's top-right like 기록 상세; 수정 · 공유 · 삭제 share one row */hero.className+=' has-bookmark';hero.append(bmBtn);const actions=calEl('div','schedule-actions');hero.after(actions);actions.append(editBtn,shareBtn,trash);
 
  const type=(homeData.activityTypes||[]).find(t=>t.clubId===x.clubId&&t.id===x.activityTypeId);
  function section(title,rows){const panel=calEl('section','moily-panel moily-stack');panel.append(calEl('h3','moily-card-title',title));for(const [label,value] of rows){const row=calEl('div','schedule-detail-row');row.append(calEl('span','moily-caption',label),calEl('p','',value===null||value===undefined||value===''?'미정':String(value)));panel.append(row);}root.append(panel);}
