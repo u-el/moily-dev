@@ -830,3 +830,23 @@ strong.calendar-nav-title{font-size:18px}
 .moily .clubs-stat{display:grid;justify-items:center;gap:2px;padding:12px 4px;border-radius:14px;background:var(--moily-mist,var(--moily-selected))}
 .moily .clubs-stat-icon{color:var(--moily-action)}.moily .clubs-stat-label{font-size:13px;color:color-mix(in srgb,var(--moily-muted,#6B7280) 80%,var(--moily-text))}.moily .clubs-stat-value{font-size:20px;font-weight:800;color:var(--moily-text)}
 .moily .clubs-edit-kind{margin:-6px 0 0}
+/* 11-22-3 모임 일정 tab: month bar, round tools, status chips, linked rows */
+.moily .clubs-sched-tab{gap:12px}
+.moily .clubs-month-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.moily .clubs-month-nav{display:flex;align-items:center;gap:4px}
+.moily .clubs-month-label{min-width:92px;text-align:center;font-size:17px;font-weight:800}
+.moily .clubs-month-step{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:var(--moily-text);cursor:pointer}
+.moily .clubs-month-step:not(.is-next) .moily-icon{transform:rotate(180deg)}
+.moily .clubs-month-tools{display:flex;gap:8px}
+.moily .clubs-round-tool{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--moily-border);border-radius:50%;background:var(--moily-card);color:var(--moily-text);text-decoration:none}
+.moily .clubs-round-tool.is-primary{border-color:var(--moily-action);background:var(--moily-action);color:var(--moily-on-action,#fff)}
+.moily .clubs-chips{display:flex;flex-wrap:wrap;gap:8px}
+.moily .clubs-chip{min-height:36px;padding:4px 14px;border:1px solid var(--moily-border);border-radius:999px;background:var(--moily-card);color:var(--moily-text);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.moily .clubs-chip[aria-pressed=true]{border-color:var(--moily-action);background:var(--moily-action);color:var(--moily-on-action,#fff)}
+.moily .clubs-month-step:focus-visible,.moily .clubs-round-tool:focus-visible,.moily .clubs-chip:focus-visible,.moily a.clubs-sched-row:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}
+.moily .clubs-sched-list{display:flex;flex-direction:column;gap:0;padding:4px 14px}
+.moily .clubs-sched-empty{margin:12px 0}
+.moily .clubs-sched-row{grid-template-columns:64px 40px minmax(0,1fr) auto}
+.moily a.clubs-sched-row{color:inherit;text-decoration:none;cursor:pointer}
+.moily .clubs-sched-status{padding:2px 8px;border-radius:999px;background:var(--moily-mist,var(--moily-selected));color:var(--moily-action);font-size:12px;font-weight:700;white-space:nowrap}
+.moily .clubs-sched-status.is-cancelled{color:color-mix(in srgb,var(--moily-muted,#6B7280) 80%,var(--moily-text))}

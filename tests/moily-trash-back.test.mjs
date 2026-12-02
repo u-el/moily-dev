@@ -31,11 +31,11 @@ await ok(async()=>{const state={filter:'archived',myBack:{filter:'archived',labe
 // ---------- 11-14-1: club detail adds a schedule for that club; home with no clubs points to club creation ----------
 {
  const detail=mount(draw=>renderClubs(data,{},{selectedId:'c1',detailTab:'schedules'},draw,null,null,null,null,null,null));
- const a=detail.host.find(x=>x.tagName==='A'&&x.textContent==='+ 일정 등록');
+ const a=detail.host.find(x=>x.tagName==='A'&&x.dataset?.intent==='schedule');
  await ok(()=>{assert.ok(a);assert.equal(a.href,'#calendar');assert.equal(a.dataset.intent,'schedule');assert.equal(a.dataset.club,'c1');});
  await ok(()=>assert.ok(!detail.host.textContent.includes('준비 중')));
  const trashedDetail=mount(draw=>renderClubs(data,{},{selectedId:'c2',detailTab:'home'},draw,null,null,null,null,null,null));
- await ok(()=>assert.equal(trashedDetail.host.find(x=>x.tagName==='A'&&x.textContent==='+ 일정 등록'),null)); // trashed club: no add
+ await ok(()=>assert.equal(trashedDetail.host.find(x=>x.tagName==='A'&&x.dataset?.intent==='schedule'),null)); // trashed club: no add
  const {renderHome}=await import('../moily-home.mjs?v=11-14-1');
  const home=new FakeNode('main');home.append(renderHome({...data,clubs:[],schedules:[]},{},null,{},null));
  await ok(()=>{const add=home.find(x=>x.tagName==='A'&&x.textContent==='모임 추가'&&x.dataset.intent==='club');assert.ok(add);assert.ok(!home.textContent.includes('다음 개발 단계'));});
