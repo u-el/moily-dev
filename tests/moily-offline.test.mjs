@@ -31,7 +31,7 @@ await ok(()=>assert.match(shell,/moilyOfflineGuard\(await import\('\.\/sync\.mjs
 await ok(()=>assert.ok(shell.includes("addEventListener('moily-offline-write-failed'")));
 // The two offline creates queue a batch instead of a server transaction, and only for brand-new, non-imported records.
 await ok(()=>assert.match(sync,/expectedVersion===null&&record\.sourceId==null&&moilyOffline\(\)/));
-await ok(()=>assert.match(sync,/export async function createMoilyActivity[\s\S]{0,200}if\(moilyOffline\(\)\)/));
+await ok(()=>assert.match(sync,/export async function createMoilyActivity[\s\S]{0,600}if\(moilyOffline\(\)\)/));
 
 // ---------- Sign-out on a shared device (11-13-4) ----------
 // Other moily tabs are told to let go of the device copy, schedule drafts are removed, and clearing is retried.

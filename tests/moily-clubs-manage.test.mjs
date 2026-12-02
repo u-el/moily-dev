@@ -30,7 +30,7 @@ console.log(n+' club manage tests passed');
   activities:[{id:'a1',clubId:'c1',actualDistance:5.5,customValues:{completedDate:y+'-03-01'}},{id:'a2',clubId:'c1',actualDistance:2,customValues:{completedDate:'2001-01-01'}}],
   certifications:[{id:'x1',clubId:'c1',catalogId:'100',targetId:'m1',status:'valid',certifiedAt:y+'-03-01'},{id:'x2',clubId:'c1',catalogId:'100',targetId:'m1',status:'valid',certifiedAt:y+'-04-01'},{id:'x3',clubId:'c1',catalogId:'100',targetId:'m2',status:'revoked',certifiedAt:y+'-04-01'}],
   goals:[],activityTypes:[]};
- await ok(()=>{assert.deepEqual(cl2.clubSummary(data,'c1',y),{activities:1,certifications:1,distance:5.5});assert.deepEqual(cl2.clubSummary(data,'c1',''),{activities:2,certifications:1,distance:7.5});});
+ await ok(()=>{assert.deepEqual(cl2.clubSummary(data,'c1',y),{activities:1,certifications:1,distance:5.5,photos:0});assert.deepEqual(cl2.clubSummary(data,'c1',''),{activities:2,certifications:1,distance:7.5,photos:0});});
  const all=x=>{const r=[];(function w(n){r.push(n);for(const c of n.children||[])w(c);})(x);return r;};
  const state={selectedId:'c1'};const root=cl2.renderClubs(data,{hiking:{label:'등산',icon:'mountain'}},state,()=>{},null,null,null,null,null,null);
  const nodes=all(root),text=nodes.map(n=>n._text||'').join('|');

@@ -492,5 +492,14 @@ try {
   for(const bad of [{...good,path:'accounts/bob/clubs/cv1/cover-1796212492657.jpg'},{...good,path:'accounts/alice/clubs/other/cover-1796212492657.jpg'},{...good,url:'https://evil.example/x.jpg'},{...good,extra:1},'https://firebasestorage.googleapis.com/x'])
    await assertFails(updateDoc(doc(a,p),{cover:bad,version:5,updatedAt:serverTimestamp()}));
   await assertSucceeds(updateDoc(doc(a,p),{cover:{...good,x:50,y:50},version:5,updatedAt:serverTimestamp()}));}
+ // 11-28-2 record photos: up to 10 {path,url} of this record's own files
+ {const p='accounts/alice/activities/ph1',rec={id:'ph1',schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null,clubId:'c9',activityTypeId:'t1',scheduleId:null,completedAt:Timestamp.fromDate(new Date('2026-11-01T09:00:00Z')),actualDistance:null,actualDuration:null,actualCost:null,review:'',attachmentIds:[],customValues:{},status:'completed'};
+  const ph=n=>({path:'accounts/alice/activities/ph1/photo-1796212492657-'+n+'.jpg',url:'https://firebasestorage.googleapis.com/v0/b/x/o/p'+n+'?alt=media&token=t'});
+  await assertSucceeds(setDoc(doc(a,p),{...rec,photos:[ph(0),ph(1)]}));
+  await assertSucceeds(updateDoc(doc(a,p),{photos:Array.from({length:10},(_,i)=>ph(i)),version:2,updatedAt:serverTimestamp()}));
+  await assertSucceeds(updateDoc(doc(a,p),{photos:[],version:3,updatedAt:serverTimestamp()}));
+  for(const bad of [Array.from({length:11},(_,i)=>ph(i%10)),[{...ph(0),path:'accounts/alice/activities/other/photo-1796212492657-0.jpg'}],[{...ph(0),path:'accounts/bob/activities/ph1/photo-1796212492657-0.jpg'}],[ph(0),{...ph(1),url:'https://evil.example/a.jpg'}],[{path:ph(0).path}],[{...ph(0),x:1}],'photo',[ph(0),ph(1),ph(2),ph(3),ph(4),ph(5),ph(6),ph(7),ph(8),{...ph(9),path:'x'}]])
+   await assertFails(updateDoc(doc(a,p),{photos:bad,version:4,updatedAt:serverTimestamp()}));
+  await assertSucceeds(updateDoc(doc(a,p),{photos:[ph(3)],version:4,updatedAt:serverTimestamp()}));}
  console.log('All rules assertions and preference isolation checks passed');
 } finally { await env.cleanup(); }

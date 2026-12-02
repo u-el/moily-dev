@@ -26,7 +26,7 @@ await ok(()=>{assert.ok(sync.includes("const cover=coverBlob?{...await uploadMoi
 await ok(()=>assert.ok(readFileSync('moily-my.mjs','utf8').includes("photos:'사진을 지우는 중…'")));
 
 // ---------- screens ----------
-const {renderClubs,clubCoverUrl}=await import('../moily-clubs.mjs?v=test-1128');
+const {renderClubs,clubCoverUrl,clubSummary}=await import('../moily-clubs.mjs?v=test-1128');
 const templates={hiking:{label:'등산',icon:'mountain',color:'#2F6B4F',activities:['산행']},other:{label:'기타',icon:'shapes',color:'#9A83C7',activities:['정기 모임']}};
 const url='https://firebasestorage.googleapis.com/v0/b/moily/o/accounts%2Fu%2Fclubs%2Fc1%2Fcover-1796212492657.jpg?alt=media&token=t';
 const club={id:'c1',name:'오르내림',category:'hiking',color:'#2F6B4F',icon:'mountain',status:'active',version:3,cover:{path:'accounts/u/clubs/c1/cover-1796212492657.jpg',url}};
@@ -74,6 +74,38 @@ await ok(async()=>{let changes=null;const state={selectedId:'c1',edit:{id:'c1',n
  banner.onkeydown({key:'ArrowRight',shiftKey:false,preventDefault(){}});
  await all.find(x=>x.tagName==='FORM').onsubmit({preventDefault(){}});assert.equal(changes.coverX,45);assert.equal(changes.coverY,50);assert.equal(changes.coverBlob,undefined);});
 await ok(()=>{assert.ok(sync.includes("const moved=!touch&&pos&&old.cover?.path&&(old.cover.x!==pos.x||old.cover.y!==pos.y)?{cover:{path:old.cover.path,url:old.cover.url,...pos}}:{};"));assert.ok(fsRules.includes('d.cover.keys().hasOnly(["path","url","x","y"])'));});
+
+// ---------- 11-28-2 활동기록 사진 ----------
+const ph=await import('../moily-photo.mjs?v=test-1128-2');
+const rph=i=>({path:'accounts/u/activities/r1/photo-1796212492657-'+i+'.jpg',url:'https://firebasestorage.googleapis.com/v0/b/m/o/p'+i+'?alt=media&token=t'});
+await ok(()=>{assert.equal(ph.MOILY_RECORD_PHOTO_MAX,10);assert.equal(ph.moilyRecordPhotoPath('u','r-1',1796212492657,3),'accounts/u/activities/r-1/photo-1796212492657-3.jpg');assert.throws(()=>ph.moilyRecordPhotoPath('u','r1',1,100));assert.throws(()=>ph.moilyRecordPhotoPath('u','a/b'));});
+await ok(()=>{assert.deepEqual(ph.moilyRecordPhotos({photos:[rph(0),{path:'x',url:'https://evil.example/a.jpg'},rph(1),null]}).map(p=>p.path),[rph(0).path,rph(1).path]);assert.deepEqual(ph.moilyRecordPhotos({}),[]);assert.equal(ph.moilyRecordPhotos({photos:Array.from({length:12},(_,i)=>rph(i))}).length,10);});
+await ok(()=>{assert.equal(ph.moilyPhotoViewer([{url:'https://evil.example/a.jpg'}]),null);assert.ok(ph.moilyPhotoMessage({code:'moily/photo-offline'}).includes('인터넷'));});
+const act=await import('../moily-activity.mjs?v=test-1128-2');
+const adata={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active'}],activityTypes:[{id:'t1',clubId:'c1',name:'산행',sortOrder:1}],
+ activities:[{id:'r1',clubId:'c1',activityTypeId:'t1',version:2,customValues:{completedDate:'2026-11-29',title:'마량산'},photos:[rph(0),rph(1),rph(2)]},{id:'r2',clubId:'c1',activityTypeId:'t1',version:1,customValues:{completedDate:'2026-11-20'}}],
+ schedules:[],certifications:[],goals:[],challenges:[]};
+// new record: an empty photo section with the add tile, one id kept across redraws
+await ok(()=>{const state={creating:true,createPreset:{clubId:'c1'}};const nodes=walk(act.renderActivity(adata,state,()=>{},{}));
+ assert.ok(nodes.some(x=>x.className==='activity-photo-add'));assert.equal(nodes.find(x=>String(x.className).includes('activity-photos-count')).textContent,'0/10');
+ const file=nodes.find(x=>x.className==='activity-photo-input');assert.equal(file.multiple,true);assert.equal(file.name||'',''); /* no name: FormData leaves it out */
+ const id=state.newRecordId;assert.ok(id);act.renderActivity(adata,state,()=>{},{});assert.equal(state.newRecordId,id);assert.equal(state.photoDraft.id,id);});
+// edit: the record's photos are listed; taking one out keeps the others in order
+await ok(()=>{const state={detailId:'r1',editing:true};let nodes=walk(act.renderActivity(adata,state,()=>{},{}));
+ assert.equal(nodes.filter(x=>x.className==='activity-photo-thumb').length,3);assert.equal(nodes.find(x=>String(x.className).includes('activity-photos-count')).textContent,'3/10');
+ nodes.filter(x=>x.className==='activity-photo-remove')[1].onclick();assert.deepEqual(state.photoDraft.keep.map(p=>p.path),[rph(0).path,rph(2).path]);
+ nodes=walk(act.renderActivity(adata,state,()=>{},{}));assert.equal(nodes.filter(x=>x.className==='activity-photo-thumb').length,2);});
+// a full record has no add tile
+await ok(()=>{const full={...adata,activities:[{...adata.activities[0],photos:Array.from({length:10},(_,i)=>rph(i))}]};const nodes=walk(act.renderActivity(full,{detailId:'r1',editing:true},()=>{},{}));assert.ok(!nodes.some(x=>x.className==='activity-photo-add'));});
+// detail: a grid of buttons that open the viewer
+await ok(()=>{const nodes=walk(act.renderActivity(adata,{detailId:'r1'},()=>{},{}));const opens=nodes.filter(x=>x.className==='activity-photo-open');assert.equal(opens.length,3);assert.ok(opens[0].getAttribute('aria-label').includes('마량산 사진 1 / 3'));
+ assert.equal(walk(act.renderActivity(adata,{detailId:'r2'},()=>{},{})).filter(x=>x.className==='activity-photo-open').length,0);});
+// club: 사진 N장 card in the 활동기록 tab and in the 활동 요약
+await ok(()=>{const s=clubSummary(adata,'c1','');assert.equal(s.photos,3);});
+await ok(()=>{const all=walk(renderClubs({...adata,clubs:[{...adata.clubs[0],version:1}]},templates,{selectedId:'c1',detailTab:'activities'},()=>{},async()=>{}));
+ assert.ok(all.some(x=>x.textContent==='사진 3장'));assert.equal(all.filter(x=>x.className==='clubs-photo-open').length,3);});
+await ok(()=>{for(const s of ["if(blobs.length&&moilyOffline())throw Object.assign(new Error('Photos need a connection'),{code:'moily/photo-offline'});","finally{if(!saved)photos.forEach(p=>deleteMoilyFile(p.path));}","removed.forEach(p=>deleteMoilyFile(p.path));","if(Array.isArray(a.data().photos)&&a.data().photos.length)await deleteMoilyFolder('accounts/'+uid+'/activities/'+id);","if(club.data().cover)await deleteMoilyFolder("])assert.ok(sync.includes(s),s);
+ assert.ok(rules.includes("file.matches('photo-[0-9]{13}-[0-9]{1,2}[.]jpg')"));assert.ok(fsRules.includes('&& validPhotos(d);'));assert.ok(fsRules.includes('"customValues","photos","status"'));});
 
 console.log(n+' photo assertions passed');
 process.exit(0);

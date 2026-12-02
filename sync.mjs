@@ -5,7 +5,7 @@ import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data
 import {moilyChallengeTemplates,moilyValidChallengeDraft,moilyChallengeLimits} from './moily-challenges.mjs?v=11-19-1';
 import {validInterests} from './moily-profile-core.mjs?v=11-26-3';
 import {moilyActivityIconNames} from './moily-icons.mjs?v=11-25-11';
-import {moilyCoverPath,moilyCoverPos} from './moily-photo.mjs?v=11-28-1b';
+import {moilyCoverPath,moilyCoverPos,moilyRecordPhotoPath,MOILY_RECORD_PHOTO_MAX} from './moily-photo.mjs?v=11-28-2';
 /* 11-25-3 a club icon is a template icon (not picked) or one of the pickable icons */
 const validClubIcon=icon=>Object.values(moilyClubTemplates).some(t=>t.icon===icon)||moilyActivityIconNames.includes(icon);
 export {moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyToken,moilyShareTokenPattern} from './moily-share-core.mjs?v=11-10-5';
@@ -29,6 +29,18 @@ async function uploadMoilyCover(uid,clubId,blob){
  return {path,url:await S.getDownloadURL(r)};
 }
 async function deleteMoilyFile(path){if(!path)return;try{const {S,storage}=await moilyStorage();await S.deleteObject(S.ref(storage,path));}catch{}}
+/* 11-28-2 record photos: new ones go up in order; if one fails, those already up are removed again. */
+async function uploadMoilyRecordPhotos(uid,activityId,blobs){
+ if(!blobs.length)return [];
+ const {S,storage}=await moilyStorage(),now=Date.now(),done=[];
+ try{for(const [i,blob] of blobs.entries()){
+  if(!(blob instanceof Blob)||blob.type!=='image/jpeg'||!blob.size||blob.size>=2*1024*1024)throw new Error('Invalid photo');
+  const path=moilyRecordPhotoPath(uid,activityId,now,i),r=S.ref(storage,path);
+  await S.uploadBytes(r,blob,{contentType:'image/jpeg',cacheControl:'private, max-age=31536000'});done.push({path,url:await S.getDownloadURL(r)});
+ }}catch(e){done.forEach(p=>deleteMoilyFile(p.path));throw e;}
+ return done;
+}
+const recordPhotoBlobs=draft=>{const b=Array.isArray(draft?.photoBlobs)?draft.photoBlobs:[];if(b.length>MOILY_RECORD_PHOTO_MAX)throw new Error('Too many photos');return b;};
 /* Every file under a folder (and its sub-folders). A folder or bucket that does not exist counts as already empty. */
 export async function deleteMoilyFolder(prefix){
  const {S,storage}=await moilyStorage();
@@ -601,6 +613,9 @@ export async function setMoilyBookmark(uid,kind,targetId,on){
  return batch.commit();
 }
 export async function createMoilyActivity(uid,draft){
+ const blobs=recordPhotoBlobs(draft);
+ /* 11-28-2 a record can still be saved offline, but its photos need the connection */
+ if(blobs.length&&moilyOffline())throw Object.assign(new Error('Photos need a connection'),{code:'moily/photo-offline'});
  const record=moilyActivityRecord(uid,draft,null);
  const ref=doc(db,'accounts',uid,'activities',record.id);
  if(moilyOffline()){
@@ -608,11 +623,13 @@ export async function createMoilyActivity(uid,draft){
   if(auth.currentUser?.uid!==uid||c?.status!=='active'||c?.deletedAt||!t||t.clubId!==record.clubId||t.isHidden||t.deletedAt)throw new Error('Invalid club or activity');
   const batch=writeBatch(db);batch.set(ref,record);queueOffline(batch,'activity','');return;
  }
- return runTransaction(db,async tx=>{
+ const photos=await uploadMoilyRecordPhotos(uid,record.id,blobs);if(photos.length)record.photos=photos;
+ let saved=false;
+ try{return await runTransaction(db,async tx=>{saved=false;
   const [existing,c,t]=await Promise.all([tx.get(ref),tx.get(doc(db,'accounts',uid,'clubs',record.clubId)),tx.get(doc(db,'accounts',uid,'activityTypes',record.activityTypeId))]);
   if(auth.currentUser?.uid!==uid||existing.exists()||!validActivityTarget(c,t,record.clubId))throw new Error('Invalid club or activity');
-  tx.set(ref,record);
- });
+  tx.set(ref,record);saved=true;
+ });}catch(e){saved=false;throw e;}finally{if(!saved)photos.forEach(p=>deleteMoilyFile(p.path));}
 }
 /* Certification ids are deterministic per catalog and target, so certifying the same peak twice keeps one record. */
 export function moilyCertificationId(catalogId,targetId){return (catalogId+'__'+targetId).replace(/[\/\s]+/g,'_').slice(0,300);}
@@ -648,12 +665,21 @@ function activityIdOk(id){return typeof id==='string'&&/^[-\w]+$/.test(id);}
 export async function updateMoilyActivity(uid,id,expectedVersion,draft){
  if(!activityIdOk(id)||!Number.isSafeInteger(expectedVersion)||expectedVersion<1)throw new Error('Invalid activity');
  const ref=doc(db,'accounts',uid,'activities',id);
- return runTransaction(db,async tx=>{
+ /* 11-28-2 photos: photoKeep = paths of the photos to keep, in order (absent = leave them as they are); photoBlobs = new ones
+    added after them. New files go up first; photos taken out are deleted once the record no longer lists them. */
+ const blobs=recordPhotoBlobs(draft),keep=Array.isArray(draft.photoKeep)?draft.photoKeep.filter(x=>typeof x==='string'):null;
+ const added=await uploadMoilyRecordPhotos(uid,id,blobs);let removed=[],saved=false;
+ try{await runTransaction(db,async tx=>{saved=false;
   const old=(await tx.get(ref)).data();
   if(auth.currentUser?.uid!==uid||!old||old.deletedAt||old.version!==expectedVersion)throw new Error('Activity changed');
   const next=moilyActivityRecord(uid,{...draft,id,clubId:old.clubId,activityTypeId:old.activityTypeId},old.scheduleId??null);
-  tx.update(ref,{completedAt:next.completedAt,actualDistance:next.actualDistance,actualDuration:next.actualDuration,actualCost:next.actualCost,review:next.review,customValues:(()=>{const cv={...(old.customValues||{}),completedDate:next.customValues.completedDate};if(next.customValues.title)cv.title=next.customValues.title;else delete cv.title;return cv;})(),updatedAt:serverTimestamp(),version:old.version+1});
- });
+  const before=Array.isArray(old.photos)?old.photos:[],touch=keep!==null||added.length>0;
+  const photos=[...(keep===null?before:keep.map(p=>before.find(x=>x.path===p)).filter(Boolean)),...added];
+  if(photos.length>MOILY_RECORD_PHOTO_MAX)throw new Error('Too many photos');
+  removed=touch?before.filter(x=>!photos.some(y=>y.path===x.path)):[];
+  tx.update(ref,{completedAt:next.completedAt,actualDistance:next.actualDistance,actualDuration:next.actualDuration,actualCost:next.actualCost,review:next.review,customValues:(()=>{const cv={...(old.customValues||{}),completedDate:next.customValues.completedDate};if(next.customValues.title)cv.title=next.customValues.title;else delete cv.title;return cv;})(),...(touch?{photos}:{}),updatedAt:serverTimestamp(),version:old.version+1});saved=true;
+ });}catch(e){saved=false;throw e;}finally{if(!saved)added.forEach(p=>deleteMoilyFile(p.path));}
+ removed.forEach(p=>deleteMoilyFile(p.path));
 }
 async function changeMoilyActivity(uid,id,expectedVersion,certificationIds,operation){
  if(!activityIdOk(id)||!Number.isSafeInteger(expectedVersion)||expectedVersion<1||!Array.isArray(certificationIds)||certificationIds.length>50||certificationIds.some(x=>typeof x!=='string'||!x||x.includes('/')))throw new Error('Invalid activity');
@@ -983,6 +1009,8 @@ export async function purgeMoilyActivities(uid,ids){
   // Certifications this record had earned were revoked when it went to the trash; they go with it.
   const certs=await getDocsFromServer(query(collection(db,'accounts',uid,'certifications'),where('activityId','==',id)));
   if(auth.currentUser?.uid!==uid)throw new Error('Account changed');
+  /* 11-28-2 the record's photos go first, so a failure leaves the record in the trash to try again */
+  if(Array.isArray(a.data().photos)&&a.data().photos.length)await deleteMoilyFolder('accounts/'+uid+'/activities/'+id);
   const batch=writeBatch(db);batch.delete(a.ref);certs.docs.filter(c=>c.data().status==='revoked').forEach(c=>batch.delete(c.ref));
   await batch.commit();count++;
  }
@@ -1004,9 +1032,11 @@ export async function purgeMoilyClub(uid,plan,confirmation,onProgress=()=>{}){
  await revokeMoilySharesFor(uid,plan.parts.schedulesV2.map(r=>r.id));
  // Children first and the club last, so a retry after a partial failure still finds the club in the trash.
  const refs=['certifications','activities','schedulesV2','goals','customFields','activityTypes'].flatMap(c=>plan.parts[c]);
+ /* 11-28-2 photos of the club's records go before the records (a failure can be retried from the trash) */
+ for(const a of plan.parts.activities){const x=await getDocFromServer(a);if(Array.isArray(x.data()?.photos)&&x.data().photos.length)await deleteMoilyFolder('accounts/'+uid+'/activities/'+a.id);}
  await deleteMoilyRefs(refs,onProgress);
  /* 11-28-1 the club's photos go before the club, so a failed delete can be retried from the trash */
- await deleteMoilyFolder('accounts/'+uid+'/clubs/'+plan.club.id);
+ if(club.data().cover)await deleteMoilyFolder('accounts/'+uid+'/clubs/'+plan.club.id);
  const batch=writeBatch(db);batch.delete(plan.club);await batch.commit();
  return refs.length+1;
 }

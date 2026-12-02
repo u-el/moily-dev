@@ -26,6 +26,17 @@ try {
  await ok(assertFails(uploadBytes(ref(a,'accounts/alice/clubs/c1/x/cover-1796212492658.jpg'),bytes,jpeg)));
  // an existing file cannot be overwritten (a new cover gets a new name)
  await ok(assertFails(uploadBytes(ref(a,path),bytes,jpeg)));
+ // 11-28-2 record photos
+ const rp='accounts/alice/activities/a-1/photo-1796212492657-3.jpg';
+ await ok(assertSucceeds(uploadBytes(ref(a,rp),bytes,jpeg)));
+ await ok(assertFails(uploadBytes(ref(a,rp),bytes,jpeg)));
+ await ok(assertFails(uploadBytes(ref(b,'accounts/alice/activities/a-1/photo-1796212492657-4.jpg'),bytes,jpeg)));
+ await ok(assertFails(uploadBytes(ref(a,'accounts/alice/activities/a-1/photo-1796212492657-100.jpg'),bytes,jpeg)));
+ await ok(assertFails(uploadBytes(ref(a,'accounts/alice/activities/a-1/cover-1796212492657.jpg'),bytes,jpeg)));
+ await ok(assertFails(uploadBytes(ref(a,'accounts/alice/activities/a-1/photo-1796212492657-5.jpg'),bytes,{contentType:'image/png'})));
+ await ok(assertSucceeds(getBytes(ref(a,rp))));
+ await ok(assertFails(getBytes(ref(b,rp))));
+ await ok(assertSucceeds(deleteObject(ref(a,rp))));
  await ok(assertFails(deleteObject(ref(b,path))));
  await ok(assertSucceeds(deleteObject(ref(a,path))));
  console.log(n+' storage rule assertions passed');

@@ -45,10 +45,40 @@ export function moilyCoverImg(url,cls,pos={x:50,y:50},doc=globalThis.document){
  const p=moilyCoverPos(pos);i.style.objectPosition=p.x+'% '+p.y+'%';return i;
 }
 
+/* 11-28-2 활동기록 사진: up to 10 per record, each {path,url}; files are accounts/{uid}/activities/{id}/photo-{time}-{n}.jpg */
+export const MOILY_RECORD_PHOTO_MAX=10;
+export function moilyRecordPhotoPath(uid,activityId,now=Date.now(),n=0){
+ if(!/^[A-Za-z0-9_-]{1,128}$/.test(String(uid))||!/^[A-Za-z0-9_-]{1,200}$/.test(String(activityId))||!Number.isInteger(n)||n<0||n>99)throw new Error('Invalid photo path');
+ return 'accounts/'+uid+'/activities/'+activityId+'/photo-'+String(Math.floor(now)).padStart(13,'0').slice(-13)+'-'+n+'.jpg';
+}
+/* the record's photos that can be shown (Storage links only), in order */
+export const moilyRecordPhotos=a=>(Array.isArray(a?.photos)?a.photos:[]).filter(p=>typeof p?.path==='string'&&moilyCoverUrl({cover:p})).slice(0,MOILY_RECORD_PHOTO_MAX);
+
+/* A plain photo viewer: one photo at a time, 이전 / 다음, 닫기 (Esc too). Uses the native dialog; returns focus to the opener. */
+export function moilyPhotoViewer(photos,start=0,{label='사진',doc=globalThis.document}={}){
+ const list=photos.filter(p=>moilyCoverUrl({cover:p}));if(!list.length)return null;
+ const d=doc.createElement('dialog');if(typeof d.showModal!=='function'){globalThis.open?.(list[Math.min(start,list.length-1)].url,'_blank','noopener');return null;}
+ const opener=doc.activeElement;let i=Math.max(0,Math.min(start,list.length-1));
+ d.className='moily-photo-viewer';d.setAttribute('aria-label',label);
+ const img=doc.createElement('img');img.className='moily-photo-viewer-img';img.decoding='async';
+ const count=doc.createElement('p');count.className='moily-photo-viewer-count';count.setAttribute('aria-live','polite');
+ const btn=(text,cls,fn)=>{const b=doc.createElement('button');b.type='button';b.className='moily-button moily-button--secondary '+cls;b.textContent=text;b.onclick=fn;return b;};
+ const prev=btn('이전','moily-photo-viewer-prev',()=>show(i-1)),next=btn('다음','moily-photo-viewer-next',()=>show(i+1)),close=btn('닫기','moily-photo-viewer-close',()=>d.close());
+ const show=n=>{i=(n+list.length)%list.length;img.src=list[i].url;img.alt=label+' '+(i+1)+' / '+list.length;count.textContent=(i+1)+' / '+list.length;};
+ const bar=doc.createElement('div');bar.className='moily-photo-viewer-bar';if(list.length>1)bar.append(prev,count,next);else bar.append(count);
+ d.append(img,bar,close);
+ d.addEventListener('keydown',e=>{if(list.length>1&&e.key==='ArrowLeft'){e.preventDefault();show(i-1);}else if(list.length>1&&e.key==='ArrowRight'){e.preventDefault();show(i+1);}});
+ d.addEventListener('click',e=>{if(e.target===d)d.close();});
+ d.addEventListener('close',()=>{d.remove();try{opener?.focus?.({preventScroll:true});}catch{}});
+ show(i);(doc.querySelector('.moily')||doc.body).append(d);d.showModal();close.focus();
+ return d;
+}
+
 export function moilyPhotoMessage(e){
  const c=e?.code||'';
  if(c==='moily/photo-unreadable')return '이 사진은 열 수 없어요. JPG나 PNG 사진을 골라 주세요.';
  if(c==='moily/photo-too-large')return '사진이 너무 커요. 다른 사진을 골라 주세요.';
+ if(c==='moily/photo-offline')return '사진은 인터넷에 연결된 뒤 올릴 수 있어요.';
  if(c==='storage/unauthorized'||c==='storage/unknown'||c==='storage/bucket-not-found'||c==='storage/project-not-found')return '사진을 올리지 못했어요. 사진 저장소가 아직 준비되지 않았을 수 있어요.';
  if(c==='storage/quota-exceeded')return '사진 저장 공간이 부족해요. 잠시 후 다시 시도해 주세요.';
  if(c==='storage/retry-limit-exceeded'||c==='storage/canceled')return '사진을 올리는 중에 연결이 끊겼어요. 다시 시도해 주세요.';

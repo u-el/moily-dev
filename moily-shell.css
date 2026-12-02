@@ -1006,3 +1006,23 @@ strong.calendar-nav-title{font-size:18px}
 .moily .clubs-create-banner.has-photo:focus-visible{outline:3px solid var(--moily-text);outline-offset:2px}
 .moily .clubs-banner-photo{pointer-events:none}
 .moily .clubs-photo-hint{margin:0}
+/* 11-28-2 활동기록 사진: form grid with remove marks and an add tile, record detail and club grids, the photo viewer */
+.moily .activity-photos-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.moily .activity-photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.moily .activity-photo-grid.is-view{grid-template-columns:repeat(3,minmax(0,1fr))}
+.moily .activity-photo-cell,.moily .activity-photo-open,.moily .clubs-photo-open{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--moily-mist,#E5ECEA)}
+.moily .activity-photo-open,.moily .clubs-photo-open{display:block;width:100%;padding:0;border:0;cursor:pointer}
+.moily .activity-photo-thumb,.moily .clubs-photo-thumb{display:block;width:100%;height:100%;object-fit:cover}
+.moily .activity-photo-remove{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:rgba(17,24,20,.72);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.moily .activity-photo-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:1/1;padding:4px;border:1.5px dashed var(--moily-border);border-radius:12px;background:transparent;color:var(--moily-action);font:inherit;font-size:.8rem;cursor:pointer}
+.moily .activity-photos-msg:empty{display:none}
+.moily .activity-photos-view{padding:12px}
+.moily .clubs-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.moily .clubs-stats.clubs-stats--four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.moily .activity-photo-open:focus-visible,.moily .clubs-photo-open:focus-visible,.moily .activity-photo-add:focus-visible,.moily .activity-photo-remove:focus-visible{outline:3px solid var(--moily-text);outline-offset:2px}
+.moily-photo-viewer{width:min(960px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:12px;border:0;border-radius:16px;background:var(--moily-card,#fff);color:var(--moily-text,#1D2B25);box-sizing:border-box}
+.moily-photo-viewer::backdrop{background:rgba(0,0,0,.82)}
+.moily-photo-viewer-img{display:block;width:100%;max-height:calc(100dvh - 160px);object-fit:contain;border-radius:10px;background:#000}
+.moily-photo-viewer-bar{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px}
+.moily-photo-viewer-count{margin:0;font-variant-numeric:tabular-nums}
+.moily-photo-viewer-close{display:block;width:100%;margin-top:10px}

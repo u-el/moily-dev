@@ -5,6 +5,7 @@ import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-23-3';
 import {moilyIcon,moilyActivityKind,moilyTypeIconName,moilyClubKindLabel} from './moily-icons.mjs?v=11-25-11';
 import {renderStatsTab} from './moily-stats.mjs?v=11-18-7';
 import {moilyChallengeTemplates,moilyChallengeTemplate,moilyChallengeFields,moilyChallengeLimits,moilyValidChallengeDraft} from './moily-challenges.mjs?v=11-19-1';
+import {moilyShrinkPhoto,moilyPhotoAccept,moilyPhotoMessage,moilyRecordPhotos,moilyPhotoViewer,MOILY_RECORD_PHOTO_MAX} from './moily-photo.mjs?v=11-28-2';
 
 /* 11-9-1 activity records, following Figma V2/07 (activity) and V2/14 (activity completion). */
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n;};
@@ -14,6 +15,38 @@ export const activityDate=a=>a.customValues?.completedDate||(a.completedAt?.toDa
 const formatDuration=m=>m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분';
 const formatNumber=n=>Number(n).toLocaleString('ko-KR');
 const RECENT=3;
+/* 11-28-2 활동기록 사진 in the record form: the photos kept (edit) and the new ones (shrunk on the device), up to 10.
+   Lives in state so a redraw (new data arriving) keeps it; cleared when the form is left or saved. */
+function photoField(state,recordId,edit){
+ if(state.photoDraft?.id!==recordId){dropPhotoDraft(state);state.photoDraft={id:recordId,keep:moilyRecordPhotos(edit).map(p=>({path:p.path,url:p.url})),added:[],busy:false,error:''};}
+ const pd=state.photoDraft,box=el('section','moily-panel moily-stack activity-photos'),head=el('div','activity-photos-head'),count=el('span','moily-caption activity-photos-count');
+ head.append(el('span','clubs-field-label','사진 (선택)'),count);
+ const grid=el('div','activity-photo-grid'),msg=el('p','moily-caption activity-photos-msg');msg.setAttribute('role','status');
+ const file=el('input','activity-photo-input');file.type='file';file.accept=moilyPhotoAccept;file.multiple=true;file.hidden=true;file.tabIndex=-1;file.setAttribute('aria-hidden','true');
+ const total=()=>pd.keep.length+pd.added.length;
+ const draw=()=>{
+  count.textContent=total()+'/'+MOILY_RECORD_PHOTO_MAX;msg.textContent=pd.busy?'사진 준비 중…':pd.error||'';
+  const tiles=[...pd.keep.map(p=>({src:p.url,drop:()=>{pd.keep=pd.keep.filter(x=>x!==p);}})),...pd.added.map(p=>({src:p.preview,drop:()=>{URL.revokeObjectURL?.(p.preview);pd.added=pd.added.filter(x=>x!==p);}}))];
+  grid.replaceChildren(...tiles.map((t,i)=>{const cell=el('div','activity-photo-cell'),img=el('img','activity-photo-thumb');img.src=t.src;img.alt='사진 '+(i+1);img.decoding='async';
+   const x=el('button','activity-photo-remove');x.type='button';x.setAttribute('aria-label','사진 '+(i+1)+' 빼기');{const mark=el('span','','×');mark.setAttribute('aria-hidden','true');x.append(mark);}x.disabled=!!(pd.busy||state.busy);x.onclick=()=>{if(pd.busy||state.busy)return;t.drop();pd.error='';draw();(grid.querySelector?.('.activity-photo-add')||grid.querySelector?.('.activity-photo-remove'))?.focus?.();};
+   cell.append(img,x);return cell;}));
+  if(total()<MOILY_RECORD_PHOTO_MAX){const add=el('button','activity-photo-add');add.type='button';add.disabled=!!(pd.busy||state.busy);add.append(moilyIcon('plus',{size:22}),el('span','','사진 추가'));add.onclick=()=>{if(!pd.busy&&!state.busy)file.click();};grid.append(add);}
+ };
+ file.onchange=async()=>{const files=[...(file.files||[])];file.value='';if(!files.length)return;
+  const room=MOILY_RECORD_PHOTO_MAX-total(),take=files.slice(0,room);pd.busy=true;pd.error='';draw();let failed=0;
+  for(const f of take){try{const blob=await moilyShrinkPhoto(f);pd.added.push({blob,preview:URL.createObjectURL(blob)});}catch(e){failed++;pd.error=moilyPhotoMessage(e)||'사진을 준비하지 못했어요.';}}
+  pd.busy=false;if(files.length>room)pd.error='사진은 '+MOILY_RECORD_PHOTO_MAX+'장까지 넣을 수 있어요.';else if(failed&&failed<take.length)pd.error=failed+'장은 열 수 없어 빼고 넣었어요.';draw();};
+ box.append(head,grid,file,msg);draw();
+ return box;
+}
+function dropPhotoDraft(state){for(const p of state.photoDraft?.added||[])URL.revokeObjectURL?.(p.preview);state.photoDraft=null;}
+/* 11-28-2 the record's photos as a grid; tapping one opens it larger */
+function photoGrid(a,label,cls='activity-photo-grid is-view'){
+ const list=moilyRecordPhotos(a);if(!list.length)return null;
+ const grid=el('div',cls);
+ list.forEach((p,i)=>{const b=el('button','activity-photo-open');b.type='button';b.setAttribute('aria-label',label+' 사진 '+(i+1)+' / '+list.length+' 크게 보기');const img=el('img','activity-photo-thumb');img.src=p.url;img.alt='';img.loading='lazy';img.decoding='async';b.append(img);b.onclick=()=>moilyPhotoViewer(list,i,{label:label+' 사진'});grid.append(b);});
+ return grid;
+}
 
 function field(parent,label,name,kind,value='',required=false){
  const l=el('label','schedule-field'),n=el(kind==='select'?'select':kind==='textarea'?'textarea':'input','');
@@ -171,6 +204,8 @@ function renderDetail(data,a,state,refresh,api){
  const root=el('section','moily-stack activity-form activity-detail'),date=activityDate(a);
  root.append(button('‹ 활동 기록',{variant:'secondary',onClick:()=>{if(state.busy)return;state.detailId=null;refresh();}}),el('h2','moily-heading','기록 상세'));
  const hero=el('section','schedule-detail-hero moily-stack');hero.append(...(a.customValues?.title?[el('h3','',a.customValues.title),el('p','activity-hero-kind',clubNameOf(data,a.clubId)+' · '+typeNameOf(data,a))]:[el('h3','',clubNameOf(data,a.clubId)+' · '+typeNameOf(data,a))]),el('p','',date+(factsOf(a).length?' · '+factsOf(a).join(' · '):'')));root.append(hero);if(api.bookmark){hero.className+=' has-bookmark';hero.append(moilyBookmarkButton(data,'activity',a.id,on=>api.bookmark('activity',a.id,on),{round:true}));}
+ /* 11-28-2 the record's photos under the title */
+ {const g=photoGrid(a,a.customValues?.title||typeNameOf(data,a));if(g){const box=el('section','moily-panel activity-photos-view');box.append(g);root.append(box);}}
  const info=el('section','moily-panel moily-stack');
  const row=(label,value)=>{const r=el('div','schedule-detail-row');r.append(el('span','moily-caption',label),el('p','',value));info.append(r);};
  const linked=a.scheduleId&&(data.schedules||[]).find(s=>s.id===a.scheduleId);
@@ -231,7 +266,7 @@ function renderTrash(data,state,refresh,api){
 function renderForm(data,clubs,state,refresh,api,edit){
  const root=el('section','moily-stack activity-form');
  const form=el('form','moily-stack');
- const leave=()=>{if(state.busy)return;if(edit)state.editing=false;else state.creating=false;refresh();};
+ const leave=()=>{if(state.busy)return;dropPhotoDraft(state);state.newRecordId=null;if(edit)state.editing=false;else state.creating=false;refresh();};
  /* 11-23-2 활동기록 작성 (모임관리 시안): one-line head, 활동 제목 · 날짜 first, the club as a chip when it is already chosen,
     activity types as tiles, 거리 · 시간 · 후기 · 경비 folded into 더 입력하기, a full-width 저장하기. */
  const head=el('div','activity-form-head'),back=el('button','activity-form-back');back.type='button';back.setAttribute('aria-label',edit?'기록 상세로 돌아가기':'기록으로 돌아가기');back.append(moilyIcon('chevron',{size:22}));back.onclick=leave;
@@ -241,6 +276,9 @@ function renderForm(data,clubs,state,refresh,api,edit){
  const title=field(basic,'활동 제목 (선택)','title','text',edit?.customValues?.title||'');title.maxLength=60;title.placeholder='예) 치악산 비로봉';
  const date=field(basic,'활동 날짜 *','completedDate','date',edit?activityDate(edit):today,true);date.max=today;
  let club=null,type=null;
+ /* 11-28-2 the new record keeps one id while the form is open, so its photo folder and the photo draft stay with it */
+ const id=edit?edit.id:(state.newRecordId??=crypto.randomUUID());
+ form.append(photoField(state,id,edit));
  const pick=el('section','moily-panel moily-stack activity-pick');form.append(pick);
  if(edit)pick.append(el('p','activity-item-title',clubNameOf(data,edit.clubId)+' · '+typeNameOf(data,edit)));
  else{
@@ -271,20 +309,19 @@ function renderForm(data,clubs,state,refresh,api,edit){
 
  const msg=el('p','');msg.setAttribute('role','status');
  const save=button(edit?'변경사항 저장':'저장하기',{variant:'primary'});save.type='submit';save.classList.add('activity-save');form.append(msg,save);
- const id=edit?edit.id:crypto.randomUUID();
  form.onsubmit=async e=>{
-  e.preventDefault();if(state.busy)return;
+  e.preventDefault();if(state.busy)return;if(state.photoDraft?.busy){msg.textContent='사진을 준비하고 있어요. 잠시 후 다시 눌러 주세요.';return;}
   if(type&&!type.value){msg.textContent='활동 유형을 골라 주세요. 모임에 활동 유형이 없다면 모임 관리에서 추가해 주세요.';return;}
   if(date.value>today){msg.textContent='오늘 이후 날짜는 기록할 수 없어요.';return;}
   const {durationHours,durationMinutes,...values}=Object.fromEntries(new FormData(form));
   const total=durationHours===''&&durationMinutes===''?'':Number(durationHours||0)*60+Number(durationMinutes||0);
-  const draft={...values,actualDuration:total,id};
+  const pd=state.photoDraft,draft={...values,actualDuration:total,id,photoBlobs:(pd?.added||[]).map(p=>p.blob),...(edit?{photoKeep:(pd?.keep||[]).map(p=>p.path)}:{})};
   state.busy=true;save.disabled=true;msg.textContent='저장 중…';
   try{
-   if(edit){await api.update(edit.id,edit.version,draft);state.busy=false;state.editing=false;state.message='';}
-   else{await api.create(draft);state.busy=false;state.creating=false;state.showAll=false;state.message='활동을 기록했어요.';if(state.clubFilter&&state.clubFilter!==draft.clubId)state.clubFilter='';}
+   if(edit){await api.update(edit.id,edit.version,draft);dropPhotoDraft(state);state.busy=false;state.editing=false;state.message='';}
+   else{await api.create(draft);dropPhotoDraft(state);state.newRecordId=null;state.busy=false;state.creating=false;state.showAll=false;state.message='활동을 기록했어요.';if(state.clubFilter&&state.clubFilter!==draft.clubId)state.clubFilter='';}
    refresh();
-  }catch{state.busy=false;save.disabled=false;msg.textContent=edit?'저장하지 못했어요. 다른 기기에서 변경되었거나 입력값·연결 상태에 문제가 있을 수 있어요.':'저장하지 못했어요. 입력값과 연결 상태를 확인해 주세요.';}
+  }catch(err){state.busy=false;save.disabled=false;msg.textContent=moilyPhotoMessage(err)||(edit?'저장하지 못했어요. 다른 기기에서 변경되었거나 입력값·연결 상태에 문제가 있을 수 있어요.':'저장하지 못했어요. 입력값과 연결 상태를 확인해 주세요.');}
  };
  return root;
 }

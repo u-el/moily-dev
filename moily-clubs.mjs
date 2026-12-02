@@ -2,8 +2,8 @@ import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {scheduleCard,goalCard} from './moily-components.mjs';
 import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName,moilyActivityIconGroups,moilyClubKindLabel} from './moily-icons.mjs?v=11-25-11';
 import {goalRow,goalProgress,sortGoals} from './moily-goals.mjs?v=11-25-11';
-import {activityDate,certificationOverview} from './moily-activity.mjs?v=11-26-2';
-import {moilyShrinkPhoto,moilyPhotoAccept,moilyPhotoMessage,moilyCoverUrl,moilyCoverImg,moilyCoverPos} from './moily-photo.mjs?v=11-28-1b';
+import {activityDate,certificationOverview} from './moily-activity.mjs?v=11-28-2';
+import {moilyShrinkPhoto,moilyPhotoAccept,moilyPhotoMessage,moilyCoverUrl,moilyCoverImg,moilyCoverPos,moilyRecordPhotos,moilyPhotoViewer} from './moily-photo.mjs?v=11-28-2';
 /* 11-26-1 kinds where a distance means something */
 export const DISTANCE_KINDS=new Set(['hike','run','bike','swim','surf','drive','camp','travel']);
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;};
@@ -204,7 +204,9 @@ export function clubSummary(data,clubId,year=''){
  const certDate=x=>x.certifiedAt?.toDate?localDay(x.certifiedAt.toDate()):x.certifiedAt instanceof Date?localDay(x.certifiedAt):String(x.certifiedAt||'');
  const certs=new Set((Array.isArray(data.certifications)?data.certifications:[]).filter(x=>x.clubId===clubId&&x.status==='valid'&&!x.deletedAt&&inYear(certDate(x))).map(x=>x.catalogId+'/'+x.targetId));
  const km=acts.reduce((s,a)=>s+(Number.isFinite(a.actualDistance)?a.actualDistance:0),0);
- return {activities:acts.length,certifications:certs.size,distance:Math.round(km*10)/10};
+ /* 11-28-2 사진: photos on the club's records in the period */
+ const photos=acts.reduce((n,a)=>n+moilyRecordPhotos(a).length,0);
+ return {activities:acts.length,certifications:certs.size,distance:Math.round(km*10)/10,photos};
 }
 const localDay=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 export function clubScheduleRow(s,data,from=''){
@@ -270,6 +272,13 @@ function clubActivitiesTab(c,data,state,redraw,waitingNote){
    if(p.goal){const bar=el('progress','moily-progress');bar.max=p.goal;bar.value=Math.min(p.count,p.goal);bar.setAttribute('aria-label',p.label+' '+p.count+' / '+p.goal);row.append(bar);}cert.append(row);}
   box.append(cert);
  }
+ /* 11-28-2 사진: the newest photos of this club's records (9, 더 보기 for all); tapping opens them larger */
+ {const shots=clubActivityRows(data.activities,c.id).flatMap(a=>moilyRecordPhotos(a));
+  if(shots.length){const sec=el('section','moily-panel moily-stack clubs-photo-card'),head=el('div','clubs-card-head');head.append(el('h3','moily-card-title','사진 '+shots.length+'장'));sec.append(head);
+   const grid=el('div','clubs-photo-grid'),shown=state.photoAll?shots:shots.slice(0,9);
+   shown.forEach((p,i)=>{const b=el('button','clubs-photo-open');b.type='button';b.setAttribute('aria-label','사진 '+(i+1)+' / '+shots.length+' 크게 보기');const img=el('img','clubs-photo-thumb');img.src=p.url;img.alt='';img.loading='lazy';img.decoding='async';b.append(img);b.onclick=()=>moilyPhotoViewer(shots,i,{label:c.name+' 사진'});grid.append(b);});
+   sec.append(grid);if(shots.length>9){const more=el('button','moily-button moily-button--secondary clubs-photo-more',state.photoAll?'접기':'사진 더 보기 ('+(shots.length-9)+'장)');more.type='button';more.onclick=()=>{state.photoAll=!state.photoAll;redraw();};sec.append(more);}
+   box.append(sec);}}
  const types=(data.activityTypes||[]).filter(x=>x.clubId===c.id&&!x.deletedAt);
  if(state.actType&&!types.some(x=>x.id===state.actType))state.actType='';
  const bar=el('div','clubs-act-bar'),type=el('select','clubs-range');type.setAttribute('aria-label','활동 유형');for(const [v,label] of [['','전체 유형'],...types.map(x=>[x.id,x.name])]){const o=el('option','',label);o.value=v;type.append(o);}type.value=state.actType||'';type.onchange=()=>{state.actType=type.value;state.actLimit=20;redraw();};
@@ -354,7 +363,8 @@ function renderDetail(data,templates,state,redraw,update,saveType,setPreference,
   if(!ready('activities'))sum.append(waiting('activities'));else{const s=clubSummary(data,c.id,range.value==='year'?year:'');const grid=el('div','clubs-stats');
    /* 11-26-1 decision 1: 거리 only for distance sports (by the club's icon or kind) or when some distance was recorded */
    const showDistance=s.distance>0||DISTANCE_KINDS.has(kind)||DISTANCE_KINDS.has(moilyActivityKind(c.category));if(!showDistance)grid.classList.add('clubs-stats--two');
-   for(const [icon,label,value] of [[kind,'활동',s.activities+'회'],['check','인증',s.certifications+'좌'],...(showDistance?[['run','거리',s.distance.toLocaleString('ko-KR')+'km']]:[])]){const cell=el('div','clubs-stat');const ic=el('span','clubs-stat-icon');ic.append(moilyIcon(icon,{size:22}));cell.append(ic,el('span','clubs-stat-label',label),el('strong','clubs-stat-value',value));grid.append(cell);}sum.append(grid);}
+   const cells=[[kind,'활동',s.activities+'회'],['check','인증',s.certifications+'좌'],...(showDistance?[['run','거리',s.distance.toLocaleString('ko-KR')+'km']]:[]),...(s.photos?[['photo','사진',s.photos.toLocaleString('ko-KR')+'장']]:[])];grid.classList.toggle('clubs-stats--two',cells.length===2);grid.classList.toggle('clubs-stats--four',cells.length===4);
+   for(const [icon,label,value] of cells){const cell=el('div','clubs-stat');const ic=el('span','clubs-stat-icon');ic.append(moilyIcon(icon,{size:22}));cell.append(ic,el('span','clubs-stat-label',label),el('strong','clubs-stat-value',value));grid.append(cell);}sum.append(grid);}
   root.append(sum);
  }
  if(active==='schedules')root.append(clubSchedulesTab(c,data,state,redraw,ready('schedules')?null:waiting('schedules')));

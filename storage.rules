@@ -14,5 +14,14 @@ service firebase.storage {
         && request.resource.size > 0 && request.resource.size < 2 * 1024 * 1024
         && request.resource.contentType == 'image/jpeg';
     }
+    // 11-28-2 활동기록 사진: accounts/{uid}/activities/{activityId}/photo-{13-digit time}-{0..99}.jpg, same limits.
+    match /accounts/{uid}/activities/{activityId}/{file} {
+      allow create: if request.auth != null && request.auth.uid == uid
+        && resource == null
+        && activityId.matches('[A-Za-z0-9_-]{1,200}')
+        && file.matches('photo-[0-9]{13}-[0-9]{1,2}[.]jpg')
+        && request.resource.size > 0 && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType == 'image/jpeg';
+    }
   }
 }

@@ -200,9 +200,23 @@ service cloud.firestore {
     }
 
     match /accounts/{uid}/activities/{id} {
+      // 11-28-2 활동기록 사진: up to 10 {path,url}; each path is a photo file of this record, each url a Firebase Storage link.
+      function validPhoto(p) {
+        return p is map && p.keys().hasAll(["path","url"]) && p.keys().hasOnly(["path","url"]) && p.path is string
+          && p.path.matches("accounts/" + uid + "/activities/" + id + "/photo-[0-9]{13}-[0-9]{1,2}[.]jpg")
+          && p.url is string && p.url.size() < 2000 && p.url.matches("https://firebasestorage[.]googleapis[.]com/.*");
+      }
+      function validPhotos(d) {
+        return !("photos" in d) || (d.photos is list && d.photos.size() <= 10
+          && (d.photos.size() < 1 || validPhoto(d.photos[0])) && (d.photos.size() < 2 || validPhoto(d.photos[1]))
+          && (d.photos.size() < 3 || validPhoto(d.photos[2])) && (d.photos.size() < 4 || validPhoto(d.photos[3]))
+          && (d.photos.size() < 5 || validPhoto(d.photos[4])) && (d.photos.size() < 6 || validPhoto(d.photos[5]))
+          && (d.photos.size() < 7 || validPhoto(d.photos[6])) && (d.photos.size() < 8 || validPhoto(d.photos[7]))
+          && (d.photos.size() < 9 || validPhoto(d.photos[8])) && (d.photos.size() < 10 || validPhoto(d.photos[9])));
+      }
       function valid() {
         let d = request.resource.data;
-        return d.keys().hasOnly(["clubId","activityTypeId","completedAt","scheduleId","actualDistance","actualDuration","actualCost","review","attachmentIds","customValues","status","id","schemaVersion","version","createdAt","updatedAt","deletedAt"]) && shortText(d.clubId, 200) && shortText(d.activityTypeId, 200) && d.completedAt is timestamp;
+        return d.keys().hasOnly(["clubId","activityTypeId","completedAt","scheduleId","actualDistance","actualDuration","actualCost","review","attachmentIds","customValues","photos","status","id","schemaVersion","version","createdAt","updatedAt","deletedAt"]) && shortText(d.clubId, 200) && shortText(d.activityTypeId, 200) && d.completedAt is timestamp && validPhotos(d);
       }
       allow read: if owner(uid);
       allow create: if owner(uid) && initial(id) && valid();
