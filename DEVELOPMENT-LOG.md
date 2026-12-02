@@ -481,3 +481,12 @@ Follow-up (user, 11-21-3g): on step 3, 이전 / 등록하기 were round pills an
 - Noted for the user: 오르내림 운영진 회식 was moved to the trash at 08:14:51, 38 seconds after Claude's last test delete (삭제 테스트3, 08:14:13). There were no browser actions by Claude at that time. It can be restored from the trash.
 
 11-21 complete (user confirmed): schedule registration redesign done. The 3 steps (기본정보 → 상세설정 → 확인), completion screen, edit flow and in-app confirm dialog are all live.
+
+## 11-22-1 모임 목록 버튼 · 모임 등록 화면 (모임관리 시안)
+- Plan agreed 2026-12-02 with the recommended options (roadmap "11-22 모임 관리").
+- List (decision 9): the 나의 모임 tab's heading is now 나의 모임 n개. The 새로운 모임을 시작해 보세요 banner became a full-width pill, + 새 모임 등록하기.
+- 모임 등록 (decisions 2 and 3) is one screen. A color + activity icon banner previews the choice (no photo). Below it are 모임 이름 *, 활동 유형 * as six tiles (등산 · 러닝 · 자전거 · 테니스 · 여행 · 기타, check badge on the picked one), 한 줄 소개 (선택, 40 with a counter), and 대표 색상 (six dots plus a custom color circle), then 등록하기.
+- The activity types come from the template. The comma field and the icon picker are gone; types are edited later under 활동 유형 관리.
+- New 여행 template (icon travel = suitcase; 여행 · 맛집 · 캠핑; #3E8E9E). The club category is free text in the rules, so no rule change was needed.
+- sync.mjs moved to 11-22-1 in shell, account, entry, login and share-page. moily-icons 11-22-1 adds travel to moilyActivityKind and moilyActivityIcon.
+- New tests/moily-clubs-manage.test.mjs (6, in CI) renders the create screen in the fake DOM, picks 여행 and checks that the template's types, icon and the default color are sent.
