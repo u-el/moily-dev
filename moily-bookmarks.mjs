@@ -19,7 +19,7 @@ export function moilyBookmarkItems(data){
    out.push({kind:'schedule',id:s.id,title:s.title||'일정',sub:['일정',fmt(s.startDate),clubs.get(s.clubId).name,s.location].filter(Boolean).join(' · ')});}
   else if(b.kind==='activity'){const a=activities.get(b.targetId);if(!a||a.deletedAt||!clubs.has(a.clubId))continue;
    const s=schedules.get(a.scheduleId);
-   out.push({kind:'activity',id:a.id,title:s?.title||(types.get(a.activityTypeId)?.name||'활동')+' 기록',sub:['활동 기록',fmt(a.customValues?.completedDate),clubs.get(a.clubId).name].filter(Boolean).join(' · ')});}
+   out.push({kind:'activity',id:a.id,title:a.customValues?.title||s?.title||(types.get(a.activityTypeId)?.name||'활동')+' 기록',sub:['활동 기록',fmt(a.customValues?.completedDate),clubs.get(a.clubId).name].filter(Boolean).join(' · ')});}
  }
  return out;
 }

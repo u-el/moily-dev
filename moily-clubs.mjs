@@ -2,7 +2,7 @@ import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
 import {scheduleCard,goalCard} from './moily-components.mjs';
 import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-23-1';
 import {goalRow,goalProgress,sortGoals} from './moily-goals.mjs?v=11-23-1';
-import {activityDate,certificationOverview} from './moily-activity.mjs?v=11-23-2c';
+import {activityDate,certificationOverview} from './moily-activity.mjs?v=11-23-3';
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;};
 export function renderClubs(data,templates,state,redraw,create,update,saveType,setPreference,setArchived,setTrashed,purge=null){
  if(state.selectedId&&!state.creating)return renderDetail(data,templates,state,redraw,update,saveType,setPreference,setArchived,setTrashed,purge);
@@ -194,9 +194,9 @@ function clubActivitiesTab(c,data,state,redraw,waitingNote){
  const limit=Math.max(20,Number(state.actLimit)||20);
  for(const a of rows.slice(0,limit)){
   const ty=types.find(x=>x.id===a.activityTypeId),linked=a.scheduleId&&(data.schedules||[]).find(s=>s.id===a.scheduleId);
-  const card=el('a','moily-panel clubs-act-card');card.href='#activity';card.dataset.activity=a.id;card.setAttribute('aria-label',(linked?.title||ty?.name||'활동 기록')+' 기록 보기');
+  const card=el('a','moily-panel clubs-act-card');card.href='#activity';card.dataset.activity=a.id;const name=a.customValues?.title||linked?.title||ty?.name||'활동 기록';card.setAttribute('aria-label',name+' 기록 보기');
   const icon=el('span','clubs-sched-icon');icon.append(moilyIcon(moilyActivityKind(ty?.name||''),{size:22}));
-  const body=el('div','clubs-act-body');body.append(el('h4','clubs-sched-title',linked?.title||ty?.name||'활동 기록'),el('p','clubs-sched-place',[activityDate(a),linked&&ty?.name].filter(Boolean).join(' · ')));
+  const body=el('div','clubs-act-body');body.append(el('h4','clubs-sched-title',name),el('p','clubs-sched-place',[activityDate(a),name!==ty?.name&&ty?.name].filter(Boolean).join(' · ')));
   const side=el('div','clubs-act-side');if(Number.isFinite(a.actualDistance))side.append(el('strong','',a.actualDistance.toLocaleString('ko-KR')+'km'));if(certified.has(a.id))side.append(el('span','clubs-sched-status','인증'));
   card.append(icon,body,side);box.append(card);
  }

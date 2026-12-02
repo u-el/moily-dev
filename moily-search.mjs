@@ -30,9 +30,9 @@ export function moilySearch(data,query,{today=new Date().toISOString().slice(0,1
  add('schedule','일정',sch);
 
  const act=(data.activities||[]).filter(a=>!a.deletedAt&&clubs.has(a.clubId)).map(a=>({a,s:schedules.get(a.scheduleId),day:a.customValues?.completedDate||''}))
-  .filter(({a,s})=>match([a.review,s?.title,s?.location,clubs.get(a.clubId)?.name,types.get(a.activityTypeId)?.name]))
+  .filter(({a,s})=>match([a.customValues?.title,a.review,s?.title,s?.location,clubs.get(a.clubId)?.name,types.get(a.activityTypeId)?.name]))
   .sort((x,y)=>String(y.day).localeCompare(x.day))
-  .map(({a,s,day})=>({kind:'activity',id:a.id,title:s?.title||(types.get(a.activityTypeId)?.name||'활동')+' 기록',sub:[fmt(day),clubs.get(a.clubId)?.name,types.get(a.activityTypeId)?.name].filter(Boolean).join(' · '),badge:''}));
+  .map(({a,s,day})=>({kind:'activity',id:a.id,title:a.customValues?.title||s?.title||(types.get(a.activityTypeId)?.name||'활동')+' 기록',sub:[fmt(day),clubs.get(a.clubId)?.name,types.get(a.activityTypeId)?.name].filter(Boolean).join(' · '),badge:''}));
  add('activity','활동 기록',act);
 
  const cl=[...clubs.values()].filter(c=>match([c.name,c.description]))

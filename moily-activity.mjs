@@ -1,7 +1,7 @@
 import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
 import {button} from './moily-components.mjs';
 import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-23-1';
-import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-23-2b';
+import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-23-3';
 import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
 import {renderStatsTab} from './moily-stats.mjs?v=11-18-7';
 import {moilyChallengeTemplates,moilyChallengeTemplate,moilyChallengeFields,moilyChallengeLimits,moilyValidChallengeDraft} from './moily-challenges.mjs?v=11-19-1';
@@ -126,10 +126,10 @@ export function renderActivity(data,state,refresh,api){
   const meta=el('span','activity-record-meta');meta.append(el('span','',range));
   const tagEl=el('span','moily-tag activity-type-tag',ty?.name||typeNameOf(data,a));if(colorOf(ty))tagEl.setAttribute('style','--type-color:'+colorOf(ty));meta.append(tagEl);
   if(certs)meta.append(el('span','activity-record-certs','인증 '+certs));
-  body.append(el('span','activity-record-title',linked?.title||clubNameOf(data,a.clubId)+' · '+typeNameOf(data,a)),meta);
+  /* 11-23-3 활동 제목 first */body.append(el('span','activity-record-title',a.customValues?.title||linked?.title||clubNameOf(data,a.clubId)+' · '+typeNameOf(data,a)),meta);
   open.append(tile(kindOf(a),colorOf(ty),28),body);
   open.onclick=()=>{state.detailId=a.id;state.editing=false;state.message='';state.menuId=null;refresh();window.scrollTo(0,0);};
-  const opened=state.menuId===a.id,more=el('button','calendar-tool activity-record-more');more.type='button';more.setAttribute('aria-label',(linked?.title||typeNameOf(data,a))+' 메뉴');more.setAttribute('aria-expanded',String(opened));more.append(moilyIcon('more',{size:22}));
+  const opened=state.menuId===a.id,more=el('button','calendar-tool activity-record-more');more.type='button';more.setAttribute('aria-label',(a.customValues?.title||linked?.title||typeNameOf(data,a))+' 메뉴');more.setAttribute('aria-expanded',String(opened));more.append(moilyIcon('more',{size:22}));
   const focus=sel=>document.querySelector?.('[data-activity="'+String(a.id).replace(/["\\]/g,'')+'"] '+sel)?.focus?.();
   more.onclick=()=>{state.menuId=opened?null:a.id;refresh();focus(opened?'.activity-record-more':'.activity-record-menu button');};
   card.append(open,more);
@@ -160,7 +160,7 @@ export function renderActivity(data,state,refresh,api){
 function renderDetail(data,a,state,refresh,api){
  const root=el('section','moily-stack activity-form activity-detail'),date=activityDate(a);
  root.append(button('‹ 활동 기록',{variant:'secondary',onClick:()=>{if(state.busy)return;state.detailId=null;refresh();}}),el('h2','moily-heading','기록 상세'));
- const hero=el('section','schedule-detail-hero moily-stack');hero.append(el('h3','',clubNameOf(data,a.clubId)+' · '+typeNameOf(data,a)),el('p','',date+(factsOf(a).length?' · '+factsOf(a).join(' · '):'')));root.append(hero);if(api.bookmark){hero.className+=' has-bookmark';hero.append(moilyBookmarkButton(data,'activity',a.id,on=>api.bookmark('activity',a.id,on),{round:true}));}
+ const hero=el('section','schedule-detail-hero moily-stack');hero.append(...(a.customValues?.title?[el('h3','',a.customValues.title),el('p','activity-hero-kind',clubNameOf(data,a.clubId)+' · '+typeNameOf(data,a))]:[el('h3','',clubNameOf(data,a.clubId)+' · '+typeNameOf(data,a))]),el('p','',date+(factsOf(a).length?' · '+factsOf(a).join(' · '):'')));root.append(hero);if(api.bookmark){hero.className+=' has-bookmark';hero.append(moilyBookmarkButton(data,'activity',a.id,on=>api.bookmark('activity',a.id,on),{round:true}));}
  const info=el('section','moily-panel moily-stack');
  const row=(label,value)=>{const r=el('div','schedule-detail-row');r.append(el('span','moily-caption',label),el('p','',value));info.append(r);};
  const linked=a.scheduleId&&(data.schedules||[]).find(s=>s.id===a.scheduleId);
