@@ -3,7 +3,7 @@ import {button,calendarDay,scheduleCard} from './moily-components.mjs';
 import {renderClubs} from './moily-clubs.mjs?v=11-25-4b';
 import {renderHome} from './moily-home.mjs?v=11-25-4b';
 import {goalAchievementChanges} from './moily-goals.mjs?v=11-25-4b';
-import {renderActivity,renderCompletion,certificationLabel,certificationOptions,certificationOptionValue} from './moily-activity.mjs?v=11-25-4b';
+import {renderActivity,renderCompletion,certificationLabel,certificationOptions,certificationOptionValue} from './moily-activity.mjs?v=11-25-6';
 import {moilyChallengesToAdopt} from './moily-challenges.mjs?v=11-19-1';
 import {renderShareManager,renderShareImport,renderSourcePanel} from './moily-share.mjs?v=11-21-3f';
 import {navigation} from './moily-components.mjs';
@@ -399,7 +399,9 @@ function renderScheduleTrash(){
    const r=x.recurrence,ids=r&&scope.value!=='one'?rows.filter(s=>s.recurrence?.groupId===r.groupId&&(scope.value==='all'||s.recurrence.index>=r.index)).map(s=>s.id):[x.id];
    purge(ids,'「'+x.title+'」 '+(ids.length>1?'휴지통에 있는 '+ids.length+'개 일정을':'일정을')+' 완전히 삭제할까요?');
   }});forever.classList.add('trash-purge');
-  card.append(restore,forever,notice);root.append(card);
+  /* 11-25-6 복구하기 · 완전 삭제 side by side (user request) */
+  const actions=calEl('div','trash-actions');actions.append(restore,forever);
+  card.append(actions,notice);root.append(card);
  }
  $('shell-content').replaceChildren(root);
 }

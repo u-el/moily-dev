@@ -211,7 +211,9 @@ function renderTrash(data,state,refresh,api){
    catch{state.busy=false;restore.disabled=false;msg.textContent='복구하지 못했어요. 연결 상태와 모임 상태를 확인해 주세요.';}
   }});
   const forever=api.purge?button('완전 삭제',{variant:'secondary',disabled:!!state.busy,onClick:()=>purge([a.id],'이 활동 기록을 완전히 삭제할까요?')}):null;if(forever)forever.classList.add('trash-purge');
-  card.append(...[restore,forever,msg].filter(Boolean));root.append(card);
+  /* 11-25-6 복구하기 · 완전 삭제 side by side, like the schedule trash */
+  const actions=el('div','trash-actions');actions.append(...[restore,forever].filter(Boolean));
+  card.append(actions,msg);root.append(card);
  }
  return root;
 }

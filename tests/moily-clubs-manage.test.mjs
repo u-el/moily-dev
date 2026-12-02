@@ -215,5 +215,8 @@ const sy=readFileSync('sync.mjs','utf8');
 await ok(()=>{assert.ok(sy.includes("if(icon!==old.icon&&!moilyActivityIconNames.includes(icon))throw new Error('Invalid activity type');"));assert.ok(sy.includes('tx.update(ref,{name,isHidden:draft.isHidden,icon:icon??null,color:color??null,version:old.version+1,updatedAt:serverTimestamp()});'));});}
 console.log('11-25-4 tests ok');
 // ---------- 11-25-5b ----------
-await ok(()=>{const c6=readFileSync('moily-shell.css','utf8');assert.ok(c6.includes('.moily .moily-home .home-club-add .home-club-body{justify-items:center;text-align:center}'));assert.ok(readFileSync('moily-shell.html','utf8').includes('moily-shell.css?v=11-25-5b'));});
+await ok(()=>{const c6=readFileSync('moily-shell.css','utf8');assert.ok(c6.includes('.moily .moily-home .home-club-add .home-club-body{justify-items:center;text-align:center}'));assert.ok(readFileSync('moily-shell.html','utf8').includes('moily-shell.css?v=11-25-6'));});
 console.log('11-25-5b tests ok');
+// ---------- 11-25-6 ----------
+await ok(()=>{const s6=readFileSync('moily-shell.mjs','utf8'),a6=readFileSync('moily-activity.mjs','utf8'),c7=readFileSync('moily-shell.css','utf8');assert.ok(s6.includes('actions.append(restore,forever);'));assert.ok(s6.includes('card.append(actions,notice);'));assert.ok(a6.includes('actions.append(...[restore,forever].filter(Boolean));'));assert.ok(a6.includes('card.append(actions,msg);'));assert.ok(c7.includes('.moily .trash-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}'));assert.ok(s6.includes('moily-activity.mjs?v=11-25-6'));});
+console.log('11-25-6 tests ok');
