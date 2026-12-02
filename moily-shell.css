@@ -873,3 +873,13 @@ strong.calendar-nav-title{font-size:18px}
 .moily .clubs-detail-id{margin-top:0;padding:0 2px}.moily .clubs-detail-id-text{padding-top:0}.moily .clubs-detail-badge{border:0}
 /* 11-22-4e back link inside the banner again */
 .moily .clubs-detail-banner{justify-content:space-between}
+/* 11-23-1 goal rows: a color per kind (dark-safe mixes), 진행률 line under the title */
+.moily .goal-row{display:flex;color:var(--moily-text);text-decoration:none}
+.moily .goal-row-body{gap:6px}
+.moily .goal-row-value{font-size:13px}
+.moily .goal-row-icon[data-kind]{--goal-kind:#2F6B4F;background:color-mix(in srgb,var(--goal-kind) 16%,var(--moily-card));color:color-mix(in srgb,var(--goal-kind) 75%,var(--moily-text))}
+.moily .goal-row-icon[data-kind=count]{--goal-kind:#E09A1F}
+.moily .goal-row-icon[data-kind=distance]{--goal-kind:#3D7FB5}
+.moily .goal-row-icon[data-kind=duration]{--goal-kind:#8A6CC2}
+.moily .goal-row-icon[data-kind=cert]{--goal-kind:#2F8A55}
+.moily .clubs-goal-tab .goal-list{padding:0}

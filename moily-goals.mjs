@@ -1,6 +1,6 @@
 import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
 import {button} from './moily-components.mjs';
-import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
+import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-23-1';
 
 /* 11-9-4 goals and certifications (Figma V2/13). Progress is computed here from activities and certifications. */
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n;};
@@ -63,32 +63,35 @@ export function sortGoals(goals,data){return goals.map(g=>({g,p:goalProgress(g,d
 
 const activeGoals=(data,state)=>(data.goals||[]).filter(g=>!g.deletedAt&&g.status!=='archived'&&(!state.clubFilter||!g.clubId||g.clubId===state.clubFilter));
 
+/* 11-23-1 goal row (모임관리 시안 목표 관리): an icon per goal kind (횟수 flag, 거리 run, 시간 clock, 인증 mountain) with its own color,
+   the title, "진행률 13 / 100회 (13%)" and the bar. Used by 기록 → 목표 and the club 목표 tab. */
+export function goalKind(goal){const m=metricOf(goal);return m[4]?'cert':m[0];}
+const KIND_ICON={count:'flag',distance:'run',duration:'clock',cert:'hike'};
+export function goalRow(g,data,{onClick=null,href=''}={}){
+ const p=goalProgress(g,data),kind=goalKind(g),pct=Math.floor(p.ratio*100);
+ const row=el(href?'a':'button','goal-row'+(p.done?' is-done':''));if(href){row.href=href;row.dataset.intent='goals';}else{row.type='button';if(onClick)row.onclick=onClick;}
+ const tile=el('span','goal-row-icon');tile.dataset.kind=kind;tile.append(moilyIcon(KIND_ICON[kind],{size:26}));
+ const body=el('span','goal-row-body'),name=el('span','goal-row-title');
+ if(g.id===primaryId(data))name.append(el('span','moily-tag goal-primary-tag','대표'));
+ name.append(el('span','',g.title));
+ const value=el('span','goal-row-value');value.append('진행률 ',el('strong','',formatNumber(p.current)),' / '+formatNumber(p.target)+p.unit+' ('+pct+'%)');
+ const bar=el('span','goal-row-bar');const fill=el('span','goal-row-fill');fill.setAttribute('style','width:'+Math.round(p.ratio*100)+'%');bar.append(fill);
+ bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuenow',String(pct));bar.setAttribute('aria-label',g.title+' 진행률');
+ body.append(name,value,bar);
+ const end=el('span','goal-row-end');
+ if(p.done){const mark=el('span','goal-done-mark');mark.append(moilyIcon('check',{size:18,label:'달성'}));end.append(mark);}else end.append(moilyIcon('chevron',{size:20}));
+ row.setAttribute('aria-label',g.title+', '+formatNumber(p.current)+' / '+formatNumber(p.target)+' '+p.unit+(p.done?', 달성':', '+pct+'%')+(href?', 목표 관리로 이동':', 수정'));
+ row.append(tile,body,end);return row;
+}
 /* 11-18-2 목표 tab (기록 concept): one list — 대표 first, then in progress by progress, achieved at the bottom with a check. */
 export function renderGoalsTab(data,state,refresh){
  const root=el('section','goal-tab'),head=el('div','activity-section-head');
  const add=el('button','goal-add');add.type='button';add.append(moilyIcon('plus',{size:18}),el('span','','목표 추가'));add.onclick=()=>{state.goalCreating=true;state.message='';refresh();window.scrollTo(0,0);};
- head.append(el('h3','moily-card-title','나의 목표'),add);root.append(head);
+ head.append(el('h3','moily-card-title','목표 관리'),add);root.append(head);
  const rows=activeGoals(data,state).map(g=>({g,p:goalProgress(g,data)})).sort((a,b)=>a.p.done-b.p.done||(b.g.id===primaryId(data))-(a.g.id===primaryId(data))||b.p.ratio-a.p.ratio||String(a.g.title).localeCompare(String(b.g.title)));
  if(!rows.length){root.append(el('p','moily-panel','아직 등록된 목표가 없어요. 목표를 추가하고 기록으로 채워 보세요.'));return root;}
  const list=el('div','moily-panel goal-list');
- for(const {g,p} of rows){
-  const row=el('button','goal-row'+(p.done?' is-done':''));row.type='button';
-  const club=g.clubId&&(data.clubs||[]).find(c=>c.id===g.clubId),kind=p.metric[4]?'hike':club?moilyActivityKind(club.category):'record';
-  const tile=el('span','goal-row-icon');tile.dataset.kind=kind;tile.append(moilyIcon(kind,{size:26}));
-  const body=el('span','goal-row-body'),top=el('span','goal-row-top'),name=el('span','goal-row-title');
-  if(g.id===primaryId(data))name.append(el('span','moily-tag goal-primary-tag','대표'));
-  name.append(el('span','',g.title));
-  const value=el('span','goal-row-value');value.append(el('strong','',formatNumber(p.current)),' / '+formatNumber(p.target));
-  top.append(name,value);
-  const bar=el('span','goal-row-bar');const fill=el('span','goal-row-fill');fill.setAttribute('style','width:'+Math.round(p.ratio*100)+'%');bar.append(fill);
-  bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuenow',String(Math.floor(p.ratio*100)));bar.setAttribute('aria-label',g.title+' 진행률');
-  body.append(top,bar);
-  const end=el('span','goal-row-end');
-  if(p.done){const mark=el('span','goal-done-mark');mark.append(moilyIcon('check',{size:18,label:'달성'}));end.append(mark);}else end.append(moilyIcon('chevron',{size:20}));
-  row.setAttribute('aria-label',g.title+', '+formatNumber(p.current)+' / '+formatNumber(p.target)+' '+p.unit+(p.done?', 달성':', '+Math.floor(p.ratio*100)+'%')+', 수정');
-  row.append(tile,body,end);row.onclick=()=>{state.goalEdit=g.id;state.message='';refresh();window.scrollTo(0,0);};
-  list.append(row);
- }
+ for(const {g} of rows)list.append(goalRow(g,data,{onClick:()=>{state.goalEdit=g.id;state.message='';refresh();window.scrollTo(0,0);}}));
  root.append(list);return root;
 }
 

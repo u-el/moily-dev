@@ -188,13 +188,13 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
  const state={tab:'goals'};const host=document.createElement('main');const draw=()=>host.replaceChildren(renderActivity(data,state,draw,{}));draw();
  const byClass=c=>host.all(x=>String(x.className||'').split(' ').includes(c));
  await ok(()=>assert.ok(icons182.moilyIconNames.includes('check')));
- await ok(()=>{assert.ok(host.textContent.includes('나의 목표'));assert.ok(byClass('goal-add')[0].textContent.includes('목표 추가'));});
+ await ok(()=>{assert.ok(host.textContent.includes('목표 관리'));assert.ok(byClass('goal-add')[0].textContent.includes('목표 추가'));});
  await ok(()=>{const rows=byClass('goal-row');assert.deepEqual(rows.map(r=>r.getAttribute('aria-label').split(',')[0]),['연간 러닝 1','섬앤산 30좌','첫 기록']);assert.ok(rows[2].className.includes('is-done'));assert.equal(byClass('goal-done-mark').length,1);});
  await ok(()=>{const rows=byClass('goal-row');assert.ok(rows[0].textContent.includes('대표'));assert.ok(rows[0].textContent.includes('742 / 1,000'));assert.ok(rows[1].textContent.includes('1 / 30'));assert.equal(byClass('goal-row-fill')[1].getAttribute('style'),'width:3%');});
  await ok(()=>{assert.ok(!host.textContent.includes('명예의 전당'));assert.ok(!host.textContent.includes('목표 및 인증 보기'));});
- await ok(async()=>{await byClass('goal-add')[0].click();assert.equal(state.goalCreating,true);assert.ok(host.textContent.includes('목표 만들기'));assert.ok(host.find(x=>x.tagName==='BUTTON'&&x.textContent==='‹ 목표'));await host.find(x=>x.tagName==='BUTTON'&&x.textContent==='‹ 목표').click();assert.equal(state.goalCreating,false);assert.ok(host.textContent.includes('나의 목표'));});
+ await ok(async()=>{await byClass('goal-add')[0].click();assert.equal(state.goalCreating,true);assert.ok(host.textContent.includes('목표 만들기'));assert.ok(host.find(x=>x.tagName==='BUTTON'&&x.textContent==='‹ 목표'));await host.find(x=>x.tagName==='BUTTON'&&x.textContent==='‹ 목표').click();assert.equal(state.goalCreating,false);assert.ok(host.textContent.includes('목표 관리'));});
  await ok(async()=>{const s={tab:'goals'};const h=document.createElement('main');h.append(renderActivity(data,s,()=>{},{}));await h.all(x=>String(x.className||'').split(' ').includes('goal-row'))[1].click();assert.equal(s.goalEdit,'g1');});
- await ok(()=>{const s={goals:true};const h=document.createElement('main');h.append(renderActivity(data,s,()=>{},{}));assert.equal(s.tab,'goals');assert.equal(s.goals,false);assert.ok(h.textContent.includes('나의 목표'));});
+ await ok(()=>{const s={goals:true};const h=document.createElement('main');h.append(renderActivity(data,s,()=>{},{}));assert.equal(s.tab,'goals');assert.equal(s.goals,false);assert.ok(h.textContent.includes('목표 관리'));});
 }
 
 // 11-18-2a

@@ -1,8 +1,8 @@
 import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
 import {scheduleCard,goalCard} from './moily-components.mjs';
-import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-22-2';
-import {goalProgressCard,goalProgress,sortGoals} from './moily-goals.mjs?v=11-22-4';
-import {activityDate,certificationOverview} from './moily-activity.mjs?v=11-22-4';
+import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-23-1';
+import {goalRow,goalProgress,sortGoals} from './moily-goals.mjs?v=11-23-1';
+import {activityDate,certificationOverview} from './moily-activity.mjs?v=11-23-1';
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;};
 export function renderClubs(data,templates,state,redraw,create,update,saveType,setPreference,setArchived,setTrashed,purge=null){
  if(state.selectedId&&!state.creating)return renderDetail(data,templates,state,redraw,update,saveType,setPreference,setArchived,setTrashed,purge);
@@ -212,7 +212,7 @@ function clubGoalsTab(c,data,waitingNote){
  if(c.status==='active'){const add=el('a','clubs-goal-add');add.href='#activity';add.dataset.intent='goal';add.dataset.club=c.id;add.append(moilyIcon('plus',{size:18}),el('span','','목표 추가'));head.append(add);}
  box.append(head);
  if(!goals.length)box.append(el('p','moily-panel','이 모임의 목표가 없어요. 목표를 추가해 보세요.'));
- for(const g of goals)box.append(goalProgressCard(g,data,{href:'#activity'}));
+ if(goals.length){const list=el('div','moily-panel goal-list');for(const g of goals)list.append(goalRow(g,data,{href:'#activity'}));box.append(list);}
  return box;
 }
 function renderDetail(data,templates,state,redraw,update,saveType,setPreference,setArchived,setTrashed,purge){
