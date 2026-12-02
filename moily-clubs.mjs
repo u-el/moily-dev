@@ -1,6 +1,6 @@
 import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
 import {scheduleCard,goalCard} from './moily-components.mjs';
-import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName} from './moily-icons.mjs?v=11-25-2b';
+import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName,moilyActivityIconGroups} from './moily-icons.mjs?v=11-25-2b';
 import {goalRow,goalProgress,sortGoals} from './moily-goals.mjs?v=11-25-2b';
 import {activityDate,certificationOverview} from './moily-activity.mjs?v=11-25-2b';
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;};
@@ -90,21 +90,36 @@ function identityFields(draft,state,kindOf){
  drawSwatches();paint();
  return {banner,nameLabel,introLabel,colorBox,name,paint};
 }
+/* 11-25-3 아이콘 바꾸기 (decisions 3, 7): the icon now in use, a button that opens a grid of the unlocked groups (운동 · 야외), a check on
+   the current one. Picking closes the grid. The open flag is keyed by the draft id, so it never leaks into another form. Shared with 11-25-4. */
+export function iconPicker(draft,state,redraw,current,{busy=()=>false,label='아이콘'}={}){
+ const box=el('div','clubs-field clubs-icon-field'),open=state.iconOpen===draft.id,head=el('div','clubs-icon-head'),now=el('span','clubs-icon-now');
+ now.append(moilyIcon(current(),{size:24}));
+ const toggle=el('button','clubs-icon-toggle',open?'닫기':'아이콘 바꾸기');toggle.type='button';toggle.setAttribute('aria-expanded',String(open));toggle.onclick=()=>{if(busy())return;state.iconOpen=open?null:draft.id;redraw();};
+ head.append(el('span','clubs-field-label',label),now,toggle);box.append(head);
+ if(open)for(const g of moilyActivityIconGroups){
+  const grid=el('div','clubs-icon-grid');grid.setAttribute('role','radiogroup');grid.setAttribute('aria-label',g.label+' 아이콘');
+  for(const [n,l] of g.icons){const b=el('button','clubs-icon-cell');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(current()===n));b.setAttribute('aria-label',l);b.append(moilyIcon(n,{size:24}),el('span','clubs-icon-name',l));b.onclick=()=>{if(busy())return;draft.icon=n;state.iconOpen=null;redraw();};grid.append(b);}
+  box.append(el('p','clubs-icon-group',g.label),grid);
+ }
+ return box;
+}
 function renderCreate(templates,state,redraw,create){
  const root=el('section','moily-clubs-view clubs-create-view'),form=el('form','clubs-create'),fields=el('fieldset','clubs-create-fields');
  const first=Object.keys(templates)[0];
  const draft=state.draft??={id:crypto.randomUUID(),category:first,name:'',description:'',color:CLUB_COLORS[0],icon:templates[first].icon};
  const back=el('button','moily-button moily-button--secondary','‹ 모임 목록');back.type='button';back.disabled=!!state.busy;back.onclick=()=>{state.creating=false;state.draft=null;state.error='';redraw();};
  root.append(back,el('h2','moily-heading','모임 등록'));
- const {banner,nameLabel,introLabel,colorBox,name,paint}=identityFields(draft,state,()=>moilyActivityKind(draft.category));
+ const {banner,nameLabel,introLabel,colorBox,name,paint}=identityFields(draft,state,()=>moilyClubIconName({category:draft.category,icon:draft.icon}));
  const typeBox=el('div','clubs-field'),tiles=el('div','clubs-type-tiles');tiles.setAttribute('role','radiogroup');tiles.setAttribute('aria-label','활동 유형');typeBox.append(el('span','clubs-field-label','활동 유형 *'),tiles);
  const drawTiles=()=>{tiles.replaceChildren(...Object.entries(templates).map(([key,tp])=>{const b=el('button','clubs-type-tile');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(draft.category===key));b.append(moilyIcon(moilyActivityKind(key),{size:26}),el('span','',tp.label));if(draft.category===key){const ok=el('span','clubs-type-check');ok.append(moilyIcon('check',{size:14}));b.append(ok);}b.onclick=()=>{if(state.busy)return;draft.category=key;draft.icon=tp.icon;drawTiles();paint();};return b;}));};
  drawTiles();
  const submit=el('button','moily-button clubs-create-submit',state.busy?'등록 중…':'등록하기');submit.type='submit';
- fields.append(banner,nameLabel,typeBox,introLabel,colorBox,submit);fields.disabled=!!state.busy;form.append(fields);
+ const picker=iconPicker(draft,state,redraw,()=>moilyClubIconName({category:draft.category,icon:draft.icon}),{busy:()=>!!state.busy});
+ fields.append(banner,nameLabel,typeBox,picker,introLabel,colorBox,submit);fields.disabled=!!state.busy;form.append(fields);
  const msg=el('p','moily-caption',state.error||'');msg.setAttribute('role','status');form.append(msg);
  form.onsubmit=async e=>{e.preventDefault();if(state.busy)return;const tp=templates[draft.category];if(!draft.name.trim()||!tp){msg.textContent='모임 이름과 활동 유형을 확인해 주세요.';name.focus();return;}
-  state.busy=true;state.error='';redraw();try{await create({id:draft.id,category:draft.category,name:draft.name,description:draft.description.slice(0,CLUB_INTRO_MAX),color:draft.color,icon:tp.icon,activities:[...tp.activities]});state.creating=false;state.draft=null;state.filter='all';}catch{state.error='저장하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.';}finally{state.busy=false;redraw();}};
+  state.busy=true;state.error='';redraw();try{await create({id:draft.id,category:draft.category,name:draft.name,description:draft.description.slice(0,CLUB_INTRO_MAX),color:draft.color,icon:draft.icon||tp.icon,activities:[...tp.activities]});state.creating=false;state.draft=null;state.filter='all';}catch{state.error='저장하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.';}finally{state.busy=false;redraw();}};
  root.append(form);return root;
 }
 
@@ -274,10 +289,11 @@ function renderEdit(state,templates,redraw,update,c){
  const draft=state.edit,root=el('section','moily-clubs-view clubs-create-view'),form=el('form','clubs-create'),fields=el('fieldset','clubs-create-fields');
  const back=el('button','moily-button moily-button--secondary','‹ 모임 상세');back.type='button';back.disabled=!!state.editBusy;back.onclick=()=>{state.edit=null;state.editError='';redraw();};
  root.append(back,el('h2','moily-heading','모임 정보 수정'));
- const {banner,nameLabel,introLabel,colorBox}=identityFields(draft,state,()=>moilyClubIconName(c));
+ const {banner,nameLabel,introLabel,colorBox}=identityFields(draft,state,()=>moilyClubIconName({category:c?.category,icon:draft.icon}));
  const kind=el('p','moily-caption clubs-edit-kind','활동 유형 · '+(Object.hasOwn(templates,c?.category)?templates[c.category].label:'기타')+' (세부 유형은 설정 → 활동 유형 관리에서 바꿔요)');
  const save=el('button','moily-button clubs-create-submit',state.editBusy?'저장 중…':'변경사항 저장');save.type='submit';
- fields.append(banner,nameLabel,kind,introLabel,colorBox,save);fields.disabled=!!state.editBusy;form.append(fields);
+ const picker=iconPicker(draft,state,redraw,()=>moilyClubIconName({category:c?.category,icon:draft.icon}),{busy:()=>!!state.editBusy});
+ fields.append(banner,nameLabel,kind,picker,introLabel,colorBox,save);fields.disabled=!!state.editBusy;form.append(fields);
  const msg=el('p','moily-caption',state.editError||'');msg.setAttribute('role','status');form.append(msg);
  form.onsubmit=async e=>{e.preventDefault();if(state.editBusy)return;if(!draft.name.trim()){msg.textContent='모임 이름을 입력해 주세요.';return;}state.editBusy=true;state.editError='';redraw();try{await update(draft.id,{...draft});state.edit=null;}catch{state.editError='저장 실패. 연결 상태 또는 다른 기기의 변경 사항을 확인해 주세요.';}finally{state.editBusy=false;redraw();}};
  root.append(form);return root;

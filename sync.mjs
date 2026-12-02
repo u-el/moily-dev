@@ -3,6 +3,9 @@ import {moilyShareIdPattern,moilyShareSnapshot,moilyShareChanged,moilyShareInclu
 import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data-core.mjs?v=11-19-1';
 import {moilyChallengeTemplates,moilyValidChallengeDraft,moilyChallengeLimits} from './moily-challenges.mjs?v=11-19-1';
 import {validInterests} from './moily-profile-core.mjs?v=11-20-4';
+import {moilyActivityIconNames} from './moily-icons.mjs?v=11-25-2b';
+/* 11-25-3 a club icon is a template icon (not picked) or one of the pickable icons */
+const validClubIcon=icon=>Object.values(moilyClubTemplates).some(t=>t.icon===icon)||moilyActivityIconNames.includes(icon);
 export {moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyToken,moilyShareTokenPattern} from './moily-share-core.mjs?v=11-10-5';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, OAuthProvider, onAuthStateChanged, signInWithPopup, linkWithPopup, reauthenticateWithPopup, deleteUser, reload, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
@@ -357,7 +360,7 @@ export function observeMoilyHome(uid,onData,onError){
 export async function createMoilyClub(uid,{id,category,name,description,color,icon,activities}){
  name=name.trim();description=description.trim();
  const template=Object.hasOwn(moilyClubTemplates,category)?moilyClubTemplates[category]:null;
- if(auth.currentUser?.uid!==uid||!template||!name||name.length>60||description.length>300||!/^#[0-9a-f]{6}$/i.test(color)||!Object.values(moilyClubTemplates).some(t=>t.icon===icon)||!Array.isArray(activities)||activities.length<1||activities.length>20||activities.some(a=>typeof a!=='string'||!a.trim()||a.length>40)||new Set(activities).size!==activities.length||!/^[a-f0-9-]{36}$/.test(id))throw new Error('Invalid club');
+ if(auth.currentUser?.uid!==uid||!template||!name||name.length>60||description.length>300||!/^#[0-9a-f]{6}$/i.test(color)||!validClubIcon(icon)||!Array.isArray(activities)||activities.length<1||activities.length>20||activities.some(a=>typeof a!=='string'||!a.trim()||a.length>40)||new Set(activities).size!==activities.length||!/^[a-f0-9-]{36}$/.test(id))throw new Error('Invalid club');
  const ref=doc(db,'accounts',uid,'clubs',id),refs=activities.map((_,i)=>doc(db,'accounts',uid,'activityTypes',id+'-'+i));
  return runTransaction(db,async tx=>{
  const [existing,profile,...prior]=await Promise.all([tx.get(ref),tx.get(doc(db,'accounts',uid,'settings','moilyProfile')),...refs.map(r=>tx.get(r))]);
@@ -367,7 +370,7 @@ export async function createMoilyClub(uid,{id,category,name,description,color,ic
  const common={schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null};
  const club={id,name,description,category,color,icon,status:'active',isPrimary:false,isFavorite:false,sortOrder:Date.now()};
  tx.set(ref,{...club,...common});
- activities.forEach((name,i)=>tx.set(refs[i],{...common,id:refs[i].id,clubId:id,name,color:category==='hiking'&&template.activities.includes(name)?['#2F6B4F','#BCA8E8','#F4D36A','#A5D8F3'][template.activities.indexOf(name)]:color,icon,templateId:category,sortOrder:i,isHidden:false}));
+ activities.forEach((name,i)=>tx.set(refs[i],{...common,id:refs[i].id,clubId:id,name,color:category==='hiking'&&template.activities.includes(name)?['#2F6B4F','#BCA8E8','#F4D36A','#A5D8F3'][template.activities.indexOf(name)]:color,icon:template.icon,templateId:category,sortOrder:i,isHidden:false}));
  return club;
  });
 }
@@ -375,7 +378,7 @@ export async function createMoilyClub(uid,{id,category,name,description,color,ic
 export async function updateMoilyClub(uid,id,changes){
  if(auth.currentUser?.uid!==uid||!/^[a-zA-Z0-9_-]+$/.test(id))throw new Error('Invalid account or club');
  const name=changes.name.trim(),description=changes.description.trim(),{color,icon}=changes;
- if(!name||name.length>60||description.length>300||!/^#[0-9a-f]{6}$/i.test(color)||!Object.values(moilyClubTemplates).some(t=>t.icon===icon))throw new Error('Invalid club');
+ if(!name||name.length>60||description.length>300||!/^#[0-9a-f]{6}$/i.test(color)||!validClubIcon(icon))throw new Error('Invalid club');
  const ref=doc(db,'accounts',uid,'clubs',id);
  return runTransaction(db,async tx=>{
  const snap=await tx.get(ref),old=snap.data();
@@ -392,7 +395,7 @@ export async function saveMoilyActivityType(uid,clubId,draft){
  const [clubSnap,snap]=await Promise.all([tx.get(clubRef),tx.get(ref)]),club=clubSnap.data(),old=snap.data();
  if(auth.currentUser?.uid!==uid||!club||club.deletedAt||club.status!=='active')throw new Error('Invalid club');
  if(old){if(old.clubId!==clubId||old.deletedAt||old.version!==draft.version)throw new Error('Activity changed');tx.update(ref,{name,isHidden:draft.isHidden,version:old.version+1,updatedAt:serverTimestamp()});}
- else{if(draft.version!=null)throw new Error('Activity missing');tx.set(ref,{id,clubId,name,color:club.color,icon:club.icon,templateId:club.category,sortOrder:Date.now(),isHidden:false,schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null});}
+ else{if(draft.version!=null)throw new Error('Activity missing');tx.set(ref,{id,clubId,name,color:club.color,icon:(moilyClubTemplates[club.category]||moilyClubTemplates.other).icon,templateId:club.category,sortOrder:Date.now(),isHidden:false,schemaVersion:2,version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),deletedAt:null});}
  });
 }
 

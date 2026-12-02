@@ -28,7 +28,7 @@ ok(()=>{assert.ok(sync.includes("['challenges',['challenges'],true]"));assert.ok
 ok(()=>{assert.ok(core.includes("'certifications','challenges']"));assert.ok(core.includes("challenges:['field','templateId','catalogId','title','goal','sortOrder','status']"));});
 ok(()=>{assert.ok(shell.includes('reconcileGoals();reconcileChallenges();'));assert.ok(shell.includes('homeData.sync.fromCache)return'));});
 ok(()=>{assert.ok(rules.includes('match /accounts/{uid}/challenges/{id}'));assert.ok(rules.includes("d.templateId in ['classic','plus','island','parks']"));});
-ok(()=>{const files=['sync.mjs',...['moily-shell.mjs','moily-my.mjs','moily-activity.mjs']];for(const f of files){const s=readFileSync(f,'utf8');for(const m of s.matchAll(/\.\/(sync|moily-data-core|moily-challenges)\.mjs\?v=([\w-]+)/g))assert.equal(m[2],m[1]==='sync'?'11-23-2':'11-19-1',f+' '+m[0]);}});
+ok(()=>{const files=['sync.mjs',...['moily-shell.mjs','moily-my.mjs','moily-activity.mjs']];for(const f of files){const s=readFileSync(f,'utf8');for(const m of s.matchAll(/\.\/(sync|moily-data-core|moily-challenges)\.mjs\?v=([\w-]+)/g))assert.equal(m[2],m[1]==='sync'?'11-25-3':'11-19-1',f+' '+m[0]);}});
 
 
 // ---------- 11-18-5 인증·도전 tab ----------
