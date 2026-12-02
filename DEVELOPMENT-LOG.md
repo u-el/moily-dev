@@ -532,3 +532,4 @@ Follow-up (user, 11-21-3g): on step 3, 이전 / 등록하기 were round pills an
   - A card opened 기록 상세.
   - The 목표 tab shows 목표 0개 (this club has none). 목표 추가 opened 목표 만들기 with 오르내림 chosen, and + opened 활동 기록하기 with 오르내림 chosen. Both forms were left without saving.
 - No overflow. CI green on de5cb95 and f4c5540.
+- 11-22-4c (user feedback): ‹ 모임 목록 moved out of the banner to a full-width button above it, so it can never cover the club name; the banner keeps only the pencil and gear. In 홈 the 다가오는 일정 rows (were 219px) and the 활동 요약 grid (170px) now fill the card (align-self:stretch). Live at 360px: rows and stats 286px, no overflow. Unit tests and deploy green on 59b8cca.
