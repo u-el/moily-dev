@@ -929,4 +929,4 @@ strong.calendar-nav-title{font-size:18px}
 .moily .clubs-types-card form .moily-input{flex:1;min-width:0}
 .moily .clubs-types-card form .moily-button{flex:none;min-height:40px;padding:0 12px;font-size:14px;white-space:nowrap}
 /* 11-25-3e the ‹ 모임 목록 tab on the club banner has no border */
-.moily .clubs-detail-banner>.moily-button{border:0;box-shadow:none}
+.moily .clubs-detail-banner>.moily-button{border:0;box-shadow:none;text-decoration:none}

@@ -197,5 +197,5 @@ const sy=readFileSync('sync.mjs','utf8');
 await ok(()=>{assert.ok(sy.includes("if(draft?.deleted===true)return deleteMoilyActivityType(uid,clubId,draft);"));assert.ok(sy.includes("where('activityTypeId','==',id),where('deletedAt','==',null),limit(1)"));assert.ok(sy.includes("throw new Error('Activity type in use')"));assert.ok(sy.includes('tx.update(ref,{deletedAt:serverTimestamp(),version:old.version+1,updatedAt:serverTimestamp()})'));});}
 console.log('11-25-3d tests ok');
 // ---------- 11-25-3e ----------
-await ok(()=>{const h=readFileSync('moily-home.mjs','utf8'),c5=readFileSync('moily-shell.css','utf8');assert.ok(!h.includes('function activityRow'));assert.ok(!h.includes('activityRow('));assert.ok(!c5.includes('.home-activities{'));assert.ok(c5.includes('.moily .clubs-detail-banner>.moily-button{border:0;box-shadow:none}'));});
+await ok(()=>{const h=readFileSync('moily-home.mjs','utf8'),c5=readFileSync('moily-shell.css','utf8');assert.ok(!h.includes('function activityRow'));assert.ok(!h.includes('activityRow('));assert.ok(!c5.includes('.home-activities{'));assert.ok(c5.includes('.moily .clubs-detail-banner>.moily-button{border:0;box-shadow:none;text-decoration:none}'));});
 console.log('11-25-3e tests ok');
