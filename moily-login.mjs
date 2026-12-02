@@ -87,7 +87,7 @@ async function finishOnboarding(){
  $('welcome-club').hidden=!!result.club;
  $('welcome').hidden=false;status('가입 완료');globalThis.scrollTo?.(0,0);
 }
-try{api=await import('./sync.mjs?v=11-25-9');api.observeAccount(async user=>{
+try{api=await import('./sync.mjs?v=11-25-9b');api.observeAccount(async user=>{
  const current=++generation;account=user;$('login-retry').hidden=true;draftProfile=null;$('welcome').hidden=true;$('welcome-name').textContent='';$('profile-step').hidden=true;$('interests-step').hidden=true;nickname.value='';bio.value='';interests.forEach(x=>x.checked=false);refreshProfile();$('consent').hidden=true;choices.forEach(x=>x.checked=false);refreshConsent();ready=true;refreshLogin();
  $('google').hidden=!!user;kakao.hidden=!!user;$('login-hint').hidden=!!user;$('continue').hidden=true;$('logout').hidden=!user;
  if(!user){status('카카오 또는 Google 계정으로 시작해 주세요.');return;}
