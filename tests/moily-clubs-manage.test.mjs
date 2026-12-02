@@ -322,10 +322,10 @@ console.log('11-27-1 tests ok');
 await ok(()=>{const lg=readFileSync('moily-login.html','utf8'),tm=readFileSync('moily-terms.html','utf8'),pv=readFileSync('moily-privacy.html','utf8');
  assert.ok(!lg.includes('개발용'));assert.ok(lg.includes('href="moily-terms.html"'));assert.ok(lg.includes('href="moily-privacy.html"'));
  for(const s of [tm,pv]){assert.ok(s.includes('mailto:uel.shyoo@gmail.com'));assert.ok(s.includes('버전 v1'));assert.ok(s.includes('moily-doc.css?v='));}
- assert.ok(pv.includes('Google LLC (Firebase)'));assert.ok(pv.includes('회원 탈퇴 때까지'));});
+ assert.ok(pv.includes('Google LLC 또는 해당 계약 주체'));assert.ok(pv.includes('회원 탈퇴 시까지'));});
 console.log('11-27-2 tests ok');
 // ---------- 11-27-2c 운영자 이름 ----------
-await ok(()=>{const tm=readFileSync('moily-terms.html','utf8'),pv=readFileSync('moily-privacy.html','utf8');assert.ok(!tm.includes('[실제 운영 주체 명칭]'));assert.ok(tm.includes('<li>운영자: 유서현</li>'));assert.ok(pv.includes('개인정보 보호책임자: 유서현(모일리 운영자)'));});
+await ok(()=>{const tm=readFileSync('moily-terms.html','utf8'),pv=readFileSync('moily-privacy.html','utf8');assert.ok(!tm.includes('[실제 운영 주체 명칭]'));assert.ok(tm.includes('<li>운영자: 유서현</li>'));assert.ok(pv.includes('<li>개인정보 보호책임자: 유서현</li>'));});
 console.log('11-27-2c tests ok');
 // ---------- 11-27-3 개발/운영 설정 ----------
 await ok(async()=>{const env=await import('../moily-env.mjs?v=test-1127-3');assert.equal(env.moilyFirebaseConfig('u-el.github.io').projectId,'moily-dev-be0d4');assert.equal(env.moilyFirebaseConfig('localhost').projectId,'moily-dev-be0d4');
