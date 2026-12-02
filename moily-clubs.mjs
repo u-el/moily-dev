@@ -130,18 +130,16 @@ function identityFields(draft,state,kindOf){
  const file=el('input','clubs-photo-input');file.type='file';file.accept=moilyPhotoAccept;file.hidden=true;file.setAttribute('aria-hidden','true');file.tabIndex=-1;
  const pick=el('button','moily-button moily-button--secondary clubs-photo-pick');pick.type='button';
  const drop=el('button','moily-button moily-button--secondary clubs-photo-drop','사진 빼기');drop.type='button';
- const center=el('button','moily-button moily-button--secondary clubs-photo-center','가운데로');center.type='button';
  const hint=el('p','moily-caption clubs-photo-hint','사진을 끌어서 보일 부분을 맞춰 주세요. 홈과 모임 목록에도 같은 부분이 보여요.');
  const busy=()=>!!(state.busy||state.editBusy||draft.coverBusy);
- const drawPhoto=()=>{const has=!!photoUrl();pick.textContent=draft.coverBusy?'사진 준비 중…':has?'사진 바꾸기':'사진 고르기';pick.disabled=busy();drop.hidden=!has;drop.disabled=busy();center.hidden=!has;center.disabled=busy();hint.hidden=!has;photoMsg.textContent=draft.coverError||'';};
+ const drawPhoto=()=>{const has=!!photoUrl();pick.textContent=draft.coverBusy?'사진 준비 중…':has?'사진 바꾸기':'사진 고르기';pick.disabled=busy();drop.hidden=!has;drop.disabled=busy();hint.hidden=!has;photoMsg.textContent=draft.coverError||'';};
  pick.onclick=()=>{if(!busy())file.click();};
- center.onclick=()=>{if(!busy())moveTo(50,50);};
  file.onchange=async()=>{const f=file.files?.[0];file.value='';if(!f)return;draft.coverBusy=true;draft.coverError='';drawPhoto();
   try{const blob=await moilyShrinkPhoto(f);if(draft.coverPreview)URL.revokeObjectURL?.(draft.coverPreview);draft.coverBlob=blob;draft.coverPreview=URL.createObjectURL(blob);draft.coverRemove=false;draft.coverX=50;draft.coverY=50;}
   catch(e){draft.coverError=moilyPhotoMessage(e)||'사진을 준비하지 못했어요. 다른 사진을 골라 주세요.';}
   finally{draft.coverBusy=false;paint();drawPhoto();}};
  drop.onclick=()=>{if(busy())return;if(draft.coverPreview)URL.revokeObjectURL?.(draft.coverPreview);draft.coverPreview='';draft.coverBlob=null;draft.coverRemove=!!clubCoverUrl(draft);draft.coverError='';paint();drawPhoto();pick.focus?.();};
- photoRow.append(pick,center,drop);photoBox.append(photoHead,photoRow,hint,file,photoMsg);drawPhoto();
+ photoRow.append(pick,drop);photoBox.append(photoHead,photoRow,hint,file,photoMsg);drawPhoto();
  return {banner,nameLabel,introLabel,colorBox,name,paint,photoBox};
 }
 /* 11-25-3 아이콘 바꾸기 (decisions 3, 7): the icon now in use, a button that opens a grid of the unlocked groups (운동 · 야외), a check on

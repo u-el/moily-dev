@@ -70,7 +70,7 @@ await ok(async()=>{let changes=null;const state={selectedId:'c1',edit:{id:'c1',n
  assert.equal(state.edit.coverX,20);assert.equal(state.edit.coverY,80);
  banner.onkeydown({key:'ArrowLeft',shiftKey:false,preventDefault(){}});banner.onkeydown({key:'ArrowDown',shiftKey:true,preventDefault(){}});
  assert.equal(state.edit.coverX,25);assert.equal(state.edit.coverY,60);assert.equal(banner.getAttribute('aria-valuetext'),'가로 25%, 세로 60%');
- const center=all.find(x=>String(x.className).includes('clubs-photo-center'));assert.equal(center.hidden,false);center.onclick();assert.equal(state.edit.coverX,50);
+ assert.ok(!all.some(x=>String(x.className).includes('clubs-photo-center')));banner.onkeydown({key:'Home',shiftKey:false,preventDefault(){}});assert.equal(state.edit.coverX,50);assert.equal(state.edit.coverY,50);
  banner.onkeydown({key:'ArrowRight',shiftKey:false,preventDefault(){}});
  await all.find(x=>x.tagName==='FORM').onsubmit({preventDefault(){}});assert.equal(changes.coverX,45);assert.equal(changes.coverY,50);assert.equal(changes.coverBlob,undefined);});
 await ok(()=>{assert.ok(sync.includes("const moved=!touch&&pos&&old.cover?.path&&(old.cover.x!==pos.x||old.cover.y!==pos.y)?{cover:{path:old.cover.path,url:old.cover.url,...pos}}:{};"));assert.ok(fsRules.includes('d.cover.keys().hasOnly(["path","url","x","y"])'));});
