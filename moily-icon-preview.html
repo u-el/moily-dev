@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>moily. 아이콘 모아 보기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="moily-design.css?v=11-15-5">
+<style>
+/* 11-25-1 아이콘 모아 보기: the picker's icons in their four groups, on a light and a dark card, for the user to check before they are used */
+body{margin:0;background:var(--moily-bg,#F2F6F2);color:var(--moily-text,#1B2620);font-family:'Pretendard Variable',system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}p.note{margin:0 0 16px;color:var(--moily-muted,#5B6B62);font-size:14px}
+.sheet{border-radius:18px;padding:16px;margin-bottom:16px;background:#FFFFFF;color:#1B2620;border:1px solid #DDE6DF}
+.sheet.dark{background:#1C2620;color:#E6EEE8;border-color:#2C3A31}
+h2{font-size:15px;margin:14px 0 8px}h2:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.cell{display:grid;justify-items:center;gap:6px;padding:10px 4px;border-radius:14px;background:rgba(47,107,79,.08);font-size:12px;text-align:center;word-break:keep-all}
+.sheet.dark .cell{background:rgba(255,255,255,.06)}
+.cell .ico{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(47,107,79,.14);color:#2F6B4F}
+.sheet.dark .cell .ico{background:rgba(143,208,170,.16);color:#9FD8B5}
+.cell code{font-size:10px;opacity:.6}
+.big{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+</style></head>
+<body><main>
+<h1>아이콘 모아 보기</h1>
+<p class="note">11-25-1 · 모임 · 활동 유형에서 고를 수 있는 선 아이콘이에요. 밝은 화면과 어두운 화면 둘 다 보여요.</p>
+<section class="sheet" id="light"></section>
+<section class="sheet dark" id="dark"></section>
+<section class="sheet"><h2>크게 보기 (48px)</h2><div class="big" id="big"></div></section>
+</main>
+<script type="module">
+import {moilyIcon,moilyActivityIconGroups} from './moily-icons.mjs?v=11-25-1';
+for(const id of ['light','dark']){const box=document.getElementById(id);
+ for(const g of moilyActivityIconGroups){const h=document.createElement('h2');h.textContent=g.label+' ('+g.icons.length+')';const grid=document.createElement('div');grid.className='grid';
+  for(const [name,label] of g.icons){const c=document.createElement('div');c.className='cell';const i=document.createElement('span');i.className='ico';i.append(moilyIcon(name,{size:26}));const l=document.createElement('span');l.textContent=label;const n=document.createElement('code');n.textContent=name;c.append(i,l,n);grid.append(c);}
+  box.append(h,grid);}}
+const big=document.getElementById('big');for(const g of moilyActivityIconGroups)for(const [name,label] of g.icons)big.append(moilyIcon(name,{size:48,label}));
+</script>
+</body></html>

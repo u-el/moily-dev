@@ -27,9 +27,43 @@ const P={
  /* 11-22-1 여행 (suitcase) */
  travel:'<rect x="4" y="7.5" width="16" height="12" rx="2.5"/><path d="M9 7.5V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6v1.9M9 11v5M15 11v5"/>',
  flag:'<path d="M6 21V4"/><path d="M6 4.5h11.5l-2.4 4 2.4 4H6"/>',
- clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ /* 11-25-1 activity icons to choose from (same 24 grid, 1.8 stroke, round ends) */
+ swim:'<circle cx="16.5" cy="6" r="1.7"/><path d="M5 12l4.5-3 3 2.4 3.5-2"/><path d="M3 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/><path d="M3 19.8c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/>',
+ yoga:'<circle cx="12" cy="4.8" r="1.8"/><path d="M12 8v5.5"/><path d="M5.5 8.5 12 10.5l6.5-2"/><path d="M4.5 19c2.4-.4 4.6-1.8 7.5-4.8 2.9 3 5.1 4.4 7.5 4.8"/><path d="M8 19.5h8"/>',
+ gym:'<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+ golf:'<path d="M9 19V3.5l7.5 3.2L9 10"/><path d="M4 20c1.5-.8 3-1.2 5-1.2s3.5.4 5 1.2"/><circle cx="18" cy="17" r="1.7"/>',
+ soccer:'<circle cx="12" cy="12" r="8.5"/><path d="M12 8.2l3.2 2.3-1.2 3.8h-4l-1.2-3.8z"/><path d="M12 8.2V3.5M15.2 10.5l4.3-1.4M14 14.3l2.6 3.8M10 14.3l-2.6 3.8M8.8 10.5 4.5 9.1"/>',
+ basketball:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17"/><path d="M6 6c2 1.8 3 3.8 3 6s-1 4.2-3 6M18 6c-2 1.8-3 3.8-3 6s1 4.2 3 6"/>',
+ badminton:'<circle cx="12" cy="18.3" r="2.6"/><path d="M10 16.4 7 4.5h10l-3 11.9"/><path d="M10.7 4.5l.6 11.3M13.3 4.5l-.6 11.3M8.1 9.2h7.8"/>',
+ bowling:'<path d="M8 3.5c-1.4 0-1.8 1.6-1.2 3.2.5 1.3-1.8 3.5-1.8 7.3 0 3 1 5.5 1.5 6.5h3c.5-1 1.5-3.5 1.5-6.5 0-3.8-2.3-6-1.8-7.3.6-1.6.2-3.2-1.2-3.2z"/><path d="M6.7 8.5h2.6"/><circle cx="16.5" cy="16" r="4.2"/><circle cx="15.5" cy="14.6" r=".5"/><circle cx="17.5" cy="14.9" r=".5"/>',
+ climb:'<path d="M4.5 21 8 3.5h11l1.5 17.5z"/><circle cx="11" cy="8" r="1.1"/><circle cx="16" cy="10.8" r="1.1"/><circle cx="11.6" cy="14.6" r="1.1"/><circle cx="16.6" cy="17.4" r="1.1"/>',
+ camp:'<path d="M3 20 12 5l9 15"/><path d="M2 20h20"/><path d="M12 13.5 9.5 20M12 13.5l2.5 6.5"/>',
+ fish:'<path d="M5 12c2.5-3.5 5.3-5 8.5-5 3 0 5.3 1.9 6.5 5-1.2 3.1-3.5 5-6.5 5-3.2 0-6-1.5-8.5-5z"/><path d="M5 12 2.5 8.5M5 12l-2.5 3.5"/><circle cx="16" cy="11" r=".9"/>',
+ ski:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.6 4.6 12 6.6l2.4-2M9.6 19.4 12 17.4l2.4 2"/>',
+ dog:'<circle cx="6.8" cy="10.2" r="1.8"/><circle cx="10.3" cy="6.4" r="1.8"/><circle cx="13.7" cy="6.4" r="1.8"/><circle cx="17.2" cy="10.2" r="1.8"/><path d="M12 12c-3 0-5.5 3.5-5.5 5.8 0 1.6 1.2 2.4 2.7 2.4 1.2 0 1.9-.6 2.8-.6s1.6.6 2.8.6c1.5 0 2.7-.8 2.7-2.4 0-2.3-2.5-5.8-5.5-5.8z"/>',
+ food:'<path d="M3.5 11.5h17c0 4.4-3.8 8-8.5 8s-8.5-3.6-8.5-8z"/><path d="M13.5 3.5l-2.5 8M19 4.5l-5.5 7"/>',
+ cafe:'<path d="M4.5 9h12v5.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16.5 10.5h1.5a2.5 2.5 0 0 1 0 5h-1.8"/><path d="M8.5 3.5c-.8 1 .8 2 0 3M12.5 3.5c-.8 1 .8 2 0 3"/>',
+ drink:'<path d="M4.5 4h6.5l-.5 6a2.75 2.75 0 0 1-5.5 0z"/><path d="M7.75 12.8V19.5M5.3 19.5h4.9"/><path d="M13 4h6.5l-.5 6a2.75 2.75 0 0 1-5.5 0z"/><path d="M16.25 12.8V19.5M13.8 19.5h4.9"/>',
+ meet:'<path d="M3.5 4.5h11.5v8.5H9l-3.5 3v-3h-2z"/><path d="M15 8.5h5.5V16H19v2.8L16 16h-4.5v-3"/>',
+ flash:'<path d="M13.5 2.5 5 13.5h6l-1 8 9-11.5h-6z"/>',
+ book:'<path d="M12 6.5C10 5 7.5 4.5 3.5 4.5v14c4 0 6.5.5 8.5 2 2-1.5 4.5-2 8.5-2v-14c-4 0-6.5.5-8.5 2z"/><path d="M12 6.5v14"/>',
+ photo:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17.5l5-4.5 3.5 3 3-2.5 4.5 4"/>',
+ music:'<path d="M9 18V5.5l11-2V16"/><path d="M9 9.5l11-2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+ show:'<path d="M3.5 7h17v3.2a1.8 1.8 0 0 0 0 3.6V17h-17v-3.2a1.8 1.8 0 0 0 0-3.6z"/><path d="M14.5 8.5v1.5M14.5 12v1.5M14.5 15.5v.5"/>',
+ volunteer:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
+ study:'<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.4c1.5 1.4 3.4 2 5.5 2s4-.6 5.5-2v-4.4"/><path d="M21.5 9.5v5"/>',
+ game:'<path d="M7.5 8h9a4.5 4.5 0 0 1 4.4 5.4l-.7 3.5a2.4 2.4 0 0 1-4.2 1L14.5 16h-5L8 17.9a2.4 2.4 0 0 1-4.2-1l-.7-3.5A4.5 4.5 0 0 1 7.5 8z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="11.6" r=".7"/><circle cx="17.3" cy="13.4" r=".7"/>'
 };
 export const moilyIconNames=Object.freeze(Object.keys(P));
+/* 11-25-1 the icons a club or activity type can pick, in four groups (decision 1). Labels are what the picker shows. */
+export const moilyActivityIconGroups=Object.freeze([
+ {label:'운동',icons:[['run','러닝'],['bike','자전거'],['tennis','테니스'],['swim','수영'],['yoga','요가 · 필라테스'],['gym','헬스'],['golf','골프'],['soccer','축구 · 풋살'],['basketball','농구'],['badminton','배드민턴'],['bowling','볼링'],['climb','클라이밍']]},
+ {label:'야외',icons:[['hike','산행 · 등산'],['camp','캠핑'],['fish','낚시'],['ski','스키 · 보드'],['travel','여행'],['dog','반려견']]},
+ {label:'모임',icons:[['food','맛집 · 먹벙'],['cafe','카페'],['drink','술자리'],['meet','정기 모임'],['flash','번개'],['more','기타']]},
+ {label:'취미',icons:[['book','독서'],['photo','사진'],['music','음악'],['show','공연 · 전시'],['volunteer','봉사'],['study','스터디'],['game','게임']]}
+].map(g=>Object.freeze({label:g.label,icons:Object.freeze(g.icons.map(x=>Object.freeze(x)))})));
+export const moilyActivityIconNames=Object.freeze(moilyActivityIconGroups.flatMap(g=>g.icons.map(([n])=>n)));
 /* Activity kind for a club template or activity type name. */
 export function moilyActivityKind(categoryOrName){
  const v=String(categoryOrName||'');
@@ -38,6 +72,32 @@ export function moilyActivityKind(categoryOrName){
  if(/^(cycling)$|자전거|라이딩|사이클/.test(v))return 'bike';
  if(/^(tennis)$|테니스/.test(v))return 'tennis';
  if(/^(travel)$|여행/.test(v))return 'travel';
+ /* 11-25-1 more names (decision 5). Order matters: 보드게임 before 보드, 번개 모임 before 모임. Generic words like 술 · 책 · 기타 are left out on purpose (기술 · 산책 · 기타 모임). */
+ if(/수영|스노클|다이빙/.test(v))return 'swim';
+ if(/요가|필라테스|명상/.test(v))return 'yoga';
+ if(/헬스|웨이트|크로스핏/.test(v))return 'gym';
+ if(/골프/.test(v))return 'golf';
+ if(/축구|풋살/.test(v))return 'soccer';
+ if(/농구/.test(v))return 'basketball';
+ if(/배드민턴/.test(v))return 'badminton';
+ if(/볼링/.test(v))return 'bowling';
+ if(/클라이밍|볼더링|암벽/.test(v))return 'climb';
+ if(/게임/.test(v))return 'game';
+ if(/캠핑|글램핑|차박/.test(v))return 'camp';
+ if(/낚시/.test(v))return 'fish';
+ if(/스키|스노보드|보드/.test(v))return 'ski';
+ if(/반려|강아지|댕댕/.test(v))return 'dog';
+ if(/먹벙|맛집|식사|회식|밥벙/.test(v))return 'food';
+ if(/카페|커피|브런치/.test(v))return 'cafe';
+ if(/술자리|술벙|와인|맥주|호프|막걸리/.test(v))return 'drink';
+ if(/번개|벙개/.test(v))return 'flash';
+ if(/정기 ?모임|정모/.test(v))return 'meet';
+ if(/독서|북클럽|책모임/.test(v))return 'book';
+ if(/사진|출사/.test(v))return 'photo';
+ if(/음악|노래|합주|악기/.test(v))return 'music';
+ if(/공연|전시|뮤지컬|영화|콘서트/.test(v))return 'show';
+ if(/봉사/.test(v))return 'volunteer';
+ if(/스터디|공부|세미나/.test(v))return 'study';
  return 'more';
 }
 /* <svg class="moily-icon"> for a name above (unknown names draw nothing). label → role=img with a name, else hidden. */
@@ -51,7 +111,7 @@ export function moilyIcon(name,{label='',size=24}={}){
 }
 /* Round tinted activity badge (등산·러닝·자전거·테니스·더보기). */
 export function moilyActivityIcon(kind,{label=''}={}){
- const k=Object.hasOwn(P,kind)&&['hike','run','bike','tennis','travel','more'].includes(kind)?kind:'more';
+ const k=Object.hasOwn(P,kind)&&moilyActivityIconNames.includes(kind)?kind:'more';
  const span=document.createElement('span');span.className='moily-activity-icon';span.dataset.kind=k;
  span.append(moilyIcon(k,{label}));
  return span;

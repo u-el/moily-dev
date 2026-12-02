@@ -1,7 +1,7 @@
 /* 11-16-2 calendar month view (calendar concept): day cells with weekday colours, days of the neighbouring months,
    today and selection circles and coloured dots; schedule cards with a colour bar, an activity tile, time, club and a
    status tag; the floating + button. Pure helpers are exported for the unit tests. */
-import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
+import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-25-1';
 
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n;};
 const pad=n=>String(n).padStart(2,'0');
