@@ -162,7 +162,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
  await ok(()=>{const seg=byClass('activity-segment')[0];assert.deepEqual(seg.children.map(c=>c.textContent),['나의 활동','인증·도전','목표','통계']);assert.equal(seg.children[0].getAttribute('aria-pressed'),'true');});
  await ok(()=>{assert.equal(view.tools.length,1);assert.equal(view.tools[0].getAttribute('aria-label'),'모임 필터');});
  await ok(()=>{assert.ok(host.textContent.includes('나의 활동 기록'));assert.ok(host.textContent.includes('지금까지의 도전과 성장이 여기에 있어요'));assert.ok(host.find(x=>x.getAttribute?.('aria-label')==='활동 기록하기'));});
- await ok(()=>{const quick=byClass('activity-quick-item').map(b=>b.textContent);assert.deepEqual(quick,['산행 기록','먹벙 기록','백패킹 기록']);});
+ await ok(()=>{const quick=byClass('activity-quick-item').map(b=>b.textContent);assert.deepEqual(quick.map(x=>x.split(' · ')[1]),['산행','먹벙','백패킹']);assert.ok(quick.every(x=>x.split(' · ')[0].length>0));});
  await ok(async()=>{await byClass('activity-quick-item')[0].click();assert.equal(state.creating,true);assert.deepEqual(state.createPreset,{clubId:'c1',activityTypeId:'t1'});state.creating=false;draw();assert.equal(state.createPreset,null);});
  await ok(()=>{const items=byClass('activity-summary-item').map(x=>x.textContent);assert.ok(items.some(x=>x.includes('먹벙')&&x.includes('2회')));assert.ok(items.some(x=>x.includes('산행')&&x.includes('2회')));});
  await ok(()=>{assert.equal(byClass('activity-record').length,3);const first=byClass('activity-record')[0];assert.ok(first.textContent.includes('가덕도 여행'));assert.ok(first.textContent.includes('인증 1'));assert.ok(first.textContent.includes(' ~ '));});

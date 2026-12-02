@@ -910,3 +910,5 @@ strong.calendar-nav-title{font-size:18px}
 .moily .activity-summary-item{align-content:start}
 /* 11-23-3c calendar empty note fills the width */
 .moily .calendar-empty{align-self:stretch;text-align:center}
+/* 11-23-3d 나의 활동 quick cards: 모임 · 활동, up to two lines */
+.moily .activity-quick-item>.activity-quick-name{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}

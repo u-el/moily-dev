@@ -97,7 +97,7 @@ export function renderActivity(data,state,refresh,api){
  const activeIds=new Set(clubs.map(c=>c.id)),used=new Map();for(const a of rows)used.set(a.clubId+'|'+a.activityTypeId,(used.get(a.clubId+'|'+a.activityTypeId)||0)+1);
  const types=(data.activityTypes||[]).filter(ty=>activeIds.has(ty.clubId)&&!ty.isHidden&&!ty.deletedAt&&(!state.clubFilter||ty.clubId===state.clubFilter))
   .sort((x,y)=>(used.get(y.clubId+'|'+y.id)||0)-(used.get(x.clubId+'|'+x.id)||0)||(x.sortOrder||0)-(y.sortOrder||0)).slice(0,4);
- if(types.length){const quick=el('div','activity-quick');for(const ty of types){const b=el('button','activity-quick-item');b.type='button';b.setAttribute('aria-label',clubNameOf(data,ty.clubId)+' '+ty.name+' 기록하기');b.append(tile(moilyActivityKind(ty.name),colorOf(ty),26),el('span','',ty.name+' 기록'));b.onclick=()=>startCreate({clubId:ty.clubId,activityTypeId:ty.id});quick.append(b);}root.append(quick);}
+ if(types.length){const quick=el('div','activity-quick');for(const ty of types){const b=el('button','activity-quick-item');b.type='button';b.setAttribute('aria-label',clubNameOf(data,ty.clubId)+' '+ty.name+' 기록하기');b.append(tile(moilyActivityKind(ty.name),colorOf(ty),26),el('span','activity-quick-name',clubNameOf(data,ty.clubId)+' · '+ty.name));/* 11-23-3d 모임 · 활동 */b.onclick=()=>startCreate({clubId:ty.clubId,activityTypeId:ty.id});quick.append(b);}root.append(quick);}
 
  /* Summary: count per activity type for the chosen period (올해 by default). */
  const period=['year','month','all'].includes(state.period)?state.period:'year',now=localDate(new Date());
