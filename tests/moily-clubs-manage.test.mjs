@@ -295,5 +295,5 @@ console.log('11-25-13 tests ok');
 await ok(()=>{const s=readFileSync('moily-shell.mjs','utf8');assert.ok(s.includes("if(!rows.length)head.append(calEl('p','schedule-trash-empty','휴지통이 비어 있어요.'));"));assert.ok(!s.includes("root.append(calEl('p','moily-panel','휴지통이 비어 있어요.'))"));});
 console.log('11-25-14 tests ok');
 // ---------- 11-25-15 ----------
-await ok(()=>{const c=readFileSync('moily-shell.css','utf8'),p=readFileSync('moily-icon-preview.html','utf8');assert.ok(c.includes('.moily[data-theme="dark"] .moily-ask::backdrop{background:rgba(0,0,0,.65)}'));assert.ok(p.includes("const total=moilyActivityIconGroups.reduce((n,g)=>n+g.icons.length,0);"));assert.ok(!p.includes('11-25-1 · 모임'));});
+await ok(()=>{const c=readFileSync('moily-shell.css','utf8'),p=readFileSync('moily-icon-preview.html','utf8');assert.ok(c.includes('.moily[data-theme="dark"] .moily-ask::backdrop{background:rgba(0,0,0,.65)}'));assert.ok(p.includes("const total=moilyActivityIconNames.length;"));assert.ok(!p.includes('11-25-1 · 모임'));});
 console.log('11-25-15 tests ok');

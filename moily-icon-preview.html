@@ -28,10 +28,10 @@ h2{font-size:15px;margin:14px 0 8px}h2:first-child{margin-top:0}
 <section class="sheet"><h2>크게 보기 (48px)</h2><div class="big" id="big"></div></section>
 </main>
 <script type="module">
-import {moilyIcon,moilyActivityIconGroups,moilyLockedIconGroups} from './moily-icons.mjs?v=11-25-11';
+import {moilyIcon,moilyActivityIconGroups,moilyLockedIconGroups,moilyActivityIconNames} from './moily-icons.mjs?v=11-25-11';
 /* 11-25-15 the note counts the icons itself, so it stays right when icons are added */
-const total=moilyActivityIconGroups.reduce((n,g)=>n+g.icons.length,0);
-document.getElementById('note').textContent='모임 · 활동 유형에서 고를 수 있는 선 아이콘 '+total+'개('+moilyActivityIconGroups.length+'묶음: '+moilyActivityIconGroups.map(g=>g.label).join(' · ')+')예요.'+(moilyLockedIconGroups.length?' 흐리게 보이는 묶음은 잠겨 있어 아직 고를 수 없어요.':'')+' 밝은 화면과 어두운 화면 둘 다 보여요.';
+const total=moilyActivityIconNames.length;/* includes 기타 (more), which sits outside the groups */
+document.getElementById('note').textContent='모임 · 활동 유형에서 고를 수 있는 선 아이콘 '+total+'개(기타 포함)예요. 묶음 '+moilyActivityIconGroups.length+'개: '+moilyActivityIconGroups.map(g=>g.label).join(', ')+'.'+(moilyLockedIconGroups.length?' 흐리게 보이는 묶음은 잠겨 있어 아직 고를 수 없어요.':'')+' 밝은 화면과 어두운 화면 둘 다 보여요.';
 for(const id of ['light','dark']){const box=document.getElementById(id);
  for(const g of [...moilyActivityIconGroups,...moilyLockedIconGroups]){const h=document.createElement('h2');h.textContent=g.label+' ('+g.icons.length+')'+(g.locked?' · 잠김':'');const grid=document.createElement('div');grid.className='grid'+(g.locked?' is-locked':'');
   for(const [name,label] of g.icons){const c=document.createElement('div');c.className='cell';const i=document.createElement('span');i.className='ico';i.append(moilyIcon(name,{size:26}));const l=document.createElement('span');l.textContent=label;const n=document.createElement('code');n.textContent=name;c.append(i,l,n);grid.append(c);}
