@@ -179,3 +179,5 @@ await ok(()=>{const form=kids.find(x=>x.className==='clubs-create'),card=kids.fi
  assert.equal(card.children[0].textContent,'세부 활동 유형');assert.equal(flat.find(x=>x.className==='moily-caption clubs-edit-kind').textContent,'활동 유형 · 등산');
  assert.ok(!flat.some(x=>String(x.textContent||'').includes('활동 유형 관리에서 바꿔요')));assert.deepEqual(flat.filter(x=>x.getAttribute?.('aria-label')==='활동 유형 이름').map(x=>x.value),['산행','먹벙','']);});}
 console.log('11-25-3b tests ok');
+await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .clubs-types-card form{display:flex;flex-direction:row')));
+console.log('11-25-3c tests ok');
