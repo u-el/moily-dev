@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "moily-dev-be0d4"
+    "default": "moily-dev-be0d4",
+    "prod": "moily-bb130"
   }
 }

@@ -1,5 +1,5 @@
 import {moilyAsk} from './moily-ask.mjs?v=11-25-10';
-import * as api from './sync.mjs?v=11-27-3';
+import * as api from './sync.mjs?v=11-27-3b';
 const $=id=>document.getElementById(id);
 let account=null,methods=[],busy=false,loaded=false,generation=0;
 const status=t=>{$('link-status').textContent=t;};

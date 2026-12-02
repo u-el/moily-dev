@@ -16,7 +16,15 @@ export const MOILY_FIREBASE=Object.freeze({
   messagingSenderId:'837889312863',
   appId:'1:837889312863:web:3c3d310f5dd9e06b8cf3ea'
  }),
- prod:null
+ /* 11-27-3 production project moily-bb130 (created by the user 2026-12-02) */
+ prod:Object.freeze({
+  apiKey:'AIzaSyDAAAdpdnpM1T5wIKibU-Z8A7fiQurssmM',
+  authDomain:'moily-bb130.firebaseapp.com',
+  projectId:'moily-bb130',
+  storageBucket:'moily-bb130.firebasestorage.app',
+  messagingSenderId:'99851826501',
+  appId:'1:99851826501:web:fcf880a5365d5e78043a2c'
+ })
 });
 export function moilyFirebaseConfig(host=globalThis.location?.hostname||''){
  if(moilyIsDev(host))return MOILY_FIREBASE.dev;

@@ -1,5 +1,5 @@
 import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
-import {moilyFirebaseConfig} from './moily-env.mjs?v=11-27-3';
+import {moilyFirebaseConfig} from './moily-env.mjs?v=11-27-3b';
 import {moilyShareIdPattern,moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyShare,moilyShareTokenKind,moilyDecodeLegacyToken} from './moily-share-core.mjs?v=11-10-5';
 import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data-core.mjs?v=11-19-1';
 import {moilyChallengeTemplates,moilyValidChallengeDraft,moilyChallengeLimits} from './moily-challenges.mjs?v=11-19-1';

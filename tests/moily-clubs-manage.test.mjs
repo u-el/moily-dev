@@ -332,3 +332,6 @@ await ok(async()=>{const env=await import('../moily-env.mjs?v=test-1127-3');asse
  if(env.MOILY_FIREBASE.prod)assert.notEqual(env.moilyFirebaseConfig('moily.web.app').projectId,'moily-dev-be0d4');else assert.throws(()=>env.moilyFirebaseConfig('moily.web.app'),/production Firebase settings/);
  const s=readFileSync('sync.mjs','utf8');assert.ok(s.includes('const app = initializeApp(moilyFirebaseConfig());'));assert.ok(!s.includes('AIzaSy'));});
 console.log('11-27-3 tests ok');
+// ---------- 11-27-3b 운영 설정 ----------
+await ok(async()=>{const env=await import('../moily-env.mjs?v=test-1127-3b');assert.equal(env.moilyFirebaseConfig('moily-bb130.web.app').projectId,'moily-bb130');assert.equal(env.moilyFirebaseConfig('u-el.github.io').projectId,'moily-dev-be0d4');});
+console.log('11-27-3b tests ok');
