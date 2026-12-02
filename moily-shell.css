@@ -925,3 +925,5 @@ strong.calendar-nav-title{font-size:18px}
 .moily .clubs-icon-cell[aria-checked=true]{border-color:var(--moily-action);background:var(--moily-mist,var(--moily-selected));box-shadow:inset 0 0 0 1px var(--moily-action)}
 .moily .clubs-icon-name{font-size:11px;line-height:1.25;text-align:center;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .moily .clubs-icon-toggle:focus-visible,.moily .clubs-icon-cell:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}
+/* 11-25-3b 모임 정보 수정: 세부 활동 유형 card, then 변경사항 저장 */
+.moily .clubs-create-view>.clubs-types-card,.moily .clubs-create-view>.clubs-create-submit{align-self:stretch}

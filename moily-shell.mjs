@@ -1,6 +1,6 @@
 import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
 import {button,calendarDay,scheduleCard} from './moily-components.mjs';
-import {renderClubs} from './moily-clubs.mjs?v=11-25-3';
+import {renderClubs} from './moily-clubs.mjs?v=11-25-3b';
 import {renderHome} from './moily-home.mjs?v=11-25-2b';
 import {goalAchievementChanges} from './moily-goals.mjs?v=11-25-2b';
 import {renderActivity,renderCompletion,certificationLabel,certificationOptions,certificationOptionValue} from './moily-activity.mjs?v=11-25-2b';

@@ -236,7 +236,7 @@ function renderDetail(data,templates,state,redraw,update,saveType,setPreference,
  const c=data.clubs.find(x=>x.id===state.selectedId&&!x.deletedAt&&['active','archived','trashed'].includes(x.status));
  const back=el('a','moily-button moily-button--secondary','‹ 모임 목록');back.href='#clubs';back.onclick=e=>{if(location.hash==='#clubs'){e.preventDefault();state.selectedId=null;state.edit=null;redraw();}};
  if(!c){root.append(back,el('p','moily-panel','모임을 찾을 수 없어요.'));return root;}
- if(c.status==='active'&&state.edit?.id===c.id)return renderEdit(state,templates,redraw,update,c);
+ if(c.status==='active'&&state.edit?.id===c.id)return renderEdit(state,templates,redraw,update,c,data,saveType);
  const color=/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#2F6B4F',kind=moilyClubIconName(c);
  /* banner */
  const banner=el('div','clubs-detail-banner');banner.style.background='color-mix(in srgb,'+color+' 30%,var(--moily-card))';
@@ -285,22 +285,27 @@ function renderDetail(data,templates,state,redraw,update,saveType,setPreference,
  return root;
 }
 
-function renderEdit(state,templates,redraw,update,c){
+function renderEdit(state,templates,redraw,update,c,data={},saveType=null){
  const draft=state.edit,root=el('section','moily-clubs-view clubs-create-view'),form=el('form','clubs-create'),fields=el('fieldset','clubs-create-fields');
  const back=el('button','moily-button moily-button--secondary','‹ 모임 상세');back.type='button';back.disabled=!!state.editBusy;back.onclick=()=>{state.edit=null;state.editError='';redraw();};
  root.append(back,el('h2','moily-heading','모임 정보 수정'));
  const {banner,nameLabel,introLabel,colorBox}=identityFields(draft,state,()=>moilyClubIconName({category:c?.category,icon:draft.icon}));
- const kind=el('p','moily-caption clubs-edit-kind','활동 유형 · '+(Object.hasOwn(templates,c?.category)?templates[c.category].label:'기타')+' (세부 유형은 설정 → 활동 유형 관리에서 바꿔요)');
+ const kind=el('p','moily-caption clubs-edit-kind','활동 유형 · '+(Object.hasOwn(templates,c?.category)?templates[c.category].label:'기타'));
  const save=el('button','moily-button clubs-create-submit',state.editBusy?'저장 중…':'변경사항 저장');save.type='submit';
  const picker=iconPicker(draft,state,redraw,()=>moilyClubIconName({category:c?.category,icon:draft.icon}),{busy:()=>!!state.editBusy});
- fields.append(banner,nameLabel,kind,picker,introLabel,colorBox,save);fields.disabled=!!state.editBusy;form.append(fields);
- const msg=el('p','moily-caption',state.editError||'');msg.setAttribute('role','status');form.append(msg);
+ /* 11-25-3b 세부 활동 유형 is edited right here (user request), in its own card after the form: the rows are forms of their own,
+    so the card cannot sit inside this form. 변경사항 저장 comes last and submits the form through form=. */
+ form.id='clubs-edit-form-'+String(c?.id||'club').replace(/[^\w-]/g,'');save.setAttribute('form',form.id);save.disabled=!!state.editBusy;
+ fields.append(banner,nameLabel,kind,picker,introLabel,colorBox);fields.disabled=!!state.editBusy;form.append(fields);
+ const msg=el('p','moily-caption',state.editError||'');msg.setAttribute('role','status');
  form.onsubmit=async e=>{e.preventDefault();if(state.editBusy)return;if(!draft.name.trim()){msg.textContent='모임 이름을 입력해 주세요.';return;}state.editBusy=true;state.editError='';redraw();try{await update(draft.id,{...draft});state.edit=null;}catch{state.editError='저장 실패. 연결 상태 또는 다른 기기의 변경 사항을 확인해 주세요.';}finally{state.editBusy=false;redraw();}};
- root.append(form);return root;
+ root.append(form);
+ if(saveType)root.append(renderTypes(data,c,state,redraw,saveType,'세부 활동 유형'));
+ root.append(save,msg);return root;
 }
 
-function renderTypes(data,c,state,redraw,saveType){
- const panel=el('section','moily-panel moily-stack');panel.append(el('h3','moily-card-title','활동 유형 관리'));
+function renderTypes(data,c,state,redraw,saveType,title='활동 유형 관리'){
+ const panel=el('section','moily-panel moily-stack clubs-types-card');panel.append(el('h3','moily-card-title',title));
  if(!Array.isArray(data.activityTypes)||data.errors?.activityTypes){panel.append(el('p','moily-caption','활동 유형을 불러오는 중이거나 조회에 실패했어요.'));return panel;}
  const types=data.activityTypes.filter(t=>t.clubId===c.id&&!t.deletedAt).sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
  const msg=el('p','moily-caption','');msg.setAttribute('role','status');
