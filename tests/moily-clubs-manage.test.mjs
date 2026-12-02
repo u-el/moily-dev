@@ -335,3 +335,12 @@ console.log('11-27-3 tests ok');
 // ---------- 11-27-3b 운영 설정 ----------
 await ok(async()=>{const env=await import('../moily-env.mjs?v=test-1127-3b');assert.equal(env.moilyFirebaseConfig('moily-bb130.web.app').projectId,'moily-bb130');assert.equal(env.moilyFirebaseConfig('u-el.github.io').projectId,'moily-dev-be0d4');});
 console.log('11-27-3b tests ok');
+
+// 11-27-5 consent version v1 everywhere, older agreements can be replaced
+await ok(async()=>{const read=f=>readFileSync(f,'utf8');
+ for(const f of ['sync.mjs','moily-login.mjs','firestore.rules'])assert.ok(!read(f).includes("'test-1'"),f+' still has test-1');
+ const s=read('sync.mjs');assert.match(s,/MOILY_CONSENT_VERSION='v1'/);assert.match(s,/snap\.exists\(\)&&moilyConsentCurrent\(snap\.data\(\)\)/);
+ assert.match(read('moily-login.mjs'),/api\.moilyConsentCurrent\(consent\)/);
+ const r=read('firestore.rules');assert.match(r,/d\.termsVersion == 'v1' && d\.privacyVersion == 'v1'/);assert.match(r,/resource\.data\.termsVersion != 'v1' \|\| resource\.data\.privacyVersion != 'v1'\) && validConsent\(\)/);
+});
+console.log('11-27-5 tests ok');

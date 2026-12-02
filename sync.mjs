@@ -202,6 +202,9 @@ export async function ensureMoilyProfile(uid) {
   });
 }
 
+/* 11-27-5 the 이용약관 / 개인정보 처리방침 version people agree to. Keep in step with firestore.rules (validConsent). */
+export const MOILY_CONSENT_VERSION='v1';
+export const moilyConsentCurrent=c=>c?.termsVersion===MOILY_CONSENT_VERSION&&c?.privacyVersion===MOILY_CONSENT_VERSION&&c?.termsAccepted===true&&c?.privacyAccepted===true;
 export async function getMoilyConsent(uid) {
   if(auth.currentUser?.uid!==uid) throw new Error('Account mismatch');
   const snap=await getDoc(doc(db,'accounts',uid,'settings','moilyConsent'));
@@ -212,8 +215,9 @@ export async function saveMoilyConsent(uid, choices) {
   const ref=doc(db,'accounts',uid,'settings','moilyConsent');
   return runTransaction(db,async tx=>{
     const snap=await tx.get(ref);
-    if(snap.exists()) return snap.data();
-    const data={termsVersion:'test-1',privacyVersion:'test-1',termsAccepted:true,privacyAccepted:true,ageConfirmed:true,marketingAccepted:choices.marketing};
+    if(snap.exists()&&moilyConsentCurrent(snap.data())) return snap.data();
+    // 11-27-5 no document yet, or one for an older version: write the whole agreement again for the current version
+    const data={termsVersion:MOILY_CONSENT_VERSION,privacyVersion:MOILY_CONSENT_VERSION,termsAccepted:true,privacyAccepted:true,ageConfirmed:true,marketingAccepted:choices.marketing};
     tx.set(ref,{...data,acceptedAt:serverTimestamp()});
     return data;
   });
@@ -270,7 +274,7 @@ export async function completeMoilyOnboarding(uid){
  return runTransaction(db,async tx=>{
  const [p,c,club]=await Promise.all([tx.get(ref),tx.get(doc(db,'accounts',uid,'settings','moilyConsent')),tx.get(doc(db,'accounts',uid,'clubs','onboarding-first'))]);
  const profile=p.data(),consent=c.data();
- if(!profile?.nickname?.trim()||consent?.termsAccepted!==true||consent?.privacyAccepted!==true||consent?.termsVersion!=='test-1'||consent?.privacyVersion!=='test-1')throw new Error('Incomplete onboarding');
+ if(!profile?.nickname?.trim()||!moilyConsentCurrent(consent))throw new Error('Incomplete onboarding');
  if(!profile.onboardingCompleted)tx.update(ref,{onboardingCompleted:true,updatedAt:serverTimestamp()});
  return {nickname:profile.nickname,club:club.exists()?club.data():null};
  });

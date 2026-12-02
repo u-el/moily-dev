@@ -56,7 +56,7 @@ try {
  await assertFails(deleteDoc(doc(a,profile)));
  await assertFails(getDocs(collection(a,'accounts/alice/settings')));
  const consent='accounts/alice/settings/moilyConsent';
- const agreement={termsVersion:'test-1',privacyVersion:'test-1',termsAccepted:true,privacyAccepted:true,ageConfirmed:true,marketingAccepted:false,acceptedAt:serverTimestamp()};
+ const agreement={termsVersion:'v1',privacyVersion:'v1',termsAccepted:true,privacyAccepted:true,ageConfirmed:true,marketingAccepted:false,acceptedAt:serverTimestamp()};
  await assertSucceeds(getDoc(doc(a,consent)));
  await assertFails(setDoc(doc(b,consent),agreement));
  await assertFails(setDoc(doc(guest,consent),agreement));
@@ -83,6 +83,15 @@ try {
  await assertFails(updateDoc(doc(b,consent),{marketingAccepted:true}));
  await assertFails(deleteDoc(doc(a,consent)));
  await assertFails(getDocs(collection(a,'accounts/alice/settings')));
+ // 11-27-5 an agreement for an older version can be replaced by a full v1 agreement, a current one cannot
+ await assertFails(setDoc(doc(a,consent),{...agreement,marketingAccepted:true}));
+ await env.withSecurityRulesDisabled(async ctx=>{await setDoc(doc(ctx.firestore(),'accounts/carol/settings/moilyConsent'),{...agreement,termsVersion:'test-1',privacyVersion:'test-1',marketingUpdatedAt:Timestamp.fromMillis(1)});});
+ const cz=env.authenticatedContext('carol').firestore();
+ await assertFails(setDoc(doc(cz,'accounts/carol/settings/moilyConsent'),{...agreement,termsVersion:'test-1',privacyVersion:'test-1'}));
+ await assertFails(setDoc(doc(cz,'accounts/carol/settings/moilyConsent'),{...agreement,ageConfirmed:false}));
+ await assertFails(setDoc(doc(b,'accounts/carol/settings/moilyConsent'),agreement));
+ await assertSucceeds(setDoc(doc(cz,'accounts/carol/settings/moilyConsent'),agreement));
+ await assertFails(setDoc(doc(cz,'accounts/carol/settings/moilyConsent'),{...agreement,marketingAccepted:true}));
  await assertFails(updateDoc(doc(a,profile),{nickname:'',onboardingCompleted:true,updatedAt:serverTimestamp()}));
  await assertFails(updateDoc(doc(b,profile),{onboardingCompleted:true,updatedAt:serverTimestamp()}));
  await assertFails(updateDoc(doc(guest,profile),{onboardingCompleted:true,updatedAt:serverTimestamp()}));

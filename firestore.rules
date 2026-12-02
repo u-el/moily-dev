@@ -100,13 +100,15 @@ service cloud.firestore {
         return d.keys().hasAll(['termsVersion','privacyVersion','termsAccepted','privacyAccepted','ageConfirmed','marketingAccepted','acceptedAt'])
           && d.keys().hasOnly(['termsVersion','privacyVersion','termsAccepted','privacyAccepted','ageConfirmed','marketingAccepted','acceptedAt'])
           && d.ageConfirmed == true
-          && d.termsVersion == 'test-1' && d.privacyVersion == 'test-1'
+          && d.termsVersion == 'v1' && d.privacyVersion == 'v1'
           && d.termsAccepted == true && d.privacyAccepted == true
           && d.marketingAccepted is bool && d.acceptedAt == request.time;
       }
       allow get: if owner(uid);
       allow create: if owner(uid) && validConsent();
       // 11-11-2: only the optional marketing choice can change later, with its own timestamp.
+      // 11-27-5: an agreement for an older version may be replaced by a full agreement for the current one.
+      allow update: if owner(uid) && (resource.data.termsVersion != 'v1' || resource.data.privacyVersion != 'v1') && validConsent();
       allow update: if owner(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['marketingAccepted','marketingUpdatedAt'])
         && request.resource.data.marketingAccepted is bool
