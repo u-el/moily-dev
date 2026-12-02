@@ -778,3 +778,26 @@ strong.calendar-nav-title{font-size:18px}
 .moily .sched-done-actions{display:flex;gap:8px}.moily .sched-done-actions>.moily-button{flex:1 1 0;min-width:0;min-height:52px;border-radius:14px;white-space:nowrap}
 .moily .sched-confirm>*,.moily .sched-confirm-head,.moily .sched-done>*{align-self:stretch}
 .moily .sched-confirm-head .moily-card-title{margin:0}
+/* 11-22-1 모임 목록 버튼, 모임 등록 */
+.moily .clubs-new-button{display:flex;align-items:center;justify-content:center;gap:8px;align-self:stretch;width:100%;min-height:54px;border-radius:999px;font-size:16px;font-weight:700}
+.moily .clubs-create{align-self:stretch}.moily .clubs-create-fields{display:grid;gap:18px;margin:0;padding:0;border:0;min-width:0}
+.moily .clubs-create-banner{display:grid;place-items:center;height:132px;border-radius:20px;background:var(--moily-mist)}
+.moily .clubs-create-banner-icon{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:var(--moily-card)}
+.moily .clubs-field{display:grid;gap:8px;min-width:0;position:relative}
+.moily .clubs-field-label{font-size:14px;font-weight:700;color:var(--moily-text)}.moily .clubs-field-label small{font-weight:400;color:color-mix(in srgb,var(--moily-muted,#6B7280) 80%,var(--moily-text))}
+.moily .clubs-field .moily-input{box-sizing:border-box;width:100%;min-height:48px}
+.moily .clubs-field-count{position:absolute;right:14px;bottom:14px;font-size:13px;color:color-mix(in srgb,var(--moily-muted,#6B7280) 80%,var(--moily-text));pointer-events:none}
+.moily .clubs-field:has(.clubs-field-count) .moily-input{padding-right:56px}
+.moily .clubs-type-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.moily .clubs-type-tile{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;min-height:72px;padding:8px 4px;border:1.5px solid var(--moily-border);border-radius:14px;background:var(--moily-card);color:var(--moily-text);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.moily .clubs-type-tile .moily-icon{color:var(--moily-action)}
+.moily .clubs-type-tile[aria-checked=true]{border-color:var(--moily-action);background:var(--moily-mist,var(--moily-selected));box-shadow:inset 0 0 0 1px var(--moily-action)}
+.moily .clubs-type-check{position:absolute;top:-6px;right:-6px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--moily-action);color:var(--moily-on-action,#fff)}
+.moily .clubs-type-check .moily-icon{color:inherit}
+.moily .clubs-type-tile:focus-visible,.moily .clubs-swatch:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}
+.moily .clubs-swatches{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.moily .clubs-swatch{width:36px;height:36px;padding:0;border:0;border-radius:50%;cursor:pointer;box-shadow:0 0 0 1px color-mix(in srgb,var(--moily-text) 12%,transparent)}
+.moily .clubs-swatch[aria-checked=true]{box-shadow:0 0 0 3px var(--moily-card),0 0 0 5px var(--moily-text)}
+.moily .clubs-swatch-custom{width:36px;height:36px;padding:0;border:1.5px dashed var(--moily-border);border-radius:50%;background:none;cursor:pointer}
+.moily .clubs-swatch-custom.is-picked{border-style:solid;box-shadow:0 0 0 3px var(--moily-card),0 0 0 5px var(--moily-text)}
+.moily .clubs-create-submit{min-height:54px;border-radius:14px;font-size:16px;font-weight:700}

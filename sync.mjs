@@ -238,6 +238,7 @@ export const moilyClubTemplates={
  running:{label:'러닝',icon:'footprints',color:'#E58D65',activities:['러닝','훈련','대회']},
  cycling:{label:'자전거',icon:'bike',color:'#629FC7',activities:['라이딩','훈련','대회']},
  tennis:{label:'테니스',icon:'circle-dot',color:'#91AB56',activities:['연습','경기','레슨']},
+ travel:{label:'여행',icon:'travel',color:'#3E8E9E',activities:['여행','맛집','캠핑']},
  other:{label:'기타',icon:'shapes',color:'#9A83C7',activities:['정기 모임','번개 모임']}
 };
 export async function getMoilyFirstClub(uid){

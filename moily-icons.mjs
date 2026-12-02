@@ -21,7 +21,9 @@ const P={
  check:'<path d="m6.5 12.5 3.6 3.6 7.4-8"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
  crown:'<path d="M4 18.5h16M4.5 16 3.5 7.5l5 4 3.5-6 3.5 6 5-4-1 8.5z"/>',
- camera:'<path d="M4 8h3.2l1.6-2.5h6.4L16.8 8H20v11H4z"/><circle cx="12" cy="13.3" r="3.3"/>'
+ camera:'<path d="M4 8h3.2l1.6-2.5h6.4L16.8 8H20v11H4z"/><circle cx="12" cy="13.3" r="3.3"/>',
+ /* 11-22-1 여행 (suitcase) */
+ travel:'<rect x="4" y="7.5" width="16" height="12" rx="2.5"/><path d="M9 7.5V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6v1.9M9 11v5M15 11v5"/>'
 };
 export const moilyIconNames=Object.freeze(Object.keys(P));
 /* Activity kind for a club template or activity type name. */
@@ -31,6 +33,7 @@ export function moilyActivityKind(categoryOrName){
  if(/^(running)$|러닝|달리기|마라톤/.test(v))return 'run';
  if(/^(cycling)$|자전거|라이딩|사이클/.test(v))return 'bike';
  if(/^(tennis)$|테니스/.test(v))return 'tennis';
+ if(/^(travel)$|여행/.test(v))return 'travel';
  return 'more';
 }
 /* <svg class="moily-icon"> for a name above (unknown names draw nothing). label → role=img with a name, else hidden. */
@@ -44,7 +47,7 @@ export function moilyIcon(name,{label='',size=24}={}){
 }
 /* Round tinted activity badge (등산·러닝·자전거·테니스·더보기). */
 export function moilyActivityIcon(kind,{label=''}={}){
- const k=Object.hasOwn(P,kind)&&['hike','run','bike','tennis','more'].includes(kind)?kind:'more';
+ const k=Object.hasOwn(P,kind)&&['hike','run','bike','tennis','travel','more'].includes(kind)?kind:'more';
  const span=document.createElement('span');span.className='moily-activity-icon';span.dataset.kind=k;
  span.append(moilyIcon(k,{label}));
  return span;
