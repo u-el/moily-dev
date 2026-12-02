@@ -1,4 +1,4 @@
-import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
+import {moilyAsk} from './moily-ask.mjs?v=11-25-10';
 import * as api from './sync.mjs?v=11-25-9b';
 const $=id=>document.getElementById(id);
 let account=null,methods=[],busy=false,loaded=false,generation=0;

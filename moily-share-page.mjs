@@ -1,4 +1,4 @@
-import {shareCard} from './moily-share.mjs?v=11-21-3f';
+import {shareCard} from './moily-share.mjs?v=11-25-10';
 import {moilyShareTokenFromHash} from './moily-share-core.mjs?v=11-10-5';
 import {button} from './moily-components.mjs';
 /* 11-10 public share page: anyone with the link can view the snapshot without signing in.

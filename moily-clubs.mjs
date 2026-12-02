@@ -1,17 +1,17 @@
-import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
+import {moilyAsk} from './moily-ask.mjs?v=11-25-10';
 import {scheduleCard,goalCard} from './moily-components.mjs';
 import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName,moilyActivityIconGroups} from './moily-icons.mjs?v=11-25-9b';
-import {goalRow,goalProgress,sortGoals} from './moily-goals.mjs?v=11-25-9b';
-import {activityDate,certificationOverview} from './moily-activity.mjs?v=11-25-9b';
+import {goalRow,goalProgress,sortGoals} from './moily-goals.mjs?v=11-25-10';
+import {activityDate,certificationOverview} from './moily-activity.mjs?v=11-25-10';
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;};
 export function renderClubs(data,templates,state,redraw,create,update,saveType,setPreference,setArchived,setTrashed,purge=null){
  if(state.selectedId&&!state.creating)return renderDetail(data,templates,state,redraw,update,saveType,setPreference,setArchived,setTrashed,purge);
  if(state.creating)return renderCreate(templates,state,redraw,create);
  const root=el('section','moily-clubs-view clubs-list');
- /* Opened from My (보관함/즐겨찾기 chips or 휴지통 hub): offer the way back while that filter is shown. */
+ /* Opened from My (보관함/즐겨찾기 chips or MY → 휴지통 hub): offer the way back while that filter is shown. */
  if(state.myBack&&state.filter===state.myBack.filter){const back=el('button','moily-button moily-button--secondary',state.myBack.label);back.type='button';back.onclick=()=>{const go=state.myBack.go;state.myBack=null;go();};root.append(back);}
  const filter=state.filter||'all';
- /* 11-17-2 나의 모임 · 즐겨찾기 · 보관함; 휴지통 is a link under the list. */
+ /* 11-17-2 나의 모임 · 즐겨찾기 · 보관함; 삭제한 모임 (11-25-7) is a link under the list. */
  const segment=el('div','calendar-segment clubs-segment');segment.setAttribute('role','group');segment.setAttribute('aria-label','모임 보기');
  for(const [key,label] of [['all','나의 모임'],['favorite','즐겨찾기'],['archived','보관함']]){const b=el('button','calendar-segment-item',label);b.type='button';b.setAttribute('aria-pressed',String(filter===key));b.onclick=()=>{state.filter=key;state.menuId=null;redraw();};segment.append(b);}root.append(segment);
  if(data.errors?.clubs||!Array.isArray(data.clubs)){root.append(el('p','moily-caption',data.errors?.clubs?'모임 조회 실패. 새로고침해 주세요.':'모임 확인 중…'));return root;}
@@ -274,7 +274,7 @@ function renderDetail(data,templates,state,redraw,update,saveType,setPreference,
  const idText=el('div','clubs-detail-id-text');idText.append(el('h2','clubs-detail-name',c.name),el('p','clubs-detail-desc',c.description||'우리의 모임 기록'));id.append(badge,idText);root.append(id);
  const tags=el('div','clubs-detail-tags');const tag=(text,cls='')=>{const s=el('span','moily-tag clubs-detail-tag'+cls,text);return s;};
  const tagIcon=tag('',' is-kind');tagIcon.append(moilyIcon(kind,{size:14}),el('span','',Object.hasOwn(templates,c.category)?templates[c.category].label:(String(c.category||'').trim()||'기타')));tags.append(tagIcon);
- if(c.isPrimary&&c.status==='active')tags.append(tag('대표 모임'));if(c.isFavorite)tags.append(tag('즐겨찾기'));if(c.status==='archived')tags.append(tag('보관됨'));if(c.status==='trashed')tags.append(tag('휴지통'));root.append(tags);
+ if(c.isPrimary&&c.status==='active')tags.append(tag('대표 모임'));if(c.isFavorite)tags.append(tag('즐겨찾기'));if(c.status==='archived')tags.append(tag('보관됨'));if(c.status==='trashed')tags.append(tag('삭제됨'));root.append(tags);
  if(state.preferenceError)root.append(el('p','moily-caption',state.preferenceError));
  /* settings menu (decision 4) */
  if(state.settingsOpen){const menu=el('div','moily-panel moily-stack clubs-settings');menu.setAttribute('role','group');menu.setAttribute('aria-label','모임 설정');
@@ -389,10 +389,10 @@ function purgeButton(c,state,redraw,purge){
   try{
    const plan=await purge.plan(c.id);
    const parts=Object.entries(plan.counts).filter(([,n])=>n).map(([k,n])=>purgeLabels[k]+' '+n+'개');
-   const answer=window.prompt('「'+c.name+'」 모임을 완전히 삭제합니다.\n'+(parts.length?'함께 삭제: '+parts.join(', ')+'\n':'')+'되돌릴 수 없어요. 계속하려면 모임 이름을 정확히 입력하세요.');
-   if(answer===null){state.purgeBusy=null;redraw();return;}
-   if(answer!==c.name){window.alert('모임 이름이 일치하지 않습니다.');state.purgeBusy=null;redraw();return;}
-   await purge.run(plan,answer,(done,all)=>{state.purgeProgress=done+'/'+all;redraw();});
+   /* 11-25-10 in-app dialog: 완전 삭제 stays off until the club name is typed */
+   const ok=await moilyAsk('「'+c.name+'」 모임을 완전히 삭제할까요?\n'+(parts.length?'함께 삭제: '+parts.join(', ')+'\n':'')+'되돌릴 수 없어요. 확인을 위해 모임 이름을 입력해 주세요.',{ok:'완전 삭제',danger:true,match:c.name,matchLabel:'모임 이름 입력'});
+   if(!ok){state.purgeBusy=null;redraw();return;}
+   await purge.run(plan,c.name,(done,all)=>{state.purgeProgress=done+'/'+all;redraw();});
    state.selectedId=null;state.filter='trashed';state.preferenceError='';location.hash='clubs';
   }catch{state.preferenceError='완전 삭제하지 못했어요. 다시 시도하면 남은 항목부터 이어서 삭제해요.';}
   state.purgeBusy=null;state.purgeProgress='';redraw();
@@ -400,10 +400,11 @@ function purgeButton(c,state,redraw,purge){
  return b;
 }
 function trashButton(c,state,redraw,setTrashed){
- const trash=c.status!=='trashed',b=el('button','moily-button moily-button--secondary',trash?'삭제하기':'휴지통에서 복원');b.type='button';b.disabled=!!state.trashBusy||!!state.archiveBusy||!!state.editBusy||!!state.typeBusy||!!state.preferenceBusy;
+ const trash=c.status!=='trashed',b=el('button','moily-button moily-button--secondary',trash?'삭제하기':'복원하기');b.type='button';b.disabled=!!state.trashBusy||!!state.archiveBusy||!!state.editBusy||!!state.typeBusy||!!state.preferenceBusy;
  b.onclick=async()=>{if(state.trashBusy)return;let confirmation=null;
- if(trash){confirmation=window.prompt('모임을 휴지통으로 이동합니다. 기존 기록은 보존됩니다. 삭제하려면 모임 이름을 정확히 입력하세요: '+c.name);if(confirmation===null)return;if(confirmation!==c.name){window.alert('모임 이름이 일치하지 않습니다.');return;}}
- else if(!await moilyAsk('모임을 보관함으로 복원할까요?'))return;
+ /* 11-25-10 the app's own dialog instead of the browser prompt (user request): the club name is typed in it, 삭제하기 stays off until it matches */
+ if(trash){if(!await moilyAsk('「'+c.name+'」 모임을 삭제한 모임으로 옮길까요?\n기록은 그대로 남고, 삭제한 모임에서 다시 복원할 수 있어요.\n확인을 위해 모임 이름을 입력해 주세요.',{ok:'삭제하기',danger:true,match:c.name,matchLabel:'모임 이름 입력'}))return;confirmation=c.name;}
+ else if(!await moilyAsk('「'+c.name+'」 모임을 보관함으로 복원할까요?',{ok:'복원하기'}))return;
  state.trashBusy=true;state.preferenceError='';redraw();try{await setTrashed(c.id,trash,c.version,confirmation);state.edit=null;state.manageTypes=false;state.filter=trash?'trashed':'archived';state.selectedId=null;location.hash='clubs';}catch{state.preferenceError='변경하지 못했어요. 다시 시도해 주세요.';}finally{state.trashBusy=false;redraw();}};
  return b;
 }

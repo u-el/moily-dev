@@ -1,5 +1,5 @@
 import {calendarDay,tag} from './moily-components.mjs';
-import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-25-9b';
+import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-25-10';
 import {moilyIcon,moilyActivityIcon,moilyClubIconName} from './moily-icons.mjs?v=11-25-9b';
 /* 11-15-3 home in concept B: banner slides with activity shortcuts, this week, my clubs, goal rings, calendar, quick add.
    Card keys (hero, clubs, calendar, upcoming, goals) and the per-device layout settings are unchanged. */

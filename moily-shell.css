@@ -950,3 +950,6 @@ strong.calendar-nav-title{font-size:18px}
 .moily .clubs-settings>:not(.moily-button){grid-column:1/-1}
 .moily .clubs-kind-input{margin-top:8px}
 .moily .clubs-kind-input[hidden]{display:none}
+/* 11-25-10 type-to-confirm field in the in-app dialog */
+.moily .moily-ask-input{width:100%;box-sizing:border-box;margin:0 0 14px}
+.moily .moily-ask-row>.moily-button:disabled{opacity:.45;cursor:not-allowed}
