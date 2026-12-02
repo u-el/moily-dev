@@ -46,8 +46,8 @@ await ok(()=>{assert.equal(moilyIsBookmarked(data,'schedule','s1'),true);assert.
 {
  const calls=[];const host=new FakeNode('main');const state={detailId:'a1'};
  host.append(renderActivity({...data,bookmarks:[]},state,()=>{},{bookmark:async(k,id,on)=>calls.push([k,id,on])}));
- const b=host.find(x=>x.tagName==='BUTTON'&&x.className.includes('bookmark-toggle'));
- await ok(async()=>{assert.ok(b);await b.click();await tick();assert.deepEqual(calls,[['activity','a1',true]]);});
+ const b=host.find(x=>x.tagName==='BUTTON'&&x.className.includes('bookmark-round'));
+ await ok(async()=>{assert.ok(b);assert.equal(b.textContent,'☆');await b.click();await tick();assert.deepEqual(calls,[['activity','a1',true]]);assert.equal(b.textContent,'★');assert.ok(b.className.includes('is-on'));});
 }
 
 // ---------- Wiring ----------

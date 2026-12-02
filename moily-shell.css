@@ -894,3 +894,8 @@ strong.calendar-nav-title{font-size:18px}
 .moily .activity-club-chip{font-weight:700}
 .moily .activity-more>summary{font-weight:700}
 .moily .activity-save{align-self:stretch;min-height:52px;border-radius:14px}
+/* 11-23-2b 기록 상세: round star bookmark on the card's top-right */
+.moily .schedule-detail-hero.has-bookmark{position:relative;padding-right:64px}
+.moily .bookmark-round{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--moily-card) 92%,transparent);color:var(--moily-text);font:inherit;font-size:22px;line-height:1;cursor:pointer}
+.moily .bookmark-round.is-on{color:#D9A21B}
+.moily .bookmark-round:focus-visible{outline:2px solid var(--moily-card);outline-offset:2px}

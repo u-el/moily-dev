@@ -1,7 +1,7 @@
 import {moilyAsk} from './moily-ask.mjs?v=11-21-3e';
 import {button} from './moily-components.mjs';
 import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-23-1';
-import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-14-4';
+import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-23-2b';
 import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-18-2';
 import {renderStatsTab} from './moily-stats.mjs?v=11-18-7';
 import {moilyChallengeTemplates,moilyChallengeTemplate,moilyChallengeFields,moilyChallengeLimits,moilyValidChallengeDraft} from './moily-challenges.mjs?v=11-19-1';
@@ -160,7 +160,7 @@ export function renderActivity(data,state,refresh,api){
 function renderDetail(data,a,state,refresh,api){
  const root=el('section','moily-stack activity-form activity-detail'),date=activityDate(a);
  root.append(button('‹ 활동 기록',{variant:'secondary',onClick:()=>{if(state.busy)return;state.detailId=null;refresh();}}),el('h2','moily-heading','기록 상세'));
- const hero=el('section','schedule-detail-hero moily-stack');hero.append(el('h3','',clubNameOf(data,a.clubId)+' · '+typeNameOf(data,a)),el('p','',date+(factsOf(a).length?' · '+factsOf(a).join(' · '):'')));root.append(hero);if(api.bookmark)root.append(moilyBookmarkButton(data,'activity',a.id,on=>api.bookmark('activity',a.id,on)));
+ const hero=el('section','schedule-detail-hero moily-stack');hero.append(el('h3','',clubNameOf(data,a.clubId)+' · '+typeNameOf(data,a)),el('p','',date+(factsOf(a).length?' · '+factsOf(a).join(' · '):'')));root.append(hero);if(api.bookmark){hero.className+=' has-bookmark';hero.append(moilyBookmarkButton(data,'activity',a.id,on=>api.bookmark('activity',a.id,on),{round:true}));}
  const info=el('section','moily-panel moily-stack');
  const row=(label,value)=>{const r=el('div','schedule-detail-row');r.append(el('span','moily-caption',label),el('p','',value));info.append(r);};
  const linked=a.scheduleId&&(data.schedules||[]).find(s=>s.id===a.scheduleId);

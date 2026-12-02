@@ -25,10 +25,11 @@ export function moilyBookmarkItems(data){
 }
 
 /* "☆ 북마크" / "★ 북마크됨" for a detail screen. toggle(on) returns a promise; the button reflects the change at once. */
-export function moilyBookmarkButton(data,kind,id,toggle){
- const b=document.createElement('button');b.type='button';b.className='moily-button moily-button--secondary bookmark-toggle';
+export function moilyBookmarkButton(data,kind,id,toggle,{round=false}={}){
+ /* 11-23-2b round: just ☆ / ★ in a circle, placed on a detail card's top-right corner. */
+ const b=document.createElement('button');b.type='button';b.className=round?'bookmark-round':'moily-button moily-button--secondary bookmark-toggle';
  let on=moilyIsBookmarked(data,kind,id),busy=false;
- const draw=()=>{b.textContent=on?'★ 북마크됨':'☆ 북마크';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'북마크 해제':'북마크에 추가');};
+ const draw=()=>{b.textContent=round?(on?'★':'☆'):on?'★ 북마크됨':'☆ 북마크';if(round)b.className='bookmark-round'+(on?' is-on':'');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'북마크 해제':'북마크에 추가');};
  b.onclick=async()=>{if(busy)return;busy=true;const next=!on;on=next;draw();
   try{await toggle(next);}catch{on=!next;draw();b.title='북마크를 저장하지 못했어요. 연결 상태를 확인해 주세요.';}
   busy=false;};
