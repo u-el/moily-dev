@@ -979,3 +979,5 @@ strong.calendar-nav-title{font-size:18px}
 .moily .shell-header-row:has(.shell-dev-badge) .shell-header-tools{margin-left:auto}
 /* 11-27-6a buttons drawn as links (home empty states 모임 추가 · 목표 추가 and others) carry no link underline */
 .moily a.moily-button{text-decoration:none}
+/* 11-27-6b the search box had lost its box: .moily-field .moily-input (made for inputs inside a panel) took away its border and padding */
+.moily .search-field .moily-input{min-height:44px;padding:10px 12px;border:1px solid var(--moily-border);border-radius:12px}
