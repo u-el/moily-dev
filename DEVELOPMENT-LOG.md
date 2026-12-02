@@ -551,3 +551,5 @@ Follow-up (user, 11-21-3g): on step 3, 이전 / 등록하기 were round pills an
   - An activity card opened 기록 상세.
   - The console had only Cross-Origin-Opener-Policy messages from the sign-in popup.
 - CI green on 1b289f4.
+
+11-22 complete (user confirmed 2026-12-02): club management redesign done. The list, the one-page create screen, the detail header and settings, and the 홈 · 일정 · 활동기록 · 목표 tabs are live. Dark mode and integration were checked.
