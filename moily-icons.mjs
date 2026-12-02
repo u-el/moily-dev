@@ -53,7 +53,22 @@ const P={
  show:'<path d="M3.5 7h17v3.2a1.8 1.8 0 0 0 0 3.6V17h-17v-3.2a1.8 1.8 0 0 0 0-3.6z"/><path d="M14.5 8.5v1.5M14.5 12v1.5M14.5 15.5v.5"/>',
  volunteer:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
  study:'<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.4c1.5 1.4 3.4 2 5.5 2s4-.6 5.5-2v-4.4"/><path d="M21.5 9.5v5"/>',
- game:'<path d="M7.5 8h9a4.5 4.5 0 0 1 4.4 5.4l-.7 3.5a2.4 2.4 0 0 1-4.2 1L14.5 16h-5L8 17.9a2.4 2.4 0 0 1-4.2-1l-.7-3.5A4.5 4.5 0 0 1 7.5 8z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="11.6" r=".7"/><circle cx="17.3" cy="13.4" r=".7"/>'
+ game:'<path d="M7.5 8h9a4.5 4.5 0 0 1 4.4 5.4l-.7 3.5a2.4 2.4 0 0 1-4.2 1L14.5 16h-5L8 17.9a2.4 2.4 0 0 1-4.2-1l-.7-3.5A4.5 4.5 0 0 1 7.5 8z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="11.6" r=".7"/><circle cx="17.3" cy="13.4" r=".7"/>',
+ /* 11-25-9 14 more (user chose 1 · 2순위, 2026-12-02), drawn on the same grid; kept in the locked 추가 후보 group until the user checks them */
+ pingpong:'<circle cx="9.5" cy="9.5" r="6"/><path d="M13.4 14.6l4.1 4.1a1.3 1.3 0 0 0 1.8-1.8l-4.1-4.1"/><circle cx="18.5" cy="5.5" r="1.8"/>',
+ baseball:'<path d="M4.2 18.3 13.8 8.7c1.5-1.5 3.6-3.5 4.9-2.2s-.7 3.4-2.2 4.9l-9.6 9.6z"/><path d="m3 19.5 1.5 1.5"/><circle cx="7" cy="7" r="2.6"/>',
+ volleyball:'<circle cx="12" cy="12" r="8.5"/><path d="M12 12c0-3.3-1.4-6.2-4-8"/><path d="M12 12c2.9 1.6 6.1 1.7 8.4.4"/><path d="M12 12c-2.9 1.7-4.6 4.4-4.4 7.6"/><path d="M8 4c3.6.2 7.2 2.2 9.3 5.4M20.4 12.4c-1.6 3.2-4.9 5.5-8.6 6.1M7.6 19.6C5 17.5 3.4 14.3 3.6 11"/>',
+ billiards:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10.6" r="3.8"/><circle cx="12" cy="9.4" r="1"/><circle cx="12" cy="11.8" r="1.2"/>',
+ dance:'<circle cx="13.5" cy="4.6" r="1.8"/><path d="M7.5 4l3.3 4.6 4.2.9 3.5-3"/><path d="M10.8 8.6l1.2 6-4.6 6.4"/><path d="M12 14.6l4.2 2.6-.6 3.8"/>',
+ martial:'<path d="M7 11V8a5 5 0 0 1 5-5h1.5A4.5 4.5 0 0 1 18 7.5V13a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M7 11h3.5a2 2 0 0 1 0 4H8.2"/><path d="M8.5 17.6v3h8.5v-4.3"/>',
+ surf:'<path d="M3 16.5C5.5 10.6 9.6 6.4 16 5c-3 2-4 4.5-3.5 7.5 1.5-1 3.5-1.2 5-.5"/><path d="M3 20.5c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/>',
+ drive:'<path d="M3.8 16V12.8l2-4.4a2 2 0 0 1 1.8-1.2h8.8a2 2 0 0 1 1.8 1.2l2 4.4V16z"/><path d="M3.8 12.8h16.4"/><circle cx="7.6" cy="16.6" r="1.9"/><circle cx="16.4" cy="16.6" r="1.9"/>',
+ cook:'<path d="M7 14.5a4 4 0 0 1-.8-7.9A5 5 0 0 1 12 3.5a5 5 0 0 1 5.8 3.1 4 4 0 0 1-.8 7.9"/><path d="M7 14.5V20h10v-5.5"/><path d="M7 17h10"/>',
+ draw:'<path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.3 0 2-.8 2-1.8 0-1.4-1.2-1.7-1.2-2.9 0-1 .8-1.8 1.8-1.8h2.4a3.5 3.5 0 0 0 3.5-3.5c0-4-3.8-7-8.5-7z"/><circle cx="7.8" cy="11.2" r="1"/><circle cx="10.4" cy="7.4" r="1"/><circle cx="15" cy="7.8" r="1"/>',
+ craft:'<circle cx="10.5" cy="13.5" r="7"/><path d="M5 9.6c3 .5 6 2.5 8 6.5M5.6 16.6c2.5-.5 5.5.5 8.5 3M8.6 7c3 1.5 5 4 6 7.5"/><path d="M15 3.5l6 6"/>',
+ plant:'<path d="M7 14h10l-1.3 6.5H8.3z"/><path d="M12 14V8.8"/><path d="M12 8.8c0-3 2-5 5.5-5 0 3.2-2 5-5.5 5zM12 10.6C12 8.1 10.3 6.6 7 6.6c0 2.6 1.8 4 5 4z"/>',
+ language:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5M12 3.5C9.6 5.9 8.4 8.7 8.4 12s1.2 6.1 3.6 8.5"/>',
+ invest:'<path d="M3.5 20.5h17"/><path d="M5 16l4.5-4.5 3.5 3 6-6.5"/><path d="M15 8h4v4"/>'
 };
 export const moilyIconNames=Object.freeze(Object.keys(P));
 /* 11-25-1 the icons a club or activity type can pick, in four groups (decision 1). Labels are what the picker shows. */
@@ -63,7 +78,8 @@ const ICON_GROUPS=[
  {label:'운동',icons:[['run','러닝'],['bike','자전거'],['tennis','테니스'],['swim','수영'],['yoga','요가 · 필라테스'],['gym','헬스'],['golf','골프'],['soccer','축구 · 풋살'],['basketball','농구'],['badminton','배드민턴'],['bowling','볼링'],['climb','클라이밍']]},
  {label:'야외',icons:[['hike','산행 · 등산'],['camp','캠핑'],['fish','낚시'],['ski','스키 · 보드'],['travel','여행'],['dog','반려견']]},
  {label:'모임',icons:[['food','맛집 · 먹벙'],['cafe','카페'],['drink','술자리'],['meet','정기 모임'],['flash','번개']]},
- {label:'취미',icons:[['book','독서'],['photo','사진'],['music','음악'],['show','공연 · 전시'],['volunteer','봉사'],['study','스터디'],['game','게임']]}
+ {label:'취미',icons:[['book','독서'],['photo','사진'],['music','음악'],['show','공연 · 전시'],['volunteer','봉사'],['study','스터디'],['game','게임']]},
+ {label:'추가 후보',locked:true,icons:[['pingpong','탁구'],['baseball','야구 · 소프트볼'],['volleyball','배구'],['billiards','당구'],['dance','댄스'],['martial','무술 · 격투기'],['surf','서핑 · 수상 스포츠'],['drive','드라이브 · 바이크'],['cook','요리 · 베이킹'],['draw','그림 · 드로잉'],['craft','공예 · 뜨개'],['plant','원예 · 식물'],['language','외국어 · 언어교환'],['invest','재테크 · 투자']]}
 ].map(g=>Object.freeze({label:g.label,locked:!!g.locked,icons:Object.freeze(g.icons.map(x=>Object.freeze(x)))}));
 /* the groups the picker offers, and the locked ones (shown greyed on the preview page only) */
 export const moilyActivityIconGroups=Object.freeze(ICON_GROUPS.filter(g=>!g.locked));
