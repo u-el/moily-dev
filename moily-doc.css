@@ -12,3 +12,5 @@ body.moily{margin:0;background:var(--moily-page,#F2F6F2);color:var(--moily-text,
 .doc th,.doc td{padding:8px;border-bottom:1px solid var(--moily-border,#dde5df);text-align:left;vertical-align:top}
 .doc th{font-weight:700;background:var(--moily-soft,transparent)}
 @media(max-width:480px){.doc table,.doc thead,.doc tbody,.doc tr,.doc th,.doc td{display:block}.doc thead{display:none}.doc tr{padding:8px 0;border-bottom:1px solid var(--moily-border,#dde5df)}.doc td{border:0;padding:2px 10px}.doc td:first-child{font-weight:700}}
+.doc ol{padding-left:22px;margin:8px 0}
+.doc-sign{margin-top:24px;font-weight:700;color:var(--moily-brand,#32866C)}
