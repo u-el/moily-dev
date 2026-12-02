@@ -310,3 +310,6 @@ await ok(async()=>{const cl=readFileSync('moily-clubs.mjs','utf8'),ac=readFileSy
  assert.equal(m.activityScope(data,{},tp),null);assert.deepEqual([...m.activityScope(data,{kindFilter:'독서'},tp)],['b','c']);assert.deepEqual([...m.activityScope(data,{kindFilter:'등산'},tp)],['a']);assert.deepEqual([...m.activityScope(data,{clubFilter:'b',kindFilter:'등산'},tp)],['b']);
  const ov=m.certificationOverview({certifications:[],challenges:[]},{clubIds:new Set(['a'])});assert.ok(Array.isArray(ov));});
 console.log('11-26-2 tests ok');
+// ---------- 11-26-4 ----------
+await ok(()=>{assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .clubs-kind-chip[aria-pressed="true"]{background:var(--moily-action,#2F6B4F);border-color:var(--moily-action,#2F6B4F);color:var(--moily-on-action,#fff)}'));});
+console.log('11-26-4 tests ok');

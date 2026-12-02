@@ -973,4 +973,4 @@ strong.calendar-nav-title{font-size:18px}
 .moily .clubs-kind-filter{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
 .moily .clubs-kind-filter::-webkit-scrollbar{display:none}
 .moily .clubs-kind-chip{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--moily-border);background:var(--moily-card);color:var(--moily-text);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
-.moily .clubs-kind-chip[aria-pressed="true"]{background:var(--moily-action,#2F6B4F);border-color:var(--moily-action,#2F6B4F);color:#fff}
+.moily .clubs-kind-chip[aria-pressed="true"]{background:var(--moily-action,#2F6B4F);border-color:var(--moily-action,#2F6B4F);color:var(--moily-on-action,#fff)}/* 11-26-4 dark: on-action text like the segment */
