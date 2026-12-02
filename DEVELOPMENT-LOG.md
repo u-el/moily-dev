@@ -513,3 +513,22 @@ Follow-up (user, 11-21-3g): on step 3, 이전 / 등록하기 were round pills an
 - 11-22-3b: a multi-day schedule shows ~end date on the second line instead of the weekday (12.05~12.06 overflowed the 64px column), and the list now fills the width.
 - clubMonthSchedules is exported and tested. tests/moily-clubs-manage.test.mjs covers the month filter, chip counts, row links, the + and calendar intents, and month stepping. trash-back finds the + link by its intent instead of its old text.
 - Live at 375px on 오르내림: 12월 shows 전체 / 예정 4 / 완료 0 with 4 rows; 11월 shows 완료 3. A row opened 일정 상세 with ‹ 모임, which returned to the 일정 tab. The calendar button opened the calendar filtered to 오르내림. No overflow, nothing saved. CI green on c16aeda; unit tests and deploy green on 6bc1608.
+
+11-22-3 complete (user confirmed).
+
+## 11-22-4 모임 상세 활동기록 · 목표 탭 (모임관리 시안)
+- 활동기록 (decision 7):
+  - An 인증 현황 card (certificationOverview for this club, up to 3 programs with n / goal좌 and a bar; 전체보기 → 기록 인증 tab).
+  - Then a type filter (전체 유형 + this club's types), 최신순/오래된순, a green + (기록하기 with this club), 기록 n개, and cards (type icon, schedule title or type name, date · type, distance, 인증 badge).
+  - Cards open 기록 상세 (new data-activity link).
+- 11-22-4b: cards show 20 at a time with 더 보기 (n개 남음); 오르내림 has 100 records. The 인증 현황 bars now fill the card.
+- 목표 (decision 8): 목표 n개 · 달성 n with a 목표 추가 pill, then this club's goals as progress cards (sortGoals). 목표 추가 opens 목표 만들기 with this club chosen (activityState.goalPresetClub, cleared when the form closes).
+- The shell passes the club on the activity and goal intents: activityState.createPreset={clubId} and goalPresetClub.
+- moily-goals and moily-activity moved to 11-22-4 in every importer (clubs, shell, activity, home, my) so one module instance is shared.
+- clubActivityRows is exported and tested (club, deleted, type filter, both sort orders). The fake-DOM render checks the cards, 인증 badge, distance, + intent, goal list and 목표 추가 intent.
+- Live at 375px on 오르내림:
+  - 인증 현황 shows 100대 명산 85 / 100좌, 섬앤산 7 / 100좌 and 100+ 명산 7 / 114좌.
+  - The list shows 20 cards, then 40 after 더 보기 (80개 남음). Filtering to 백패킹 leaves 기록 1개.
+  - A card opened 기록 상세.
+  - The 목표 tab shows 목표 0개 (this club has none). 목표 추가 opened 목표 만들기 with 오르내림 chosen, and + opened 활동 기록하기 with 오르내림 chosen. Both forms were left without saving.
+- No overflow. CI green on de5cb95 and f4c5540.
