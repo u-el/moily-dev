@@ -225,11 +225,11 @@ function renderDetail(data,templates,state,redraw,update,saveType,setPreference,
  const color=/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#2F6B4F',kind=moilyActivityKind(c.category);
  /* banner */
  const banner=el('div','clubs-detail-banner');banner.style.background='color-mix(in srgb,'+color+' 30%,var(--moily-card))';
- const bannerTools=el('div','clubs-detail-tools');banner.append(bannerTools);
+ const bannerTools=el('div','clubs-detail-tools');banner.append(back,bannerTools);
  if(c.status==='active'){const edit=el('button','clubs-detail-tool');edit.type='button';edit.setAttribute('aria-label','모임 정보 수정');edit.append(moilyIcon('edit',{size:22}));edit.disabled=!!state.editBusy;edit.onclick=()=>{state.edit={id:c.id,name:c.name,description:c.description||'',color:c.color,icon:c.icon,version:c.version};state.settingsOpen=false;state.manageTypes=false;state.editError='';redraw();};bannerTools.append(edit);}
  const gear=el('button','clubs-detail-tool');gear.type='button';gear.setAttribute('aria-label','모임 설정');gear.setAttribute('aria-expanded',String(!!state.settingsOpen));gear.append(moilyIcon('settings',{size:22}));gear.onclick=()=>{state.settingsOpen=!state.settingsOpen;redraw();};bannerTools.append(gear);
- /* 11-22-4c: ‹ 모임 목록 sits above the banner so it can never cover the club name. */
- back.classList.add('clubs-detail-back');root.append(back,banner);
+ /* 11-22-4e: ‹ 모임 목록 is back inside the banner (user choice); the name row sits below the banner (11-22-4d), so they never meet. */
+ root.append(banner);
  /* identity */
  const id=el('div','clubs-detail-id'),badge=el('span','clubs-detail-badge');badge.style.color=color;badge.style.background='color-mix(in srgb,'+color+' 18%,var(--moily-card))';badge.append(moilyIcon(kind,{size:30}));
  const idText=el('div','clubs-detail-id-text');idText.append(el('h2','clubs-detail-name',c.name),el('p','clubs-detail-desc',c.description||'우리의 모임 기록'));id.append(badge,idText);root.append(id);

@@ -871,3 +871,5 @@ strong.calendar-nav-title{font-size:18px}
 .moily .clubs-home-card>*{align-self:stretch}
 /* 11-22-4d identity row sits fully below the banner (no overlap) */
 .moily .clubs-detail-id{margin-top:0;padding:0 2px}.moily .clubs-detail-id-text{padding-top:0}.moily .clubs-detail-badge{border:0}
+/* 11-22-4e back link inside the banner again */
+.moily .clubs-detail-banner{justify-content:space-between}
