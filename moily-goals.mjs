@@ -1,3 +1,4 @@
+import {moilyEmpty} from './moily-empty.mjs?v=11-29-1';
 import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {button} from './moily-components.mjs';
 import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-25-11';
@@ -89,7 +90,7 @@ export function renderGoalsTab(data,state,refresh){
  const add=el('button','goal-add');add.type='button';add.append(moilyIcon('plus',{size:18}),el('span','','목표 추가'));add.onclick=()=>{state.goalCreating=true;state.message='';refresh();window.scrollTo(0,0);};
  head.append(el('h3','moily-card-title','목표 관리'),add);root.append(head);
  const rows=activeGoals(data,state).map(g=>({g,p:goalProgress(g,data)})).sort((a,b)=>a.p.done-b.p.done||(b.g.id===primaryId(data))-(a.g.id===primaryId(data))||b.p.ratio-a.p.ratio||String(a.g.title).localeCompare(String(b.g.title)));
- if(!rows.length){root.append(el('p','moily-panel','아직 등록된 목표가 없어요. 목표를 추가하고 기록으로 채워 보세요.'));return root;}
+ if(!rows.length){root.append(moilyEmpty({icon:'flag',title:'아직 등록된 목표가 없어요.',text:'목표를 추가하고 기록으로 채워 보세요.'}));return root;}
  const list=el('div','moily-panel goal-list');
  for(const {g} of rows)list.append(goalRow(g,data,{onClick:()=>{state.goalEdit=g.id;state.message='';refresh();window.scrollTo(0,0);}}));
  root.append(list);return root;

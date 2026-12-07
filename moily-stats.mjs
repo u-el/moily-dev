@@ -1,3 +1,4 @@
+import {moilyEmpty} from './moily-empty.mjs?v=11-29-1';
 /* 11-18-7 기록 → 통계 tab: year picker, total with a donut by activity type (top 4 + 기타) and a legend with count and
    share, and the monthly trend for that year with this month highlighted. Rows: {date:'YYYY-MM-DD', type, distance?, duration?}. */
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n;};
@@ -40,7 +41,7 @@ export function renderStatsTab(rows,state,refresh,today){
  head.append(el('h3','moily-card-title','활동 통계'),select);root.append(head);
 
  const card=el('section','moily-panel stats-card');
- if(!s.total){card.append(el('p','moily-caption',year+'년에는 기록한 활동이 없어요.'));root.append(card);}
+ if(!s.total){card.append(moilyEmpty({icon:'record',title:year+'년에는 기록한 활동이 없어요.',compact:true}));root.append(card);}
  else{
   const top=el('div','stats-total');top.append(el('span','stats-total-label','총 활동'),el('strong','stats-total-value',formatNumber(s.total)+'회'));
   const facts=[s.distance>0&&'이동 거리 '+formatNumber(s.distance)+'km',s.duration>0&&'활동 시간 '+formatDuration(s.duration)].filter(Boolean);

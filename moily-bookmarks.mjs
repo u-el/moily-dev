@@ -1,3 +1,4 @@
+import {moilyEmpty} from './moily-empty.mjs?v=11-29-1';
 /* 11-14-4 bookmarks (decisions 2026-12-01: stored on the account so every device sees them; schedules and activity
    records — clubs already have favourites). One document per bookmark, id "<kind>_<targetId>". */
 
@@ -42,7 +43,7 @@ export function renderBookmarks(data,open,remove){
  const root=el('section','moily-stack bookmarks-page');
  if(!Array.isArray(data.bookmarks)||!Array.isArray(data.schedules)){root.append(el('p','moily-caption','북마크를 불러오는 중…'));return root;}
  const items=moilyBookmarkItems(data);
- if(!items.length){root.append(el('p','moily-panel','아직 북마크가 없어요. 일정이나 활동 기록 상세 화면에서 ☆ 북마크를 누르면 여기에 모여요.'));return root;}
+ if(!items.length){root.append(moilyEmpty({icon:'bookmark',title:'아직 북마크가 없어요.',text:'일정이나 활동 기록 상세 화면에서 북마크를 누르면 여기에 모여요.'}));return root;}
  const box=el('section','moily-panel moily-stack search-group');box.append(el('h3','moily-card-title','북마크 '+items.length));
  for(const it of items){
   const row=el('div','bookmark-row');

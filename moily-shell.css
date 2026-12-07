@@ -1033,3 +1033,14 @@ strong.calendar-nav-title{font-size:18px}
 .moily .my-photo-actions{display:flex;flex-wrap:wrap;gap:8px}
 .moily .my-photo-actions .moily-button{min-height:44px;padding:6px 14px;font-size:14px}
 .moily .my-photo-msg:empty{display:none}
+/* 11-29-1 빈 화면: icon tile + title + line (+ action); compact = one row inside a card */
+.moily .moily-empty{display:grid;justify-items:center;gap:6px;padding:28px 20px;text-align:center;align-self:stretch}
+.moily .moily-empty-art{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:var(--moily-selected);color:var(--moily-brand);margin-bottom:6px}
+.moily .moily-empty-body{display:grid;gap:4px}
+.moily .moily-empty-title{margin:0;font-size:16px;font-weight:700;line-height:1.4;word-break:keep-all}
+.moily .moily-empty-text{margin:0;font-size:14px;line-height:1.5;opacity:.72;word-break:keep-all}
+.moily .moily-empty>.moily-button{margin-top:10px;min-width:140px;text-decoration:none}
+.moily .moily-empty--compact{display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left;border-radius:14px;background:var(--moily-page)}
+.moily .moily-empty--compact .moily-empty-art{width:36px;height:36px;border-radius:12px;margin:0;flex:none;background:var(--moily-card)}
+.moily .moily-empty--compact .moily-empty-title{font-size:14px;font-weight:600}
+.moily .moily-empty--compact .moily-empty-text{font-size:13px}

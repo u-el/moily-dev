@@ -1,11 +1,12 @@
+import {moilyEmpty} from './moily-empty.mjs?v=11-29-1';
 import {moilyIsDev} from './moily-env.mjs?v=11-27-3b';
 import {moilyShrinkAvatar,moilyAvatarUrl,moilyPhotoAccept,moilyPhotoMessage} from './moily-photo.mjs?v=11-28-3';
 import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {button} from './moily-components.mjs';
 import {moilyIcs,moilyExportSchedules,moilyParseBackup} from './moily-data-core.mjs?v=11-19-1';
 import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName} from './moily-icons.mjs?v=11-25-11';
-import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-25-11';
-import {moilyBookmarkItems} from './moily-bookmarks.mjs?v=11-23-3';
+import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-29-1';
+import {moilyBookmarkItems} from './moily-bookmarks.mjs?v=11-29-1';
 import {moilyLegacyBackup,moilyLegacyClubs} from './moily-legacy-core.mjs?v=11-18-4';
 import {nicknameProblem,cleanBio,NICK_MAX,BIO_MAX,MOILY_INTERESTS} from './moily-profile-core.mjs?v=11-26-3';
 /* 11-11 My page (Figma V2 / 08 / 마이): summary, shortcuts, sync status, settings menus, trash hub and logout. */
@@ -136,7 +137,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  const gHead=el('button','my-summary-head');gHead.type='button';const gMore=el('span','my-summary-more');gMore.append(icon('chevron'));gHead.append(el('h2','moily-card-title','나의 활동 한눈에'),gMore);gHead.setAttribute('aria-label','나의 활동 한눈에, 통계 보기');gHead.onclick=()=>go('activity-stats');gSec.append(gHead);
  const gBody=el('div','moily-panel my-glance');
  if(glance===null)gBody.append(el('p','moily-caption','확인 중…'));
- else if(!glance.length)gBody.append(el('p','moily-caption','올해 기록한 활동이 아직 없어요.'));
+ else if(!glance.length)gBody.append(moilyEmpty({icon:'record',title:'올해 기록한 활동이 아직 없어요.',compact:true}));
  else for(const x of glance){const c=el('div','my-glance-item'),ic=el('span','my-glance-icon');ic.dataset.kind=x.kind;ic.append(moilyIcon(x.kind,{size:26}));c.append(ic,el('span','my-glance-name',x.name),el('strong','my-glance-count',x.count+'회'));gBody.append(c);}
  gSec.append(gBody);root.append(gSec);
  /* 나의 목표 달성률: mean progress donut + top 3 → 기록 목표. */
@@ -145,7 +146,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  const all=el('button','activity-more-link','전체보기');all.type='button';all.append(moilyIcon('chevron',{size:16}));all.onclick=()=>go('activity-goals');aHead.append(all);aSec.append(aHead);
  const aBody=el('div','moily-panel my-goals');
  if(ach===null)aBody.append(el('p','moily-caption','확인 중…'));
- else if(!ach.count){aBody.classList.add('is-empty');aBody.append(el('p','moily-caption','아직 목표가 없어요. 기록 → 목표에서 목표를 만들어 보세요.'));}
+ else if(!ach.count){aBody.classList.add('is-empty');aBody.append(moilyEmpty({icon:'flag',title:'아직 목표가 없어요.',text:'기록 → 목표에서 목표를 만들어 보세요.',compact:true}));}
  else{
   const ns='http://www.w3.org/2000/svg',ring=document.createElementNS(ns,'svg'),mk=(attrs)=>{const c=document.createElementNS(ns,'circle');for(const [k,v] of Object.entries(attrs))c.setAttribute(k,String(v));return c;};
   ring.setAttribute('viewBox','0 0 42 42');ring.setAttribute('class','my-goal-donut');ring.setAttribute('role','img');ring.setAttribute('aria-label','목표 '+ach.count+'개 평균 달성률 '+ach.percent+'%');

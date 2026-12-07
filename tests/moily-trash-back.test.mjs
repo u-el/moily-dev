@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {installFakeDom} from './fake-dom.mjs';
 /* 11-11-5a: trash lists opened from My → 휴지통 offer "‹ 휴지통" back to the hub; opened from their own tab they keep their usual back button. */
 const {FakeNode}=installFakeDom();
-const {renderActivity}=await import('../moily-activity.mjs?v=11-14-4');
-const {renderClubs}=await import('../moily-clubs.mjs?v=11-14-4');
+const {renderActivity}=await import('../moily-activity.mjs?v=11-29-1');
+const {renderClubs}=await import('../moily-clubs.mjs?v=11-29-1');
 let n=0;const ok=async f=>{await f();n++;};
 const data={clubs:[{id:'c1',name:'오르내림',status:'active'},{id:'c2',name:'옛 모임',status:'trashed'}],activityTypes:[],activities:[],schedules:[],goals:[]};
 const mount=render=>{const host=new FakeNode('main');const draw=()=>host.replaceChildren(render(draw));draw();return {host,btn:t=>host.byText('button',t)};};
@@ -36,7 +36,7 @@ await ok(async()=>{const state={filter:'archived',myBack:{filter:'archived',labe
  await ok(()=>assert.ok(!detail.host.textContent.includes('준비 중')));
  const trashedDetail=mount(draw=>renderClubs(data,{},{selectedId:'c2',detailTab:'home'},draw,null,null,null,null,null,null));
  await ok(()=>assert.equal(trashedDetail.host.find(x=>x.tagName==='A'&&x.dataset?.intent==='schedule'),null)); // trashed club: no add
- const {renderHome}=await import('../moily-home.mjs?v=11-14-1');
+ const {renderHome}=await import('../moily-home.mjs?v=11-29-1');
  const home=new FakeNode('main');home.append(renderHome({...data,clubs:[],schedules:[]},{},null,{},null));
  await ok(()=>{const add=home.find(x=>x.tagName==='A'&&x.textContent==='모임 추가'&&x.dataset.intent==='club');assert.ok(add);assert.ok(!home.textContent.includes('다음 개발 단계'));});
 }

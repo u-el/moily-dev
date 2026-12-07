@@ -1,5 +1,6 @@
+import {moilyEmpty} from './moily-empty.mjs?v=11-29-1';
 import {calendarDay,tag} from './moily-components.mjs';
-import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-25-11';
+import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-29-1';
 import {moilyIcon,moilyActivityIcon,moilyClubIconName,moilyClubKindLabel} from './moily-icons.mjs?v=11-25-11';
 import {moilyCoverUrl,moilyCoverImg,moilyCoverPos} from './moily-photo.mjs?v=11-28-3';
 /* 11-15-3 home in concept B: banner slides with activity shortcuts, this week, my clubs, goal rings, calendar, quick add.
@@ -62,7 +63,7 @@ function homeClubs(data,templates,summary,ready){
  const section=el('section','home-clubs');/* 11-25-8 전체 보기 opens 나의 모임, not the last filter (e.g. 삭제한 모임) */section.append(sectionHead('나의 모임','#clubs','','clubs-all'));
  if(data.errors?.clubs||data.errors?.schedules)section.append(el('p','moily-caption','일부 데이터를 불러오지 못했어요. 새로고침해 주세요.'));
  if(!Array.isArray(data.clubs)){section.append(el('p','moily-caption','모임 확인 중…'));return section;}
- if(!summary.clubs.length){const empty=el('div','moily-panel moily-stack');const add=el('a','moily-button','모임 추가');add.href='#clubs';add.dataset.intent='club';empty.append(el('p','','아직 등록된 모임이 없어요.'),el('p','moily-caption','첫 모임을 추가하고 일정을 모아 보세요.'),add);section.append(empty);return section;}
+ if(!summary.clubs.length){const add=el('a','moily-button','모임 추가');add.href='#clubs';add.dataset.intent='club';section.append(moilyEmpty({icon:'clubs',title:'아직 등록된 모임이 없어요.',text:'첫 모임을 추가하고 일정을 모아 보세요.',action:add}));return section;}
  const row=el('div','home-club-row');
  summary.clubs.forEach((c,i)=>{
   const count=summary.upcoming.filter(s=>s.clubId===c.id).length,kind=moilyClubIconName(c);
@@ -114,7 +115,7 @@ function homeCalendar(data,summary,calendarState){
  for(let d=1;d<=days;d++){const key=dateKey(new Date(month.getFullYear(),month.getMonth(),d)),events=matches(key);const b=calendarDay({date:d,selected:key===selected,onSelect:()=>{selected=key;draw();}});b.setAttribute('aria-label',d+'일'+(events.length?', 일정 '+events.length+'개':''));if(key===dateKey(now))b.setAttribute('aria-current','date');b.append(homeDots(data,summary,events));grid.append(b);}
  panel.append(head,grid,el('h3','moily-card-title',dateLabel(selected)));
  if((data.errors?.clubs||data.errors?.schedules)||!Array.isArray(data.schedules)||!Array.isArray(data.clubs))panel.append(el('p','moily-caption','일정 확인 중 또는 조회 실패'));
- else{const list=matches(selected);if(!list.length)panel.append(el('p','moily-caption','등록된 일정이 없어요.'));else list.forEach(s=>panel.append(el('p','',s.title+' · '+clubName(summary,s))));}
+ else{const list=matches(selected);if(!list.length)panel.append(moilyEmpty({icon:'calendar',title:'등록된 일정이 없어요.',compact:true}));else list.forEach(s=>panel.append(el('p','',s.title+' · '+clubName(summary,s))));}
  };draw();return panel;
 }
 
@@ -134,7 +135,7 @@ function homeUpcoming(data,summary,onOpen){
  if((data.errors?.clubs||data.errors?.schedules)||!Array.isArray(data.schedules)||!Array.isArray(data.clubs)){section.append(el('p','moily-caption','일정 확인 중 또는 조회 실패'));return section;}
  const {week,next,today}=homeWeek(summary);
  const list=el('div','home-week-list');
- if(!week.length)list.append(el('p','moily-caption home-week-empty','이번 주 일정이 없어요.'));
+ if(!week.length){const e=moilyEmpty({icon:'calendar',title:'이번 주 일정이 없어요.',text:'캘린더에서 새 일정을 추가해 보세요.',compact:true});e.classList.add('home-week-empty');list.append(e);}
  for(const s of week.slice(0,4))list.append(scheduleRow(data,summary,s,today,onOpen));
  if(week.length>4)list.append(el('p','moily-caption','외 '+(week.length-4)+'개 · 캘린더에서 볼 수 있어요.'));
  section.append(list);
@@ -151,7 +152,7 @@ function homeGoals(data){
  const section=el('section','moily-stack home-goals');section.append(sectionHead('목표 달성률','#activity','기록'));
  if(data.errors?.goals||!Array.isArray(data.goals)){section.append(el('p','moily-caption','목표 확인 중 또는 조회 실패'));return section;}
  const goals=sortGoals(data.goals.filter(g=>g.deletedAt==null&&g.status!=='archived'&&Number.isFinite(g.targetValue)&&g.targetValue>0),data).slice(0,3);
- if(!goals.length){const empty=el('div','moily-panel moily-stack');const add=el('a','moily-button moily-button--secondary','목표 추가');add.href='#activity';add.dataset.intent='goal';empty.append(el('p','','아직 등록된 목표가 없어요.'),add);section.append(empty);return section;}
+ if(!goals.length){const add=el('a','moily-button moily-button--secondary','목표 추가');add.href='#activity';add.dataset.intent='goal';section.append(moilyEmpty({icon:'flag',title:'아직 등록된 목표가 없어요.',text:'목표를 세우고 기록으로 채워 보세요.',action:add}));return section;}
  const grid=el('div','home-goal-grid');
  goals.forEach((g,i)=>{
   const p=goalProgress(g,data),pct=Math.floor(p.ratio*100);
