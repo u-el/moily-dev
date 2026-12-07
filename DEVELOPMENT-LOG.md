@@ -702,3 +702,7 @@ Versions 11-28-3: moily-photo, sync and importers (account, entry, login, share-
 Live 375px dev (d33fe9d): 회원 정보 관리 shows 프로필 사진 (선택) with the 뚜 mark and a 44px 사진 추가 button, no sideways scroll. Needs storage.rules + firestore.rules on moily-dev-be0d4 before a photo can be saved.
 - 11-28-3 rules (2026-12-07, user): storage.rules + firestore.rules with the profile photo rules uploaded and released on moily-dev-be0d4. Next: the user uploads a profile photo on the dev site.
 - 11-28-3 live check (2026-12-07, user signed in again in the browser pane): the user added a profile photo on the dev site. Live 375px: header MY button shows it round (32px), MY profile card (72px), 회원 정보 관리 photo row (72px) with 44px 사진 바꾸기 and 사진 빼기; the image is 512x512, object-fit cover, radius 50%; the profile folder holds just that one file (avatar-1796607617491.jpg); no sideways scroll. 사진 빼기 not pressed (it would delete the user's photo).
+
+## 11-28-4 사진 운영 반영 (2026-12-07, user: "권장안대로 시작")
+Plan: privacy 제8조 이전 항목 gets photos; the user starts Storage on moily-bb130 (asia-northeast3, same as Firestore) and deploys storage, firestore:rules and hosting with --project prod; then a profile photo upload on production is checked.
+- 11-28-4a (51c7a97): moily-privacy.html 제8조 이전 항목 adds 사진(프로필 · 모임 대표 · 활동기록) before 접속 기록. Test added; all unit suites pass. Live 375px dev: the row reads in full, no sideways scroll.
