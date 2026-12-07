@@ -1026,3 +1026,10 @@ strong.calendar-nav-title{font-size:18px}
 .moily-photo-viewer-bar{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px}
 .moily-photo-viewer-count{margin:0;font-variant-numeric:tabular-nums}
 .moily-photo-viewer-close{display:block;width:100%;margin-top:10px}
+/* 11-28-3 프로필 사진: round photo in the header and MY, and the photo row in 회원 정보 관리 */
+.my-avatar.has-photo,.shell-avatar.has-photo{overflow:hidden;background:var(--moily-selected)}
+.my-avatar-img,.shell-avatar-img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.moily .my-photo-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.moily .my-photo-actions{display:flex;flex-wrap:wrap;gap:8px}
+.moily .my-photo-actions .moily-button{min-height:44px;padding:6px 14px;font-size:14px}
+.moily .my-photo-msg:empty{display:none}

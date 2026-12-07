@@ -106,6 +106,15 @@ try {
  await assertSucceeds(updateDoc(doc(b,'accounts/bob/settings/moilyProfile'),{bio:'가'.repeat(40),updatedAt:serverTimestamp()}));
  await assertFails(updateDoc(doc(b,'accounts/bob/settings/moilyProfile'),{bio:'가'.repeat(41),updatedAt:serverTimestamp()}));
  await assertFails(updateDoc(doc(b,'accounts/bob/settings/moilyProfile'),{bio:7,updatedAt:serverTimestamp()}));
+ // 11-28-3 프로필 사진
+ await assertSucceeds(updateDoc(doc(b,'accounts/bob/settings/moilyProfile'),{photo:{path:'accounts/bob/profile/avatar-1796212492657.jpg',url:'https://firebasestorage.googleapis.com/v0/b/x/o/a'},updatedAt:serverTimestamp()}));
+ await assertSucceeds(updateDoc(doc(b,'accounts/bob/settings/moilyProfile'),{photo:null,updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(doc(b,'accounts/bob/settings/moilyProfile'),{photo:{path:'accounts/alice/profile/avatar-1796212492657.jpg',url:'https://firebasestorage.googleapis.com/v0/b/x/o/a'},updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(doc(b,'accounts/bob/settings/moilyProfile'),{photo:{path:'accounts/bob/clubs/c1/cover-1796212492657.jpg',url:'https://firebasestorage.googleapis.com/v0/b/x/o/a'},updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(doc(b,'accounts/bob/settings/moilyProfile'),{photo:{path:'accounts/bob/profile/avatar-1796212492657.jpg',url:'https://example.com/a.jpg'},updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(doc(b,'accounts/bob/settings/moilyProfile'),{photo:{path:'accounts/bob/profile/avatar-1796212492657.jpg'},updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(doc(b,'accounts/bob/settings/moilyProfile'),{photo:{path:'accounts/bob/profile/avatar-1796212492657.jpg',url:'https://firebasestorage.googleapis.com/v0/b/x/o/a',x:1},updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(doc(b,'accounts/bob/settings/moilyProfile'),{photo:'avatar.jpg',updatedAt:serverTimestamp()}));
  const common='accounts/alice/preferences/common', mobile='accounts/alice/preferences/mobile', desktop='accounts/alice/preferences/desktop';
  const layout={order:['hero','clubs','calendar','upcoming','goals'],hidden:[],cardSize:'standard'};
  await assertSucceeds(setDoc(doc(a,common),{theme:'dark',updatedAt:serverTimestamp()}));

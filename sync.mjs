@@ -5,7 +5,7 @@ import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data
 import {moilyChallengeTemplates,moilyValidChallengeDraft,moilyChallengeLimits} from './moily-challenges.mjs?v=11-19-1';
 import {validInterests} from './moily-profile-core.mjs?v=11-26-3';
 import {moilyActivityIconNames} from './moily-icons.mjs?v=11-25-11';
-import {moilyCoverPath,moilyCoverPos,moilyRecordPhotoPath,MOILY_RECORD_PHOTO_MAX} from './moily-photo.mjs?v=11-28-2';
+import {moilyCoverPath,moilyCoverPos,moilyRecordPhotoPath,MOILY_RECORD_PHOTO_MAX,moilyAvatarPath} from './moily-photo.mjs?v=11-28-3';
 /* 11-25-3 a club icon is a template icon (not picked) or one of the pickable icons */
 const validClubIcon=icon=>Object.values(moilyClubTemplates).some(t=>t.icon===icon)||moilyActivityIconNames.includes(icon);
 export {moilyShareSnapshot,moilyShareChanged,moilyShareIncludesMemo,moilySharedFields,moilyLegacyToken,moilyShareTokenPattern} from './moily-share-core.mjs?v=11-10-5';
@@ -25,6 +25,12 @@ const storageMissing=e=>['storage/object-not-found','storage/bucket-not-found','
 async function uploadMoilyCover(uid,clubId,blob){
  if(!(blob instanceof Blob)||blob.type!=='image/jpeg'||!blob.size||blob.size>=2*1024*1024)throw new Error('Invalid photo');
  const {S,storage}=await moilyStorage(),path=moilyCoverPath(uid,clubId),r=S.ref(storage,path);
+ await S.uploadBytes(r,blob,{contentType:'image/jpeg',cacheControl:'private, max-age=31536000'});
+ return {path,url:await S.getDownloadURL(r)};
+}
+async function uploadMoilyAvatar(uid,blob){
+ if(!(blob instanceof Blob)||blob.type!=='image/jpeg'||!blob.size||blob.size>=1024*1024)throw new Error('Invalid photo');
+ const {S,storage}=await moilyStorage(),path=moilyAvatarPath(uid),r=S.ref(storage,path);
  await S.uploadBytes(r,blob,{contentType:'image/jpeg',cacheControl:'private, max-age=31536000'});
  return {path,url:await S.getDownloadURL(r)};
 }
@@ -923,6 +929,20 @@ export async function updateMoilyProfile(uid,nickname,interests,bio){
   if(auth.currentUser?.uid!==uid||!snap.exists()||snap.data().onboardingCompleted!==true)throw new Error('Invalid profile');
   tx.update(ref,{nickname,interests:list,...(hasBio?{bio}:{}),updatedAt:serverTimestamp()});
  });
+}
+/* 11-28-3 프로필 사진: blob = a new photo (already a 512px square JPEG), null = take it off. The old file goes once the profile points elsewhere. */
+export async function setMoilyProfilePhoto(uid,blob){
+ if(auth.currentUser?.uid!==uid||(blob!==null&&!(blob instanceof Blob)))throw new Error('Invalid profile');
+ if(blob&&moilyOffline())throw Object.assign(new Error('Photos need a connection'),{code:'moily/photo-offline'});
+ const ref=doc(db,'accounts',uid,'settings','moilyProfile'),photo=blob?await uploadMoilyAvatar(uid,blob):null;let before=null,saved=false;
+ try{await runTransaction(db,async tx=>{
+  const snap=await tx.get(ref);
+  if(auth.currentUser?.uid!==uid||!snap.exists()||snap.data().onboardingCompleted!==true)throw new Error('Invalid profile');
+  before=snap.data().photo?.path||null;
+  tx.update(ref,{photo,updatedAt:serverTimestamp()});saved=true;
+ });}catch(e){saved=false;throw e;}finally{if(photo&&!saved)deleteMoilyFile(photo.path);}
+ if(before&&before!==photo?.path)deleteMoilyFile(before);
+ return photo;
 }
 export async function setMoilyMarketing(uid,accepted){
  if(auth.currentUser?.uid!==uid||typeof accepted!=='boolean')throw new Error('Invalid consent');

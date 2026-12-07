@@ -39,6 +39,18 @@ try {
  await ok(assertSucceeds(deleteObject(ref(a,rp))));
  await ok(assertFails(deleteObject(ref(b,path))));
  await ok(assertSucceeds(deleteObject(ref(a,path))));
+ // 11-28-3 프로필 사진: avatar-{time}.jpg in the owner's profile folder, JPEG under 1 MB
+ const av='accounts/alice/profile/avatar-1796212492657.jpg';
+ await ok(assertSucceeds(uploadBytes(ref(a,av),bytes,jpeg)));
+ await ok(assertFails(uploadBytes(ref(a,av),bytes,jpeg)));
+ await ok(assertFails(uploadBytes(ref(b,'accounts/alice/profile/avatar-1796212492658.jpg'),bytes,jpeg)));
+ await ok(assertFails(uploadBytes(ref(guest,'accounts/alice/profile/avatar-1796212492658.jpg'),bytes,jpeg)));
+ await ok(assertFails(uploadBytes(ref(a,'accounts/alice/profile/photo-1796212492658.jpg'),bytes,jpeg)));
+ await ok(assertFails(uploadBytes(ref(a,'accounts/alice/profile/avatar-1796212492658.jpg'),bytes,{contentType:'image/png'})));
+ await ok(assertFails(uploadBytes(ref(a,'accounts/alice/profile/avatar-1796212492659.jpg'),new Uint8Array(1024*1024),jpeg)));
+ await ok(assertSucceeds(getBytes(ref(a,av))));
+ await ok(assertFails(getBytes(ref(b,av))));
+ await ok(assertSucceeds(deleteObject(ref(a,av))));
  console.log(n+' storage rule assertions passed');
 } finally { await env.cleanup(); }
 process.exit(0);

@@ -107,5 +107,25 @@ await ok(()=>{const all=walk(renderClubs({...adata,clubs:[{...adata.clubs[0],ver
 await ok(()=>{for(const s of ["if(blobs.length&&moilyOffline())throw Object.assign(new Error('Photos need a connection'),{code:'moily/photo-offline'});","finally{if(!saved)photos.forEach(p=>deleteMoilyFile(p.path));}","removed.forEach(p=>deleteMoilyFile(p.path));","if(Array.isArray(a.data().photos)&&a.data().photos.length)await deleteMoilyFolder('accounts/'+uid+'/activities/'+id);","if(club.data().cover)await deleteMoilyFolder("])assert.ok(sync.includes(s),s);
  assert.ok(rules.includes("file.matches('photo-[0-9]{13}-[0-9]{1,2}[.]jpg')"));assert.ok(fsRules.includes('&& validPhotos(d);'));assert.ok(fsRules.includes('"customValues","photos","status"'));});
 
+/* 11-28-3 프로필 사진 */
+await ok(async()=>{const p=await import('../moily-photo.mjs?v=test-1128-3');
+ assert.equal(p.moilyAvatarPath('u1',1796212492657),'accounts/u1/profile/avatar-1796212492657.jpg');
+ assert.throws(()=>p.moilyAvatarPath('../x'));
+ assert.deepEqual(p.moilySquareCrop(400,300),{sx:50,sy:0,side:300});assert.deepEqual(p.moilySquareCrop(300,500),{sx:0,sy:100,side:300});assert.deepEqual(p.moilySquareCrop(10,10),{sx:0,sy:0,side:10});
+ assert.equal(p.MOILY_AVATAR_SIDE,512);assert.equal(p.MOILY_AVATAR_MAX_BYTES,1024*1024);
+ const u='https://firebasestorage.googleapis.com/v0/b/x/o/a';assert.equal(p.moilyAvatarUrl({photo:{path:'x',url:u}}),u);assert.equal(p.moilyAvatarUrl({photo:{url:'https://evil.example/a.jpg'}}),'');assert.equal(p.moilyAvatarUrl({}),'');assert.equal(p.moilyAvatarUrl(null),'');});
+await ok(async()=>{const {myAvatar}=await import('../moily-my.mjs?v=test-1128-3');
+ const u='https://firebasestorage.googleapis.com/v0/b/x/o/a';const s=myAvatar('뚜기','lg',u);
+ assert.ok(s.className.includes('has-photo'));const img=s.querySelector?s.querySelector('img'):s.children.find(x=>x.tagName==='IMG');assert.ok(img);assert.equal(img.src,u);assert.equal(img.alt,'');
+ const s2=myAvatar('뚜기','lg');assert.ok(!s2.className.includes('has-photo'));assert.equal(s2.textContent,'뚜');});
+await ok(()=>{const my=readFileSync('moily-my.mjs','utf8'),sh=readFileSync('moily-shell.mjs','utf8'),css=readFileSync('moily-shell.css','utf8');
+ assert.ok(sync.includes('export async function setMoilyProfilePhoto(uid,blob)'));assert.ok(sync.includes("throw Object.assign(new Error('Photos need a connection'),{code:'moily/photo-offline'})"));
+ assert.ok(sync.includes('if(before&&before!==photo?.path)deleteMoilyFile(before);'));assert.ok(sync.includes('blob.size>=1024*1024'));
+ assert.ok(my.includes('await api.setPhoto(blobOrNull)'));assert.ok(my.includes("'사진 빼기'"));assert.ok(my.includes('moilyShrinkAvatar(f)'));assert.ok(my.includes("mark.append(myAvatar(nick,'lg',moilyAvatarUrl(p)));"));
+ assert.ok(sh.includes('setPhoto:blob=>themeApi.setMoilyProfilePhoto(uid,blob)'));assert.ok(sh.includes("i.className='shell-avatar-img'"));
+ assert.ok(css.includes('.my-avatar-img,.shell-avatar-img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}'));
+ assert.ok(rules.includes("file.matches('avatar-[0-9]{13}[.]jpg')"));assert.ok(rules.includes('request.resource.size < 1024 * 1024'));
+ assert.ok(fsRules.includes("d.photo.path.matches('accounts/' + uid + '/profile/avatar-[0-9]{13}[.]jpg')"));assert.ok(fsRules.includes("'bio','photo'])"));});
+
 console.log(n+' photo assertions passed');
 process.exit(0);

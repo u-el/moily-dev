@@ -35,6 +35,34 @@ export async function moilyShrinkPhoto(file,{max=MOILY_PHOTO_MAX_SIDE,doc=global
  }finally{bitmap.close?.();}
 }
 
+/* 11-28-3 프로필 사진: a 512px square (the middle of the photo), JPEG under 1 MB, at accounts/{uid}/profile/avatar-{time}.jpg */
+export const MOILY_AVATAR_SIDE=512;
+export const MOILY_AVATAR_MAX_BYTES=1024*1024;
+export function moilyAvatarPath(uid,now=Date.now()){
+ if(!/^[A-Za-z0-9_-]{1,128}$/.test(String(uid)))throw new Error('Invalid photo path');
+ return 'accounts/'+uid+'/profile/avatar-'+String(Math.floor(now)).padStart(13,'0').slice(-13)+'.jpg';
+}
+/* The square to cut from a width x height photo: the largest centred square. */
+export function moilySquareCrop(width,height){
+ if(!(width>0&&height>0))throw new Error('Invalid image size');
+ const side=Math.min(width,height);return {sx:Math.floor((width-side)/2),sy:Math.floor((height-side)/2),side};
+}
+export async function moilyShrinkAvatar(file,{side=MOILY_AVATAR_SIDE,doc=globalThis.document}={}){
+ if(!file||typeof file.size!=='number'||!file.size)throw Object.assign(new Error('No photo'),{code:'moily/photo-unreadable'});
+ if(file.size>40*1024*1024)throw Object.assign(new Error('Photo too large'),{code:'moily/photo-too-large'});
+ let bitmap;
+ try{bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});}
+ catch{throw Object.assign(new Error('Unreadable photo'),{code:'moily/photo-unreadable'});}
+ try{
+  const c=moilySquareCrop(bitmap.width,bitmap.height),out=Math.max(1,Math.min(side,c.side)),canvas=doc.createElement('canvas');
+  canvas.width=out;canvas.height=out;
+  const g=canvas.getContext('2d');g.fillStyle='#FFFFFF';g.fillRect(0,0,out,out);g.drawImage(bitmap,c.sx,c.sy,c.side,c.side,0,0,out,out);
+  for(const q of [0.85,0.72,0.6]){const b=await blobOf(canvas,q);if(b.size<MOILY_AVATAR_MAX_BYTES)return b;}
+  throw Object.assign(new Error('Photo too large'),{code:'moily/photo-too-large'});
+ }finally{bitmap.close?.();}
+}
+export const moilyAvatarUrl=profile=>moilyCoverUrl({cover:profile?.photo});
+
 /* 11-28-1b a club cover as shown everywhere (home, club list, club detail): only Firebase Storage links, and the part of the
    photo to keep in view (x, y in % for object-position, 50/50 = centre). */
 export const moilyCoverUrl=c=>{const u=c?.cover?.url;return typeof u==='string'&&/^https:\/\/firebasestorage\.googleapis\.com\//.test(u)?u:'';};

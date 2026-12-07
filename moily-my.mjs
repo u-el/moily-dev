@@ -1,4 +1,5 @@
 import {moilyIsDev} from './moily-env.mjs?v=11-27-3b';
+import {moilyShrinkAvatar,moilyAvatarUrl,moilyPhotoAccept,moilyPhotoMessage} from './moily-photo.mjs?v=11-28-3';
 import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {button} from './moily-components.mjs';
 import {moilyIcs,moilyExportSchedules,moilyParseBackup} from './moily-data-core.mjs?v=11-19-1';
@@ -29,9 +30,14 @@ const paths={
 function icon(name){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.setAttribute('class','my-icon');s.innerHTML=paths[name];return s;}
 const live=x=>!x.deletedAt;
 /* Sync state from Firestore snapshot metadata plus the browser's connection flag. */
-/* 11-19-1 first letter for the round profile mark (no photo storage). */
+/* 11-19-1 first letter for the round profile mark; 11-28-3 the profile photo instead when there is one. */
 export function myInitial(name){const c=Array.from(String(name||'').trim())[0];return c?c.toUpperCase():'';}
-export function myAvatar(name,size){const s=el('span','my-avatar'+(size?' my-avatar--'+size:''),myInitial(name)||'');s.setAttribute('aria-hidden','true');if(!myInitial(name))s.append(icon('user'));return s;}
+export function myAvatar(name,size,url=''){
+ const s=el('span','my-avatar'+(size?' my-avatar--'+size:'')+(url?' has-photo':''),url?'':(myInitial(name)||''));s.setAttribute('aria-hidden','true');
+ if(url){const i=el('img','my-avatar-img');i.src=url;i.alt='';i.decoding='async';i.draggable=false;s.append(i);}
+ else if(!myInitial(name))s.append(icon('user'));
+ return s;
+}
 /* 11-19-2 MY summaries (pure). Shortcut counts; this year's activity by type (top 4); goal achievement (mean of progress, top 3). */
 const pad2=n=>String(n).padStart(2,'0');
 const todayText=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());};
@@ -109,7 +115,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  /* 11-19-1 profile (MY concept): round first-letter mark with a pencil, name, one-line 소개 (or interests), › to 회원 정보 관리. */
  const p=data.profile||{},nick=String(p.nickname||'').trim()||'회원';
  const prof=el('button','my-profile');prof.type='button';prof.setAttribute('aria-label',nick+', 회원 정보 관리');prof.onclick=openAccount;
- const mark=el('span','my-profile-mark');mark.append(myAvatar(nick,'lg'));const pen=el('span','my-profile-pen');pen.setAttribute('aria-hidden','true');pen.append(icon('edit'));mark.append(pen);
+ const mark=el('span','my-profile-mark');mark.append(myAvatar(nick,'lg',moilyAvatarUrl(p)));const pen=el('span','my-profile-pen');pen.setAttribute('aria-hidden','true');pen.append(icon('edit'));mark.append(pen);
  const body=el('span','my-profile-body'),interestText=(p.interests||[]).map(x=>interestLabels.find(y=>y[0]===x)?.[1]).filter(Boolean).join(' · ');
  body.append(el('span','my-profile-name',nick));
  if(String(p.bio||'').trim())body.append(el('span','my-profile-bio',String(p.bio).trim()));
@@ -187,6 +193,24 @@ export function renderAccount(data,state,{api,refresh}){
  const profile=data.profile;
  if(!a.dirty&&profile){a.nickname=profile.nickname||'';a.interests=[...(profile.interests||[])];a.bio=profile.bio||'';}
  const form=el('section','moily-panel moily-stack my-form');form.append(el('h3','moily-card-title','프로필'));
+ /* 11-28-3 프로필 사진: picked → shrunk to a 512px square on the device → saved at once (apart from 프로필 저장). */
+ const photoUrl=moilyAvatarUrl(profile),prow=el('div','my-photo-row'),pact=el('div','my-photo-actions');
+ const pfile=el('input','my-photo-input');pfile.type='file';pfile.accept=moilyPhotoAccept;pfile.hidden=true;pfile.tabIndex=-1;pfile.setAttribute('aria-hidden','true');
+ const setPhoto=async blobOrNull=>{a.photoBusy=true;a.photoMsg='';refresh();
+  try{await api.setPhoto(blobOrNull);a.photoMsg=blobOrNull?'프로필 사진을 바꿨어요.':'프로필 사진을 뺐어요.';}
+  catch(e){a.photoMsg=moilyPhotoMessage(e)||'사진을 저장하지 못했어요. 연결 상태를 확인해 주세요.';}
+  a.photoBusy=false;refresh();};
+ pfile.onchange=async()=>{const f=pfile.files?.[0];pfile.value='';if(!f||a.photoBusy)return;
+  if(!navigator.onLine){a.photoMsg=moilyPhotoMessage({code:'moily/photo-offline'});refresh();return;}
+  a.photoBusy=true;a.photoMsg='사진 준비 중…';refresh();let blob;
+  try{blob=await moilyShrinkAvatar(f);}catch(e){a.photoBusy=false;a.photoMsg=moilyPhotoMessage(e)||'이 사진은 쓸 수 없어요.';refresh();return;}
+  a.photoBusy=false;await setPhoto(blob);};
+ const pick=button(a.photoBusy?'저장 중…':(photoUrl?'사진 바꾸기':'사진 추가'),{variant:'secondary',onClick:()=>{if(!a.photoBusy&&profile)pfile.click();}});
+ pick.disabled=!!a.photoBusy||!profile;pact.append(pick);
+ if(photoUrl){const rm=button('사진 빼기',{variant:'secondary',onClick:()=>{if(!a.photoBusy)setPhoto(null);}});rm.disabled=!!a.photoBusy;pact.append(rm);}
+ const phmsg=el('p','moily-caption my-photo-msg',a.photoMsg||'');phmsg.setAttribute('role','status');
+ prow.append(myAvatar(a.nickname||profile?.nickname,'lg',photoUrl),pact,pfile);
+ form.append(el('span','moily-caption','프로필 사진 (선택)'),prow,phmsg);
  const nameWrap=el('label','moily-field'),name=el('input','moily-input'),count=el('span','moily-caption',String(Array.from((a.nickname||'').trim()).length)+'/'+NICK_MAX);
  name.maxLength=20;name.value=a.nickname||'';name.disabled=!!a.savingProfile||!profile;
  name.oninput=()=>{a.nickname=name.value;a.dirty=true;count.textContent=Array.from(name.value.trim()).length+'/'+NICK_MAX;};

@@ -23,5 +23,13 @@ service firebase.storage {
         && request.resource.size > 0 && request.resource.size < 2 * 1024 * 1024
         && request.resource.contentType == 'image/jpeg';
     }
+    // 11-28-3 프로필 사진: accounts/{uid}/profile/avatar-{13-digit time}.jpg, a 512px square JPEG (under 1 MB).
+    match /accounts/{uid}/profile/{file} {
+      allow create: if request.auth != null && request.auth.uid == uid
+        && resource == null
+        && file.matches('avatar-[0-9]{13}[.]jpg')
+        && request.resource.size > 0 && request.resource.size < 1024 * 1024
+        && request.resource.contentType == 'image/jpeg';
+    }
   }
 }

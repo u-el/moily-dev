@@ -5,7 +5,7 @@ import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-23-3';
 import {moilyIcon,moilyActivityKind,moilyTypeIconName,moilyClubKindLabel} from './moily-icons.mjs?v=11-25-11';
 import {renderStatsTab} from './moily-stats.mjs?v=11-18-7';
 import {moilyChallengeTemplates,moilyChallengeTemplate,moilyChallengeFields,moilyChallengeLimits,moilyValidChallengeDraft} from './moily-challenges.mjs?v=11-19-1';
-import {moilyShrinkPhoto,moilyPhotoAccept,moilyPhotoMessage,moilyRecordPhotos,moilyPhotoViewer,MOILY_RECORD_PHOTO_MAX} from './moily-photo.mjs?v=11-28-2';
+import {moilyShrinkPhoto,moilyPhotoAccept,moilyPhotoMessage,moilyRecordPhotos,moilyPhotoViewer,MOILY_RECORD_PHOTO_MAX} from './moily-photo.mjs?v=11-28-3';
 
 /* 11-9-1 activity records, following Figma V2/07 (activity) and V2/14 (activity completion). */
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n;};
