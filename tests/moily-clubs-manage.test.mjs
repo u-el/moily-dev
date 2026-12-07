@@ -12,7 +12,7 @@ await ok(()=>{assert.ok(css.includes('/* 11-22-1 모임 목록 버튼, 모임 �
 // ---------- behaviour: create screen draws and submits the template ----------
 await ok(async()=>{const {moilyClubTemplates}={moilyClubTemplates:{hiking:{label:'등산',icon:'mountain',color:'#2F6B4F',activities:['산행','먹벙']},travel:{label:'여행',icon:'travel',color:'#3E8E9E',activities:['여행','맛집','캠핑']},other:{label:'기타',icon:'shapes',color:'#9A83C7',activities:['정기 모임']}}};
  const {installFakeDom}=await import('./fake-dom.mjs');installFakeDom();globalThis.crypto??=await import('node:crypto');
- const {renderClubs}=await import('../moily-clubs.mjs?v=11-29-1');let sent=null;const state={creating:true};const redraw=()=>{};
+ const {renderClubs}=await import('../moily-clubs.mjs?v=11-29-3');let sent=null;const state={creating:true};const redraw=()=>{};
  const root=renderClubs({clubs:[]},moilyClubTemplates,state,redraw,async d=>{sent=d;});
  const all=[];(function walk(x){all.push(x);for(const c of x.children||x.childNodes||[])walk(c);})(root);
  const tiles=all.filter(x=>x.className==='clubs-type-tile');assert.equal(tiles.length,4);assert.equal(tiles[3].textContent,'직접 입력');
@@ -23,7 +23,7 @@ console.log(n+' club manage tests passed');
 // ---------- 11-22-2 상세: banner tools, settings, tabs, 홈 summary ----------
 {
  const {installFakeDom}=await import('./fake-dom.mjs');installFakeDom();
- const cl2=await import('../moily-clubs.mjs?v=11-29-1');
+ const cl2=await import('../moily-clubs.mjs?v=11-29-3');
  const y=String(new Date().getFullYear());
  const data={clubs:[{id:'c1',name:'오르내림',description:'함께 오르는 모임',category:'hiking',color:'#2F6B4F',icon:'mountain',status:'active',isPrimary:true,version:1}],
   schedules:[{id:'s1',clubId:'c1',title:'신시도 월영산',startDate:'2999-12-25',endDate:'2999-12-25',status:'planned',location:'군산'},{id:'s2',clubId:'c1',title:'지난 산행',startDate:'2000-01-01',status:'completed'}],
@@ -43,7 +43,7 @@ console.log(n+' club manage tests passed');
 console.log('11-22-2 detail tests ok');
 // ---------- 11-22-3 일정 tab: month list, chips, links, calendar filter ----------
 {
- const cl3=await import('../moily-clubs.mjs?v=11-29-1');
+ const cl3=await import('../moily-clubs.mjs?v=11-29-3');
  const sch=[{id:'a',clubId:'c1',title:'월초',startDate:'2026-12-01',status:'planned'},{id:'b',clubId:'c1',title:'걸친',startDate:'2026-11-30',endDate:'2026-12-02',status:'completed'},{id:'c',clubId:'c1',title:'다음달',startDate:'2027-01-01',status:'planned'},{id:'d',clubId:'c2',title:'다른모임',startDate:'2026-12-03',status:'planned'},{id:'e',clubId:'c1',title:'지운',startDate:'2026-12-04',status:'planned',deletedAt:1}];
  await ok(()=>{assert.deepEqual(cl3.clubMonthSchedules(sch,'c1','2026-12').map(s=>s.id),['b','a']);});
  const all=x=>{const r=[];(function w(n){r.push(n);for(const c of n.children||[])w(c);})(x);return r;};
@@ -60,7 +60,7 @@ console.log('11-22-2 detail tests ok');
 console.log('11-22-3 schedule tab tests ok');
 // ---------- 11-22-4 활동기록 · 목표 tabs ----------
 {
- const cl4=await import('../moily-clubs.mjs?v=11-29-1');
+ const cl4=await import('../moily-clubs.mjs?v=11-29-3');
  const acts=[{id:'a1',clubId:'c1',activityTypeId:'t1',actualDistance:5,customValues:{completedDate:'2026-10-01'}},{id:'a2',clubId:'c1',activityTypeId:'t2',customValues:{completedDate:'2026-11-01'}},{id:'a3',clubId:'c2',customValues:{completedDate:'2026-11-02'}},{id:'a4',clubId:'c1',deletedAt:1,customValues:{completedDate:'2026-11-03'}}];
  await ok(()=>{assert.deepEqual(cl4.clubActivityRows(acts,'c1').map(a=>a.id),['a2','a1']);assert.deepEqual(cl4.clubActivityRows(acts,'c1',{sort:'old'}).map(a=>a.id),['a1','a2']);assert.deepEqual(cl4.clubActivityRows(acts,'c1',{type:'t1'}).map(a=>a.id),['a1']);});
  const all=x=>{const r=[];(function w(n){r.push(n);for(const c of n.children||[])w(c);})(x);return r;};
@@ -85,7 +85,7 @@ console.log('11-22-4 activity and goal tab tests ok');
 console.log('11-23-1 goal row tests ok');
 // ---------- 11-23-2 활동기록 작성 ----------
 {
- const act=await import('../moily-activity.mjs?v=11-29-1');
+ const act=await import('../moily-activity.mjs?v=11-29-3');
  const all=x=>{const r=[];(function w(n){r.push(n);for(const c of n.children||[])w(c);})(x);return r;};
  const data={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active'},{id:'c2',name:'러닝',category:'running',status:'active'}],activityTypes:[{id:'t1',clubId:'c1',name:'산행',sortOrder:1},{id:'t2',clubId:'c1',name:'백패킹',sortOrder:2},{id:'t3',clubId:'c2',name:'러닝'}],activities:[],schedules:[],certifications:[],goals:[],challenges:[]};
  const state={creating:true,createPreset:{clubId:'c1'}};let nodes=all(act.renderActivity(data,state,()=>{},{}));
@@ -101,7 +101,7 @@ console.log('11-23-1 goal row tests ok');
 console.log('11-23-2 activity form tests ok');
 // ---------- 11-23-3 활동 제목 shown first ----------
 {
- const act=await import('../moily-activity.mjs?v=11-29-1'),search=await import('../moily-search.mjs?v=11-29-1'),bm=await import('../moily-bookmarks.mjs?v=11-29-1'),cl=await import('../moily-clubs.mjs?v=11-29-1');
+ const act=await import('../moily-activity.mjs?v=11-29-3'),search=await import('../moily-search.mjs?v=11-29-1'),bm=await import('../moily-bookmarks.mjs?v=11-29-1'),cl=await import('../moily-clubs.mjs?v=11-29-3');
  const all=x=>{const r=[];(function w(n){r.push(n);for(const c of n.children||[])w(c);})(x);return r;};
  const data={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active'}],activityTypes:[{id:'t1',clubId:'c1',name:'산행'}],schedules:[{id:'s1',clubId:'c1',title:'치악산 일정',startDate:'2026-10-24',status:'completed'}],
   activities:[{id:'a1',clubId:'c1',activityTypeId:'t1',scheduleId:'s1',customValues:{completedDate:'2026-10-24',title:'치악산 비로봉'}},{id:'a2',clubId:'c1',activityTypeId:'t1',customValues:{completedDate:'2026-10-01'}}],certifications:[],goals:[],challenges:[],bookmarks:[{kind:'activity',targetId:'a1',createdAt:1}]};
@@ -115,7 +115,7 @@ console.log('11-23-2 activity form tests ok');
 console.log('11-23-3 activity title tests ok');
 // ---------- 11-23-3b 나의 활동 요약: 모임 · 활동 ----------
 {
- const act=await import('../moily-activity.mjs?v=11-29-1');
+ const act=await import('../moily-activity.mjs?v=11-29-3');
  const all=x=>{const r=[];(function w(n){r.push(n);for(const c of n.children||[])w(c);})(x);return r;};
  const y=String(new Date().getFullYear());
  const data={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active'},{id:'c2',name:'개인 일정',category:'hiking',status:'active'}],activityTypes:[{id:'t1',clubId:'c1',name:'산행'},{id:'t2',clubId:'c2',name:'산행'},{id:'t3',clubId:'c1',name:'백패킹'}],schedules:[],certifications:[],goals:[],challenges:[],
@@ -125,7 +125,7 @@ console.log('11-23-3 activity title tests ok');
 console.log('11-23-3b summary label tests ok');
 // ---------- 11-23-3c year number, calendar empty note ----------
 {
- const act=await import('../moily-activity.mjs?v=11-29-1');const all=x=>{const r=[];(function w(n){r.push(n);for(const c of n.children||[])w(c);})(x);return r;};
+ const act=await import('../moily-activity.mjs?v=11-29-3');const all=x=>{const r=[];(function w(n){r.push(n);for(const c of n.children||[])w(c);})(x);return r;};
  const nodes=all(act.renderActivity({clubs:[{id:'c1',name:'오르내림',status:'active'}],activityTypes:[],activities:[],schedules:[],certifications:[],goals:[],challenges:[]},{},()=>{},{}));
  await ok(()=>{const sel=nodes.find(n=>n.className==='activity-period');assert.equal(sel.children[0]._text,String(new Date().getFullYear()));assert.ok(nodes.some(n=>n._text===new Date().getFullYear()+'년 기록이 아직 없어요.'));});
  await ok(()=>{assert.ok(sh.includes("e.classList.add('calendar-empty')"));assert.ok(css.includes('.moily .calendar-empty{align-self:stretch'));assert.ok(!readFileSync('moily-activity.mjs','utf8').includes('\u0000'));});
@@ -156,7 +156,7 @@ console.log('11-25-2 tests ok');
 await ok(()=>{const p=readFileSync('moily-icon-preview.html','utf8');assert.ok(p.includes('moilyLockedIconGroups'));assert.ok(p.includes("' · 잠김'"));});
 console.log('11-25-2b tests ok');
 // ---------- 11-25-3 club icon picker ----------
-{const {renderClubs}=await import('../moily-clubs.mjs?v=11-29-1');const moilyClubTemplates={hiking:{label:'등산',icon:'mountain',color:'#2F6B4F',activities:['산행','먹벙']},travel:{label:'여행',icon:'travel',color:'#3E8E9E',activities:['여행']}};let sent=null;const state={creating:true};let root;const draw=()=>{root=renderClubs({clubs:[]},moilyClubTemplates,state,draw,async d=>{sent=d;});};draw();
+{const {renderClubs}=await import('../moily-clubs.mjs?v=11-29-3');const moilyClubTemplates={hiking:{label:'등산',icon:'mountain',color:'#2F6B4F',activities:['산행','먹벙']},travel:{label:'여행',icon:'travel',color:'#3E8E9E',activities:['여행']}};let sent=null;const state={creating:true};let root;const draw=()=>{root=renderClubs({clubs:[]},moilyClubTemplates,state,draw,async d=>{sent=d;});};draw();
 const nodes=()=>{const a=[];(function walk(x){a.push(x);for(const c of x.children||x.childNodes||[])walk(c);})(root);return a;};
 await ok(async()=>{let toggle=nodes().find(x=>x.className==='clubs-icon-toggle');assert.equal(toggle.textContent,'아이콘 바꾸기');assert.equal(toggle.getAttribute('aria-expanded'),'false');assert.equal(nodes().filter(x=>x.className==='clubs-icon-cell').length,0);
  toggle.onclick();toggle=nodes().find(x=>x.className==='clubs-icon-toggle');assert.equal(toggle.getAttribute('aria-expanded'),'true');const cells=nodes().filter(x=>x.className==='clubs-icon-cell');assert.equal(cells.length,44);
@@ -169,7 +169,7 @@ await ok(()=>{assert.ok(sy.replace(/\?v=[\w-]+/g,'?v=@').includes("import {moily
 await ok(()=>{const c2=readFileSync('moily-clubs.mjs','utf8');assert.equal((c2.split('iconPicker(draft,state,redraw,').length-1),3)/* definition + create + edit */;assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .clubs-icon-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))'));});}
 console.log('11-25-3 tests ok');
 // ---------- 11-25-3b 세부 활동 유형 inside 모임 정보 수정 ----------
-{const {renderClubs}=await import('../moily-clubs.mjs?v=11-29-1');
+{const {renderClubs}=await import('../moily-clubs.mjs?v=11-29-3');
 const data={clubs:[{id:'c1',name:'오르내림',category:'hiking',icon:'mountain',color:'#2F6B4F',status:'active',version:1}],activityTypes:[{id:'t1',clubId:'c1',name:'산행',version:1,sortOrder:0},{id:'t2',clubId:'c1',name:'먹벙',version:1,sortOrder:1}],schedules:[],activities:[],goals:[]};
 const state={selectedId:'c1',edit:{id:'c1',name:'오르내림',description:'',color:'#2F6B4F',icon:'mountain',version:1}};const saved=[];
 const root=renderClubs(data,{hiking:{label:'등산',icon:'mountain'}},state,()=>{},null,async()=>{},async(...a)=>{saved.push(a);},null,null,null);
@@ -182,7 +182,7 @@ console.log('11-25-3b tests ok');
 await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .clubs-types-card form{display:flex;flex-direction:row')));
 console.log('11-25-3c tests ok');
 // ---------- 11-25-3d 세부 활동 유형 삭제 ----------
-{const {renderClubs}=await import('../moily-clubs.mjs?v=11-29-1');
+{const {renderClubs}=await import('../moily-clubs.mjs?v=11-29-3');
 const mk=(types,schedules)=>({clubs:[{id:'c1',name:'오르내림',category:'hiking',icon:'mountain',color:'#2F6B4F',status:'active',version:1}],activityTypes:types,schedules,activities:[],goals:[]});
 const types=[{id:'t1',clubId:'c1',name:'산행',version:1,sortOrder:0},{id:'t2',clubId:'c1',name:'먹벙',version:1,sortOrder:1}];
 const sent=[];const view=(data,state)=>{const r=renderClubs(data,{hiking:{label:'등산',icon:'mountain'}},state,()=>{},null,async()=>{},async(...a)=>{sent.push(a);},null,null,null);const f=[];(function walk(x){f.push(x);for(const c of x.children||x.childNodes||[])walk(c);})(r);return f;};
@@ -200,7 +200,7 @@ console.log('11-25-3d tests ok');
 await ok(()=>{const h=readFileSync('moily-home.mjs','utf8'),c5=readFileSync('moily-shell.css','utf8');assert.ok(!h.includes('function activityRow'));assert.ok(!h.includes('activityRow('));assert.ok(!c5.includes('.home-activities{'));assert.ok(c5.includes('.moily .clubs-detail-banner>.moily-button{border:0;box-shadow:none;text-decoration:none}'));});
 console.log('11-25-3e tests ok');
 // ---------- 11-25-4 활동 유형 아이콘 · 색 ----------
-{const {renderClubs}=await import('../moily-clubs.mjs?v=11-29-1');
+{const {renderClubs}=await import('../moily-clubs.mjs?v=11-29-3');
 const data={clubs:[{id:'c1',name:'오르내림',category:'hiking',icon:'mountain',color:'#2F6B4F',status:'active',version:1}],activityTypes:[{id:'t1',clubId:'c1',name:'산행',icon:'mountain',color:'#2F6B4F',version:1,sortOrder:0},{id:'t2',clubId:'c1',name:'먹벙',icon:'mountain',color:'#F4D36A',version:2,sortOrder:1}],schedules:[],activities:[],goals:[]};
 const state={selectedId:'c1',edit:{id:'c1',name:'오르내림',description:'',color:'#2F6B4F',icon:'mountain',version:1}};const sent=[];
 const view=()=>{const r=renderClubs(data,{hiking:{label:'등산',icon:'mountain'}},state,()=>{},null,async()=>{},async(...a)=>{sent.push(a);},null,null,null);const f=[];(function walk(x){f.push(x);for(const c of x.children||x.childNodes||[])walk(c);})(r);return f;};
@@ -224,7 +224,7 @@ console.log('11-25-6 tests ok');
 await ok(()=>{const c8=readFileSync('moily-clubs.mjs','utf8');assert.ok(c8.includes("trashed:'삭제한 모임'}[filter]"));assert.ok(c8.includes("'삭제한 모임이 없어요.'"));assert.ok(c8.includes("go.href='#my/trash'"));assert.ok(!c8.includes("'휴지통이 비어 있어요.'"));});
 console.log('11-25-7 tests ok');
 // ---------- 11-25-8 직접 입력 · 수정에서 활동 유형 · 설정 두 칸 · 전체 보기 ----------
-{const {renderClubs}=await import('../moily-clubs.mjs?v=11-29-1');
+{const {renderClubs}=await import('../moily-clubs.mjs?v=11-29-3');
  const tpl={hiking:{label:'등산',icon:'mountain',activities:['산행']},running:{label:'러닝',icon:'footprints',activities:['러닝']},other:{label:'기타',icon:'shapes',activities:['정기 모임']}};
  const walk=r=>{const f=[];(function w(x){f.push(x);for(const c of x.children||x.childNodes||[])w(c);})(r);return f;};
  // create with a typed kind
@@ -274,7 +274,7 @@ await ok(async()=>{const ic=await import('../moily-icons.mjs?v=test-1125-11');
  const cases={'탁구':'pingpong','사회인 야구':'baseball','배구':'volleyball','포켓볼':'billiards','스윙댄스':'dance','주짓수':'martial','서핑':'surf','패들보드':'surf','스쿠버 다이빙':'surf','수영':'swim','오토바이 투어':'drive','모터사이클':'drive','캠핑카':'drive','바이크':'drive','자전거 라이딩':'bike','캠핑':'camp','베이킹':'cook','텃밭':'plant','수채화':'draw','미술관 전시':'show','뜨개':'craft','영어 스터디':'language','주식 스터디':'invest','스터디':'study','보드게임':'game','스노보드':'ski'};
  for(const [k,v] of Object.entries(cases))assert.equal(ic.moilyActivityKind(k),v,k);
  assert.equal(ic.moilyClubKindLabel({category:'hiking'},{hiking:{label:'등산'}}),'등산');assert.equal(ic.moilyClubKindLabel({category:'독서'},{hiking:{label:'등산'}}),'독서');assert.equal(ic.moilyClubKindLabel({},{}),'기타');assert.equal(ic.moilyClubKindLabel({category:'__custom'},{}),'기타');});
-{const {renderClubs}=await import('../moily-clubs.mjs?v=11-29-1');
+{const {renderClubs}=await import('../moily-clubs.mjs?v=11-29-3');
  const tpl={hiking:{label:'등산',icon:'mountain',activities:['산행','먹벙']},running:{label:'러닝',icon:'footprints',activities:['러닝','훈련']},other:{label:'기타',icon:'shapes',activities:['정기 모임']}};
  const club={id:'c1',name:'오르내림',category:'hiking',icon:'mountain',color:'#2F6B4F',status:'active',version:1};const data={clubs:[club],activityTypes:[{id:'t1',clubId:'c1',name:'산행',version:1},{id:'t2',clubId:'c1',name:'러닝',version:1}],schedules:[]};
  const walk=r=>{const f=[];(function w(x){f.push(x);for(const c of x.children||x.childNodes||[])w(c);})(r);return f;};
@@ -299,14 +299,14 @@ await ok(()=>{const c=readFileSync('moily-shell.css','utf8'),p=readFileSync('moi
 console.log('11-25-15 tests ok');
 // ---------- 11-26-1 거리 칸 ----------
 await ok(async()=>{const s=readFileSync('moily-clubs.mjs','utf8');assert.ok(s.includes("const showDistance=s.distance>0||DISTANCE_KINDS.has(kind)||DISTANCE_KINDS.has(moilyActivityKind(c.category));"));
- const m=await import('../moily-clubs.mjs?v=11-29-1');for(const k of ['hike','run','bike','swim'])assert.ok(m.DISTANCE_KINDS.has(k));for(const k of ['book','tennis','more','board'])assert.ok(!m.DISTANCE_KINDS.has(k));
+ const m=await import('../moily-clubs.mjs?v=11-29-3');for(const k of ['hike','run','bike','swim'])assert.ok(m.DISTANCE_KINDS.has(k));for(const k of ['book','tennis','more','board'])assert.ok(!m.DISTANCE_KINDS.has(k));
  assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .clubs-stats.clubs-stats--two{grid-template-columns:repeat(2,minmax(0,1fr))}'));});
 console.log('11-26-1 tests ok');
 // ---------- 11-26-2 종류 필터 ----------
 await ok(async()=>{const cl=readFileSync('moily-clubs.mjs','utf8'),ac=readFileSync('moily-activity.mjs','utf8');
  assert.ok(cl.includes("if(filter!=='trashed'&&kinds.length>=2){"));assert.ok(cl.includes("const clubs=state.kindFilter?base.filter(c=>moilyClubKindLabel(c,templates)===state.kindFilter):base;"));
  assert.ok(ac.includes("(!scope||scope.has(a.clubId))"));assert.ok(readFileSync('moily-shell.mjs','utf8').includes('{templates:homeTemplates,bookmark:'));
- const m=await import('../moily-activity.mjs?v=11-29-1');const data={clubs:[{id:'a',status:'active',category:'hiking'},{id:'b',status:'active',category:'독서'},{id:'c',status:'active',category:'독서'},{id:'d',status:'archived',category:'독서'}]};const tp={hiking:{label:'등산'}};
+ const m=await import('../moily-activity.mjs?v=11-29-3');const data={clubs:[{id:'a',status:'active',category:'hiking'},{id:'b',status:'active',category:'독서'},{id:'c',status:'active',category:'독서'},{id:'d',status:'archived',category:'독서'}]};const tp={hiking:{label:'등산'}};
  assert.equal(m.activityScope(data,{},tp),null);assert.deepEqual([...m.activityScope(data,{kindFilter:'독서'},tp)],['b','c']);assert.deepEqual([...m.activityScope(data,{kindFilter:'등산'},tp)],['a']);assert.deepEqual([...m.activityScope(data,{clubFilter:'b',kindFilter:'등산'},tp)],['b']);
  const ov=m.certificationOverview({certifications:[],challenges:[]},{clubIds:new Set(['a'])});assert.ok(Array.isArray(ov));});
 console.log('11-26-2 tests ok');
@@ -378,5 +378,12 @@ console.log('11-28-4 tests ok');
  const css=readFileSync('moily-shell.css','utf8'),tail=css.slice(css.indexOf('/* 11-29-2'));
  await ok(()=>{for(const r of ['.moily{--moily-muted:#5E7066}','.moily .moily-caption{font-size:13px','.moily :where(.moily-caption){color:var(--moily-muted)}','.moily .moily-card-title{font-size:18px;font-weight:700','#shell-nav .moily-nav-item{font-size:12px}'])assert.ok(tail.includes(r),r);});
  await ok(()=>{const sizes=[...tail.matchAll(/font-size:(\d+)px/g)].map(m=>+m[1]);assert.ok(sizes.every(s=>[12,13,15,16,18,24].includes(s)),sizes.join());});
- await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-29-2'),f);});
+ await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-29-3'),f);});
+}
+
+/* 11-29-3 밑줄 링크 */
+{
+ const css=readFileSync('moily-shell.css','utf8'),tail=css.slice(css.indexOf('/* 11-29-3'));
+ await ok(()=>{assert.ok(tail.includes('.moily .clubs-trash-link{')&&tail.includes('text-decoration:none')&&tail.includes('border-radius:999px'));});
+ await ok(()=>{const a=readFileSync('moily-activity.mjs','utf8');assert.ok(!a.includes("el('a','',' 모임 추가')"));assert.ok(a.includes("title:'먼저 모임을 만들어 주세요.'"));});
 }

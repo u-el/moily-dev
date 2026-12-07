@@ -135,7 +135,7 @@ export function renderActivity(data,state,refresh,api){
  const art=el('span','activity-banner-art');art.setAttribute('aria-hidden','true');art.append(moilyIcon(rows[0]?kindOf(rows[0]):'hike',{size:64}));
  const pencil=el('button','activity-banner-edit');pencil.type='button';pencil.setAttribute('aria-label','활동 기록하기');pencil.title='활동 기록하기';pencil.disabled=!clubs.length;pencil.append(moilyIcon('edit',{size:22}));pencil.onclick=()=>startCreate(null);
  banner.append(text,art,pencil);root.append(banner);
- if(!clubs.length){const p=el('p','moily-caption','활동을 기록하려면 먼저 모임을 만들어 주세요. ');const a=el('a','',' 모임 추가');a.href='#clubs';a.dataset.intent='club';p.append(a);root.append(p);}
+ if(!clubs.length){/* 11-29-3 no underlined link in a sentence: an empty block with a 모임 추가 button */const a=el('a','moily-button moily-button--secondary','모임 추가');a.href='#clubs';a.dataset.intent='club';root.append(moilyEmpty({icon:'clubs',title:'먼저 모임을 만들어 주세요.',text:'활동 기록은 모임 안에 쌓여요.',action:a}));}
 
  /* Quick record: the four most recorded activity types (then the rest of the visible ones). */
  const activeIds=new Set(clubs.map(c=>c.id)),used=new Map();for(const a of rows)used.set(a.clubId+'|'+a.activityTypeId,(used.get(a.clubId+'|'+a.activityTypeId)||0)+1);

@@ -1061,3 +1061,6 @@ strong.calendar-nav-title{font-size:18px}
 .moily .my-row-text .my-row-label{font-weight:600}
 .moily .home-week-title{font-weight:700}
 @media(max-width:767px){#shell-nav .moily-nav-item{font-size:12px}}
+/* 11-29-3 밑줄 링크 대신 조용한 알약 버튼 (휴지통 · 삭제한 모임) */
+.moily .clubs-trash-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border:1px solid var(--moily-border);border-radius:999px;background:var(--moily-card);color:var(--moily-muted);font-size:13px;font-weight:600;text-decoration:none}
+.moily .clubs-trash-link:hover{color:var(--moily-text)}

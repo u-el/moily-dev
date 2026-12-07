@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {installFakeDom,tick} from './fake-dom.mjs';
 const {FakeNode}=installFakeDom();
 const {moilyBookmarkItems,moilyIsBookmarked,moilyBookmarkButton,renderBookmarks,moilyBookmarkId}=await import('../moily-bookmarks.mjs?v=11-29-1');
-const {renderActivity}=await import('../moily-activity.mjs?v=11-29-1');
+const {renderActivity}=await import('../moily-activity.mjs?v=11-29-3');
 let n=0;const ok=async f=>{await f();n++;};
 const t=s=>({toMillis:()=>s*1000});
 

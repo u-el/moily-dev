@@ -116,7 +116,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
 
 // ---------- 11-17-2 나의 모임 list ----------
 {
- const {renderClubs,clubNextSchedule}=await import('../moily-clubs.mjs?v=11-29-1');
+ const {renderClubs,clubNextSchedule}=await import('../moily-clubs.mjs?v=11-29-3');
  const icons172=await import('../moily-icons.mjs?v=11-17-2');
  const d=new Date(),k=n=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
  const data={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active',isPrimary:true},{id:'c2',name:'주말 러닝',category:'running',status:'active'},{id:'c3',name:'옛 모임',status:'trashed'}],
@@ -148,7 +148,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
 // ---------- 11-18-1 기록 tabs and 나의 활동 ----------
 {
  globalThis.window??={scrollTo(){}};
- const {renderActivity}=await import('../moily-activity.mjs?v=11-29-1');
+ const {renderActivity}=await import('../moily-activity.mjs?v=11-29-3');
  const icons181=await import('../moily-icons.mjs?v=11-18-1');
  const d=new Date(),k=n=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
  const data={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active'}],
@@ -177,7 +177,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
 
 // ---------- 11-18-2 목표 tab ----------
 {
- const {renderActivity}=await import('../moily-activity.mjs?v=11-29-1');
+ const {renderActivity}=await import('../moily-activity.mjs?v=11-29-3');
  const icons182=await import('../moily-icons.mjs?v=11-18-2');
  const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const data={clubs:[{id:'c1',name:'오르내림',category:'running',status:'active'}],activityTypes:[{id:'t1',clubId:'c1',name:'러닝'}],schedules:[],
@@ -201,7 +201,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
 await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .activity-segment{max-width:none}')));
 // ---------- 11-18-3 인증 tab ----------
 {
- const {renderActivity,certificationOverview}=await import('../moily-activity.mjs?v=11-29-1');
+ const {renderActivity,certificationOverview}=await import('../moily-activity.mjs?v=11-29-3');
  const today='2026-12-01';
  const data={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active'},{id:'c2',name:'러닝',category:'running',status:'active'}],activityTypes:[],
   activities:[{id:'a1',clubId:'c1',scheduleId:'s0',customValues:{completedDate:'2026-11-22'}},{id:'a2',clubId:'c1',customValues:{completedDate:'2026-10-03'},deletedAt:1}],
@@ -228,7 +228,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .
 
 // 11-18-3a: empty 인증 대상 → the schedule title; no repeated title
 {
- const {certificationOverview}=await import('../moily-activity.mjs?v=11-29-1');
+ const {certificationOverview}=await import('../moily-activity.mjs?v=11-29-3');
  const data={challenges:[{id:'classic',templateId:'classic',catalogId:'classic',field:'hike',title:'100대 명산',goal:100,sortOrder:1,status:'active'}],activities:[{id:'a1',clubId:'c1',scheduleId:'s0',customValues:{completedDate:'2026-10-24'}}],schedules:[{id:'s0',clubId:'c1',title:'치악산',startDate:'2026-10-24',status:'completed'},{id:'s1',clubId:'c1',title:'팔봉산',startDate:'2026-12-05',endDate:'2026-12-06',status:'planned',customValues:{certificationType:'100대 명산',certificationTarget:''}},{id:'s2',clubId:'c1',title:'연인산 · 명지산',startDate:'2026-12-12',status:'planned',customValues:{certificationType:'100대 명산'}}],certifications:[{id:'x1',catalogId:'classic',targetId:'치악산',status:'valid',activityId:'a1',certifiedAt:new Date(2026,9,24)}]};
  const o=certificationOverview(data,{today:'2026-12-01'})[0];
  await ok(()=>{assert.deepEqual(o.planned.map(x=>[x.target,x.guess]),[['팔봉산',true]]);});
