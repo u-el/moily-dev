@@ -353,3 +353,6 @@ console.log('11-27-6a tests ok');
 // 11-27-6b search box keeps its border
 await ok(()=>{assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .search-field .moily-input{min-height:44px;padding:10px 12px;border:1px solid var(--moily-border);border-radius:12px}'));});
 console.log('11-27-6b tests ok');
+// 11-28-4 photos listed in the overseas transfer items
+await ok(()=>{assert.ok(readFileSync('moily-privacy.html','utf8').includes('모임 · 일정 · 활동 기록, 사진(프로필 · 모임 대표 · 활동기록), 접속 기록(IP 주소 등)'));});
+console.log('11-28-4 tests ok');
