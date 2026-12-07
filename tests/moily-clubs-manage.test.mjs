@@ -372,3 +372,11 @@ console.log('11-28-4 tests ok');
  await ok(()=>{for(const f of ['moily-home.mjs','moily-clubs.mjs','moily-activity.mjs','moily-shell.mjs','moily-goals.mjs','moily-bookmarks.mjs','moily-search.mjs','moily-my.mjs','moily-inbox.mjs','moily-stats.mjs']){const s=readFileSync(f,'utf8');assert.ok(s.includes("import {moilyEmpty} from './moily-empty.mjs?v=11-29-1';"),f);assert.ok(s.includes('moilyEmpty({'),f);}});
  await ok(()=>{const s=readFileSync('moily-home.mjs','utf8');assert.ok(!s.includes("el('p','moily-caption','등록된 일정이 없어요.')"));assert.ok(!readFileSync('moily-bookmarks.mjs','utf8').includes('☆ 북마크를'));});
 }
+
+/* 11-29-2 글자 단계 */
+{
+ const css=readFileSync('moily-shell.css','utf8'),tail=css.slice(css.indexOf('/* 11-29-2'));
+ await ok(()=>{for(const r of ['.moily{--moily-muted:#5E7066}','.moily .moily-caption{font-size:13px','.moily :where(.moily-caption){color:var(--moily-muted)}','.moily .moily-card-title{font-size:18px;font-weight:700','#shell-nav .moily-nav-item{font-size:12px}'])assert.ok(tail.includes(r),r);});
+ await ok(()=>{const sizes=[...tail.matchAll(/font-size:(\d+)px/g)].map(m=>+m[1]);assert.ok(sizes.every(s=>[12,13,15,16,18,24].includes(s)),sizes.join());});
+ await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-29-2'),f);});
+}

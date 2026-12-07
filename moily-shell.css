@@ -1044,3 +1044,20 @@ strong.calendar-nav-title{font-size:18px}
 .moily .moily-empty--compact .moily-empty-art{width:36px;height:36px;border-radius:12px;margin:0;flex:none;background:var(--moily-card)}
 .moily .moily-empty--compact .moily-empty-title{font-size:14px;font-weight:600}
 .moily .moily-empty--compact .moily-empty-text{font-size:13px}
+/* 11-29-2 글자 단계: 12 (아주 작은 표시) · 13 (설명) · 15 (본문) · 16 (항목 제목) · 18 (구역 제목) · 24 (화면 제목).
+   설명 글은 본문보다 옅게(--moily-muted), 굵기는 400 본문 · 600 항목 · 700 제목, 800은 로고 · 큰 숫자만. */
+.moily{--moily-muted:#5E7066}
+.moily .moily-caption{font-size:13px;line-height:1.5}
+.moily :where(.moily-caption){color:var(--moily-muted)}
+.moily .moily-card-title{font-size:18px;font-weight:700;line-height:1.4}
+.moily .moily-chip{font-size:13px}
+.moily .moily-empty-text{opacity:1;color:var(--moily-muted)}
+.moily .home-date-month,.moily .home-date-week{font-size:12px}
+.moily .moily-home .home-greeting{font-size:15px}
+.moily .activity-summary-name,.moily .activity-quick-item>.activity-quick-name{font-size:13px}
+.moily .my-tile-label{font-size:13px;font-weight:600}
+.moily .my-menu-title,.moily .clubs-list-title{font-size:18px;font-weight:700}
+.moily .my-profile-name{font-weight:700}
+.moily .my-row-text .my-row-label{font-weight:600}
+.moily .home-week-title{font-weight:700}
+@media(max-width:767px){#shell-nav .moily-nav-item{font-size:12px}}
