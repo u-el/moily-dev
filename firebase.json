@@ -20,6 +20,7 @@
     "public": ".",
     "ignore": [
       "firebase.json",
+      "store/**",
       ".firebaserc",
       "firestore.rules",
       "storage.rules",
