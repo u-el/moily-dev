@@ -36,7 +36,7 @@ await ok(async()=>{const state={filter:'archived',myBack:{filter:'archived',labe
  await ok(()=>assert.ok(!detail.host.textContent.includes('준비 중')));
  const trashedDetail=mount(draw=>renderClubs(data,{},{selectedId:'c2',detailTab:'home'},draw,null,null,null,null,null,null));
  await ok(()=>assert.equal(trashedDetail.host.find(x=>x.tagName==='A'&&x.dataset?.intent==='schedule'),null)); // trashed club: no add
- const {renderHome}=await import('../moily-home.mjs?v=11-31-2');
+ const {renderHome}=await import('../moily-home.mjs?v=11-31-3');
  const home=new FakeNode('main');home.append(renderHome({...data,clubs:[],schedules:[]},{},null,{},null));
  await ok(()=>{const add=home.find(x=>x.tagName==='A'&&x.textContent==='모임 추가'&&x.dataset.intent==='club');assert.ok(add);assert.ok(!home.textContent.includes('다음 개발 단계'));});
 }

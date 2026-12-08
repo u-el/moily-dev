@@ -250,7 +250,7 @@ console.log('11-25-7 tests ok');
 await ok(()=>{const sy=readFileSync('sync.mjs','utf8'),sh=readFileSync('moily-shell.mjs','utf8'),hm=readFileSync('moily-home.mjs','utf8'),cs=readFileSync('moily-shell.css','utf8');
  assert.ok(sy.includes("function customClubKind(k){return typeof k==='string'&&k.trim()===k&&k.length>=1&&k.length<=20&&!Object.hasOwn(moilyClubTemplates,k)&&k!=='__custom';}"));
  assert.ok(sy.includes("...(category===undefined?{}:{category})"));
- assert.ok(hm.includes("sectionHead('나의 모임','#clubs','','clubs-all')"));assert.ok(sh.includes("if(intent==='clubs-all'&&next==='clubs'){Object.assign(clubState,{filter:'all'"));
+ assert.ok(hm.includes("sectionHead('나의 모임','#clubs','','clubs-all','clubs')"));assert.ok(sh.includes("if(intent==='clubs-all'&&next==='clubs'){Object.assign(clubState,{filter:'all'"));
  assert.ok(cs.includes('.moily .clubs-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}'));});
 console.log('11-25-8 tests ok');
 // ---------- 11-25-9 추가 후보 14 (locked until the user checks them) ----------
@@ -378,7 +378,7 @@ console.log('11-28-4 tests ok');
  const css=readFileSync('moily-shell.css','utf8'),tail=css.slice(css.indexOf('/* 11-29-2'));
  await ok(()=>{for(const r of ['.moily{--moily-muted:#5E7066}','.moily .moily-caption{font-size:13px','.moily :where(.moily-caption){color:var(--moily-muted)}','.moily .moily-card-title{font-size:18px;font-weight:700','#shell-nav .moily-nav-item{font-size:12px}'])assert.ok(tail.includes(r),r);});
  await ok(()=>{const sizes=[...tail.matchAll(/font-size:(\d+)px/g)].map(m=>+m[1]);assert.ok(sizes.every(s=>[12,13,15,16,18,24,32].includes(s)),sizes.join());assert.ok([...tail.matchAll(/font-size:32px/g)].length<=2);/* 11-31-1 32px is the slogan display step only */});
- await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-31-2'),f);});
+ await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-31-3'),f);});
 }
 
 /* 11-29-3 밑줄 링크 */
@@ -463,7 +463,7 @@ console.log('11-28-4 tests ok');
 
 /* 11-29-13 처음 쓰는 사람용 안내 */
 {
- const {homeGuideSteps,homeSummary,homeGuideKey}=await import('../moily-home.mjs?v=11-31-2');
+ const {homeGuideSteps,homeSummary,homeGuideKey}=await import('../moily-home.mjs?v=11-31-3');
  const club={id:'c1',name:'산',status:'active',deletedAt:null};
  await ok(()=>{const d={clubs:[],schedules:[],goals:[]};const s=homeGuideSteps(d,homeSummary(d));assert.deepEqual(s.map(x=>x.key),['club','schedule','goal']);assert.ok(s.every(x=>!x.done));});
  await ok(()=>{const d={clubs:[club],schedules:[{id:'s1',clubId:'c1',status:'planned',startDate:'2026-12-10',deletedAt:null}],goals:[{id:'g1',deletedAt:null,status:'active'}]};assert.ok(homeGuideSteps(d,homeSummary(d)).every(x=>x.done));});
@@ -475,7 +475,7 @@ console.log('11-28-4 tests ok');
 
 /* 11-29-14 MY 고객지원 */
 {
- const {moilyFaq,moilySupportMail,moilySupportEmail}=await import('../moily-my.mjs?v=11-29-15');
+ const {moilyFaq,moilySupportMail,moilySupportEmail}=await import('../moily-my.mjs?v=11-31-3');
  await ok(()=>{assert.equal(moilyFaq.length,10);assert.ok(moilyFaq.every(([q,a])=>q.endsWith('?')&&a.length>20));assert.ok(!moilyFaq.some(([,a])=>a.includes('마이 →')));});
  await ok(()=>{const m=moilySupportMail('11-29-14','TestAgent/1.0');assert.ok(m.startsWith('mailto:'+moilySupportEmail+'?subject='));const body=decodeURIComponent(m.split('&body=')[1]);assert.ok(body.includes('모일리 버전: 11-29-14'));assert.ok(body.includes('기기: TestAgent/1.0'));});
  const my=readFileSync('moily-my.mjs','utf8'),sh=readFileSync('moily-shell.mjs','utf8'),css=readFileSync('moily-shell.css','utf8');
@@ -497,7 +497,7 @@ console.log('11-28-4 tests ok');
   s=mem();assert.equal(moilyInstallTipVisit(phone,store,s),false);
   const broken=mem();broken.setItem(moilyInstallTipKey,'{bad');assert.equal(moilyInstallTipVisit(phone,broken,mem()),false);});
  const {installFakeDom}=await import('./fake-dom.mjs');installFakeDom();
- const {renderHome}=await import('../moily-home.mjs?v=11-31-2');
+ const {renderHome}=await import('../moily-home.mjs?v=11-31-3');
  const walk=r=>{const all=[];(function w(x){all.push(x);for(const c of x.children||x.childNodes||[])w(c);})(r);return all;};
  const data={clubs:[],schedules:[],goals:[],profile:{nickname:'테스트'}};
  await ok(()=>{const all=walk(renderHome(data,{},null));assert.equal(all.filter(x=>String(x.className).startsWith('home-banner-slide')).length,3);assert.ok(!all.some(x=>x.className==='home-install-tip'));});
@@ -512,7 +512,7 @@ console.log('11-28-4 tests ok');
 /* 11-31-1 홈 인사말 · 슬로건 사진 카드 */
 {
  const {installFakeDom}=await import('./fake-dom.mjs');installFakeDom();
- const {renderHome,homeBanners}=await import('../moily-home.mjs?v=11-31-2');
+ const {renderHome,homeBanners}=await import('../moily-home.mjs?v=11-31-3');
  const walk=r=>{const all=[];(function w(x){all.push(x);for(const c of x.children||x.childNodes||[])w(c);})(r);return all;};
  const all=walk(renderHome({clubs:[],schedules:[],goals:[],profile:{nickname:'서현'}},{},null));
  await ok(()=>{assert.deepEqual(homeBanners[0].slogan,['모임해?','모임하고 싶어?','모일리 해!']);assert.ok(!homeBanners[0].cta);});
@@ -525,25 +525,25 @@ console.log('11-28-4 tests ok');
 /* 11-31-1b 홈 제목 숨김 */
 {
  const css=readFileSync('moily-shell.css','utf8');
- await ok(()=>{assert.ok(css.includes('#shell-main:has(.moily-home) .shell-title-row{position:absolute;width:1px;height:1px;'));for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-31-2'),f);});
+ await ok(()=>{assert.ok(css.includes('#shell-main:has(.moily-home) .shell-title-row{position:absolute;width:1px;height:1px;'));for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-31-3'),f);});
 }
 
 /* 11-31-1c 탭 제목 숨김 */
 {
  const css=readFileSync('moily-shell.css','utf8'),sh=readFileSync('moily-shell.mjs','utf8');
- await ok(()=>{assert.ok(sh.includes("$('shell-main').dataset.page=next;$('shell-title').textContent="));assert.ok(css.includes('#shell-main:is([data-page=calendar],[data-page=clubs],[data-page=activity],[data-page=my]) #shell-title{position:absolute;'));assert.ok(readFileSync('moily-shell.html','utf8').includes('moily-shell.css?v=11-31-2'));});
+ await ok(()=>{assert.ok(sh.includes("$('shell-main').dataset.page=next;$('shell-title').textContent="));assert.ok(css.includes('#shell-main:is([data-page=calendar],[data-page=clubs],[data-page=activity],[data-page=my]) #shell-title{position:absolute;'));assert.ok(readFileSync('moily-shell.html','utf8').includes('moily-shell.css?v=11-31-3'));});
 }
 
 /* 11-31-1d 도구 버튼을 탭 줄 오른쪽 끝으로 */
 {
  const css=readFileSync('moily-shell.css','utf8');
- await ok(()=>{assert.ok(css.includes('#shell-main:is([data-page=clubs],[data-page=activity]) .shell-title-row{position:absolute;top:0;right:0;margin:0;z-index:2}'));assert.ok(css.includes('#shell-main[data-page=activity] .activity-segment{width:auto;margin-right:52px}'));assert.ok(readFileSync('moily-shell.html','utf8').includes('moily-shell.css?v=11-31-2'));});
+ await ok(()=>{assert.ok(css.includes('#shell-main:is([data-page=clubs],[data-page=activity]) .shell-title-row{position:absolute;top:0;right:0;margin:0;z-index:2}'));assert.ok(css.includes('#shell-main[data-page=activity] .activity-segment{width:auto;margin-right:52px}'));assert.ok(readFileSync('moily-shell.html','utf8').includes('moily-shell.css?v=11-31-3'));});
 }
 
 /* 11-31-2 홈 최근 활동 기록 · 나의 활동 통계 */
 {
  const {installFakeDom}=await import('./fake-dom.mjs');installFakeDom();
- const {renderHome,homeRecords,homeRecordTitle,homeStatBars,HOME_STAT_COLORS}=await import('../moily-home.mjs?v=11-31-2');
+ const {renderHome,homeRecords,homeRecordTitle,homeStatBars,HOME_STAT_COLORS}=await import('../moily-home.mjs?v=11-31-3');
  const walk=r=>{const all=[];(function w(x){all.push(x);for(const c of x.children||x.childNodes||[])w(c);})(r);return all;};
  const now=new Date(2026,11,8),cv=d=>({completedDate:d});
  const data={clubs:[{id:'c1',name:'오르내림',status:'active',color:'#2F6B4F'}],schedules:[{id:'s1',clubId:'c1',title:'치악산 비로봉',startDate:'2026-12-06'}],goals:[],
@@ -559,4 +559,18 @@ console.log('11-28-4 tests ok');
  await ok(()=>{const all=walk(renderHome({...data,activities:undefined},{},null));assert.ok(!all.some(x=>String(x.className).startsWith('home-recent-card')));});
  const css=readFileSync('moily-shell.css','utf8');
  await ok(()=>{for(const r of ['.moily .home-recent-card{','.moily .home-stats-tab[aria-pressed=true]{','.moily .home-stats-bar{'])assert.ok(css.includes(r),r);});
+}
+
+/* 11-31-3 홈 카드 다듬기 */
+{
+ const {installFakeDom}=await import('./fake-dom.mjs');installFakeDom();
+ const {renderHome}=await import('../moily-home.mjs?v=11-31-3');
+ const walk=r=>{const all=[];(function w(x){all.push(x);for(const c of x.children||x.childNodes||[])w(c);})(r);return all;};
+ const data={clubs:[],schedules:[],goals:[{id:'g1',title:'백대명산',targetValue:100,metric:'count',status:'active',deletedAt:null}],activities:[],activityTypes:[]};
+ const all=walk(renderHome(data,{},null));
+ await ok(()=>{const tiles=all.filter(x=>x.className==='home-quick-tile');assert.deepEqual(tiles.map(x=>x.textContent),['일정 등록','활동 기록','모임 만들기','목표 설정']);assert.deepEqual(tiles.map(x=>x.dataset.intent),['schedule','activity','club','goal']);assert.deepEqual(tiles.map(x=>x.dataset.tone),['green','blue','orange','purple']);});
+ await ok(()=>{const titles=all.filter(x=>String(x.className).includes('home-section-title')).map(x=>x.textContent);for(const t of ['나의 모임','내 캘린더','이번 주 일정','나의 목표 달성률','빠른 등록','최근 활동 기록','나의 활동 통계'])assert.ok(titles.includes(t),t);assert.ok(all.filter(x=>x.className==='home-section-icon').length>=7);});
+ await ok(()=>{const b=all.find(x=>String(x.className).includes('home-goal-board'));assert.ok(b);assert.ok(all.some(x=>x.className==='my-goal-list'));});
+ const my=readFileSync('moily-my.mjs','utf8'),css=readFileSync('moily-shell.css','utf8');
+ await ok(()=>{assert.ok(my.includes('export function moilyGoalBoard(ach){'));assert.ok(my.includes('else aBody.append(...moilyGoalBoard(ach));'));for(const r of ['.moily .home-quick-tile[data-tone=green]{','.moily[data-theme=dark] .home-quick-tile{','.moily .moily-home a.home-week-item .moily-tag{background:var(--moily-action)'])assert.ok(css.includes(r),r);});
 }

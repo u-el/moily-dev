@@ -24,7 +24,7 @@ ok(()=>{assert.ok(my.includes("if(state.view==='notices')return renderNotices(da
 ok(()=>{assert.ok(sh.includes("watchNotices(api,g,false);"));assert.ok(sh.includes('stopNotices();stopNotices=()=>{};noticeAdmin=false;homeData={};'));assert.ok(sh.includes("'help','notices'];"));assert.ok(sh.includes('notices:{unread:noticeUnread,lastSeen:noticeSeen,markSeen:markNoticesSeen,'));assert.ok(sh.includes('icon:moilyIcon(routeIcons[key])}))));updateNoticeDot();'));});
 ok(()=>{assert.ok(inbox.includes('if(notices?.unread>0)'));assert.ok(inbox.includes("'새 공지'"));});
 ok(()=>{for(const r of ['.moily #shell-nav-items a[data-dot]::after{','.moily .my-row-meta.my-row-new{','.moily .my-notice-text{margin:0;font-size:15px;line-height:1.7;white-space:pre-line'])assert.ok(css.includes(r),r);const tail=css.slice(css.indexOf('/* 11-30-2')).split('/* 11-31-1')[0];assert.ok([...tail.matchAll(/font-size:(\d+)px/g)].every(m=>[12,13,15,16,18,24].includes(+m[1])));});
-const {moilyNoticeDate,moilyNoticeErrors}=await import('../moily-my.mjs?v=11-29-15');
+const {moilyNoticeDate,moilyNoticeErrors}=await import('../moily-my.mjs?v=11-31-3');
 ok(()=>{assert.equal(moilyNoticeDate({toMillis:()=>new Date(2026,11,8,9).getTime()}),'2026.12.08');assert.equal(moilyNoticeDate(null),'');});
 /* 11-30-3 admin screens */
 ok(()=>{for(const c of ['moily/notice-title','moily/notice-title-long','moily/notice-body','moily/notice-body-long','moily/notice-offline','moily/notice-gone','permission-denied'])assert.ok(moilyNoticeErrors[c],c);});
@@ -34,7 +34,7 @@ ok(()=>{const c2=readFileSync('moily-shell.css','utf8'),tail=c2.slice(c2.indexOf
 ok(()=>{const my3=readFileSync('moily-my.mjs','utf8');assert.equal(my3.split('notices?.markSeen?.();').length,3);});
 /* 11-30-4 home notice bar */
 {
- const {moilyHomeNotice,moilyNoticeHomeKey}=await import('../moily-home.mjs?v=11-31-2');
+ const {moilyHomeNotice,moilyNoticeHomeKey}=await import('../moily-home.mjs?v=11-31-3');
  const ts=ms=>({toMillis:()=>ms});const now=Date.UTC(2026,11,8);const day=864e5;
  const pin={id:'p1',title:'고정 공지',status:'published',pinned:true,publishedAt:ts(now-40*day)};
  const fresh={id:'f1',title:'새 소식',status:'published',pinned:false,publishedAt:ts(now-day)};
@@ -43,7 +43,7 @@ ok(()=>{const my3=readFileSync('moily-my.mjs','utf8');assert.equal(my3.split('no
  await ok(()=>{assert.equal(moilyNoticeHomeKey('u1'),'moily.noticeHome.u1');assert.equal(moilyHomeNotice([fresh,pin,draft],0,null,now).id,'p1');});
  await ok(()=>{assert.equal(moilyHomeNotice([fresh,pin],0,'p1',now).id,'f1');assert.equal(moilyHomeNotice([fresh,old],now-5*day,null,now).id,'f1');assert.equal(moilyHomeNotice([old],now-5*day,null,now),null);assert.equal(moilyHomeNotice([draft],0,null,now),null);assert.equal(moilyHomeNotice(null,0),null);});
  const {installFakeDom}=await import('./fake-dom.mjs');installFakeDom();
- const {renderHome}=await import('../moily-home.mjs?v=11-31-2');
+ const {renderHome}=await import('../moily-home.mjs?v=11-31-3');
  const walk=r=>{const all=[];(function w(x){all.push(x);for(const c of x.children||x.childNodes||[])w(c);})(r);return all;};
  await ok(()=>{let opened=0,closed=0;const all=walk(renderHome({clubs:[],schedules:[],goals:[]},{},null,{},null,{notice:{title:'점검 안내',pinned:true,open:()=>opened++,close:()=>closed++}}));
   const bar=all.find(x=>x.className==='home-notice');assert.ok(bar);assert.ok(bar.textContent.includes('점검 안내'));assert.ok(bar.textContent.includes('공지'));

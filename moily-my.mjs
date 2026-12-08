@@ -75,6 +75,19 @@ export function myGoalAchievement(data){
  const rows=sortGoals(goals,data).slice(0,3).map(g=>{const p=goalProgress(g,data),club=g.clubId&&(data.clubs||[]).find(c=>c.id===g.clubId);return {id:g.id,title:g.title,current:p.current,target:p.target,done:p.done,kind:p.metric[4]?'hike':club?moilyClubIconName(club):'record'};});
  return {percent,rows,count:goals.length};
 }
+/* 11-31-3 the mean-progress donut + top 3 list, shared by MY and home. Returns [donut, list]. */
+export function moilyGoalBoard(ach){
+  const ns='http://www.w3.org/2000/svg',ring=document.createElementNS(ns,'svg'),mk=(attrs)=>{const c=document.createElementNS(ns,'circle');for(const [k,v] of Object.entries(attrs))c.setAttribute(k,String(v));return c;};
+  ring.setAttribute('viewBox','0 0 42 42');ring.setAttribute('class','my-goal-donut');ring.setAttribute('role','img');ring.setAttribute('aria-label','목표 '+ach.count+'개 평균 달성률 '+ach.percent+'%');
+  ring.append(mk({cx:21,cy:21,r:15.915,class:'my-goal-track'}));if(ach.percent>0)ring.append(mk({cx:21,cy:21,r:15.915,class:'my-goal-fill','stroke-dasharray':ach.percent+' '+(100-ach.percent),'stroke-dashoffset':25}));
+  const txt=document.createElementNS(ns,'text');txt.setAttribute('x','21');txt.setAttribute('y','21.5');txt.setAttribute('class','my-goal-percent');txt.setAttribute('text-anchor','middle');txt.setAttribute('dominant-baseline','middle');txt.textContent=ach.percent+'%';ring.append(txt);
+  const list=el('ul','my-goal-list');
+  for(const r of ach.rows){const li=el('li','my-goal-row'),ic=el('span','my-goal-icon');ic.dataset.kind=r.kind;ic.append(moilyIcon(r.kind,{size:20}));
+   const val=el('span','my-goal-value');val.append(el('strong','',r.current.toLocaleString('ko-KR')),' / '+r.target.toLocaleString('ko-KR'));
+   const mark=el('span','my-goal-mark'+(r.done?' is-done':''));if(r.done)mark.append(moilyIcon('check',{size:14,label:'달성'}));
+   li.append(ic,el('span','my-goal-title',r.title),val,mark);list.append(li);}
+  return [ring,list];
+}
 export function mySyncStatus(data,online){
  const s=data.sync||{};
  if(!online)return {tone:'offline',title:'오프라인',text:'연결되면 변경 사항이 자동으로 동기화돼요.'};
@@ -158,18 +171,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  const aBody=el('div','moily-panel my-goals');
  if(ach===null)aBody.append(moilyLoading({label:'목표를 불러오는 중',rows:1,compact:true}));
  else if(!ach.count){aBody.classList.add('is-empty');aBody.append(moilyEmpty({icon:'flag',title:'아직 목표가 없어요.',text:'기록 → 목표에서 목표를 만들어 보세요.',compact:true}));}
- else{
-  const ns='http://www.w3.org/2000/svg',ring=document.createElementNS(ns,'svg'),mk=(attrs)=>{const c=document.createElementNS(ns,'circle');for(const [k,v] of Object.entries(attrs))c.setAttribute(k,String(v));return c;};
-  ring.setAttribute('viewBox','0 0 42 42');ring.setAttribute('class','my-goal-donut');ring.setAttribute('role','img');ring.setAttribute('aria-label','목표 '+ach.count+'개 평균 달성률 '+ach.percent+'%');
-  ring.append(mk({cx:21,cy:21,r:15.915,class:'my-goal-track'}));if(ach.percent>0)ring.append(mk({cx:21,cy:21,r:15.915,class:'my-goal-fill','stroke-dasharray':ach.percent+' '+(100-ach.percent),'stroke-dashoffset':25}));
-  const txt=document.createElementNS(ns,'text');txt.setAttribute('x','21');txt.setAttribute('y','21.5');txt.setAttribute('class','my-goal-percent');txt.setAttribute('text-anchor','middle');txt.setAttribute('dominant-baseline','middle');txt.textContent=ach.percent+'%';ring.append(txt);
-  const list=el('ul','my-goal-list');
-  for(const r of ach.rows){const li=el('li','my-goal-row'),ic=el('span','my-goal-icon');ic.dataset.kind=r.kind;ic.append(moilyIcon(r.kind,{size:20}));
-   const val=el('span','my-goal-value');val.append(el('strong','',r.current.toLocaleString('ko-KR')),' / '+r.target.toLocaleString('ko-KR'));
-   const mark=el('span','my-goal-mark'+(r.done?' is-done':''));if(r.done)mark.append(moilyIcon('check',{size:14,label:'달성'}));
-   li.append(ic,el('span','my-goal-title',r.title),val,mark);list.append(li);}
-  aBody.append(ring,list);
- }
+ else aBody.append(...moilyGoalBoard(ach));
  aSec.append(aBody);root.append(aSec);
  const edit=button('프로필 수정',{variant:'secondary',onClick:openAccount});edit.classList.add('my-edit-profile');edit.replaceChildren(icon('edit'),'프로필 수정');root.append(edit);
  /* Sync: a slim line only while offline, saving or checking; nothing when everything is saved. */

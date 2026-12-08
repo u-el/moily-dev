@@ -1221,3 +1221,27 @@ strong.calendar-nav-title{font-size:18px}
 .moily .home-stats-bar{display:block;width:min(36px,70%);border-radius:6px 6px 2px 2px}
 .moily .home-stats-name{max-width:100%;font-size:13px;color:var(--moily-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .moily .home-stats-count{font-size:13px;font-weight:700;color:var(--moily-text)}
+/* 11-31-3 home cards like the concept: section icons, smaller club cards, 내 캘린더 head, solid D-day pills, goal board, quick tiles */
+.moily .home-section-title{display:flex;align-items:center;gap:8px;min-width:0}
+.moily .home-section-icon{flex:none;display:grid;place-items:center;color:var(--moily-brand)}
+.moily .moily-home a.home-club-card{flex:0 0 min(150px,40%);grid-template-rows:88px auto}
+.moily .moily-home .home-club-body{gap:4px;padding:10px 12px 12px}
+.moily .moily-home .home-club-name{font-size:15px}
+.moily .moily-home .home-club-body .moily-tag{background:transparent;padding:0;min-height:0;color:var(--moily-muted);font-size:12px;font-weight:600}
+.moily .moily-home a.home-club-add{flex-basis:min(110px,30%)}
+.moily .moily-home .home-calendar>.home-section-head{margin-bottom:-4px}
+.moily .moily-home a.home-week-item .moily-tag{background:var(--moily-action);color:var(--moily-on-action,#fff);font-weight:700}
+.moily .moily-home a.home-goal-board{color:var(--moily-text);text-decoration:none}
+.moily .moily-home a.home-goal-board:hover{border-color:var(--moily-brand)}
+.moily .moily-home .home-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.moily .moily-home a.home-quick-tile{display:grid;justify-items:center;align-content:center;gap:8px;min-height:96px;padding:12px 4px;border-radius:18px;text-decoration:none;color:var(--moily-text);background:var(--tile-bg);border:1px solid transparent}
+.moily .moily-home a.home-quick-tile:hover{border-color:var(--tile-fg)}
+.moily .home-quick-icon{display:grid;place-items:center;color:var(--tile-fg)}
+.moily .home-quick-label{font-size:13px;font-weight:600;text-align:center;word-break:keep-all}
+.moily .home-quick-tile[data-tone=green]{--tile-bg:rgba(47,143,78,.12);--tile-fg:#2F8F4E}
+.moily .home-quick-tile[data-tone=blue]{--tile-bg:rgba(59,125,216,.12);--tile-fg:#3B7DD8}
+.moily .home-quick-tile[data-tone=orange]{--tile-bg:rgba(224,123,36,.13);--tile-fg:#E07B24}
+.moily .home-quick-tile[data-tone=purple]{--tile-bg:rgba(124,92,196,.13);--tile-fg:#7C5CC4}
+.moily[data-theme=dark] .home-quick-tile{--tile-fg:#9FD3AE}
+.moily[data-theme=dark] .home-quick-tile[data-tone=blue]{--tile-fg:#8DB8F2}.moily[data-theme=dark] .home-quick-tile[data-tone=orange]{--tile-fg:#F4B27A}.moily[data-theme=dark] .home-quick-tile[data-tone=purple]{--tile-fg:#BBA6EC}
+@media(prefers-color-scheme:dark){.moily[data-theme=system] .home-quick-tile{--tile-fg:#9FD3AE}.moily[data-theme=system] .home-quick-tile[data-tone=blue]{--tile-fg:#8DB8F2}.moily[data-theme=system] .home-quick-tile[data-tone=orange]{--tile-fg:#F4B27A}.moily[data-theme=system] .home-quick-tile[data-tone=purple]{--tile-fg:#BBA6EC}}
