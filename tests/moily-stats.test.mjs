@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {installFakeDom} from './fake-dom.mjs';
 /* 11-18-7 기록 → 통계 tab. */
 installFakeDom();globalThis.window??={scrollTo(){}};
-const {statYears,activityStats,percents,renderStatsTab}=await import('../moily-stats.mjs?v=11-29-6');
+const {statYears,activityStats,percents,renderStatsTab}=await import('../moily-stats.mjs?v=11-29-8');
 let n=0;const ok=async f=>{await f();n++;};
 const today='2026-12-01';
 const rows=[

@@ -1,4 +1,4 @@
-import {moilyEmpty} from './moily-empty.mjs?v=11-29-6';
+import {moilyEmpty} from './moily-empty.mjs?v=11-29-8';
 import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {button} from './moily-components.mjs';
 import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-29-6';

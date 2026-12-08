@@ -1,4 +1,4 @@
-import {moilyEmpty} from './moily-empty.mjs?v=11-29-6';
+import {moilyEmpty,moilyLoading,moilyLoadError} from './moily-empty.mjs?v=11-29-8';
 /* 11-14-3 search. Runs on the data the app already holds (live listeners), so it needs no server and works offline.
    Every word typed must appear (in any order, spaces inside words ignored) in a schedule, activity record, club or goal.
    Records in the trash, and records of clubs in the trash, are not searched — the same things the other screens show. */
@@ -61,7 +61,7 @@ export function renderSearch(data,state,open){
   results.replaceChildren();
   const r=moilySearch(current,state.query||'');
   if(!r.query){results.append(el('p','moily-caption','제목, 장소, 메모, 모임 이름으로 찾을 수 있어요. 여러 단어를 넣으면 모두 들어 있는 항목만 보여요.'));return;}
-  if(!Array.isArray(current.schedules)){results.append(el('p','moily-caption','기록을 불러오는 중…'));return;}
+  if(!Array.isArray(current.schedules)){results.append(moilyLoading({label:'기록을 불러오는 중',rows:3}));return;}
   if(!r.total){results.append(moilyEmpty({icon:'search',title:'"'+(state.query||'').trim()+'"에 맞는 결과가 없어요.',text:'다른 낱말로 찾아보세요.'}));return;}
   for(const g of r.groups){
    const box=el('section','moily-panel moily-stack search-group');box.append(el('h3','moily-card-title',g.label+' '+g.count));

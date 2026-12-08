@@ -1,10 +1,10 @@
-import {moilyEmpty} from './moily-empty.mjs?v=11-29-6';
+import {moilyEmpty,moilyLoading,moilyLoadError} from './moily-empty.mjs?v=11-29-8';
 import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {button} from './moily-components.mjs';
-import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-29-6';
-import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-29-6';
+import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-29-8';
+import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-29-8';
 import {moilyIcon,moilyActivityKind,moilyTypeIconName,moilyClubKindLabel} from './moily-icons.mjs?v=11-29-6';
-import {renderStatsTab} from './moily-stats.mjs?v=11-29-6';
+import {renderStatsTab} from './moily-stats.mjs?v=11-29-8';
 import {moilyChallengeTemplates,moilyChallengeTemplate,moilyChallengeFields,moilyChallengeLimits,moilyValidChallengeDraft} from './moily-challenges.mjs?v=11-19-1';
 import {moilyShrinkPhoto,moilyPhotoAccept,moilyPhotoMessage,moilyRecordPhotos,moilyPhotoViewer,MOILY_RECORD_PHOTO_MAX} from './moily-photo.mjs?v=11-28-3';
 
@@ -71,8 +71,8 @@ export function renderActivity(data,state,refresh,api){
  const root=el('section','moily-stack activity-page');
  const clubs=Array.isArray(data.clubs)?data.clubs.filter(c=>c.status==='active'&&!c.deletedAt):null;
  const ready=clubs&&Array.isArray(data.activities)&&Array.isArray(data.activityTypes);
- if(data.errors?.activities||data.errors?.clubs){root.append(el('p','moily-panel','활동 기록을 불러오지 못했어요. 연결 상태를 확인해 주세요.'));return root;}
- if(!ready){root.append(el('p','moily-caption','활동 기록을 불러오는 중…'));return root;}
+ if(data.errors?.activities||data.errors?.clubs){root.append(moilyLoadError({title:'활동 기록을 불러오지 못했어요.'}));return root;}
+ if(!ready){root.append(moilyLoading({label:'활동 기록을 불러오는 중',rows:3}));return root;}
  if(state.creating)return renderForm(data,clubs,state,refresh,api,null);
  if(state.goalCreating||state.goalEdit){const form=renderGoals(data,state,refresh,api);if(form)return form;}
  if(state.goals){state.goals=false;state.tab='goals';}
@@ -362,8 +362,8 @@ export function certificationOverview(data,{clubId='',clubIds=null,today=localDa
 }
 function renderCerts(data,state,refresh,api){
  const root=el('section','cert-tab');
- if(data.errors?.challenges||data.errors?.certifications){root.append(el('p','moily-panel','인증·도전을 불러오지 못했어요. 연결 상태를 확인해 주세요.'));return root;}
- if(!Array.isArray(data.challenges)||!Array.isArray(data.certifications)){root.append(el('p','moily-caption','인증·도전을 불러오는 중…'));return root;}
+ if(data.errors?.challenges||data.errors?.certifications){root.append(moilyLoadError({title:'인증·도전을 불러오지 못했어요.'}));return root;}
+ if(!Array.isArray(data.challenges)||!Array.isArray(data.certifications)){root.append(moilyLoading({label:'인증·도전을 불러오는 중',rows:3}));return root;}
  const overview=certificationOverview(data,{clubIds:activityScope(data,state,api?.templates)});
  const openAdd=()=>{state.challengeAdd=true;state.challengeField=null;state.challengePick=[];state.challengeMenu=null;state.message='';refresh();window.scrollTo(0,0);};
  const listHead=el('div','activity-section-head'),add=el('button','goal-add');add.type='button';add.append(moilyIcon('plus',{size:18}),el('span','','추가'));add.setAttribute('aria-label','인증·도전 추가');add.onclick=openAdd;

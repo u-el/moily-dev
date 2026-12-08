@@ -1087,3 +1087,14 @@ strong.calendar-nav-title{font-size:18px}
 .moily #shell-message{margin:0;font-size:13px;color:var(--moily-muted)}
 .moily #shell-status:has(#shell-retry:not([hidden])) .shell-splash-dots{display:none}
 .moily #shell-status:has(#shell-retry:not([hidden])) #shell-message{font-size:15px;color:var(--moily-text)}
+/* 11-29-8 불러오는 중 자리 표시 · 불러오지 못했어요 */
+.moily .moily-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.moily .moily-skeleton{display:grid;gap:10px;align-self:stretch}
+.moily .moily-skeleton--compact{padding:12px 14px;border-radius:14px;background:var(--moily-page)}
+.moily .moily-skeleton-line{display:block;height:12px;border-radius:999px;background:linear-gradient(90deg,var(--moily-selected) 0%,var(--moily-page) 50%,var(--moily-selected) 100%);background-size:200% 100%;animation:moily-shimmer 1.4s ease-in-out infinite}
+.moily .moily-skeleton-line:first-of-type{height:14px}
+@keyframes moily-shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media(prefers-reduced-motion:reduce){.moily .moily-skeleton-line{animation:none}}
+.moily .moily-load-error .moily-empty-art{color:var(--moily-error)}
+.moily .moily-empty--compact.moily-load-error{flex-wrap:wrap}
+.moily .moily-empty--compact .moily-retry{margin-left:auto;min-height:40px;padding:6px 14px;font-size:13px}

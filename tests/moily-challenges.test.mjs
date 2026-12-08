@@ -34,7 +34,7 @@ ok(()=>{const files=['sync.mjs',...['moily-shell.mjs','moily-my.mjs','moily-acti
 // ---------- 11-18-5 인증·도전 tab ----------
 {
  const {installFakeDom}=await import('./fake-dom.mjs');installFakeDom();globalThis.window??={scrollTo(){}};
- const {renderActivity,certificationOverview,myChallenges}=await import('../moily-activity.mjs?v=11-29-6');
+ const {renderActivity,certificationOverview,myChallenges}=await import('../moily-activity.mjs?v=11-29-8');
  const base={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active'}],activityTypes:[],activities:[],schedules:[{id:'s1',clubId:'c1',title:'둘레길 3코스',startDate:'2999-01-02',status:'planned',customValues:{certificationType:'지리산 둘레길',certificationTarget:'3코스'}}],goals:[],
   certifications:[{id:'x1',catalogId:'100플러스 명산',targetId:'가리산',status:'valid'},{id:'x2',catalogId:'지리산 둘레길',targetId:'1코스',status:'valid'},{id:'x3',catalogId:'parks',targetId:'설악산',status:'valid'}]};
  const progs=[{id:'own1',templateId:null,catalogId:'own1',field:'hike',title:'지리산 둘레길',goal:22,sortOrder:2,status:'active',version:3},{id:'plus',templateId:'plus',catalogId:'plus',field:'hike',title:'100+',goal:114,sortOrder:1,status:'active',version:1},{id:'parks',templateId:'parks',catalogId:'parks',field:'hike',title:'국립공원 탐방',goal:23,sortOrder:3,status:'removed',version:2},{id:'old',templateId:null,catalogId:'old',field:'run',title:'풀코스',goal:null,sortOrder:4,status:'removed',version:2}];
@@ -92,7 +92,7 @@ ok(()=>{const files=['sync.mjs',...['moily-shell.mjs','moily-my.mjs','moily-acti
 
 // ---------- 11-18-6 인증 유형 from my programs; goal metrics ----------
 {
- const {certificationOptions,certificationOptionValue,certificationCatalog,certificationLabel,renderCompletion,myChallenges}=await import('../moily-activity.mjs?v=11-29-6');
+ const {certificationOptions,certificationOptionValue,certificationCatalog,certificationLabel,renderCompletion,myChallenges}=await import('../moily-activity.mjs?v=11-29-8');
  const data={challenges:[{id:'plus',templateId:'plus',catalogId:'plus',field:'hike',title:'100+',goal:114,sortOrder:1,status:'active'},{id:'own1',templateId:null,catalogId:'own1',field:'hike',title:'지리산 둘레길',goal:22,sortOrder:2,status:'active'},{id:'parks',templateId:'parks',catalogId:'parks',field:'hike',title:'국립공원 탐방',goal:23,sortOrder:3,status:'removed'}],
   certifications:[{id:'x1',catalogId:'지리산 둘레길',targetId:'1코스',status:'valid'},{id:'x2',catalogId:'own1',targetId:'2코스',status:'valid'}],activities:[],schedules:[]};
  // a template program stored as "100+" reads with the template name
@@ -107,7 +107,7 @@ ok(()=>{const files=['sync.mjs',...['moily-shell.mjs','moily-my.mjs','moily-acti
   const boxes=host.all(x=>x.tagName==='INPUT'&&x.type==='checkbox');assert.ok(boxes.length>=3);assert.ok(host.textContent.includes('3코스'));
   const done=host.all(x=>x.tagName==='INPUT'&&x.type==='checkbox'&&x.disabled).length;assert.equal(done,2);});
  // goals: new goals offer count · distance · duration; an existing cert goal keeps its type
- const {renderGoals,GOAL_METRICS}=await import('../moily-goals.mjs?v=11-29-6');
+ const {renderGoals,GOAL_METRICS}=await import('../moily-goals.mjs?v=11-29-8');
  ok(()=>assert.equal(GOAL_METRICS.find(m=>m[0]==='cert-plus')[1],'100+ 명산 인증'));
  ok(()=>{const s={goalCreating:true};const f=renderGoals({goals:[],clubs:[]},s,()=>{},{});const sel=f.find(x=>x.name==='metricType');assert.deepEqual(sel.children.map(o=>o.value),['count','distance','duration']);});
  ok(()=>{const s={goalEdit:'g1'};const f=renderGoals({goals:[{id:'g1',title:'섬앤산 30',metricType:'cert-island',period:'all',targetValue:30,version:1}],clubs:[],certifications:[],activities:[]},s,()=>{},{});const sel=f.find(x=>x.name==='metricType');assert.deepEqual(sel.children.map(o=>o.value),['count','distance','duration','cert-island']);assert.equal(sel.value,'cert-island');});
@@ -117,7 +117,7 @@ ok(()=>{const files=['sync.mjs',...['moily-shell.mjs','moily-my.mjs','moily-acti
 
 // ---------- 11-18-8 기록 check ----------
 {
- const {renderActivity}=await import('../moily-activity.mjs?v=11-29-6');
+ const {renderActivity}=await import('../moily-activity.mjs?v=11-29-8');
  const data={clubs:[],activityTypes:[],activities:[],schedules:[],goals:[],certifications:[],challenges:[{id:'classic',templateId:'classic',catalogId:'classic',field:'hike',title:'100대 명산',goal:100,sortOrder:1,status:'active',version:1}]};
  const host=document.createElement('main');const state={tab:'certs'};const draw=()=>host.replaceChildren(renderActivity(data,state,draw,{}));draw();
  const cls=c=>host.all(x=>String(x.className||'').split(' ').includes(c));

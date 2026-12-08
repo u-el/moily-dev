@@ -1,6 +1,6 @@
 /* 11-14-5 알림함 (#inbox), decision 2026-12-01: the next 7 days of planned schedules plus the schedule reminders this
    device has shown (kept on the device for 14 days; reminders are per device, see moily-notify.mjs). */
-import {moilyEmpty} from './moily-empty.mjs?v=11-29-6';
+import {moilyEmpty,moilyLoading,moilyLoadError} from './moily-empty.mjs?v=11-29-8';
 import {moilyUpcomingWeek,moilyReminderLog} from './moily-notify.mjs?v=11-14-5';
 
 const ago=(at,now)=>{const m=Math.floor((now-at)/60000);if(m<1)return '방금';if(m<60)return m+'분 전';const h=Math.floor(m/60);if(h<24)return h+'시간 전';return Math.floor(h/24)+'일 전';};
@@ -11,7 +11,7 @@ export function renderInbox(data,{open,openSettings,prefs,store=globalThis.local
  const root=el('section','moily-stack inbox-page');
 
  const week=el('section','moily-panel moily-stack search-group');
- if(!Array.isArray(data.schedules)||!Array.isArray(data.clubs))week.append(el('h2','moily-card-title','다가오는 일정'),el('p','moily-caption','일정을 불러오는 중…'));
+ if(!Array.isArray(data.schedules)||!Array.isArray(data.clubs))week.append(el('h2','moily-card-title','다가오는 일정'),moilyLoading({label:'일정을 불러오는 중',rows:2,compact:true}));
  else{const list=moilyUpcomingWeek(data,{now});
   week.append(el('h2','moily-card-title','다가오는 일정 · 7일 '+list.length));
   if(!list.length)week.append(moilyEmpty({icon:'bell',title:'앞으로 7일 동안 예정된 일정이 없어요.',compact:true}));

@@ -24,7 +24,7 @@ await ok(()=>{assert.ok(ask.includes('const opener=doc.activeElement;'));assert.
  assert.ok(ask.includes('(field||no).focus();'));assert.ok(ask.includes("d.addEventListener('cancel'"));});
 
 // No heading level is skipped on the inbox and MY home (h1 → h2).
-const {renderInbox}=await import('../moily-inbox.mjs?v=11-29-6');
+const {renderInbox}=await import('../moily-inbox.mjs?v=11-29-8');
 await ok(()=>{const host=new FakeNode('main');host.append(renderInbox({clubs:[],schedules:[]},{open:()=>{},openSettings:()=>{},prefs:{enabled:false},store:{getItem:()=>null,setItem:()=>{}},now:Date.now()}));
  assert.equal(host.all(x=>x.tagName==='H3').length,0);assert.equal(host.all(x=>x.tagName==='H2').length,2);});
 await ok(()=>{const my=readFileSync('moily-my.mjs','utf8');for(const s of ["el('h2','my-menu-title'","el('h2','moily-card-title','나의 활동 한눈에')","el('h2','moily-card-title','나의 목표 달성률')"])assert.ok(my.includes(s),s);});

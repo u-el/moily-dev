@@ -1,4 +1,4 @@
-import {moilyEmpty} from './moily-empty.mjs?v=11-29-6';
+import {moilyEmpty} from './moily-empty.mjs?v=11-29-8';
 /* 11-18-7 기록 → 통계 tab: year picker, total with a donut by activity type (top 4 + 기타) and a legend with count and
    share, and the monthly trend for that year with this month highlighted. Rows: {date:'YYYY-MM-DD', type, distance?, duration?}. */
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n;};

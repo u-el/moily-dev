@@ -126,7 +126,7 @@ export function calendarTimelineView({events,info=()=>({}),onOpen}){
 /* colors: distinct activity type colours of that month (up to four dots). */
 export function calendarYearTile({month,count=null,colors=[],current=false,selected=false,onSelect}){
  const b=el('button','calendar-year-month');b.type='button';if(current)b.setAttribute('aria-current','date');if(selected)b.dataset.selected='true';
- b.setAttribute('aria-label',(month+1)+'월, '+(count==null?'일정 확인 중':'일정 '+count+'개')+', 월 보기로 이동');
+ b.setAttribute('aria-label',(month+1)+'월, '+(count==null?'일정 불러오는 중':'일정 '+count+'개')+', 월 보기로 이동');
  b.append(el('span','calendar-year-name',(month+1)+'월'),el('span','calendar-year-count',count==null?'—':count+'개'));
  const dots=el('span','calendar-dots');dots.setAttribute('aria-hidden','true');
  for(const c of [...new Set(colors.map(hex).filter(Boolean))].slice(0,4)){const d=el('span','calendar-dot');d.style.background=c;dots.append(d);}

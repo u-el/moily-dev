@@ -1,5 +1,6 @@
 import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {button} from './moily-components.mjs';
+import {moilyEmpty,moilyLoading,moilyLoadError} from './moily-empty.mjs?v=11-29-8';
 /* 11-10 schedule sharing: card shared by the in-app share screen and the public share page. */
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 const dayLabel=d=>{const x=new Date(d+'T00:00:00');return (x.getMonth()+1)+'월 '+x.getDate()+'일 ('+'일월화수목금토'[x.getDay()]+')';};
@@ -53,8 +54,8 @@ export function renderShareManager(x,{state,typeName,fromName,api,onBack,refresh
  if(state.created)root.append(linkBox(state.created,snapshot.title,setMessage));
  root.append(status);
  const list=el('section','moily-panel moily-stack share-list');list.append(el('h3','moily-card-title','공유 중인 링크'));
- if(state.list===null){list.append(el('p','moily-caption','확인 중…'));load();}
- else if(state.listError)list.append(el('p','moily-caption','공유 링크를 불러오지 못했어요.'));
+ if(state.list===null){list.append(moilyLoading({label:'공유 링크를 불러오는 중',rows:2,compact:true}));load();}
+ else if(state.listError)list.append(moilyLoadError({title:'공유 링크를 불러오지 못했어요.',compact:true}));
  else if(!state.list.length)list.append(el('p','moily-caption','공유 중인 링크가 없어요.'));
  else for(const item of state.list){
   const row=el('div','share-list-item'),created=item.createdAt?.toDate?.();
@@ -85,7 +86,7 @@ export function renderShareImport(state,{clubs,types,findExisting,api,refresh,on
  const root=el('section','moily-stack share-manager share-import');
  root.append(button('‹ 캘린더',{variant:'secondary',onClick:onCancel}),el('h2','moily-heading','공유 일정 가져오기'));
  if(state.share===undefined){
-  root.append(el('p','moily-caption','공유 일정을 불러오는 중…'));
+  root.append(moilyLoading({label:'공유 일정을 불러오는 중',rows:3}));
   if(!state.loading){state.loading=true;api.get(state.id).then(s=>{state.share=s??null;state.loadError=false;},()=>{state.loadError=true;}).finally(()=>{state.loading=false;if(state.loadError)state.share=null;refresh();});}
   return root;
  }

@@ -1,12 +1,12 @@
-import {moilyEmpty} from './moily-empty.mjs?v=11-29-6';
+import {moilyEmpty,moilyLoading,moilyLoadError} from './moily-empty.mjs?v=11-29-8';
 import {moilyIsDev} from './moily-env.mjs?v=11-27-3b';
 import {moilyShrinkAvatar,moilyAvatarUrl,moilyPhotoAccept,moilyPhotoMessage} from './moily-photo.mjs?v=11-28-3';
 import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {button} from './moily-components.mjs';
 import {moilyIcs,moilyExportSchedules,moilyParseBackup} from './moily-data-core.mjs?v=11-19-1';
 import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName} from './moily-icons.mjs?v=11-29-6';
-import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-29-6';
-import {moilyBookmarkItems} from './moily-bookmarks.mjs?v=11-29-6';
+import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-29-8';
+import {moilyBookmarkItems} from './moily-bookmarks.mjs?v=11-29-8';
 import {moilyLegacyBackup,moilyLegacyClubs} from './moily-legacy-core.mjs?v=11-18-4';
 import {nicknameProblem,cleanBio,NICK_MAX,BIO_MAX,MOILY_INTERESTS} from './moily-profile-core.mjs?v=11-26-3';
 /* 11-11 My page (Figma V2 / 08 / 마이): summary, shortcuts, sync status, settings menus, trash hub and logout. */
@@ -136,7 +136,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  const glance=myActivityGlance(data),gSec=el('section','my-summary');
  const gHead=el('button','my-summary-head');gHead.type='button';const gMore=el('span','my-summary-more');gMore.append(icon('chevron'));gHead.append(el('h2','moily-card-title','나의 활동 한눈에'),gMore);gHead.setAttribute('aria-label','나의 활동 한눈에, 통계 보기');gHead.onclick=()=>go('activity-stats');gSec.append(gHead);
  const gBody=el('div','moily-panel my-glance');
- if(glance===null)gBody.append(el('p','moily-caption','확인 중…'));
+ if(glance===null)gBody.append(moilyLoading({label:'활동을 불러오는 중',rows:1,compact:true}));
  else if(!glance.length)gBody.append(moilyEmpty({icon:'record',title:'올해 기록한 활동이 아직 없어요.',compact:true}));
  else for(const x of glance){const c=el('div','my-glance-item'),ic=el('span','my-glance-icon');ic.dataset.kind=x.kind;ic.append(moilyIcon(x.kind,{size:26}));c.append(ic,el('span','my-glance-name',x.name),el('strong','my-glance-count',x.count+'회'));gBody.append(c);}
  gSec.append(gBody);root.append(gSec);
@@ -145,7 +145,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  const aHead=el('div','my-summary-head is-split');aHead.append(el('h2','moily-card-title','나의 목표 달성률'));
  const all=el('button','activity-more-link','전체보기');all.type='button';all.append(moilyIcon('chevron',{size:16}));all.onclick=()=>go('activity-goals');aHead.append(all);aSec.append(aHead);
  const aBody=el('div','moily-panel my-goals');
- if(ach===null)aBody.append(el('p','moily-caption','확인 중…'));
+ if(ach===null)aBody.append(moilyLoading({label:'목표를 불러오는 중',rows:1,compact:true}));
  else if(!ach.count){aBody.classList.add('is-empty');aBody.append(moilyEmpty({icon:'flag',title:'아직 목표가 없어요.',text:'기록 → 목표에서 목표를 만들어 보세요.',compact:true}));}
  else{
   const ns='http://www.w3.org/2000/svg',ring=document.createElementNS(ns,'svg'),mk=(attrs)=>{const c=document.createElementNS(ns,'circle');for(const [k,v] of Object.entries(attrs))c.setAttribute(k,String(v));return c;};
@@ -262,7 +262,7 @@ export function renderAccount(data,state,{api,refresh}){
  root.append(logins);
  // Optional marketing choice
  const consent=el('section','moily-panel moily-stack my-form');consent.append(el('h3','moily-card-title','정보 수신 동의'));
- if(a.consent===undefined&&!a.loadError)consent.append(el('p','moily-caption','확인 중…'));
+ if(a.consent===undefined&&!a.loadError)consent.append(el('p','moily-caption','불러오는 중…'));
  else if(!a.consent)consent.append(el('p','moily-caption',a.loadError?'동의 정보를 불러오지 못했어요.':'동의 기록이 없어요.'));
  else{
   const l=el('label','my-check'),c=document.createElement('input');c.type='checkbox';c.checked=!!a.consent.marketingAccepted;c.disabled=!!a.marketingBusy;
@@ -424,7 +424,7 @@ export function renderExport(data,state,{refresh}){
  panel.append(labeledSelect('모임',[['','전체 모임'],...clubs.map(c=>[c.id,c.name])],e.clubId,v=>{e.clubId=v;refresh();}));
  const memo=el('label','my-check'),box=document.createElement('input');box.type='checkbox';box.checked=e.memo;box.onchange=()=>{e.memo=box.checked;};memo.append(box,el('span','','메모도 함께 내보내기'));panel.append(memo);
  const list=ready?moilyExportSchedules(data,{scope:e.scope,clubId:e.clubId,today:localDay()}):[];
- panel.append(el('p','my-export-count',ready?list.length+'개 일정':'일정 확인 중…'));
+ panel.append(el('p','my-export-count',ready?list.length+'개 일정':'일정 불러오는 중…'));
  const go=button('.ics 파일 내려받기',{onClick:()=>{
   saveFile('moily-calendar-'+localDay().replace(/-/g,'')+'.ics',moilyIcs(list,data,{includeMemo:e.memo}),'text/calendar;charset=utf-8');
   state.exportMsg=list.length+'개 일정을 내보냈어요.';refresh();
