@@ -378,7 +378,7 @@ console.log('11-28-4 tests ok');
  const css=readFileSync('moily-shell.css','utf8'),tail=css.slice(css.indexOf('/* 11-29-2'));
  await ok(()=>{for(const r of ['.moily{--moily-muted:#5E7066}','.moily .moily-caption{font-size:13px','.moily :where(.moily-caption){color:var(--moily-muted)}','.moily .moily-card-title{font-size:18px;font-weight:700','#shell-nav .moily-nav-item{font-size:12px}'])assert.ok(tail.includes(r),r);});
  await ok(()=>{const sizes=[...tail.matchAll(/font-size:(\d+)px/g)].map(m=>+m[1]);assert.ok(sizes.every(s=>[12,13,15,16,18,24].includes(s)),sizes.join());});
- await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-29-4b'),f);});
+ await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-29-5'),f);});
 }
 
 /* 11-29-3 밑줄 링크 */
@@ -399,4 +399,11 @@ console.log('11-28-4 tests ok');
 {
  const css=readFileSync('moily-shell.css','utf8');
  await ok(()=>{for(const r of ['.moily select.clubs-range{padding-right:34px','.moily select.moily-input{padding-right:36px}','.moily a.clubs-more-link{text-decoration:none}'])assert.ok(css.includes(r),r);});
+}
+
+/* 11-29-5 로딩 화면 */
+{
+ const html=readFileSync('moily-shell.html','utf8'),css=readFileSync('moily-shell.css','utf8');
+ await ok(()=>{assert.ok(html.includes('<section id="shell-status" class="shell-splash" role="status"><span class="shell-splash-logo" aria-hidden="true">moily.</span><span class="shell-splash-dots" aria-hidden="true">'));assert.ok(html.includes('<p id="shell-message">계정 확인 중…</p>'));});
+ await ok(()=>{for(const r of ['.moily #shell-status.shell-splash{','.moily #shell-status.shell-splash[hidden]{display:none}','@media(prefers-reduced-motion:reduce){.moily .shell-splash-dots span{animation:none','#shell-status:has(#shell-retry:not([hidden])) .shell-splash-dots{display:none}'])assert.ok(css.includes(r),r);});
 }
