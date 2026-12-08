@@ -4,7 +4,7 @@ import {moilyAvatarUrl} from './moily-photo.mjs?v=11-28-3';
 import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
 import {button,calendarDay,scheduleCard} from './moily-components.mjs';
 import {renderClubs} from './moily-clubs.mjs?v=11-29-8';
-import {renderHome} from './moily-home.mjs?v=11-29-13';
+import {renderHome} from './moily-home.mjs?v=11-29-15';
 import {goalAchievementChanges} from './moily-goals.mjs?v=11-29-8';
 import {renderActivity,renderCompletion,certificationLabel,certificationOptions,certificationOptionValue} from './moily-activity.mjs?v=11-29-8';
 import {moilyChallengesToAdopt} from './moily-challenges.mjs?v=11-19-1';
@@ -13,8 +13,8 @@ import {navigation} from './moily-components.mjs';
 import {moilyIcon,moilyActivityKind,moilyTypeIconName} from './moily-icons.mjs?v=11-29-6';
 import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {calendarMonthCells,calendarWeekdayRow,calendarCell,calendarEventCard,calendarFab,calendarDayTitle,calendarTimelineView,calendarYearTile,calendarMonthGroups} from './moily-calendar-view.mjs?v=11-29-8';
-import {renderMy,myInitial} from './moily-my.mjs?v=11-30-3b';
-import {moilyInstallInfo,moilyPromptInstall} from './moily-pwa.mjs?v=11-25-13';
+import {renderMy,myInitial} from './moily-my.mjs?v=11-29-15';
+import {moilyInstallInfo,moilyPromptInstall,moilyInstallTipVisit,moilyInstallTipClose} from './moily-pwa.mjs?v=11-29-15';
 import {moilyOfflineGuard,moilyOfflineBanner,moilyOfflineMessage,moilyToast} from './moily-offline.mjs?v=11-13-3';
 import {renderSearch} from './moily-search.mjs?v=11-29-8';
 import {moilyBookmarkButton,renderBookmarks} from './moily-bookmarks.mjs?v=11-29-8';
@@ -133,6 +133,7 @@ const notifyApi={leads:moilyNotifyLeads,prefs:()=>moilyNotifyPrefs(),save:p=>{mo
 function titleMy(){const h=myState.view?$('shell-content').querySelector('h2'):null;document.title=(h?h.textContent.trim()+' · ':'')+'MY · 모일리';}
 function refreshMy(){if(!uid||current!=='my'||!themeApi)return;if(myState.view==='notices'&&myState.noticeEdit?.drawn)return;syncMyHash();if(myState.view==='legacy')loadLegacyAccount();$('shell-content').replaceChildren(renderMy(homeData,myState,{online:navigator.onLine,go:goMy,inboxCount:()=>moilyUnseenReminders(),notices:{unread:noticeUnread,lastSeen:noticeSeen,markSeen:markNoticesSeen,admin:noticeAdmin,save:(id,draft,publish)=>themeApi.saveMoilyNotice(uid,id,draft,publish),remove:id=>themeApi.deleteMoilyNotice(uid,id)},refresh:refreshMy,onLogout:()=>themeApi.logout(),version:new URL(import.meta.url).searchParams.get('v')||'dev',settings:settingsNode,install:{info:moilyInstallInfo,prompt:moilyPromptInstall},notify:notifyApi,api:{backup:()=>themeApi.exportMoilyBackup(uid),...legacyApi(),withdraw:progress=>themeApi.withdrawMoilyAccount(uid,(step,done,all)=>{if(step==='account')history.replaceState(null,'',location.pathname+location.search+'#withdrawn');progress(step,done,all);}),withdrawn:()=>location.replace('moily-login.html#withdrawn'),planRestore:parsed=>themeApi.planMoilyRestore(uid,parsed),restore:(plan,progress)=>themeApi.restoreMoilyBackup(uid,plan,progress),info:()=>themeApi.getMoilyAccountInfo(uid),consent:()=>themeApi.getMoilyConsent(uid),saveProfile:(nick,list,bio)=>themeApi.updateMoilyProfile(uid,nick,list,bio),setPhoto:blob=>themeApi.setMoilyProfilePhoto(uid,blob),setMarketing:v=>themeApi.setMoilyMarketing(uid,v),link:kind=>themeApi.linkMoilyLogin(uid,kind)}}));titleMy();}
 for(const e of ['online','offline','moily-install'])window.addEventListener(e,refreshMy);
+window.addEventListener('moily-install',()=>refreshHome());
 /* 11-13-3 offline banner under the page title, and a message when a change made offline was refused on reconnect. */
 /* 11-14-4b: "다시 연결됐어요" only after being offline in this visit; an ordinary save also has pending writes for a moment. */
 let wasOffline=!navigator.onLine;
@@ -140,7 +141,9 @@ function refreshOffline(){if(!navigator.onLine)wasOffline=true;else if(!homeData
 for(const e of ['online','offline'])window.addEventListener(e,refreshOffline);
 window.addEventListener('moily-offline-write-failed',e=>moilyToast(document,(e.detail?.kind==='activity'?'오프라인에서 만든 활동 기록':'오프라인에서 만든 일정'+(e.detail?.title?' 「'+e.detail.title+'」':''))+'을 저장하지 못했어요. 모임과 활동 종류가 그대로인지 확인하고 다시 만들어 주세요.',8000));
 let pendingDetail=null;
-function refreshHome(){if(uid&&current==='home')$('shell-content').replaceChildren(renderHome(homeData,homeTemplates,savedHomeLayout,calendarState,id=>{pendingDetail=id;}));}
+/* 11-29-15 installed → no install slide; a phone browser's second visit → the one-time tip. */
+function homeInstallOptions(){const info=moilyInstallInfo();return {installed:info.installed,installTip:moilyInstallTipVisit(info)?{onClose:moilyInstallTipClose}:null};}
+function refreshHome(){if(uid&&current==='home')$('shell-content').replaceChildren(renderHome(homeData,homeTemplates,savedHomeLayout,calendarState,id=>{pendingDetail=id;},homeInstallOptions()));}
 const scrolls=new Map();let current=null,uid=null,generation=0;
 const device=()=>matchMedia('(min-width:1200px)').matches?'desktop':matchMedia('(min-width:768px)').matches?'tablet':'mobile';
 const labels={desktop:'PC',tablet:'태블릿',mobile:'모바일'};

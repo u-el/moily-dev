@@ -185,7 +185,7 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
  await ok(()=>{info={installed:false,canPrompt:false,platform:'ios',iosSafari:false};v.refresh();assert.ok(v.text().includes('Safari에서 이 주소를 열어'));});
  await ok(()=>{info={installed:false,canPrompt:false,platform:'desktop',iosSafari:false};v.refresh();assert.ok(v.text().includes('컴퓨터에서 설치하기')&&v.text().includes('Dock에 추가'));});
  await ok(async()=>{info={installed:true,canPrompt:false,platform:'android',iosSafari:false};v.refresh();assert.ok(v.text().includes('이미 앱으로 설치되어 있어요.'));
-  await v.btn('‹ MY').click();assert.ok(v.btn('앱으로 설치').textContent.includes('설치됨'));});
+  await v.btn('‹ MY').click();assert.equal(v.btn('앱으로 설치'),null);/* 11-29-15 installed → row hidden */});
 }
 
 // ---------- Notification settings (11-13-5) ----------
@@ -234,7 +234,7 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
 
 // ---------- 11-19-1 profile area ----------
 {
- const {myInitial}=await import('../moily-my.mjs?v=11-30-3b');
+ const {myInitial}=await import('../moily-my.mjs?v=11-29-15');
  await ok(()=>{assert.equal(myInitial(' 오르미'),'오');assert.equal(myInitial('seo'),'S');assert.equal(myInitial(''),'');assert.equal(myInitial('😀abc'),'😀');});
  const d2={...data,profile:{nickname:'유서현',interests:['hiking','running'],bio:'산과 여행, 새로운 도전'}};
  const accApi={info:()=>new Promise(()=>{}),consent:()=>new Promise(()=>{})};const m=mount({data:d2,api:accApi});
@@ -250,7 +250,7 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
 
 // ---------- 11-19-2 shortcuts and summaries ----------
 {
- const {myShortcutCounts,myActivityGlance,myGoalAchievement}=await import('../moily-my.mjs?v=11-30-3b');
+ const {myShortcutCounts,myActivityGlance,myGoalAchievement}=await import('../moily-my.mjs?v=11-29-15');
  const today='2026-12-01';
  const d={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active',isFavorite:true},{id:'c2',name:'런',category:'running',status:'active'},{id:'c3',name:'보관',category:'hiking',status:'archived',isFavorite:true}],
   activityTypes:[{id:'t1',clubId:'c1',name:'산행'},{id:'t2',clubId:'c2',name:'러닝'}],schedules:[{id:'s1',clubId:'c1',title:'정기 산행',startDate:'2026-12-05'}],

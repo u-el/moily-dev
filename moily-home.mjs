@@ -26,11 +26,13 @@ export const homeBanners=Object.freeze([
  {kicker:'새 기능',title:'일정을 놓치지 않게\n미리 알려 드려요',sub:'MY → 알림 설정에서 켤 수 있어요.',cta:'알림 설정',href:'#my/notify',icon:'bell'},
  {kicker:'새 기능',title:'앱으로 설치하고\n더 빠르게 열어 보세요',sub:'홈 화면에 moily.를 추가할 수 있어요.',cta:'앱으로 설치',href:'#my/install',icon:'plus'}
 ]);
-function banner(data,summary,ready){
+function banner(data,summary,ready,installed=false){
+ /* 11-29-15 the install slide goes once the app is installed. */
+ const slides=installed?homeBanners.filter(b=>b.href!=='#my/install'):homeBanners;
  const wrap=el('div','home-banner'),track=el('div','home-banner-track'),dots=el('div','home-banner-dots');
  wrap.setAttribute('role','region');wrap.setAttribute('aria-roledescription','배너');wrap.setAttribute('aria-label','소식');
- homeBanners.forEach((b,i)=>{
-  const slide=el('article','home-banner-slide');slide.dataset.slide=String(i);slide.setAttribute('aria-label',(i+1)+' / '+homeBanners.length);
+ slides.forEach((b,i)=>{
+  const slide=el('article','home-banner-slide');slide.dataset.slide=String(i);slide.setAttribute('aria-label',(i+1)+' / '+slides.length);
   const text=el('div','home-banner-text');
   const sub=i===0?(ready&&!(data.errors?.clubs||data.errors?.schedules)?'이번 달 일정 '+summary.monthly+'개':(data.errors?.clubs||data.errors?.schedules?'이번 달 일정을 불러오지 못했어요':'이번 달 일정을 불러오고 있어요')):b.sub;
   text.append(el('p','home-banner-kicker',b.kicker),el('h2','home-banner-title',b.title),el('p','home-banner-sub',sub),link('home-banner-cta',b.href,b.cta));
@@ -42,6 +44,15 @@ function banner(data,summary,ready){
  });
  track.addEventListener('scroll',()=>{const i=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));[...dots.children].forEach((d,k)=>{if(k===i)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current');});},{passive:true});
  wrap.append(track,dots);return wrap;
+}
+/* 11-29-15 one-time install tip (the shell decides when: phone browser, second visit, once). */
+function installTipBox(tip){
+ const box=el('aside','home-install-tip');box.setAttribute('aria-label','앱 설치 안내');
+ const mark=el('span','home-install-tip-icon');mark.setAttribute('aria-hidden','true');mark.append(moilyIcon('plus',{size:20}));
+ const go=link('home-install-tip-go','#my/install','방법 보기');go.onclick=()=>tip.onClose?.();
+ const close=el('button','home-install-tip-close','×');close.type='button';close.setAttribute('aria-label','설치 안내 닫기');
+ close.onclick=()=>{tip.onClose?.();box.remove();};
+ box.append(mark,el('p','home-install-tip-text','홈 화면에 추가하면 앱처럼 바로 열 수 있어요.'),go,close);return box;
 }
 /* 11-29-13 first-use guide: three first steps under the greeting until they are all done or the card is closed (kept on this device only). */
 export const homeGuideKey='moily-start-guide-hidden';
@@ -78,10 +89,10 @@ function homeGuide(data,summary,ready){
  box.append(head,bar,list);return box;
 }
 /* 11-25-3e the 등산 · 러닝 · 자전거 · 테니스 · 더보기 row is gone (user request): 나의 모임 comes right after the banner. */
-export function renderHome(data,templates,layout,calendarState={},onOpenSchedule=null){
+export function renderHome(data,templates,layout,calendarState={},onOpenSchedule=null,{installed=false,installTip=null}={}){
  const root=el('div','moily-home'),summary=homeSummary(data),ready=Array.isArray(data.clubs)&&Array.isArray(data.schedules);
  const hero=el('section','moily-stack home-hero');
- hero.append(el('p','home-greeting',(data.profile?.nickname||'회원')+'님, 안녕하세요!'));const guide=homeGuide(data,summary,ready);if(guide)hero.append(guide);hero.append(banner(data,summary,ready));
+ hero.append(el('p','home-greeting',(data.profile?.nickname||'회원')+'님, 안녕하세요!'));if(installTip&&!installed)hero.append(installTipBox(installTip));const guide=homeGuide(data,summary,ready);if(guide)hero.append(guide);hero.append(banner(data,summary,ready,installed));
  const cards={hero,clubs:homeClubs(data,templates,summary,ready),calendar:homeCalendar(data,summary,calendarState),upcoming:homeUpcoming(data,summary,onOpenSchedule),goals:homeGoals(data)};
  const h=layout?.homeLayout,order=[...new Set([...(h?.order||[]),...Object.keys(cards)])].filter(k=>Object.hasOwn(cards,k));
  root.dataset.cardSize=['compact','standard','large'].includes(h?.cardSize)?h.cardSize:'standard';

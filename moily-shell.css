@@ -1158,3 +1158,14 @@ strong.calendar-nav-title{font-size:18px}
 .moily .my-notice-actions{display:flex;flex-wrap:wrap;gap:8px}
 .moily .my-notice-actions>.moily-button{flex:1 1 96px;min-width:0}
 .moily .my-notice-msg:empty{display:none}
+/* 11-29-15 install polish: iPhone step pictures, one-time home tip */
+.moily .my-install-steps li{line-height:1.5}
+.moily .my-install-art{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;margin-top:6px;padding:8px 12px;border-radius:12px;background:var(--moily-selected);color:var(--moily-text);font-size:13px;font-weight:600}
+.moily .my-install-art .my-icon{flex:none;width:20px;height:20px;color:#0A84FF}
+.moily .my-install-art-add{color:#0A84FF;font-size:15px;font-weight:700}
+.moily .moily-home .home-install-tip{display:flex;align-items:center;gap:12px;padding:10px 6px 10px 14px;background:var(--moily-card);color:var(--moily-text);border:1px solid var(--moily-border);border-radius:16px}
+.moily .home-install-tip-icon{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--moily-selected);color:var(--moily-brand)}
+.moily .home-install-tip-text{flex:1 1 auto;min-width:0;margin:0;font-size:13px;line-height:1.4;word-break:keep-all}
+.moily .home-install-tip-go{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px;font-size:13px;font-weight:700;color:var(--moily-brand);text-decoration:none}
+.moily .home-install-tip-close{flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--moily-muted);font:inherit;font-size:18px;line-height:1;cursor:pointer}
+.moily .home-install-tip-close:hover{background:var(--moily-selected)}

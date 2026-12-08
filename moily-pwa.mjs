@@ -64,6 +64,22 @@ export async function moilyPromptInstall(){
  finally{notifyInstall();}
 }
 
+/* 11-29-15 one install tip on home: a phone browser (not installed), from the second app visit, in one visit only.
+   localStorage keeps {visits, shown}; sessionStorage keeps this visit's answer so redraws neither count again nor flip it. */
+export const moilyInstallTipKey='moily.installTip';
+export function moilyInstallTipDue(info,{visits=0,shown=false}={}){return !!info&&!info.installed&&(info.platform==='ios'||info.platform==='android')&&visits>=2&&!shown;}
+export function moilyInstallTipVisit(info,store=globalThis.localStorage,session=globalThis.sessionStorage){
+ try{
+  const now=session?.getItem(moilyInstallTipKey);if(now)return now==='show'&&!info?.installed;
+  let s={};try{s=JSON.parse(store?.getItem(moilyInstallTipKey)||'{}')||{};}catch{}
+  const next={visits:(Number(s.visits)||0)+1,shown:s.shown===true},due=moilyInstallTipDue(info,next);
+  if(due)next.shown=true;
+  store?.setItem(moilyInstallTipKey,JSON.stringify(next));session?.setItem(moilyInstallTipKey,due?'show':'seen');
+  return due;
+ }catch{return false;}
+}
+export function moilyInstallTipClose(session=globalThis.sessionStorage){try{session?.setItem(moilyInstallTipKey,'seen');}catch{}}
+
 if(typeof document!=='undefined'){
  moilyRegisterServiceWorker();
  moilyWatchUpdates();

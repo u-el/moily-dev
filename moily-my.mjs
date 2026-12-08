@@ -18,6 +18,8 @@ import {nicknameProblem,cleanBio,NICK_MAX,BIO_MAX,MOILY_INTERESTS} from './moily
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 const paths={
  notice:'<path d="M4 10v4h3l7 4V6l-7 4z"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5"/>',
+ share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M8 11H6v10h12V11h-2"/>',
+ addsq:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
  help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.7.4-1.2.9-1.2 1.7v.4"/><path d="M12 17h.01"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
  monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
@@ -177,7 +179,8 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
  const view=(v,extra={})=>()=>{Object.assign(state,{view:v},extra);refresh();globalThis.scrollTo?.(0,0);};
  const mine=[menuRow('user','회원 정보 관리','프로필, 닉네임, 소개, 로그인 방법',view('account',{account:null})),menuRow('monitor','화면 및 테마','테마, 홈 카드 배치',view('display'))];
  mine.push(notify?menuRow('bell','알림 설정','다가오는 일정 알림',view('notify',{notifyMsg:''}),notify.prefs().enabled?'켜짐':''):menuRow('bell','알림 설정','이 기기에서는 쓸 수 없어요',null));
- if(install)mine.push(menuRow('download','앱으로 설치','홈 화면에 모일리 추가',view('install',{installMsg:''}),install.info().installed?'설치됨':''));
+ /* 11-29-15 an installed app has nothing to install: the row goes. */
+ if(install&&!install.info().installed)mine.push(menuRow('download','앱으로 설치','홈 화면에 모일리 추가',view('install',{installMsg:''})));
  root.append(menuGroup('나의 모일리',mine));
  root.append(menuGroup('활동 및 데이터',[menuRow('chart','나의 활동 통계','월별 · 연간 활동 리포트',()=>go('activity-stats')),menuRow('calendar','외부 캘린더','일정을 캘린더 파일(.ics)로 내보내기',view('export',{exportMsg:''})),menuRow('download','백업 및 복원','모든 기록을 파일로 저장하고 되돌리기',view('backup',{backup:null})),menuRow('sync','기존 기록 가져오기','오르내림 캘린더 기록 옮기기',view('legacy',{legacy:null})),menuRow('trash','휴지통','지운 모임 · 일정 · 기록 복구',view('trash'))]));
  const logout=menuRow('logout',state.loggingOut?'로그아웃 중…':'로그아웃','',async()=>{
@@ -368,6 +371,7 @@ function renderNotify(state,{refresh,notify}){
 }
 /* 11-13-2 install as an app: the browser's own dialog where it exists (Chrome, Edge, Samsung Internet),
    otherwise the steps for that platform (iPhone/iPad: Share → 홈 화면에 추가). */
+function installArt(...parts){const a=el('span','my-install-art');a.setAttribute('aria-hidden','true');a.append(...parts);return a;}
 function renderInstall(state,{refresh,install}){
  const root=el('section','moily-stack my-page my-install');
  root.append(button('‹ MY',{variant:'secondary',onClick:()=>{state.view=null;refresh();}}),el('h2','moily-heading','앱으로 설치'));
@@ -389,7 +393,9 @@ function renderInstall(state,{refresh,install}){
  if(!info.installed){
   const how=el('section','moily-panel moily-stack my-form');
   how.append(el('h3','moily-card-title',info.canPrompt?'버튼이 안 되면':(info.platform==='ios'?'iPhone·iPad에서 설치하기':info.platform==='android'?'Android에서 설치하기':'컴퓨터에서 설치하기')));
-  const ol=el('ol','my-install-steps');for(const s of steps)ol.append(el('li','',s));how.append(ol);
+  /* 11-29-15 iPhone · iPad: each step shows what to look for (공유 버튼, 홈 화면에 추가 줄, 추가). */
+  const pics=info.platform==='ios'?[installArt(icon('share'),el('span','','공유')),installArt(el('span','','홈 화면에 추가'),icon('addsq')),installArt(el('span','my-install-art-add','추가'))]:[];
+  const ol=el('ol','my-install-steps');steps.forEach((s,i)=>{const li=el('li','',s);if(pics[i])li.append(pics[i]);ol.append(li);});how.append(ol);
   root.append(panel,how);
  }else root.append(panel);
  root.append(status(state.installMsg));

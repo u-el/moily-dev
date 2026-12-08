@@ -378,7 +378,7 @@ console.log('11-28-4 tests ok');
  const css=readFileSync('moily-shell.css','utf8'),tail=css.slice(css.indexOf('/* 11-29-2'));
  await ok(()=>{for(const r of ['.moily{--moily-muted:#5E7066}','.moily .moily-caption{font-size:13px','.moily :where(.moily-caption){color:var(--moily-muted)}','.moily .moily-card-title{font-size:18px;font-weight:700','#shell-nav .moily-nav-item{font-size:12px}'])assert.ok(tail.includes(r),r);});
  await ok(()=>{const sizes=[...tail.matchAll(/font-size:(\d+)px/g)].map(m=>+m[1]);assert.ok(sizes.every(s=>[12,13,15,16,18,24].includes(s)),sizes.join());});
- await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-30-3b'),f);});
+ await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-29-15'),f);});
 }
 
 /* 11-29-3 밑줄 링크 */
@@ -463,22 +463,48 @@ console.log('11-28-4 tests ok');
 
 /* 11-29-13 처음 쓰는 사람용 안내 */
 {
- const {homeGuideSteps,homeSummary,homeGuideKey}=await import('../moily-home.mjs?v=11-29-13');
+ const {homeGuideSteps,homeSummary,homeGuideKey}=await import('../moily-home.mjs?v=11-29-15');
  const club={id:'c1',name:'산',status:'active',deletedAt:null};
  await ok(()=>{const d={clubs:[],schedules:[],goals:[]};const s=homeGuideSteps(d,homeSummary(d));assert.deepEqual(s.map(x=>x.key),['club','schedule','goal']);assert.ok(s.every(x=>!x.done));});
  await ok(()=>{const d={clubs:[club],schedules:[{id:'s1',clubId:'c1',status:'planned',startDate:'2026-12-10',deletedAt:null}],goals:[{id:'g1',deletedAt:null,status:'active'}]};assert.ok(homeGuideSteps(d,homeSummary(d)).every(x=>x.done));});
  await ok(()=>{const d={clubs:[club],schedules:[],goals:[{id:'g1',deletedAt:'x'}]};assert.deepEqual(homeGuideSteps(d,homeSummary(d)).map(x=>x.done),[true,false,false]);});
  const h=readFileSync('moily-home.mjs','utf8'),css=readFileSync('moily-shell.css','utf8');
- await ok(()=>{assert.equal(homeGuideKey,'moily-start-guide-hidden');assert.ok(h.includes("if(guide)hero.append(guide);hero.append(banner(data,summary,ready));"));assert.ok(h.includes("'시작 안내 닫기'"));});
+ await ok(()=>{assert.equal(homeGuideKey,'moily-start-guide-hidden');assert.ok(h.includes("if(guide)hero.append(guide);hero.append(banner(data,summary,ready,installed));"));assert.ok(h.includes("'시작 안내 닫기'"));});
  await ok(()=>{for(const r of ['.moily .moily-home .home-guide{','.moily .home-guide-bar>span{','.moily .home-guide-step.is-done .home-guide-mark{'])assert.ok(css.includes(r),r);});
 }
 
 /* 11-29-14 MY 고객지원 */
 {
- const {moilyFaq,moilySupportMail,moilySupportEmail}=await import('../moily-my.mjs?v=11-30-3b');
+ const {moilyFaq,moilySupportMail,moilySupportEmail}=await import('../moily-my.mjs?v=11-29-15');
  await ok(()=>{assert.equal(moilyFaq.length,10);assert.ok(moilyFaq.every(([q,a])=>q.endsWith('?')&&a.length>20));assert.ok(!moilyFaq.some(([,a])=>a.includes('마이 →')));});
  await ok(()=>{const m=moilySupportMail('11-29-14','TestAgent/1.0');assert.ok(m.startsWith('mailto:'+moilySupportEmail+'?subject='));const body=decodeURIComponent(m.split('&body=')[1]);assert.ok(body.includes('모일리 버전: 11-29-14'));assert.ok(body.includes('기기: TestAgent/1.0'));});
  const my=readFileSync('moily-my.mjs','utf8'),sh=readFileSync('moily-shell.mjs','utf8'),css=readFileSync('moily-shell.css','utf8');
  await ok(()=>{assert.ok(my.includes("menuRow('help','자주 묻는 질문','모일리 사용 방법',view('help'))"));assert.ok(my.includes("if(state.view==='help')return renderHelp(state,{refresh,version});"));assert.ok(sh.includes("'trash','help','notices'];"));});
  await ok(()=>{for(const r of ['.moily .my-faq-q{','.moily .my-faq-q::-webkit-details-marker{display:none}','.moily .my-faq-item[open]>.my-faq-q>.my-icon{transform:rotate(-90deg)}'])assert.ok(css.includes(r),r);const tail=css.slice(css.indexOf('/* 11-29-14'));assert.ok([...tail.matchAll(/font-size:(\d+)px/g)].every(m=>[12,13,15,16,18,24].includes(+m[1])));});
+}
+
+/* 11-29-15 앱으로 설치 다듬기 */
+{
+ const savedDoc=globalThis.document;globalThis.document=undefined;/* pure helpers only: skip the page-side start-up */
+ const {moilyInstallTipDue,moilyInstallTipVisit,moilyInstallTipClose,moilyInstallTipKey}=await import('../moily-pwa.mjs?v=11-29-15');globalThis.document=savedDoc;
+ const mem=()=>{const m=new Map();return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v))};};
+ const phone={installed:false,platform:'ios'};
+ await ok(()=>{assert.equal(moilyInstallTipKey,'moily.installTip');assert.ok(!moilyInstallTipDue(phone,{visits:1}));assert.ok(moilyInstallTipDue(phone,{visits:2}));assert.ok(!moilyInstallTipDue(phone,{visits:5,shown:true}));assert.ok(!moilyInstallTipDue({installed:true,platform:'ios'},{visits:3}));assert.ok(!moilyInstallTipDue({installed:false,platform:'desktop'},{visits:3}));assert.ok(moilyInstallTipDue({installed:false,platform:'android'},{visits:2}));});
+ await ok(()=>{const store=mem();
+  let s=mem();assert.equal(moilyInstallTipVisit(phone,store,s),false);assert.equal(moilyInstallTipVisit(phone,store,s),false);assert.deepEqual(JSON.parse(store.getItem(moilyInstallTipKey)),{visits:1,shown:false});
+  s=mem();assert.equal(moilyInstallTipVisit(phone,store,s),true);assert.equal(moilyInstallTipVisit(phone,store,s),true);assert.deepEqual(JSON.parse(store.getItem(moilyInstallTipKey)),{visits:2,shown:true});
+  moilyInstallTipClose(s);assert.equal(moilyInstallTipVisit(phone,store,s),false);
+  s=mem();assert.equal(moilyInstallTipVisit(phone,store,s),false);
+  const broken=mem();broken.setItem(moilyInstallTipKey,'{bad');assert.equal(moilyInstallTipVisit(phone,broken,mem()),false);});
+ const {installFakeDom}=await import('./fake-dom.mjs');installFakeDom();
+ const {renderHome}=await import('../moily-home.mjs?v=11-29-15');
+ const walk=r=>{const all=[];(function w(x){all.push(x);for(const c of x.children||x.childNodes||[])w(c);})(r);return all;};
+ const data={clubs:[],schedules:[],goals:[],profile:{nickname:'테스트'}};
+ await ok(()=>{const all=walk(renderHome(data,{},null));assert.equal(all.filter(x=>x.className==='home-banner-slide').length,3);assert.ok(!all.some(x=>x.className==='home-install-tip'));});
+ await ok(()=>{let closed=0;const all=walk(renderHome(data,{},null,{},null,{installed:false,installTip:{onClose:()=>closed++}}));const tip=all.find(x=>x.className==='home-install-tip');assert.ok(tip);assert.ok(tip.textContent.includes('홈 화면에 추가하면'));all.find(x=>x.className==='home-install-tip-close').onclick();assert.equal(closed,1);});
+ await ok(()=>{const all=walk(renderHome(data,{},null,{},null,{installed:true,installTip:{onClose(){}}}));assert.equal(all.filter(x=>x.className==='home-banner-slide').length,2);assert.ok(!all.some(x=>x.className==='home-install-tip'));assert.ok(!all.some(x=>x.textContent==='앱으로 설치'&&x.className==='home-banner-cta'));});
+ const my=readFileSync('moily-my.mjs','utf8'),sh=readFileSync('moily-shell.mjs','utf8'),css=readFileSync('moily-shell.css','utf8');
+ await ok(()=>{assert.ok(my.includes("if(install&&!install.info().installed)mine.push(menuRow('download','앱으로 설치','홈 화면에 모일리 추가',view('install',{installMsg:''})));"));assert.ok(my.includes("installArt(icon('share'),el('span','','공유'))"));assert.ok(my.includes("installArt(el('span','my-install-art-add','추가'))"));});
+ await ok(()=>{assert.ok(sh.includes("installTip:moilyInstallTipVisit(info)?{onClose:moilyInstallTipClose}:null"));assert.ok(sh.includes("window.addEventListener('moily-install',()=>refreshHome());"));for(const f of ['moily-shell.html','moily-login.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-pwa.mjs?v=11-29-15'),f);assert.ok(sh.includes("./moily-pwa.mjs?v=11-29-15'"));});
+ await ok(()=>{for(const r of ['.moily .my-install-art{','.moily .moily-home .home-install-tip{','.moily .home-install-tip-close{'])assert.ok(css.includes(r),r);const tail=css.slice(css.indexOf('/* 11-29-15'));assert.ok([...tail.matchAll(/font-size:(\d+)px/g)].every(m=>[12,13,15,16,18,24].includes(+m[1])));});
 }
