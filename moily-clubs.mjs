@@ -58,7 +58,7 @@ function clubCard(c,data,templates,state,redraw,{setPreference,setArchived,setTr
  const ready=Array.isArray(data.schedules)&&!data.errors?.schedules,next=ready?clubNextSchedule(data.schedules,c.id):null;
  const planned=ready?data.schedules.filter(s=>s.clubId===c.id&&!s.deletedAt&&s.status==='planned').length:null;
  const open=el('button','clubs-card-open');open.type='button';
- const cover=el('span','clubs-card-cover');cover.dataset.kind=kind;if(/^#[0-9a-f]{6}$/i.test(c.color||''))cover.style.background='color-mix(in srgb,'+c.color+' 22%,var(--moily-card))';const coverUrl=clubCoverUrl(c);if(coverUrl){cover.classList.add('has-photo');cover.append(moilyCoverImg(coverUrl,'clubs-card-photo',moilyCoverPos(c.cover)));}else cover.append(moilyIcon(kind,{size:30}));
+ const cover=el('span','clubs-card-cover');cover.dataset.kind=kind;if(/^#[0-9a-f]{6}$/i.test(c.color||''))cover.setAttribute('style','--club-color:'+c.color);const coverUrl=clubCoverUrl(c);if(coverUrl){cover.classList.add('has-photo');cover.append(moilyCoverImg(coverUrl,'clubs-card-photo',moilyCoverPos(c.cover)));}else{const badge=el('span','clubs-card-badge');badge.append(moilyIcon(kind,{size:22}));cover.append(badge);}
  const body=el('span','clubs-card-body'),name=el('span','clubs-card-name');
  if(primary){const crown=moilyIcon('crown',{size:18,label:'대표 모임'});crown.classList.add('clubs-crown');name.append(crown);}
  name.append(el('span','clubs-card-title',c.name));
@@ -364,8 +364,8 @@ function renderDetail(data,templates,state,redraw,update,saveType,setPreference,
   if(!ready('activities'))sum.append(waiting('activities'));else{const s=clubSummary(data,c.id,range.value==='year'?year:'');const grid=el('div','clubs-stats');
    /* 11-26-1 decision 1: 거리 only for distance sports (by the club's icon or kind) or when some distance was recorded */
    const showDistance=s.distance>0||DISTANCE_KINDS.has(kind)||DISTANCE_KINDS.has(moilyActivityKind(c.category));if(!showDistance)grid.classList.add('clubs-stats--two');
-   const cells=[[kind,'활동',s.activities+'회'],['check','인증',s.certifications+'좌'],...(showDistance?[['run','거리',s.distance.toLocaleString('ko-KR')+'km']]:[]),...(s.photos?[['photo','사진',s.photos.toLocaleString('ko-KR')+'장']]:[])];grid.classList.toggle('clubs-stats--two',cells.length===2);grid.classList.toggle('clubs-stats--four',cells.length===4);
-   for(const [icon,label,value] of cells){const cell=el('div','clubs-stat');const ic=el('span','clubs-stat-icon');ic.append(moilyIcon(icon,{size:22}));cell.append(ic,el('span','clubs-stat-label',label),el('strong','clubs-stat-value',value));grid.append(cell);}sum.append(grid);}
+   const cells=[[kind,'활동',s.activities+'회'],['check','인증',s.certifications+'좌'],...(showDistance?[['run','거리',s.distance>0?s.distance.toLocaleString('ko-KR')+'km':'—']]:[]),...(s.photos?[['photo','사진',s.photos.toLocaleString('ko-KR')+'장']]:[])];grid.classList.toggle('clubs-stats--two',cells.length===2);grid.classList.toggle('clubs-stats--four',cells.length===4);
+   for(const [icon,label,value] of cells){const cell=el('div','clubs-stat');const ic=el('span','clubs-stat-icon');ic.append(moilyIcon(icon,{size:22}));const v=el('strong','clubs-stat-value'+(value==='—'?' clubs-stat-value--none':''),value);if(value==='—')v.setAttribute('aria-label','기록 없음');cell.append(ic,el('span','clubs-stat-label',label),v);grid.append(cell);}sum.append(grid);}
   root.append(sum);
  }
  if(active==='schedules')root.append(clubSchedulesTab(c,data,state,redraw,ready('schedules')?null:waiting('schedules')));

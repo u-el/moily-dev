@@ -26,7 +26,7 @@ await ok(()=>{assert.ok(sync.includes("const cover=coverBlob?{...await uploadMoi
 await ok(()=>assert.ok(readFileSync('moily-my.mjs','utf8').includes("photos:'사진을 지우는 중…'")));
 
 // ---------- screens ----------
-const {renderClubs,clubCoverUrl,clubSummary}=await import('../moily-clubs.mjs?v=11-33-1');
+const {renderClubs,clubCoverUrl,clubSummary}=await import('../moily-clubs.mjs?v=11-35-1');
 const templates={hiking:{label:'등산',icon:'mountain',color:'#2F6B4F',activities:['산행']},other:{label:'기타',icon:'shapes',color:'#9A83C7',activities:['정기 모임']}};
 const url='https://firebasestorage.googleapis.com/v0/b/moily/o/accounts%2Fu%2Fclubs%2Fc1%2Fcover-1796212492657.jpg?alt=media&token=t';
 const club={id:'c1',name:'오르내림',category:'hiking',color:'#2F6B4F',icon:'mountain',status:'active',version:3,cover:{path:'accounts/u/clubs/c1/cover-1796212492657.jpg',url}};

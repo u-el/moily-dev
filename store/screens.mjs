@@ -1,7 +1,7 @@
 /* 11-32-3 스토어 스크린샷: 앱 화면 코드(renderHome · renderClubs · renderActivity)에 예시 데이터를 넣어 그려요.
    ?s=home | home2 | home3 | clubs | activity. 실제 회원 데이터와 Firebase는 쓰지 않아요. */
 import {renderHome} from '../moily-home.mjs?v=11-33-1';
-import {renderClubs} from '../moily-clubs.mjs?v=11-33-1';
+import {renderClubs} from '../moily-clubs.mjs?v=11-35-1';
 import {renderActivity} from '../moily-activity.mjs?v=11-33-1';
 import {navigation} from '../moily-components.mjs';
 import {moilyIcon} from '../moily-icons.mjs?v=11-29-6';

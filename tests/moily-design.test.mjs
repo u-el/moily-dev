@@ -116,7 +116,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
 
 // ---------- 11-17-2 나의 모임 list ----------
 {
- const {renderClubs,clubNextSchedule}=await import('../moily-clubs.mjs?v=11-33-1');
+ const {renderClubs,clubNextSchedule}=await import('../moily-clubs.mjs?v=11-35-1');
  const icons172=await import('../moily-icons.mjs?v=11-29-6');
  const d=new Date(),k=n=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
  const data={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active',isPrimary:true},{id:'c2',name:'주말 러닝',category:'running',status:'active'},{id:'c3',name:'옛 모임',status:'trashed'}],
