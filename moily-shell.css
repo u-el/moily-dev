@@ -1071,3 +1071,6 @@ strong.calendar-nav-title{font-size:18px}
 .moily .home-calendar-head .home-cal-nav{width:44px;height:44px;min-width:44px;min-height:44px;font-size:0;color:var(--moily-text)}
 .moily .home-cal-prev svg{transform:scaleX(-1)}
 .moily .home-cal-nav:focus-visible{outline:3px solid var(--moily-text);outline-offset:2px}
+.moily select.clubs-range{padding-right:34px;background-position:right 10px center;background-size:14px 14px}
+.moily select.moily-input{padding-right:36px}
+.moily a.clubs-more-link{text-decoration:none}
