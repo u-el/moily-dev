@@ -1150,3 +1150,11 @@ strong.calendar-nav-title{font-size:18px}
 .moily .my-notice-title{margin:0;font-size:18px;font-weight:700;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
 .moily .my-notice-text{margin:0;font-size:15px;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}
 .moily .my-notice>.moily-button{align-self:flex-start}
+/* 11-30-3 공지 관리 */
+.moily .my-notices>.my-notice-write{align-self:flex-start}
+.moily .my-notice-draft{flex:none;padding:2px 8px;border-radius:999px;border:1px dashed var(--moily-border);color:var(--moily-muted);font-size:12px;font-weight:700}
+.moily .my-notice-field-head{display:flex;justify-content:space-between;gap:8px}
+.moily .my-notice-textarea{min-height:220px;resize:vertical;line-height:1.6;font:inherit;font-size:16px}
+.moily .my-notice-actions{display:flex;flex-wrap:wrap;gap:8px}
+.moily .my-notice-actions>.moily-button{flex:1 1 96px;min-width:0}
+.moily .my-notice-msg:empty{display:none}

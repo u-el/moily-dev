@@ -185,7 +185,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
   state.loggingOut=true;refresh();
   try{await onLogout();}catch{state.loggingOut=false;state.message='로그아웃하지 못했어요. 다시 시도해 주세요.';refresh();}
  });logout.disabled=!!state.loggingOut;logout.classList.add('my-logout');
- root.append(menuGroup('고객지원',[/* 11-27-2 고객센터 = mail to the contact address; 이용약관 · 개인정보 처리방침 pages. 11-29-14 자주 묻는 질문 first; the mail carries version and device. */noticeRow(notices,view('notices',{noticeId:null,noticeSeenBefore:undefined})),menuRow('help','자주 묻는 질문','모일리 사용 방법',view('help')),menuRow('support','문의하기',moilySupportEmail,()=>{location.href=moilySupportMail(version);}),menuRow('doc','이용약관','서비스 이용 조건',()=>{location.href='moily-terms.html';}),menuRow('doc','개인정보 처리방침','어떤 정보를 어떻게 다루는지',()=>{location.href='moily-privacy.html';}),menuRow('info','버전','moily. '+version+(moilyIsDev()?' · 개발 사이트':''),null),logout]));
+ root.append(menuGroup('고객지원',[/* 11-27-2 고객센터 = mail to the contact address; 이용약관 · 개인정보 처리방침 pages. 11-29-14 자주 묻는 질문 first; the mail carries version and device. */noticeRow(notices,view('notices',{noticeId:null,noticeSeenBefore:undefined,noticeEdit:null})),menuRow('help','자주 묻는 질문','모일리 사용 방법',view('help')),menuRow('support','문의하기',moilySupportEmail,()=>{location.href=moilySupportMail(version);}),menuRow('doc','이용약관','서비스 이용 조건',()=>{location.href='moily-terms.html';}),menuRow('doc','개인정보 처리방침','어떤 정보를 어떻게 다루는지',()=>{location.href='moily-privacy.html';}),menuRow('info','버전','moily. '+version+(moilyIsDev()?' · 개발 사이트':''),null),logout]));
  if(state.message){const m=el('p','moily-caption',state.message);m.setAttribute('role','status');root.append(m);}
  return root;
 }
@@ -447,19 +447,62 @@ function noticeRow(notices,onClick){
 }
 const noticeMs=v=>v?.toMillis?.()??0;
 export function moilyNoticeDate(v){const ms=noticeMs(v);if(!ms)return '';const d=new Date(ms);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');}
+/* 11-30-3 admin: write, edit, publish, unpublish, delete. */
+export const moilyNoticeErrors={'moily/notice-title':'제목을 적어 주세요.','moily/notice-title-long':'제목은 40자까지 쓸 수 있어요.','moily/notice-body':'본문을 적어 주세요.','moily/notice-body-long':'본문은 2,000자까지 쓸 수 있어요.','moily/notice-offline':'인터넷에 연결된 뒤 다시 시도해 주세요.','moily/notice-gone':'이미 지워진 공지예요.','permission-denied':'관리자만 공지를 쓰고 고칠 수 있어요.'};
+const noticeError=e=>moilyNoticeErrors[e?.code]||'저장하지 못했어요. 다시 시도해 주세요.';
+function noticeEditor(state,{refresh,notices}){
+ const e=state.noticeEdit;e.drawn=true;
+ const root=el('section','moily-stack my-page my-notice-edit');
+ const msg=el('p','moily-caption my-notice-msg');msg.setAttribute('role','status');
+ const dirty=()=>title.value!==e.title0||body.value!==e.body0||pin.checked!==e.pinned0;
+ const back=button('‹ 취소',{variant:'secondary',onClick:async()=>{if(e.busy)return;if(dirty()&&!await moilyAsk('작성 중인 내용을 버릴까요?',{ok:'버리기',cancel:'계속 쓰기'}))return;state.noticeEdit=null;refresh();globalThis.scrollTo?.(0,0);}});
+ root.append(back,el('h2','moily-heading',e.id?'공지 수정':'새 공지'));
+ const form=el('section','moily-panel moily-stack my-form my-notice-form');
+ const field=(label,input,max)=>{const l=el('label','moily-field');const head=el('span','my-notice-field-head');const count=el('span','moily-caption');const sync=()=>{count.textContent=input.value.length+'/'+max;};head.append(el('span','moily-caption',label),count);input.addEventListener('input',sync);sync();l.append(head,input);return l;};
+ const title=document.createElement('input');title.className='moily-input';title.type='text';title.maxLength=40;title.value=e.title;title.placeholder='예: 12월 정기 점검 안내';
+ const body=document.createElement('textarea');body.className='moily-input my-notice-textarea';body.maxLength=2000;body.rows=10;body.value=e.body;body.placeholder='회원에게 알릴 내용을 적어 주세요.';
+ title.oninput=()=>{e.title=title.value;};body.oninput=()=>{e.body=body.value;};
+ const pinBox=el('label','my-check');const pin=document.createElement('input');pin.type='checkbox';pin.checked=e.pinned;pin.onchange=()=>{e.pinned=pin.checked;};pinBox.append(pin,el('span','','맨 위에 고정'));
+ form.append(field('제목',title,40),field('본문',body,2000),pinBox,el('p','moily-caption',e.status==='published'?'게시 중인 공지예요. 저장하면 회원에게 바로 바뀌어 보여요.':'임시 저장한 공지는 관리자만 볼 수 있어요.'));
+ const row=el('div','my-notice-actions');
+ const go=async publish=>{
+  if(e.busy)return;
+  if(publish===true&&!await moilyAsk('이 공지를 게시할까요?\n모든 회원에게 바로 보여요.',{ok:'게시하기'}))return;
+  e.busy=true;row.querySelectorAll('button').forEach(b=>b.disabled=true);msg.textContent='저장하는 중…';
+  try{await notices.save(e.id,{title:title.value,body:body.value,pinned:pin.checked},publish);state.noticeEdit=null;state.noticeId=null;refresh();globalThis.scrollTo?.(0,0);}
+  catch(err){e.busy=false;row.querySelectorAll('button').forEach(b=>b.disabled=false);msg.textContent=noticeError(err);}
+ };
+ if(e.status==='published')row.append(button('저장',{onClick:()=>go(null)}));
+ else row.append(button('임시 저장',{variant:'secondary',onClick:()=>go(false)}),button('게시하기',{onClick:()=>go(true)}));
+ form.append(row,msg);root.append(form);
+ return root;
+}
+function noticeAdminActions(n,state,{refresh,notices}){
+ const row=el('div','my-notice-actions'),msg=el('p','moily-caption my-notice-msg');msg.setAttribute('role','status');
+ const run=async(ask,opts,work)=>{if(!await moilyAsk(ask,opts))return;row.querySelectorAll('button').forEach(b=>b.disabled=true);msg.textContent='처리하는 중…';try{await work();refresh();}catch(err){row.querySelectorAll('button').forEach(b=>b.disabled=false);msg.textContent=noticeError(err);}};
+ const keep={title:n.title,body:n.body,pinned:n.pinned===true};
+ row.append(button('수정',{variant:'secondary',onClick:()=>{state.noticeEdit={id:n.id,status:n.status,title:n.title,body:n.body,pinned:n.pinned===true,title0:n.title,body0:n.body,pinned0:n.pinned===true,drawn:false};refresh();globalThis.scrollTo?.(0,0);}}));
+ if(n.status==='published')row.append(button('게시 내리기',{variant:'secondary',onClick:()=>run('이 공지를 게시에서 내릴까요?\n회원에게 더 이상 보이지 않고, 임시 저장 글로 남아요.',{ok:'게시 내리기'},()=>notices.save(n.id,keep,false))}));
+ else row.append(button('게시하기',{onClick:()=>run('이 공지를 게시할까요?\n모든 회원에게 바로 보여요.',{ok:'게시하기'},()=>notices.save(n.id,keep,true))}));
+ row.append(button('삭제',{variant:'secondary',onClick:()=>run('이 공지를 지울까요?\n지운 공지는 되돌릴 수 없어요.',{ok:'삭제',danger:true},async()=>{await notices.remove(n.id);state.noticeId=null;})}));
+ const box=el('section','moily-panel moily-stack my-notice-admin');box.append(el('h3','moily-card-title','관리자'),row,msg);return box;
+}
 function renderNotices(data,state,{refresh,notices}){
- const list=Array.isArray(data.notices)?moilySortNotices(data.notices):null;
+ const admin=notices?.admin===true;
+ if(admin&&state.noticeEdit)return noticeEditor(state,{refresh,notices});
+ const list=Array.isArray(data.notices)?moilySortNotices(data.notices,{admin}):null;
  const open=list&&state.noticeId?list.find(n=>n.id===state.noticeId):null;
  if(state.noticeId&&list){
   const root=el('section','moily-stack my-page my-notice');
   root.append(button('‹ 공지사항',{variant:'secondary',onClick:()=>{state.noticeId=null;refresh();globalThis.scrollTo?.(0,0);}}));
   if(!open){root.append(moilyEmpty({icon:'bell',title:'공지를 찾을 수 없어요.',text:'내려졌거나 지워진 공지예요.'}));return root;}
   const art=el('article','moily-panel moily-stack my-notice-body');
-  const head=el('div','my-notice-head');if(open.pinned)head.append(el('span','my-notice-pin','고정'));head.append(el('span','moily-caption',moilyNoticeDate(open.publishedAt)));
+  const head=el('div','my-notice-head');if(open.status==='draft')head.append(el('span','my-notice-draft','임시 저장'));if(open.pinned)head.append(el('span','my-notice-pin','고정'));head.append(el('span','moily-caption',moilyNoticeDate(open.publishedAt||open.updatedAt)));
   art.append(head,el('h2','my-notice-title',open.title),el('p','my-notice-text',open.body));
-  root.append(art);return root;
+  root.append(art);if(admin)root.append(noticeAdminActions(open,state,{refresh,notices}));return root;
  }
  const root=backBar(state,refresh,'공지사항','my-notices');
+ if(admin){const write=button('공지 쓰기',{onClick:()=>{state.noticeEdit={id:null,status:null,title:'',body:'',pinned:false,title0:'',body0:'',pinned0:false,drawn:false};refresh();globalThis.scrollTo?.(0,0);}});write.classList.add('my-notice-write');root.append(write);}
  if(data.noticeError){root.append(moilyLoadError({title:'공지를 불러오지 못했어요.'}));return root;}
  if(!list){root.append(moilyLoading({label:'공지를 불러오는 중',rows:3}));return root;}
  if(state.noticeSeenBefore===undefined)state.noticeSeenBefore=notices?.lastSeen?.()||0;
@@ -469,10 +512,10 @@ function renderNotices(data,state,{refresh,notices}){
  const since=state.noticeSeenBefore>0?state.noticeSeenBefore:Date.now()-30*24*3600*1000;
  for(const n of list){
   const b=el('button','my-notice-item');b.type='button';b.onclick=()=>{state.noticeId=n.id;refresh();globalThis.scrollTo?.(0,0);};
-  const top=el('span','my-notice-item-top');if(n.pinned)top.append(el('span','my-notice-pin','고정'));top.append(el('span','my-notice-item-title',n.title));
+  const top=el('span','my-notice-item-top');if(n.status==='draft')top.append(el('span','my-notice-draft','임시 저장'));if(n.pinned)top.append(el('span','my-notice-pin','고정'));top.append(el('span','my-notice-item-title',n.title));
   const isNew=noticeMs(n.publishedAt)>since;if(isNew)top.append(el('span','my-notice-new','N'));
-  b.append(top,el('span','moily-caption my-notice-item-sub',moilyNoticeDate(n.publishedAt)+' · '+n.body.split('\n')[0].slice(0,60)));
-  b.setAttribute('aria-label',(n.pinned?'고정 공지, ':'')+n.title+(isNew?', 새 공지':'')+', '+moilyNoticeDate(n.publishedAt));
+  b.append(top,el('span','moily-caption my-notice-item-sub',moilyNoticeDate(n.publishedAt||n.updatedAt)+' · '+n.body.split('\n')[0].slice(0,60)));
+  b.setAttribute('aria-label',(n.status==='draft'?'임시 저장, ':'')+(n.pinned?'고정 공지, ':'')+n.title+(isNew?', 새 공지':'')+', '+moilyNoticeDate(n.publishedAt||n.updatedAt));
   box.append(b);
  }
  root.append(box);return root;
