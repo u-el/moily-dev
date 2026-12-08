@@ -457,6 +457,6 @@ console.log('11-28-4 tests ok');
 {
  const h=readFileSync('moily-login.html','utf8'),j=readFileSync('moily-login.mjs','utf8');
  await ok(()=>{assert.ok(!h.includes('인증 상태 확인 중'));assert.ok(!h.includes('마이 →'));assert.ok(h.includes('<p id="login-legacy" class="login-foot">'));assert.ok(h.includes('<a href="moily-terms.html">이용약관</a>'));assert.ok(h.includes('<a href="moily-privacy.html">개인정보 처리방침</a>'));});
- await ok(()=>{assert.ok(h.includes('.social .login-status:empty{display:none}'));assert.ok(h.includes('main{min-height:100vh;min-height:100dvh;align-content:center'));assert.ok(h.includes('Manrope:wght@600;800'));});
+ await ok(()=>{assert.ok(h.includes('.social .login-status:empty{display:none}'));assert.ok(h.includes('main{min-height:100vh;min-height:100dvh;align-content:center'));assert.ok(h.includes('Manrope:wght@600;800'));assert.ok(h.includes('.social p,.brand-lockup p{word-break:keep-all;text-wrap:balance}'));});
  await ok(()=>{assert.ok(j.includes("if(!user){status('');return;}"));assert.ok(j.includes("$('login-legacy').hidden=!!user;"));assert.ok(!j.includes('카카오 또는 Google 계정으로 시작해 주세요.'));});
 }
