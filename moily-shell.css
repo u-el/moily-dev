@@ -1245,3 +1245,5 @@ strong.calendar-nav-title{font-size:18px}
 .moily[data-theme=dark] .home-quick-tile{--tile-fg:#9FD3AE}
 .moily[data-theme=dark] .home-quick-tile[data-tone=blue]{--tile-fg:#8DB8F2}.moily[data-theme=dark] .home-quick-tile[data-tone=orange]{--tile-fg:#F4B27A}.moily[data-theme=dark] .home-quick-tile[data-tone=purple]{--tile-fg:#BBA6EC}
 @media(prefers-color-scheme:dark){.moily[data-theme=system] .home-quick-tile{--tile-fg:#9FD3AE}.moily[data-theme=system] .home-quick-tile[data-tone=blue]{--tile-fg:#8DB8F2}.moily[data-theme=system] .home-quick-tile[data-tone=orange]{--tile-fg:#F4B27A}.moily[data-theme=system] .home-quick-tile[data-tone=purple]{--tile-fg:#BBA6EC}}
+/* 11-32-3b 기록 탭 위 버튼 줄: 360px 폰(갤럭시 다수)에서 "인증·도전"이 두 줄로 깨져, 칸을 글자 길이만큼 나누고 줄바꿈 없이 */
+#shell-main[data-page=activity] .activity-segment .calendar-segment-item{flex:1 1 auto;white-space:nowrap;padding:0 8px}
