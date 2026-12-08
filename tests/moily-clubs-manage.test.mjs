@@ -574,3 +574,12 @@ console.log('11-28-4 tests ok');
  const my=readFileSync('moily-my.mjs','utf8'),css=readFileSync('moily-shell.css','utf8');
  await ok(()=>{assert.ok(my.includes('export function moilyGoalBoard(ach){'));assert.ok(my.includes('else aBody.append(...moilyGoalBoard(ach));'));for(const r of ['.moily .home-quick-tile[data-tone=green]{','.moily[data-theme=dark] .home-quick-tile{','.moily .moily-home a.home-week-item .moily-tag{background:var(--moily-action)'])assert.ok(css.includes(r),r);});
 }
+
+/* 11-32-1 플레이스토어 웹 준비 */
+{
+ const page=readFileSync('moily-delete-account.html','utf8'),fb=JSON.parse(readFileSync('firebase.json','utf8')),links=JSON.parse(readFileSync('well-known/assetlinks.json','utf8')),man=JSON.parse(readFileSync('moily.webmanifest','utf8'));
+ await ok(()=>{for(const s of ['MY → 회원 정보 관리 → 회원 탈퇴','uel.shyoo@gmail.com','최대 7일','삭제한 데이터는 되돌릴 수 없어요.','moily-privacy.html','<html lang="ko">'])assert.ok(page.includes(s),s);});
+ await ok(()=>{assert.deepEqual(fb.hosting.rewrites,[{source:'/.well-known/assetlinks.json',destination:'/well-known/assetlinks.json'}]);assert.ok(fb.hosting.ignore.includes('**/.*'));assert.ok(!fb.hosting.ignore.some(g=>g.startsWith('well-known')));});
+ await ok(()=>{assert.equal(links[0].target.package_name,'kr.co.moily.app');assert.deepEqual(links[0].relation,['delegate_permission/common.handle_all_urls']);assert.ok(Array.isArray(links[0].target.sha256_cert_fingerprints));});
+ await ok(()=>{assert.equal(man.id,'./moily-shell.html');assert.equal(man.display,'standalone');assert.equal(man.orientation,'portrait');assert.deepEqual(man.categories,['lifestyle','social','sports']);assert.ok(man.icons.some(i=>i.purpose==='maskable'&&i.sizes==='512x512'));});
+}
