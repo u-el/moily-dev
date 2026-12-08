@@ -23,8 +23,12 @@
       ".firebaserc",
       "firestore.rules",
       "storage.rules",
-      "**/.*",
-      "**/.*/**",
+      ".git/**",
+      ".github/**",
+      ".firebase/**",
+      ".gitattributes",
+      ".gitignore",
+      ".nojekyll",
       "**/node_modules/**",
       "tests/**",
       "*.md",
@@ -65,12 +69,6 @@
             "value": "/"
           }
         ]
-      }
-    ],
-    "rewrites": [
-      {
-        "source": "/.well-known/assetlinks.json",
-        "destination": "/well-known/assetlinks.json"
       }
     ]
   }
