@@ -378,7 +378,7 @@ console.log('11-28-4 tests ok');
  const css=readFileSync('moily-shell.css','utf8'),tail=css.slice(css.indexOf('/* 11-29-2'));
  await ok(()=>{for(const r of ['.moily{--moily-muted:#5E7066}','.moily .moily-caption{font-size:13px','.moily :where(.moily-caption){color:var(--moily-muted)}','.moily .moily-card-title{font-size:18px;font-weight:700','#shell-nav .moily-nav-item{font-size:12px}'])assert.ok(tail.includes(r),r);});
  await ok(()=>{const sizes=[...tail.matchAll(/font-size:(\d+)px/g)].map(m=>+m[1]);assert.ok(sizes.every(s=>[12,13,15,16,18,24,32].includes(s)),sizes.join());assert.ok([...tail.matchAll(/font-size:32px/g)].length<=2);/* 11-31-1 32px is the slogan display step only */});
- await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-31-1b'),f);});
+ await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-31-1c'),f);});
 }
 
 /* 11-29-3 밑줄 링크 */
@@ -525,5 +525,11 @@ console.log('11-28-4 tests ok');
 /* 11-31-1b 홈 제목 숨김 */
 {
  const css=readFileSync('moily-shell.css','utf8');
- await ok(()=>{assert.ok(css.includes('#shell-main:has(.moily-home) .shell-title-row{position:absolute;width:1px;height:1px;'));for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-31-1b'),f);});
+ await ok(()=>{assert.ok(css.includes('#shell-main:has(.moily-home) .shell-title-row{position:absolute;width:1px;height:1px;'));for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-31-1c'),f);});
+}
+
+/* 11-31-1c 탭 제목 숨김 */
+{
+ const css=readFileSync('moily-shell.css','utf8'),sh=readFileSync('moily-shell.mjs','utf8');
+ await ok(()=>{assert.ok(sh.includes("$('shell-main').dataset.page=next;$('shell-title').textContent="));assert.ok(css.includes('#shell-main:is([data-page=calendar],[data-page=clubs],[data-page=activity],[data-page=my]) #shell-title{position:absolute;'));assert.ok(readFileSync('moily-shell.html','utf8').includes('moily-shell.css?v=11-31-1c'));});
 }

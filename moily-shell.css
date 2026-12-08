@@ -1194,3 +1194,6 @@ strong.calendar-nav-title{font-size:18px}
 .moily .moily-home .home-slogan-line:last-child{margin-top:2px;font-size:32px}
 /* 11-31-1b home: no "홈" page title on screen (kept for screen readers and focus) */
 #shell-main:has(.moily-home) .shell-title-row{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 11-31-1c 캘린더 · 모임 · 기록 · MY tabs: no title text on screen (kept for screen readers and focus); the calendar · clubs · activity tools stay */
+#shell-main:is([data-page=calendar],[data-page=clubs],[data-page=activity],[data-page=my]) #shell-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#shell-main[data-page=my] .shell-title-row{margin:0}
