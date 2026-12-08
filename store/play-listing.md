@@ -59,7 +59,7 @@
 | 이메일 | uel.shyoo@gmail.com |
 | 웹사이트 | https://moily-bb130.web.app (도메인을 사면 https://moily.co.kr 로 바꿈) |
 | 개인정보처리방침 | https://moily-bb130.web.app/moily-privacy.html |
-| 계정 삭제 안내 | https://moily-bb130.web.app/moily-delete-account.html |
+| 계정 삭제 안내 | https://moily-bb130.web.app/moily-privacy.html#account-deletion |
 
 ## 그림 파일 (이 폴더)
 

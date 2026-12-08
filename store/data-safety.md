@@ -8,9 +8,9 @@
 |---|---|
 | 앱이 필수 사용자 데이터 유형을 수집하거나 공유하나요? | 예 |
 | 전송 중 데이터가 암호화되나요? | 예 (HTTPS, Firebase) |
-| 사용자가 데이터 삭제를 요청할 수 있나요? | 예 — 앱 안 MY → 회원 정보 관리 → 회원 탈퇴, 웹 https://moily-bb130.web.app/moily-delete-account.html |
+| 사용자가 데이터 삭제를 요청할 수 있나요? | 예 — 앱 안 MY → 회원 정보 관리 → 회원 탈퇴, 웹 https://moily-bb130.web.app/moily-privacy.html#account-deletion |
 | 계정을 만들 수 있나요? | 예 — OAuth(카카오, Google) |
-| 계정 삭제 웹 주소 | https://moily-bb130.web.app/moily-delete-account.html |
+| 계정 삭제 웹 주소 | https://moily-bb130.web.app/moily-privacy.html#account-deletion |
 
 ## 2. 수집하는 데이터 (공유는 모두 "아니요")
 
