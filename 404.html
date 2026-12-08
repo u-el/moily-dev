@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- 11-29-10 moily 404. Firebase Hosting and GitHub Pages serve this for any missing address, at any folder depth,
+     so it needs no other file: styles are inline and the home link is worked out from the address (/moily-dev/ on the dev site). -->
+<title>페이지를 찾을 수 없어요 · moily.</title><meta name="robots" content="noindex">
+<meta name="theme-color" content="#F2F6F2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#151D18" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--page:#F2F6F2;--card:#FFFFFF;--text:#183C2B;--muted:#5E7066;--brand:#32866C;--action:#2F6B4F;--soft:#E1EDE4;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--page:#151D18;--card:#232F27;--text:#E5EEE8;--muted:#A9BBAF;--brand:#6DB896;--action:#1F5D3E;--soft:#34483A}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:var(--page);color:var(--text);font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{width:min(400px,100%);display:grid;justify-items:center;gap:8px;text-align:center}
+.logo{font:800 32px/1 Manrope,"Pretendard Variable",system-ui,sans-serif;color:var(--brand);letter-spacing:-.02em;text-decoration:none;margin-bottom:28px}
+.art{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;background:var(--soft);color:var(--brand);margin-bottom:8px}
+h1{margin:0;font-size:20px;font-weight:700;line-height:1.4}
+p{margin:0;font-size:15px;line-height:1.6;color:var(--muted)}
+.home{margin-top:20px;display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:180px;padding:12px 24px;border-radius:999px;background:var(--action);color:#fff;font-size:16px;font-weight:700;text-decoration:none}
+.home:focus-visible,.logo:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.code{margin-top:28px;font-size:12px;color:var(--muted);letter-spacing:.08em}
+</style></head>
+<body><main>
+<a class="logo" href="/moily-shell.html#home" aria-label="모일리 홈">moily.</a>
+<div class="art" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5"/><path d="M15 6.5V20"/></svg></div>
+<h1>페이지를 찾을 수 없어요.</h1>
+<p>주소가 바뀌었거나 없어진 페이지예요.<br>홈에서 다시 시작해 주세요.</p>
+<a class="home" href="/moily-shell.html#home">홈으로 가기</a>
+<p class="code">404</p>
+</main>
+<script>
+/* The dev site lives under /moily-dev/ on GitHub Pages; production is at the root. */
+(function(){var base=/^\/moily-dev(\/|$)/.test(location.pathname)?'/moily-dev/':'/';var links=document.querySelectorAll('a[href="/moily-shell.html#home"]');for(var i=0;i<links.length;i++)links[i].setAttribute('href',base+'moily-shell.html#home');})();
+</script>
+</body></html>

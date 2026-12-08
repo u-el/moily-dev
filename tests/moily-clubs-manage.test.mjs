@@ -435,3 +435,11 @@ console.log('11-28-4 tests ok');
  await ok(()=>{assert.ok(my.includes("input.className='moily-sr my-file-input'"));});
  await ok(()=>{for(const r of ['.moily .my-file-pick{','.moily .my-file-pick:focus-within .my-file-button{outline','.moily .my-file-pick.is-disabled .my-file-button{opacity:.45}'])assert.ok(css.includes(r),r);});
 }
+
+/* 11-29-10 404 화면 */
+{
+ const p=readFileSync('404.html','utf8');
+ await ok(()=>{assert.ok(p.includes('<h1>페이지를 찾을 수 없어요.</h1>'));assert.ok(p.includes('>홈으로 가기</a>'));assert.ok(p.includes('<meta name="robots" content="noindex">'));});
+ await ok(()=>{assert.ok(!/<link rel="stylesheet" href="(?!https:)/.test(p),'no relative stylesheet');assert.ok(!/src="(?!https:)[^"]/.test(p),'no relative script/img');assert.ok(p.includes("'/moily-dev/':'/'"));});
+ await ok(()=>{assert.ok(p.includes('prefers-color-scheme:dark'));});
+}
