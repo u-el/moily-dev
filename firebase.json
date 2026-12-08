@@ -33,7 +33,15 @@
       "moily-icon-preview.html",
       "package.json",
       "package-lock.json",
-      "design/**"
+      "design/**",
+      "dev-calendar.html",
+      "app.js",
+      "style.css",
+      "moily-entry.mjs",
+      "crew-*.jpeg",
+      "forest-hiker-panda.webp",
+      "oreunaerim-calendar*",
+      "og-image.jpg"
     ],
     "headers": [
       {

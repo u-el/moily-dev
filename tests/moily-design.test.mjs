@@ -61,7 +61,7 @@ await ok(()=>{const css=readFileSync('moily-design.css','utf8'),l5=css.slice(css
  for(const b of blocks)for(const v of ['--moily-page:','--moily-card:','--moily-mist:','--moily-mint:','--moily-tag:','--moily-hero:','--moily-muted:','--moily-tint-hike:','--moily-ink-more:'])assert.ok(b.includes(v),v);
  assert.ok(l5.includes('--moily-hero:#1F5D3E; --moily-on-hero:#FFFFFF;'));});
 await ok(()=>{const css=readFileSync('moily-shell.css','utf8'),l5=css.slice(css.indexOf('/* 11-15-5'));assert.ok(l5.includes('.moily .my-page .my-hero'));assert.ok(l5.includes('background:var(--moily-hero);color:var(--moily-on-hero)'));assert.ok(l5.includes('#shell-nav .moily-nav-item[aria-current=page],.moily .moily-tag.home-tag-now{color:var(--moily-on-action)}'));});
-await ok(()=>assert.ok(readFileSync('sw.js','utf8').includes("moily-dev-offline-v9")));
+await ok(()=>assert.ok(readFileSync('sw.js','utf8').includes("moily-dev-offline-v10")));
 
 // ---------- 11-16-1 calendar title row ----------
 const icons161=await import('../moily-icons.mjs?v=11-29-6');

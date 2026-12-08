@@ -85,5 +85,12 @@ await ok(()=>{const page=readFileSync('moily-shell.html','utf8').match(/moily-pw
   assert.equal(JSON.parse(readFileSync('oreunaerim-calendar.webmanifest','utf8')).start_url,'./dev-calendar.html');});
 }
 
+/* 11-29-7 old calendar not on production */
+{
+ const sw=readFileSync('sw.js','utf8'),fb=JSON.parse(readFileSync('firebase.json','utf8'));
+ await ok(()=>{const core=sw.slice(sw.indexOf('const CORE'),sw.indexOf('];',sw.indexOf('const CORE')));assert.ok(!core.includes('dev-calendar')&&!core.includes('crew-')&&!core.includes('oreunaerim-calendar'));assert.ok(sw.includes('const LEGACY = ['));assert.ok(sw.includes('LEGACY.map(url => cache.add(url).catch(() => {}))'));assert.ok(sw.includes("'moily-dev-offline-v10'"));});
+ await ok(()=>{for(const f of ['dev-calendar.html','app.js','style.css','moily-entry.mjs','crew-*.jpeg','forest-hiker-panda.webp','oreunaerim-calendar*','og-image.jpg'])assert.ok(fb.hosting.ignore.includes(f),f);for(const keep of ['icon-32.png','apple-touch-icon.png'])assert.ok(!fb.hosting.ignore.some(p=>p===keep),keep);});
+}
 console.log(n+' pwa assertions passed');
 process.exit(0);
+
