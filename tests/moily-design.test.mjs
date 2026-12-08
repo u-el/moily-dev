@@ -34,7 +34,7 @@ await ok(()=>{const shellCss=readFileSync('moily-shell.css','utf8');const layer2
 
 // ---------- 11-15-3 home ----------
 
-const {renderHome,homeWeek,homeSummary,homeBanners}=await import('../moily-home.mjs?v=11-31-3');
+const {renderHome,homeWeek,homeSummary,homeBanners}=await import('../moily-home.mjs?v=11-33-1');
 const dk=k=>{const d=new Date();d.setDate(d.getDate()+k);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
 const homeData={profile:{nickname:'오르미'},clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active',color:'#2F6B4F',isPrimary:true},{id:'c2',name:'한강 러닝',category:'running',status:'active'}],activityTypes:[{id:'t1',clubId:'c1',name:'산행'}],
  schedules:[{id:'s1',clubId:'c1',activityTypeId:'t1',title:'북한산',startDate:dk(2),endDate:dk(2),status:'planned',customValues:{startTime:'08:00'},location:'구파발'},{id:'s2',clubId:'c2',title:'오늘 러닝',startDate:dk(0),endDate:dk(0),status:'planned'},{id:'s3',clubId:'c1',title:'다음 달 산행',startDate:dk(20),endDate:dk(20),status:'planned'}],
@@ -99,7 +99,7 @@ await ok(()=>{const v=cv3.calendarTimelineView({events:[ev('late','23:00','01:00
 await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("root.append(mode==='주간'?calendarTimelineView({")));
 
 // ---------- 11-16-3c home calendar dots ----------
-const home3c=await import('../moily-home.mjs?v=11-31-3');
+const home3c=await import('../moily-home.mjs?v=11-33-1');
 await ok(()=>{const d={...homeData,activityTypes:[{id:'t1',clubId:'c1',name:'산행',color:'#BCA8E8'}]};const sm=home3c.homeSummary(d);assert.equal(home3c.homeDotColor(d,sm,{clubId:'c1',activityTypeId:'t1'}),'#BCA8E8');assert.equal(home3c.homeDotColor(d,sm,{clubId:'c1',activityTypeId:'none'}),'#2F6B4F');assert.equal(home3c.homeDotColor(d,sm,{clubId:'c2'}),'');});
 await ok(()=>{const d={...homeData,activityTypes:[{id:'t1',clubId:'c1',name:'산행',color:'#BCA8E8'}]};const r=document.createElement('main');r.append(home3c.renderHome(d,{},null,{selected:dk(2)}));const day2=Number(dk(2).slice(8));const cell=r.find(x=>x.className==='moily-day'&&x.getAttribute('aria-label')===day2+'일, 일정 1개');assert.ok(cell);assert.equal(cell.find(y=>y.className==='calendar-dot').style.background,'#BCA8E8');});
 
@@ -116,7 +116,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
 
 // ---------- 11-17-2 나의 모임 list ----------
 {
- const {renderClubs,clubNextSchedule}=await import('../moily-clubs.mjs?v=11-29-8');
+ const {renderClubs,clubNextSchedule}=await import('../moily-clubs.mjs?v=11-33-1');
  const icons172=await import('../moily-icons.mjs?v=11-29-6');
  const d=new Date(),k=n=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
  const data={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active',isPrimary:true},{id:'c2',name:'주말 러닝',category:'running',status:'active'},{id:'c3',name:'옛 모임',status:'trashed'}],
@@ -148,7 +148,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
 // ---------- 11-18-1 기록 tabs and 나의 활동 ----------
 {
  globalThis.window??={scrollTo(){}};
- const {renderActivity}=await import('../moily-activity.mjs?v=11-29-8');
+ const {renderActivity}=await import('../moily-activity.mjs?v=11-33-1');
  const icons181=await import('../moily-icons.mjs?v=11-29-6');
  const d=new Date(),k=n=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
  const data={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active'}],
@@ -162,7 +162,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
  await ok(()=>{const seg=byClass('activity-segment')[0];assert.deepEqual(seg.children.map(c=>c.textContent),['나의 활동','인증·도전','목표','통계']);assert.equal(seg.children[0].getAttribute('aria-pressed'),'true');});
  await ok(()=>{assert.equal(view.tools.length,1);assert.equal(view.tools[0].getAttribute('aria-label'),'모임 필터');});
  await ok(()=>{assert.ok(host.textContent.includes('나의 활동 기록'));assert.ok(host.textContent.includes('지금까지의 도전과 성장이 여기에 있어요'));assert.ok(host.find(x=>x.getAttribute?.('aria-label')==='활동 기록하기'));});
- await ok(()=>{const quick=byClass('activity-quick-item').map(b=>b.textContent);assert.deepEqual(quick.map(x=>x.split(' · ')[1]),['산행','먹벙','백패킹']);assert.ok(quick.every(x=>x.split(' · ')[0].length>0));});
+ await ok(()=>{/* 11-33-2 type over club */assert.deepEqual(byClass('activity-quick-name-type').map(n=>n.textContent),['산행','먹벙','백패킹']);assert.ok(byClass('activity-quick-name-club').every(n=>n.textContent.length>0));});
  await ok(async()=>{await byClass('activity-quick-item')[0].click();assert.equal(state.creating,true);assert.deepEqual(state.createPreset,{clubId:'c1',activityTypeId:'t1'});state.creating=false;draw();assert.equal(state.createPreset,null);});
  await ok(()=>{const items=byClass('activity-summary-item').map(x=>x.textContent);assert.ok(items.some(x=>x.includes('먹벙')&&x.includes('2회')));assert.ok(items.some(x=>x.includes('산행')&&x.includes('2회')));});
  await ok(()=>{assert.equal(byClass('activity-record').length,3);const first=byClass('activity-record')[0];assert.ok(first.textContent.includes('가덕도 여행'));assert.ok(first.textContent.includes('인증 1'));assert.ok(first.textContent.includes(' ~ '));});
@@ -177,7 +177,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
 
 // ---------- 11-18-2 목표 tab ----------
 {
- const {renderActivity}=await import('../moily-activity.mjs?v=11-29-8');
+ const {renderActivity}=await import('../moily-activity.mjs?v=11-33-1');
  const icons182=await import('../moily-icons.mjs?v=11-29-6');
  const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const data={clubs:[{id:'c1',name:'오르내림',category:'running',status:'active'}],activityTypes:[{id:'t1',clubId:'c1',name:'러닝'}],schedules:[],
@@ -201,7 +201,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("clubs:'�
 await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .activity-segment{max-width:none}')));
 // ---------- 11-18-3 인증 tab ----------
 {
- const {renderActivity,certificationOverview}=await import('../moily-activity.mjs?v=11-29-8');
+ const {renderActivity,certificationOverview}=await import('../moily-activity.mjs?v=11-33-1');
  const today='2026-12-01';
  const data={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active'},{id:'c2',name:'러닝',category:'running',status:'active'}],activityTypes:[],
   activities:[{id:'a1',clubId:'c1',scheduleId:'s0',customValues:{completedDate:'2026-11-22'}},{id:'a2',clubId:'c1',customValues:{completedDate:'2026-10-03'},deletedAt:1}],
@@ -228,7 +228,7 @@ await ok(()=>assert.ok(readFileSync('moily-shell.css','utf8').includes('.moily .
 
 // 11-18-3a: empty 인증 대상 → the schedule title; no repeated title
 {
- const {certificationOverview}=await import('../moily-activity.mjs?v=11-29-8');
+ const {certificationOverview}=await import('../moily-activity.mjs?v=11-33-1');
  const data={challenges:[{id:'classic',templateId:'classic',catalogId:'classic',field:'hike',title:'100대 명산',goal:100,sortOrder:1,status:'active'}],activities:[{id:'a1',clubId:'c1',scheduleId:'s0',customValues:{completedDate:'2026-10-24'}}],schedules:[{id:'s0',clubId:'c1',title:'치악산',startDate:'2026-10-24',status:'completed'},{id:'s1',clubId:'c1',title:'팔봉산',startDate:'2026-12-05',endDate:'2026-12-06',status:'planned',customValues:{certificationType:'100대 명산',certificationTarget:''}},{id:'s2',clubId:'c1',title:'연인산 · 명지산',startDate:'2026-12-12',status:'planned',customValues:{certificationType:'100대 명산'}}],certifications:[{id:'x1',catalogId:'classic',targetId:'치악산',status:'valid',activityId:'a1',certifiedAt:new Date(2026,9,24)}]};
  const o=certificationOverview(data,{today:'2026-12-01'})[0];
  await ok(()=>{assert.deepEqual(o.planned.map(x=>[x.target,x.guess]),[['팔봉산',true]]);});

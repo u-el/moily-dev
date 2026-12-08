@@ -1247,3 +1247,14 @@ strong.calendar-nav-title{font-size:18px}
 @media(prefers-color-scheme:dark){.moily[data-theme=system] .home-quick-tile{--tile-fg:#9FD3AE}.moily[data-theme=system] .home-quick-tile[data-tone=blue]{--tile-fg:#8DB8F2}.moily[data-theme=system] .home-quick-tile[data-tone=orange]{--tile-fg:#F4B27A}.moily[data-theme=system] .home-quick-tile[data-tone=purple]{--tile-fg:#BBA6EC}}
 /* 11-32-3b 기록 탭 위 버튼 줄: 360px 폰(갤럭시 다수)에서 "인증·도전"이 두 줄로 깨져, 칸을 글자 길이만큼 나누고 줄바꿈 없이 */
 #shell-main[data-page=activity] .activity-segment .calendar-segment-item{flex:1 1 auto;white-space:nowrap;padding:0 8px}
+/* 11-33-1 home club card without a photo: soft gradient in the club colour and the icon in a round badge */
+.moily .moily-home .home-club-cover:not(.has-photo){--club-color:var(--moily-action);background:linear-gradient(135deg,color-mix(in srgb,var(--club-color) 34%,var(--moily-card)),color-mix(in srgb,var(--club-color) 10%,var(--moily-card)))}
+.moily .moily-home .home-club-badge{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--moily-card);color:color-mix(in srgb,var(--club-color,var(--moily-action)) 75%,var(--moily-text));box-shadow:0 4px 12px rgba(20,40,30,.12)}
+/* 11-33-2 기록 tab tiles and summary: type name (bold) over the club name (small, one line) */
+.moily .activity-quick-item>.activity-quick-name,.moily .activity-summary-name{display:grid;justify-items:center;gap:2px;min-width:0;max-width:100%;-webkit-line-clamp:unset;text-align:center}
+.moily .activity-quick-name-type,.moily .activity-summary-name-type{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:700;color:var(--moily-text)}
+.moily .activity-quick-name-club,.moily .activity-summary-name-club{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:500;color:var(--moily-muted,#6B7280)}
+/* 11-33-3 goal rows (MY and home): the whole title, the numbers under it */
+.moily .my-goal-row{grid-template-columns:20px minmax(0,1fr) 22px;grid-template-areas:"icon title mark" "icon value mark";row-gap:2px}
+.moily .my-goal-icon{grid-area:icon}.moily .my-goal-title{grid-area:title;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3}
+.moily .my-goal-value{grid-area:value}.moily .my-goal-mark{grid-area:mark}

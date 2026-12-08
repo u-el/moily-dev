@@ -67,6 +67,8 @@ const shortDate=d=>Number(d.slice(5,7))+'월 '+Number(d.slice(8,10))+'일';
 const certsOf=(data,id)=>(data.certifications||[]).filter(c=>c.activityId===id&&!c.deletedAt);
 
 /* api: {create(draft), update(id,version,draft), trash(id,version,certIds), restore(id,version,certIds), purge(ids)} */
+/* 11-33-2 a type name with its club under it; the whole label stays readable as one name for screen readers. */
+function twoLine(cls,type,club){const n=el('span',cls);n.setAttribute('aria-label',club+' · '+type);const a=el('span',cls+'-type',type),b=el('span',cls+'-club',club);a.setAttribute('aria-hidden','true');b.setAttribute('aria-hidden','true');n.append(a,b);return n;}
 export function renderActivity(data,state,refresh,api){
  const root=el('section','moily-stack activity-page');
  const clubs=Array.isArray(data.clubs)?data.clubs.filter(c=>c.status==='active'&&!c.deletedAt):null;
@@ -141,7 +143,7 @@ export function renderActivity(data,state,refresh,api){
  const activeIds=new Set(clubs.map(c=>c.id)),used=new Map();for(const a of rows)used.set(a.clubId+'|'+a.activityTypeId,(used.get(a.clubId+'|'+a.activityTypeId)||0)+1);
  const types=(data.activityTypes||[]).filter(ty=>activeIds.has(ty.clubId)&&!ty.isHidden&&!ty.deletedAt&&(!scope||scope.has(ty.clubId)))
   .sort((x,y)=>(used.get(y.clubId+'|'+y.id)||0)-(used.get(x.clubId+'|'+x.id)||0)||(x.sortOrder||0)-(y.sortOrder||0)).slice(0,4);
- if(types.length){const quick=el('div','activity-quick');for(const ty of types){const b=el('button','activity-quick-item');b.type='button';b.setAttribute('aria-label',clubNameOf(data,ty.clubId)+' '+ty.name+' 기록하기');b.append(tile(moilyTypeIconName(ty,(data.clubs||[]).find(c=>c.id===ty.clubId)),colorOf(ty),26),el('span','activity-quick-name',clubNameOf(data,ty.clubId)+' · '+ty.name));/* 11-23-3d 모임 · 활동 */b.onclick=()=>startCreate({clubId:ty.clubId,activityTypeId:ty.id});quick.append(b);}root.append(quick);}
+ if(types.length){const quick=el('div','activity-quick');for(const ty of types){const b=el('button','activity-quick-item');b.type='button';b.setAttribute('aria-label',clubNameOf(data,ty.clubId)+' '+ty.name+' 기록하기');b.append(tile(moilyTypeIconName(ty,(data.clubs||[]).find(c=>c.id===ty.clubId)),colorOf(ty),26),twoLine('activity-quick-name',ty.name,clubNameOf(data,ty.clubId)));/* 11-33-2 활동 종류 크게, 모임 이름은 아래 작게 (was 모임 · 활동 on one line) */b.onclick=()=>startCreate({clubId:ty.clubId,activityTypeId:ty.id});quick.append(b);}root.append(quick);}
 
  /* Summary: count per activity type for the chosen period (올해 by default). */
  const period=['year','month','all'].includes(state.period)?state.period:'year',now=localDate(new Date());
@@ -149,10 +151,10 @@ export function renderActivity(data,state,refresh,api){
  const summary=el('section','moily-panel activity-summary'),head=el('div','activity-section-head');
  const select=el('select','activity-period');select.setAttribute('aria-label','요약 기간');/* 11-23-3c the year as a number (2026) */options(select,[['year',now.slice(0,4)],['month','이번 달'],['all','전체']]);select.value=period;select.onchange=()=>{state.period=select.value;refresh();};
  head.append(el('h3','moily-card-title','나의 활동 요약'),select);summary.append(head);
- /* 11-23-3b one cell per club + type, labelled 오르내림 · 산행 */const byType=new Map();for(const a of inPeriod){const ty=typeOf(a),type=ty?.name||typeNameOf(data,a),key=a.clubId+'|'+type;const cur=byType.get(key)||{name:clubNameOf(data,a.clubId)+' · '+type,count:0,kind:kindOf(a),color:colorOf(ty)};cur.count++;byType.set(key,cur);}
+ /* 11-23-3b one cell per club + type, labelled 오르내림 · 산행 */const byType=new Map();for(const a of inPeriod){const ty=typeOf(a),type=ty?.name||typeNameOf(data,a),key=a.clubId+'|'+type;const cur=byType.get(key)||{name:clubNameOf(data,a.clubId)+' · '+type,type,club:clubNameOf(data,a.clubId),count:0,kind:kindOf(a),color:colorOf(ty)};cur.count++;byType.set(key,cur);}
  const top=[...byType.values()].sort((x,y)=>y.count-x.count||x.name.localeCompare(y.name)).slice(0,4);
  if(!top.length)summary.append(moilyEmpty({icon:'record',title:period==='month'?'이번 달 기록이 아직 없어요.':period==='year'?now.slice(0,4)+'년 기록이 아직 없어요.':'아직 기록한 활동이 없어요.',compact:true}));
- else{const grid=el('div','activity-summary-grid');for(const x of top){const cell=el('div','activity-summary-item');const icon=el('span','activity-summary-icon');icon.dataset.kind=x.kind;if(x.color)icon.setAttribute('style','--type-color:'+x.color);icon.append(moilyIcon(x.kind,{size:26}));cell.append(icon,el('span','activity-summary-name',x.name),el('strong','',x.count+'회'));grid.append(cell);}summary.append(grid);}
+ else{const grid=el('div','activity-summary-grid');for(const x of top){const cell=el('div','activity-summary-item');const icon=el('span','activity-summary-icon');icon.dataset.kind=x.kind;if(x.color)icon.setAttribute('style','--type-color:'+x.color);icon.append(moilyIcon(x.kind,{size:26}));cell.append(icon,twoLine('activity-summary-name',x.type,x.club),el('strong','',x.count+'회'));grid.append(cell);}summary.append(grid);}
  root.append(summary);
 
  /* Recent records: three cards (전체보기 shows all), each with a ⋮ menu for 수정 · 삭제. */

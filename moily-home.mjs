@@ -204,9 +204,9 @@ function homeClubs(data,templates,summary,ready){
   const count=summary.upcoming.filter(s=>s.clubId===c.id).length,kind=moilyClubIconName(c);
   const a=link('home-club-card','#clubs/'+encodeURIComponent(c.id));a.setAttribute('aria-label',c.name+' · 상세 보기');
   const cover=el('span','home-club-cover');cover.dataset.kind=kind;
-  if(/^#[0-9a-f]{6}$/i.test(c.color||''))cover.style.background='color-mix(in srgb,'+c.color+' 22%,var(--moily-card))';
+  /* 11-33-1 the club colour goes in --club-color; without a photo the CSS draws a soft gradient and a round icon badge */if(/^#[0-9a-f]{6}$/i.test(c.color||''))cover.setAttribute('style','--club-color:'+c.color);
   /* 11-28-1b 대표 사진 shows here too, at the position picked in the club form */
-  const photo=moilyCoverUrl(c);if(photo){cover.classList.add('has-photo');cover.append(moilyCoverImg(photo,'home-club-photo',moilyCoverPos(c.cover)));}else cover.append(moilyIcon(kind,{size:36}));
+  const photo=moilyCoverUrl(c);if(photo){cover.classList.add('has-photo');cover.append(moilyCoverImg(photo,'home-club-photo',moilyCoverPos(c.cover)));}else{const badge=el('span','home-club-badge');badge.append(moilyIcon(kind,{size:28}));cover.append(badge);}
   const body=el('span','home-club-body');
   body.append(el('span','moily-caption',i===0&&c.isPrimary?'대표 모임':(moilyClubKindLabel(c,templates))),el('span','home-club-name',c.name),tag(ready&&!(data.errors?.clubs||data.errors?.schedules)?'예정 일정 '+count+'개':'불러오는 중…'));
   a.append(cover,body);row.append(a);

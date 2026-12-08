@@ -26,7 +26,7 @@ await ok(()=>{assert.ok(sync.includes("const cover=coverBlob?{...await uploadMoi
 await ok(()=>assert.ok(readFileSync('moily-my.mjs','utf8').includes("photos:'사진을 지우는 중…'")));
 
 // ---------- screens ----------
-const {renderClubs,clubCoverUrl,clubSummary}=await import('../moily-clubs.mjs?v=11-29-8');
+const {renderClubs,clubCoverUrl,clubSummary}=await import('../moily-clubs.mjs?v=11-33-1');
 const templates={hiking:{label:'등산',icon:'mountain',color:'#2F6B4F',activities:['산행']},other:{label:'기타',icon:'shapes',color:'#9A83C7',activities:['정기 모임']}};
 const url='https://firebasestorage.googleapis.com/v0/b/moily/o/accounts%2Fu%2Fclubs%2Fc1%2Fcover-1796212492657.jpg?alt=media&token=t';
 const club={id:'c1',name:'오르내림',category:'hiking',color:'#2F6B4F',icon:'mountain',status:'active',version:3,cover:{path:'accounts/u/clubs/c1/cover-1796212492657.jpg',url}};
@@ -60,7 +60,7 @@ await ok(()=>{assert.deepEqual(moilyCoverPos(null),{x:50,y:50});assert.deepEqual
 const placed={...club,cover:{...club.cover,x:20,y:80}};
 await ok(()=>{const all=walk(renderClubs({clubs:[placed],schedules:[]},templates,{},()=>{},async()=>{}));assert.equal(all.find(x=>x.className==='clubs-card-photo').style.objectPosition,'20% 80%');});
 await ok(()=>{const all=walk(renderClubs({clubs:[placed],schedules:[]},templates,{selectedId:'c1'},()=>{},async()=>{}));assert.equal(all.find(x=>x.className==='clubs-banner-photo').style.objectPosition,'20% 80%');});
-await ok(async()=>{const {renderHome}=await import('../moily-home.mjs?v=11-31-3');const host=document.createElement('main');
+await ok(async()=>{const {renderHome}=await import('../moily-home.mjs?v=11-33-1');const host=document.createElement('main');
  host.append(renderHome({clubs:[placed,{...club,id:'c2',name:'개인',cover:null}],schedules:[],activities:[],goals:[],activityTypes:[]},templates,null,{},null));
  const imgs=walk(host).filter(x=>x.className==='home-club-photo');assert.equal(imgs.length,1);assert.equal(imgs[0].src,url);assert.equal(imgs[0].style.objectPosition,'20% 80%');});
 // edit: the banner moves the photo with arrow keys and 가운데로, and the save sends the position without a new file
@@ -81,7 +81,7 @@ const rph=i=>({path:'accounts/u/activities/r1/photo-1796212492657-'+i+'.jpg',url
 await ok(()=>{assert.equal(ph.MOILY_RECORD_PHOTO_MAX,10);assert.equal(ph.moilyRecordPhotoPath('u','r-1',1796212492657,3),'accounts/u/activities/r-1/photo-1796212492657-3.jpg');assert.throws(()=>ph.moilyRecordPhotoPath('u','r1',1,100));assert.throws(()=>ph.moilyRecordPhotoPath('u','a/b'));});
 await ok(()=>{assert.deepEqual(ph.moilyRecordPhotos({photos:[rph(0),{path:'x',url:'https://evil.example/a.jpg'},rph(1),null]}).map(p=>p.path),[rph(0).path,rph(1).path]);assert.deepEqual(ph.moilyRecordPhotos({}),[]);assert.equal(ph.moilyRecordPhotos({photos:Array.from({length:12},(_,i)=>rph(i))}).length,10);});
 await ok(()=>{assert.equal(ph.moilyPhotoViewer([{url:'https://evil.example/a.jpg'}]),null);assert.ok(ph.moilyPhotoMessage({code:'moily/photo-offline'}).includes('인터넷'));});
-const act=await import('../moily-activity.mjs?v=11-29-8');
+const act=await import('../moily-activity.mjs?v=11-33-1');
 const adata={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active'}],activityTypes:[{id:'t1',clubId:'c1',name:'산행',sortOrder:1}],
  activities:[{id:'r1',clubId:'c1',activityTypeId:'t1',version:2,customValues:{completedDate:'2026-11-29',title:'마량산'},photos:[rph(0),rph(1),rph(2)]},{id:'r2',clubId:'c1',activityTypeId:'t1',version:1,customValues:{completedDate:'2026-11-20'}}],
  schedules:[],certifications:[],goals:[],challenges:[]};

@@ -34,7 +34,7 @@ ok(()=>{const c2=readFileSync('moily-shell.css','utf8'),tail=c2.slice(c2.indexOf
 ok(()=>{const my3=readFileSync('moily-my.mjs','utf8');assert.equal(my3.split('notices?.markSeen?.();').length,3);});
 /* 11-30-4 home notice bar */
 {
- const {moilyHomeNotice,moilyNoticeHomeKey}=await import('../moily-home.mjs?v=11-31-3');
+ const {moilyHomeNotice,moilyNoticeHomeKey}=await import('../moily-home.mjs?v=11-33-1');
  const ts=ms=>({toMillis:()=>ms});const now=Date.UTC(2026,11,8);const day=864e5;
  const pin={id:'p1',title:'고정 공지',status:'published',pinned:true,publishedAt:ts(now-40*day)};
  const fresh={id:'f1',title:'새 소식',status:'published',pinned:false,publishedAt:ts(now-day)};
@@ -43,7 +43,7 @@ ok(()=>{const my3=readFileSync('moily-my.mjs','utf8');assert.equal(my3.split('no
  await ok(()=>{assert.equal(moilyNoticeHomeKey('u1'),'moily.noticeHome.u1');assert.equal(moilyHomeNotice([fresh,pin,draft],0,null,now).id,'p1');});
  await ok(()=>{assert.equal(moilyHomeNotice([fresh,pin],0,'p1',now).id,'f1');assert.equal(moilyHomeNotice([fresh,old],now-5*day,null,now).id,'f1');assert.equal(moilyHomeNotice([old],now-5*day,null,now),null);assert.equal(moilyHomeNotice([draft],0,null,now),null);assert.equal(moilyHomeNotice(null,0),null);});
  const {installFakeDom}=await import('./fake-dom.mjs');installFakeDom();
- const {renderHome}=await import('../moily-home.mjs?v=11-31-3');
+ const {renderHome}=await import('../moily-home.mjs?v=11-33-1');
  const walk=r=>{const all=[];(function w(x){all.push(x);for(const c of x.children||x.childNodes||[])w(c);})(r);return all;};
  await ok(()=>{let opened=0,closed=0;const all=walk(renderHome({clubs:[],schedules:[],goals:[]},{},null,{},null,{notice:{title:'점검 안내',pinned:true,open:()=>opened++,close:()=>closed++}}));
   const bar=all.find(x=>x.className==='home-notice');assert.ok(bar);assert.ok(bar.textContent.includes('점검 안내'));assert.ok(bar.textContent.includes('공지'));
