@@ -87,7 +87,7 @@ async function finishOnboarding(){
  $('welcome-club').hidden=!!result.club;
  $('welcome').hidden=false;status('가입 완료');globalThis.scrollTo?.(0,0);
 }
-try{api=await import('./sync.mjs?v=11-29-6');api.observeAccount(async user=>{
+try{api=await import('./sync.mjs?v=11-30-1');api.observeAccount(async user=>{
  const current=++generation;account=user;$('login-retry').hidden=true;draftProfile=null;$('welcome').hidden=true;$('welcome-name').textContent='';$('profile-step').hidden=true;$('interests-step').hidden=true;nickname.value='';bio.value='';interests.forEach(x=>x.checked=false);refreshProfile();$('consent').hidden=true;choices.forEach(x=>x.checked=false);refreshConsent();ready=true;refreshLogin();
  $('google').hidden=!!user;kakao.hidden=!!user;$('login-hint').hidden=!!user;$('login-legacy').hidden=!!user;$('continue').hidden=true;$('logout').hidden=!user;
  if(!user){status('');return;}

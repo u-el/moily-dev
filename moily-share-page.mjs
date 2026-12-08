@@ -9,7 +9,7 @@ const status=text=>{$('share-status').textContent=text;$('share-status').hidden=
 async function load(){
  const view=$('share-view');view.replaceChildren();status('공유 일정을 불러오는 중…');
  let share,token;
- try{const api=await import('./sync.mjs?v=11-29-6');token=moilyShareTokenFromHash(location.hash);share=await api.resolveMoilyShare(token);}
+ try{const api=await import('./sync.mjs?v=11-30-1');token=moilyShareTokenFromHash(location.hash);share=await api.resolveMoilyShare(token);}
  catch{status('공유 일정을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');view.append(button('다시 시도',{variant:'secondary',onClick:load}));return;}
  if(!share?.snapshot){status('공유가 중지되었거나 없는 링크예요.');document.title='공유 일정 · moily.';return;}
  status('');document.title=share.snapshot.title+' · moily.';

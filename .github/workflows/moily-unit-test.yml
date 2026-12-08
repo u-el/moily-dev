@@ -58,3 +58,5 @@ jobs:
         run: node tests/moily-a11y.test.mjs
       - name: Club cover photos
         run: node tests/moily-photo.test.mjs
+      - name: Notices
+        run: node tests/moily-notice.test.mjs

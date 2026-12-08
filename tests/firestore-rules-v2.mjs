@@ -510,5 +510,40 @@ try {
   for(const bad of [Array.from({length:11},(_,i)=>ph(i%10)),[{...ph(0),path:'accounts/alice/activities/other/photo-1796212492657-0.jpg'}],[{...ph(0),path:'accounts/bob/activities/ph1/photo-1796212492657-0.jpg'}],[ph(0),{...ph(1),url:'https://evil.example/a.jpg'}],[{path:ph(0).path}],[{...ph(0),x:1}],'photo',[ph(0),ph(1),ph(2),ph(3),ph(4),ph(5),ph(6),ph(7),ph(8),{...ph(9),path:'x'}]])
    await assertFails(updateDoc(doc(a,p),{photos:bad,version:4,updatedAt:serverTimestamp()}));
   await assertSucceeds(updateDoc(doc(a,p),{photos:[ph(3)],version:4,updatedAt:serverTimestamp()}));}
+ /* 11-30-1 공지사항 */
+ {
+  await env.withSecurityRulesDisabled(async ctx=>{await setDoc(doc(ctx.firestore(),'admins/alice'),{addedAt:Timestamp.now()});});
+  const n=(id,o={})=>({id,title:'점검 안내',body:'12월 10일 새벽에 잠깐 점검해요.',pinned:false,status:'draft',version:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),publishedAt:null,authorId:'alice',...o});
+  await assertSucceeds(getDoc(doc(a,'admins/alice')));
+  await assertFails(getDoc(doc(b,'admins/alice')));
+  await assertSucceeds(getDoc(doc(b,'admins/bob')));
+  await assertFails(getDocs(collection(a,'admins')));
+  await assertFails(setDoc(doc(b,'admins/bob'),{addedAt:serverTimestamp()}));
+  await assertFails(setDoc(doc(a,'admins/bob'),{addedAt:serverTimestamp()}));
+  await assertFails(setDoc(doc(b,'notices/n1'),n('n1',{authorId:'bob'})));
+  await assertFails(setDoc(doc(guest,'notices/n1'),n('n1')));
+  await assertSucceeds(setDoc(doc(a,'notices/n1'),n('n1')));
+  await assertFails(getDoc(doc(b,'notices/n1')));
+  await assertSucceeds(getDoc(doc(a,'notices/n1')));
+  await assertSucceeds(getDocs(collection(a,'notices')));
+  await assertFails(getDocs(collection(b,'notices')));
+  for(const bad of [{title:''},{title:'가'.repeat(41)},{body:''},{body:'가'.repeat(2001)},{pinned:'yes'},{status:'hidden'},{status:'published'},{publishedAt:Timestamp.now()},{authorId:'bob'},{extra:1},{version:2}])
+   await assertFails(setDoc(doc(a,'notices/n2'),n('n2',bad)));
+  await assertFails(setDoc(doc(a,'notices/n3'),n('n4')));
+  await assertSucceeds(updateDoc(doc(a,'notices/n1'),{status:'published',publishedAt:serverTimestamp(),version:2,updatedAt:serverTimestamp()}));
+  await assertSucceeds(getDoc(doc(b,'notices/n1')));
+  await assertFails(getDoc(doc(guest,'notices/n1')));
+  await assertSucceeds(getDocs(query(collection(b,'notices'),where('status','==','published'))));
+  await assertFails(getDocs(collection(b,'notices')));
+  await assertFails(updateDoc(doc(b,'notices/n1'),{title:'바꿈',version:3,updatedAt:serverTimestamp()}));
+  await assertFails(updateDoc(doc(a,'notices/n1'),{title:'오래된 버전',version:2,updatedAt:serverTimestamp()}));
+  await assertFails(updateDoc(doc(a,'notices/n1'),{authorId:'bob',version:3,updatedAt:serverTimestamp()}));
+  await assertFails(updateDoc(doc(a,'notices/n1'),{publishedAt:null,version:3,updatedAt:serverTimestamp()}));
+  await assertSucceeds(updateDoc(doc(a,'notices/n1'),{pinned:true,title:'점검 안내 (수정)',version:3,updatedAt:serverTimestamp()}));
+  await assertSucceeds(updateDoc(doc(a,'notices/n1'),{status:'draft',publishedAt:null,version:4,updatedAt:serverTimestamp()}));
+  await assertFails(getDoc(doc(b,'notices/n1')));
+  await assertFails(deleteDoc(doc(b,'notices/n1')));
+  await assertSucceeds(deleteDoc(doc(a,'notices/n1')));
+ }
  console.log('All rules assertions and preference isolation checks passed');
 } finally { await env.cleanup(); }

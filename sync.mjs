@@ -5,6 +5,7 @@ import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data
 import {moilyChallengeTemplates,moilyValidChallengeDraft,moilyChallengeLimits} from './moily-challenges.mjs?v=11-19-1';
 import {validInterests} from './moily-profile-core.mjs?v=11-26-3';
 import {moilyActivityIconNames} from './moily-icons.mjs?v=11-29-6';
+import {moilyNoticeDraft,moilyNoticeIdPattern} from './moily-notice-core.mjs?v=11-30-1';
 import {moilyCoverPath,moilyCoverPos,moilyRecordPhotoPath,MOILY_RECORD_PHOTO_MAX,moilyAvatarPath} from './moily-photo.mjs?v=11-28-3';
 /* 11-25-3 a club icon is a template icon (not picked) or one of the pickable icons */
 const validClubIcon=icon=>Object.values(moilyClubTemplates).some(t=>t.icon===icon)||moilyActivityIconNames.includes(icon);
@@ -1059,4 +1060,35 @@ export async function purgeMoilyClub(uid,plan,confirmation,onProgress=()=>{}){
  if(club.data().cover)await deleteMoilyFolder('accounts/'+uid+'/clubs/'+plan.club.id);
  const batch=writeBatch(db);batch.delete(plan.club);await batch.commit();
  return refs.length+1;
+}
+/* 11-30-1 공지사항. admins/{uid} exists only for accounts added in the Firebase console; members read published notices,
+   admins read all and write. Saving needs the connection (a transaction), so an offline save fails at once. */
+export async function isMoilyAdmin(uid){
+ if(!uid||auth.currentUser?.uid!==uid)return false;
+ try{return (await getDocFromServer(doc(db,'admins',uid))).exists();}catch{try{return (await getDocFromCache(doc(db,'admins',uid))).exists();}catch{return false;}}
+}
+export function observeMoilyNotices(admin,onList,onError){
+ const q=admin?query(collection(db,'notices'),limit(200)):query(collection(db,'notices'),where('status','==','published'),limit(200));
+ return onSnapshot(q,s=>onList(s.docs.map(d=>({...d.data(),id:d.id}))),onError);
+}
+/* publish: true → published, false → draft, null → keep. Returns the notice id. */
+export async function saveMoilyNotice(uid,id,draft,publish=null){
+ if(auth.currentUser?.uid!==uid)throw new Error('Not signed in');
+ if(id!=null&&!moilyNoticeIdPattern.test(id))throw new Error('Invalid notice');
+ const clean=moilyNoticeDraft(draft);
+ if(moilyOffline())throw Object.assign(new Error('Notices need a connection'),{code:'moily/notice-offline'});
+ return runTransaction(db,async tx=>{
+  const ref=id?doc(db,'notices',id):doc(collection(db,'notices'));
+  const old=id?(await tx.get(ref)):null;
+  if(id&&!old.exists())throw Object.assign(new Error('Notice gone'),{code:'moily/notice-gone'});
+  const o=old?.data()||null,status=publish==null?(o?.status||'draft'):(publish?'published':'draft');
+  const publishedAt=status==='published'?(o?.status==='published'&&o.publishedAt?o.publishedAt:serverTimestamp()):null;
+  tx.set(ref,{id:ref.id,...clean,status,version:o?o.version+1:1,createdAt:o?o.createdAt:serverTimestamp(),updatedAt:serverTimestamp(),publishedAt,authorId:o?o.authorId:uid});
+  return ref.id;
+ });
+}
+export async function deleteMoilyNotice(uid,id){
+ if(auth.currentUser?.uid!==uid||!moilyNoticeIdPattern.test(id||''))throw new Error('Invalid notice');
+ if(moilyOffline())throw Object.assign(new Error('Notices need a connection'),{code:'moily/notice-offline'});
+ const batch=writeBatch(db);batch.delete(doc(db,'notices',id));return batch.commit();
 }
