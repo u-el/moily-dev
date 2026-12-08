@@ -495,6 +495,8 @@ function renderNotices(data,state,{refresh,notices}){
  if(state.noticeId&&list){
   const root=el('section','moily-stack my-page my-notice');
   root.append(button('‹ 공지사항',{variant:'secondary',onClick:()=>{state.noticeId=null;refresh();globalThis.scrollTo?.(0,0);}}));
+  /* 11-30-3b reading a notice also counts as seeing the list (a notice published while the list was open kept the dot) */
+  notices?.markSeen?.();
   if(!open){root.append(moilyEmpty({icon:'bell',title:'공지를 찾을 수 없어요.',text:'내려졌거나 지워진 공지예요.'}));return root;}
   const art=el('article','moily-panel moily-stack my-notice-body');
   const head=el('div','my-notice-head');if(open.status==='draft')head.append(el('span','my-notice-draft','임시 저장'));if(open.pinned)head.append(el('span','my-notice-pin','고정'));head.append(el('span','moily-caption',moilyNoticeDate(open.publishedAt||open.updatedAt)));

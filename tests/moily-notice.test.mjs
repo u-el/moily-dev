@@ -24,11 +24,12 @@ ok(()=>{assert.ok(my.includes("if(state.view==='notices')return renderNotices(da
 ok(()=>{assert.ok(sh.includes("watchNotices(api,g,false);"));assert.ok(sh.includes('stopNotices();stopNotices=()=>{};noticeAdmin=false;homeData={};'));assert.ok(sh.includes("'help','notices'];"));assert.ok(sh.includes('notices:{unread:noticeUnread,lastSeen:noticeSeen,markSeen:markNoticesSeen,'));assert.ok(sh.includes('icon:moilyIcon(routeIcons[key])}))));updateNoticeDot();'));});
 ok(()=>{assert.ok(inbox.includes('if(notices?.unread>0)'));assert.ok(inbox.includes("'새 공지'"));});
 ok(()=>{for(const r of ['.moily #shell-nav-items a[data-dot]::after{','.moily .my-row-meta.my-row-new{','.moily .my-notice-text{margin:0;font-size:15px;line-height:1.7;white-space:pre-line'])assert.ok(css.includes(r),r);const tail=css.slice(css.indexOf('/* 11-30-2'));assert.ok([...tail.matchAll(/font-size:(\d+)px/g)].every(m=>[12,13,15,16,18,24].includes(+m[1])));});
-const {moilyNoticeDate,moilyNoticeErrors}=await import('../moily-my.mjs?v=11-30-3');
+const {moilyNoticeDate,moilyNoticeErrors}=await import('../moily-my.mjs?v=11-30-3b');
 ok(()=>{assert.equal(moilyNoticeDate({toMillis:()=>new Date(2026,11,8,9).getTime()}),'2026.12.08');assert.equal(moilyNoticeDate(null),'');});
 /* 11-30-3 admin screens */
 ok(()=>{for(const c of ['moily/notice-title','moily/notice-title-long','moily/notice-body','moily/notice-body-long','moily/notice-offline','moily/notice-gone','permission-denied'])assert.ok(moilyNoticeErrors[c],c);});
 ok(()=>{const my2=readFileSync('moily-my.mjs','utf8');assert.ok(my2.includes('if(admin&&state.noticeEdit)return noticeEditor(state,{refresh,notices});'));for(const s of ['공지 쓰기','임시 저장','게시하기','게시 내리기','이 공지를 지울까요?','작성 중인 내용을 버릴까요?','moilySortNotices(data.notices,{admin})'])assert.ok(my2.includes(s),s);});
 ok(()=>{const sh2=readFileSync('moily-shell.mjs','utf8');assert.ok(sh2.includes('api.isMoilyAdmin(uid).then(a=>{if(g!==generation||!a)return;noticeAdmin=true;watchNotices(api,g,true);refreshMy();});'));assert.ok(sh2.includes("if(myState.view==='notices'&&myState.noticeEdit?.drawn)return;"));assert.ok(sh2.includes('noticeAdmin=false;homeData={};'));assert.ok(sh2.includes('remove:id=>themeApi.deleteMoilyNotice(uid,id)'));});
 ok(()=>{const c2=readFileSync('moily-shell.css','utf8'),tail=c2.slice(c2.indexOf('/* 11-30-3'));assert.ok(tail.includes('.moily .my-notice-msg:empty{display:none}'));assert.ok([...tail.matchAll(/font-size:(\d+)px/g)].every(m=>[12,13,15,16,18,24].includes(+m[1])));});
+ok(()=>{const my3=readFileSync('moily-my.mjs','utf8');assert.equal(my3.split('notices?.markSeen?.();').length,3);});
 console.log(n+' notice assertions passed');

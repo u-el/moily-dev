@@ -378,7 +378,7 @@ console.log('11-28-4 tests ok');
  const css=readFileSync('moily-shell.css','utf8'),tail=css.slice(css.indexOf('/* 11-29-2'));
  await ok(()=>{for(const r of ['.moily{--moily-muted:#5E7066}','.moily .moily-caption{font-size:13px','.moily :where(.moily-caption){color:var(--moily-muted)}','.moily .moily-card-title{font-size:18px;font-weight:700','#shell-nav .moily-nav-item{font-size:12px}'])assert.ok(tail.includes(r),r);});
  await ok(()=>{const sizes=[...tail.matchAll(/font-size:(\d+)px/g)].map(m=>+m[1]);assert.ok(sizes.every(s=>[12,13,15,16,18,24].includes(s)),sizes.join());});
- await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-30-3'),f);});
+ await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-30-3b'),f);});
 }
 
 /* 11-29-3 밑줄 링크 */
@@ -475,7 +475,7 @@ console.log('11-28-4 tests ok');
 
 /* 11-29-14 MY 고객지원 */
 {
- const {moilyFaq,moilySupportMail,moilySupportEmail}=await import('../moily-my.mjs?v=11-30-3');
+ const {moilyFaq,moilySupportMail,moilySupportEmail}=await import('../moily-my.mjs?v=11-30-3b');
  await ok(()=>{assert.equal(moilyFaq.length,10);assert.ok(moilyFaq.every(([q,a])=>q.endsWith('?')&&a.length>20));assert.ok(!moilyFaq.some(([,a])=>a.includes('마이 →')));});
  await ok(()=>{const m=moilySupportMail('11-29-14','TestAgent/1.0');assert.ok(m.startsWith('mailto:'+moilySupportEmail+'?subject='));const body=decodeURIComponent(m.split('&body=')[1]);assert.ok(body.includes('모일리 버전: 11-29-14'));assert.ok(body.includes('기기: TestAgent/1.0'));});
  const my=readFileSync('moily-my.mjs','utf8'),sh=readFileSync('moily-shell.mjs','utf8'),css=readFileSync('moily-shell.css','utf8');
