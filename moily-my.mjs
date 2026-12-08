@@ -16,6 +16,7 @@ import {nicknameProblem,cleanBio,NICK_MAX,BIO_MAX,MOILY_INTERESTS} from './moily
 /* 11-11 My page (Figma V2 / 08 / 마이): summary, shortcuts, sync status, settings menus, trash hub and logout. */
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 const paths={
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.7.4-1.2.9-1.2 1.7v.4"/><path d="M12 17h.01"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
  monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
@@ -106,6 +107,7 @@ function renderTrash(data,state,{go,refresh}){
  return root;
 }
 export function renderMy(data,state,{online,go,refresh,onLogout,version,api,settings,install,notify,inboxCount=0}){
+ if(state.view==='help')return renderHelp(state,{refresh,version});
  if(state.view==='install'&&install)return renderInstall(state,{refresh,install});
  if(state.view==='notify'&&notify)return renderNotify(state,{refresh,notify});
  if(state.view==='display')return renderDisplay(state,{refresh,settings});
@@ -180,7 +182,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
   state.loggingOut=true;refresh();
   try{await onLogout();}catch{state.loggingOut=false;state.message='로그아웃하지 못했어요. 다시 시도해 주세요.';refresh();}
  });logout.disabled=!!state.loggingOut;logout.classList.add('my-logout');
- root.append(menuGroup('고객지원',[/* 11-27-2 고객센터 = mail to the contact address; 이용약관 · 개인정보 처리방침 pages */menuRow('support','문의하기','uel.shyoo@gmail.com',()=>{location.href='mailto:uel.shyoo@gmail.com?subject='+encodeURIComponent('[모일리 문의]');}),menuRow('doc','이용약관','서비스 이용 조건',()=>{location.href='moily-terms.html';}),menuRow('doc','개인정보 처리방침','어떤 정보를 어떻게 다루는지',()=>{location.href='moily-privacy.html';}),menuRow('info','버전','moily. '+version+(moilyIsDev()?' · 개발 사이트':''),null),logout]));
+ root.append(menuGroup('고객지원',[/* 11-27-2 고객센터 = mail to the contact address; 이용약관 · 개인정보 처리방침 pages. 11-29-14 자주 묻는 질문 first; the mail carries version and device. */menuRow('help','자주 묻는 질문','모일리 사용 방법',view('help')),menuRow('support','문의하기',moilySupportEmail,()=>{location.href=moilySupportMail(version);}),menuRow('doc','이용약관','서비스 이용 조건',()=>{location.href='moily-terms.html';}),menuRow('doc','개인정보 처리방침','어떤 정보를 어떻게 다루는지',()=>{location.href='moily-privacy.html';}),menuRow('info','버전','moily. '+version+(moilyIsDev()?' · 개발 사이트':''),null),logout]));
  if(state.message){const m=el('p','moily-caption',state.message);m.setAttribute('role','status');root.append(m);}
  return root;
 }
@@ -405,6 +407,33 @@ const localDay=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(
 function saveFile(name,content,type){
  const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');
  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+/* 11-29-14 고객지원: 자주 묻는 질문 (#my/help) and a 문의하기 mail that already carries the app version and device. */
+export const moilyFaq=Object.freeze([
+ ['모일리는 어떤 앱인가요?','모임 일정, 활동 기록, 인증 · 도전, 목표를 한곳에 모아 관리하는 앱이에요. 등산 · 러닝처럼 함께하는 모임을 위해 만들었어요.'],
+ ['모임은 어떻게 만드나요?','아래 모임 탭에서 오른쪽 위 + 버튼을 누르거나, 홈의 빠른 등록 → 모임 추가를 눌러 주세요.'],
+ ['일정은 어떻게 등록하나요?','캘린더 탭의 + 버튼이나 홈의 빠른 등록 → 일정 등록에서 추가할 수 있어요. 반복 일정도 만들 수 있어요.'],
+ ['다른 사람에게 일정을 보여 줄 수 있나요?','일정을 열고 일정 공유에서 공유 링크를 만들 수 있어요. 공유는 언제든 멈출 수 있어요.'],
+ ['일정 알림은 어떻게 받나요?','MY → 알림 설정에서 켤 수 있어요. 휴대폰이나 브라우저에서 알림을 허용해야 받을 수 있어요.'],
+ ['앱처럼 설치할 수 있나요?','MY → 앱으로 설치에서 이 기기에 맞는 방법을 안내해 드려요. 설치하면 홈 화면에서 바로 열 수 있어요.'],
+ ['지운 모임이나 일정을 되살릴 수 있나요?','MY → 휴지통에서 지운 모임 · 일정 · 기록을 되돌릴 수 있어요. 휴지통에서 완전히 지운 항목은 되살릴 수 없어요.'],
+ ['기록을 따로 보관할 수 있나요?','MY → 백업 및 복원에서 모든 기록을 파일로 저장하고, 나중에 그 파일로 되돌릴 수 있어요. 외부 캘린더에서는 일정을 캘린더 파일(.ics)로 내보낼 수 있어요.'],
+ ['오르내림 캘린더 기록을 옮길 수 있나요?','MY → 기존 기록 가져오기에서 오르내림 캘린더 백업 파일이나 예전 계정의 기록을 가져올 수 있어요.'],
+ ['탈퇴하면 어떻게 되나요?','MY → 회원 정보 관리 → 회원 탈퇴에서 할 수 있어요. 계정과 모든 기록이 지워지고 되돌릴 수 없으니, 먼저 백업해 두는 걸 권해요.']
+]);
+export const moilySupportEmail='uel.shyoo@gmail.com';
+export function moilySupportMail(version,device=globalThis.navigator?.userAgent||''){
+ const body='문의 내용을 적어 주세요.\n\n\n\n---\n모일리 버전: '+(version||'-')+'\n기기: '+String(device).slice(0,160);
+ return 'mailto:'+moilySupportEmail+'?subject='+encodeURIComponent('[모일리 문의]')+'&body='+encodeURIComponent(body);
+}
+function renderHelp(state,{refresh,version}){
+ const root=backBar(state,refresh,'자주 묻는 질문','my-help');
+ const list=el('section','moily-panel my-faq');
+ moilyFaq.forEach(([q,a])=>{const d=document.createElement('details');d.className='my-faq-item';const s=document.createElement('summary');s.className='my-faq-q';s.append(el('span','',q),icon('chevron'));d.append(s,el('p','my-faq-a',a));list.append(d);});
+ const more=el('section','moily-panel moily-stack my-faq-more');
+ const mail=el('a','moily-button','문의하기');mail.href=moilySupportMail(version);
+ more.append(el('h3','moily-card-title','찾는 답이 없나요?'),el('p','moily-caption','메일로 문의해 주시면 확인하고 답장 드릴게요. 앱 버전과 기기 정보는 메일에 자동으로 적혀요.'),mail);
+ root.append(list,more);return root;
 }
 function backBar(state,refresh,title,cls){
  const root=el('section','moily-stack my-page '+cls);

@@ -1120,3 +1120,14 @@ strong.calendar-nav-title{font-size:18px}
 .moily .home-guide-body{display:grid;gap:2px;min-width:0}
 .moily .home-guide-step-title{font-size:15px;font-weight:700}
 .moily .home-guide-step.is-done .home-guide-step-title{color:var(--moily-muted);text-decoration:line-through}
+/* 11-29-14 자주 묻는 질문 */
+.moily .my-faq{display:grid;padding:4px 16px}
+.moily .my-faq-item{border-top:1px solid var(--moily-border)}.moily .my-faq-item:first-child{border-top:0}
+.moily .my-faq-q{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 0;list-style:none;cursor:pointer;font-size:15px;font-weight:600}
+.moily .my-faq-q::-webkit-details-marker{display:none}
+.moily .my-faq-q>span{flex:1;min-width:0;word-break:keep-all}
+.moily .my-faq-q>.my-icon{flex:none;width:18px;height:18px;color:var(--moily-muted);transform:rotate(90deg);transition:transform .2s}
+.moily .my-faq-item[open]>.my-faq-q>.my-icon{transform:rotate(-90deg)}
+.moily .my-faq-a{margin:0 0 16px;font-size:15px;line-height:1.6;color:var(--moily-muted);word-break:keep-all}
+.moily .my-faq-more>.moily-button{align-self:flex-start;min-width:140px;text-decoration:none}
+@media(prefers-reduced-motion:reduce){.moily .my-faq-q>.my-icon{transition:none}}

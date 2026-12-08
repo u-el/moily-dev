@@ -378,7 +378,7 @@ console.log('11-28-4 tests ok');
  const css=readFileSync('moily-shell.css','utf8'),tail=css.slice(css.indexOf('/* 11-29-2'));
  await ok(()=>{for(const r of ['.moily{--moily-muted:#5E7066}','.moily .moily-caption{font-size:13px','.moily :where(.moily-caption){color:var(--moily-muted)}','.moily .moily-card-title{font-size:18px;font-weight:700','#shell-nav .moily-nav-item{font-size:12px}'])assert.ok(tail.includes(r),r);});
  await ok(()=>{const sizes=[...tail.matchAll(/font-size:(\d+)px/g)].map(m=>+m[1]);assert.ok(sizes.every(s=>[12,13,15,16,18,24].includes(s)),sizes.join());});
- await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-29-13'),f);});
+ await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-29-14'),f);});
 }
 
 /* 11-29-3 밑줄 링크 */
@@ -471,4 +471,14 @@ console.log('11-28-4 tests ok');
  const h=readFileSync('moily-home.mjs','utf8'),css=readFileSync('moily-shell.css','utf8');
  await ok(()=>{assert.equal(homeGuideKey,'moily-start-guide-hidden');assert.ok(h.includes("if(guide)hero.append(guide);hero.append(banner(data,summary,ready));"));assert.ok(h.includes("'시작 안내 닫기'"));});
  await ok(()=>{for(const r of ['.moily .moily-home .home-guide{','.moily .home-guide-bar>span{','.moily .home-guide-step.is-done .home-guide-mark{'])assert.ok(css.includes(r),r);});
+}
+
+/* 11-29-14 MY 고객지원 */
+{
+ const {moilyFaq,moilySupportMail,moilySupportEmail}=await import('../moily-my.mjs?v=11-29-14');
+ await ok(()=>{assert.equal(moilyFaq.length,10);assert.ok(moilyFaq.every(([q,a])=>q.endsWith('?')&&a.length>20));assert.ok(!moilyFaq.some(([,a])=>a.includes('마이 →')));});
+ await ok(()=>{const m=moilySupportMail('11-29-14','TestAgent/1.0');assert.ok(m.startsWith('mailto:'+moilySupportEmail+'?subject='));const body=decodeURIComponent(m.split('&body=')[1]);assert.ok(body.includes('모일리 버전: 11-29-14'));assert.ok(body.includes('기기: TestAgent/1.0'));});
+ const my=readFileSync('moily-my.mjs','utf8'),sh=readFileSync('moily-shell.mjs','utf8'),css=readFileSync('moily-shell.css','utf8');
+ await ok(()=>{assert.ok(my.includes("menuRow('help','자주 묻는 질문','모일리 사용 방법',view('help'))"));assert.ok(my.includes("if(state.view==='help')return renderHelp(state,{refresh,version});"));assert.ok(sh.includes("'trash','help'];"));});
+ await ok(()=>{for(const r of ['.moily .my-faq-q{','.moily .my-faq-q::-webkit-details-marker{display:none}','.moily .my-faq-item[open]>.my-faq-q>.my-icon{transform:rotate(-90deg)}'])assert.ok(css.includes(r),r);const tail=css.slice(css.indexOf('/* 11-29-14'));assert.ok([...tail.matchAll(/font-size:(\d+)px/g)].every(m=>[12,13,15,16,18,24].includes(+m[1])));});
 }

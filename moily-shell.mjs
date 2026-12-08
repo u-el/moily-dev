@@ -13,7 +13,7 @@ import {navigation} from './moily-components.mjs';
 import {moilyIcon,moilyActivityKind,moilyTypeIconName} from './moily-icons.mjs?v=11-29-6';
 import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {calendarMonthCells,calendarWeekdayRow,calendarCell,calendarEventCard,calendarFab,calendarDayTitle,calendarTimelineView,calendarYearTile,calendarMonthGroups} from './moily-calendar-view.mjs?v=11-29-8';
-import {renderMy,myInitial} from './moily-my.mjs?v=11-29-9';
+import {renderMy,myInitial} from './moily-my.mjs?v=11-29-14';
 import {moilyInstallInfo,moilyPromptInstall} from './moily-pwa.mjs?v=11-25-13';
 import {moilyOfflineGuard,moilyOfflineBanner,moilyOfflineMessage,moilyToast} from './moily-offline.mjs?v=11-13-3';
 import {renderSearch} from './moily-search.mjs?v=11-29-8';
@@ -73,7 +73,7 @@ function refreshActivity(){if(uid&&current==='activity'){const view=renderActivi
 let myState={};
 const myIntents={'activity-stats':'activity','activity-goals':'activity','activity-certs':'activity','clubs-favorite':'clubs','clubs-archived':'clubs','clubs-trashed':'clubs','schedule-trash':'calendar','activity-trash':'activity'};
 /* My sub-views live at #my/<view> so the browser/phone back button and reloads land on the same screen. */
-const myViews=['account','withdraw','display','notify','install','export','backup','legacy','trash'];
+const myViews=['account','withdraw','display','notify','install','export','backup','legacy','trash','help'];
 function openMyView(v){myState.view=v;myState.message='';if(v==='account')myState.account=null;if(v==='export')myState.exportMsg='';if(v==='backup')myState.backup=null;if(v==='legacy')myState.legacy=null;if(v==='install'){myState.installMsg='';myState.installing=false;}if(v==='notify')myState.notifyMsg='';if(v==='withdraw')myState.withdraw=null;}
 let myGoingBack=false;
 function syncMyHash(){if(current!=='my'||myGoingBack)return;const v=myViews.includes(myState.view)?myState.view:null,want='#my'+(v?'/'+v:'');if(location.hash===want)return;if(v&&location.hash==='#my')history.pushState({moilyMy:true},'',want);else if(!v&&history.state?.moilyMy){myGoingBack=true;history.back();}else history.replaceState(history.state,'',want);}

@@ -114,7 +114,7 @@ await ok(async()=>{const p=await import('../moily-photo.mjs?v=test-1128-3');
  assert.deepEqual(p.moilySquareCrop(400,300),{sx:50,sy:0,side:300});assert.deepEqual(p.moilySquareCrop(300,500),{sx:0,sy:100,side:300});assert.deepEqual(p.moilySquareCrop(10,10),{sx:0,sy:0,side:10});
  assert.equal(p.MOILY_AVATAR_SIDE,512);assert.equal(p.MOILY_AVATAR_MAX_BYTES,1024*1024);
  const u='https://firebasestorage.googleapis.com/v0/b/x/o/a';assert.equal(p.moilyAvatarUrl({photo:{path:'x',url:u}}),u);assert.equal(p.moilyAvatarUrl({photo:{url:'https://evil.example/a.jpg'}}),'');assert.equal(p.moilyAvatarUrl({}),'');assert.equal(p.moilyAvatarUrl(null),'');});
-await ok(async()=>{const {myAvatar}=await import('../moily-my.mjs?v=11-29-9');
+await ok(async()=>{const {myAvatar}=await import('../moily-my.mjs?v=11-29-14');
  const u='https://firebasestorage.googleapis.com/v0/b/x/o/a';const s=myAvatar('뚜기','lg',u);
  assert.ok(s.className.includes('has-photo'));const img=s.querySelector?s.querySelector('img'):s.children.find(x=>x.tagName==='IMG');assert.ok(img);assert.equal(img.src,u);assert.equal(img.alt,'');
  const s2=myAvatar('뚜기','lg');assert.ok(!s2.className.includes('has-photo'));assert.equal(s2.textContent,'뚜');});

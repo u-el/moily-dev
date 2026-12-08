@@ -234,7 +234,7 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
 
 // ---------- 11-19-1 profile area ----------
 {
- const {myInitial}=await import('../moily-my.mjs?v=11-29-9');
+ const {myInitial}=await import('../moily-my.mjs?v=11-29-14');
  await ok(()=>{assert.equal(myInitial(' 오르미'),'오');assert.equal(myInitial('seo'),'S');assert.equal(myInitial(''),'');assert.equal(myInitial('😀abc'),'😀');});
  const d2={...data,profile:{nickname:'유서현',interests:['hiking','running'],bio:'산과 여행, 새로운 도전'}};
  const accApi={info:()=>new Promise(()=>{}),consent:()=>new Promise(()=>{})};const m=mount({data:d2,api:accApi});
@@ -250,7 +250,7 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
 
 // ---------- 11-19-2 shortcuts and summaries ----------
 {
- const {myShortcutCounts,myActivityGlance,myGoalAchievement}=await import('../moily-my.mjs?v=11-29-9');
+ const {myShortcutCounts,myActivityGlance,myGoalAchievement}=await import('../moily-my.mjs?v=11-29-14');
  const today='2026-12-01';
  const d={clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active',isFavorite:true},{id:'c2',name:'런',category:'running',status:'active'},{id:'c3',name:'보관',category:'hiking',status:'archived',isFavorite:true}],
   activityTypes:[{id:'t1',clubId:'c1',name:'산행'},{id:'t2',clubId:'c2',name:'러닝'}],schedules:[{id:'s1',clubId:'c1',title:'정기 산행',startDate:'2026-12-05'}],
@@ -279,7 +279,7 @@ await ok(async()=>{const off=mount({data,online:false,api:backupApi});await off.
  const groups=m.host.all(x=>String(x.className).includes('my-menu-group'));
  await ok(()=>assert.deepEqual(groups.map(g=>g.getAttribute('aria-label')),['나의 모일리','활동 및 데이터','고객지원']));
  const labels=g=>g.all(x=>x.className==='my-row-label').map(x=>x.textContent);
- await ok(()=>{assert.deepEqual(labels(groups[0]),['회원 정보 관리','화면 및 테마','알림 설정']);assert.deepEqual(labels(groups[1]),['나의 활동 통계','외부 캘린더','백업 및 복원','기존 기록 가져오기','휴지통']);assert.deepEqual(labels(groups[2]),['문의하기','이용약관','개인정보 처리방침','버전','로그아웃']);});
+ await ok(()=>{assert.deepEqual(labels(groups[0]),['회원 정보 관리','화면 및 테마','알림 설정']);assert.deepEqual(labels(groups[1]),['나의 활동 통계','외부 캘린더','백업 및 복원','기존 기록 가져오기','휴지통']);assert.deepEqual(labels(groups[2]),['자주 묻는 질문','문의하기','이용약관','개인정보 처리방침','버전','로그아웃']);});
  await ok(()=>{assert.ok(groups[1].textContent.includes('월별 · 연간 활동 리포트'));assert.ok(!groups[2].textContent.includes('출시 전 연결')&&groups[2].textContent.includes('uel.shyoo@gmail.com'));assert.equal(m.btn('고객센터'),null);assert.equal(m.btn('이용약관 및 정책'),null);assert.ok(groups[2].textContent.includes('moily. test')&&!groups[2].textContent.includes('개발 버전'));});
  await ok(async()=>{await m.btn('나의 활동 통계').click();assert.deepEqual(m.calls.go,['activity-stats']);});
  await ok(()=>{const lo=m.btn('로그아웃');assert.ok(String(lo.className).includes('my-logout'));assert.ok(lo.parent===groups[2]);});
