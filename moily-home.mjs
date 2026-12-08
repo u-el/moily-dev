@@ -23,7 +23,8 @@ export function homeWeek(summary,now=new Date()){
  return {week:sorted.filter(s=>s.startDate<=last),next:sorted.find(s=>s.startDate>last)||null,today};
 }
 export const homeBanners=Object.freeze([
- {kicker:'moily.',title:'좋아하는 활동을\n함께, 더 자주.',cta:'캘린더 보기',href:'#calendar',kinds:['hike','run','bike','tennis']},
+ /* 11-31-1 the first slide is the slogan over the crew photo (moily-home-hero.webp), no button. */
+ {kicker:'moily.',slogan:['모임해?','모임하고 싶어?','모일리 해!']},
  {kicker:'새 기능',title:'일정을 놓치지 않게\n미리 알려 드려요',sub:'MY → 알림 설정에서 켤 수 있어요.',cta:'알림 설정',href:'#my/notify',icon:'bell'},
  {kicker:'새 기능',title:'앱으로 설치하고\n더 빠르게 열어 보세요',sub:'홈 화면에 moily.를 추가할 수 있어요.',cta:'앱으로 설치',href:'#my/install',icon:'plus'}
 ]);
@@ -34,6 +35,8 @@ function banner(data,summary,ready,installed=false){
  wrap.setAttribute('role','region');wrap.setAttribute('aria-roledescription','배너');wrap.setAttribute('aria-label','소식');
  slides.forEach((b,i)=>{
   const slide=el('article','home-banner-slide');slide.dataset.slide=String(i);slide.setAttribute('aria-label',(i+1)+' / '+slides.length);
+  if(b.slogan){slide.classList.add('home-banner-slogan');const h=el('h2','home-slogan');h.setAttribute('aria-label',b.slogan.join(' '));for(const line of b.slogan){const s=el('span','home-slogan-line',line);s.setAttribute('aria-hidden','true');h.append(s);}slide.append(h);track.append(slide);
+   const dot=el('button','home-banner-dot');dot.type='button';dot.setAttribute('aria-label',(i+1)+'번째 소식 보기');if(i===0)dot.setAttribute('aria-current','true');dot.onclick=()=>track.scrollTo?.({left:i*track.clientWidth,behavior:'smooth'});dots.append(dot);return;}
   const text=el('div','home-banner-text');
   const sub=i===0?(ready&&!(data.errors?.clubs||data.errors?.schedules)?'이번 달 일정 '+summary.monthly+'개':(data.errors?.clubs||data.errors?.schedules?'이번 달 일정을 불러오지 못했어요':'이번 달 일정을 불러오고 있어요')):b.sub;
   text.append(el('p','home-banner-kicker',b.kicker),el('h2','home-banner-title',b.title),el('p','home-banner-sub',sub),link('home-banner-cta',b.href,b.cta));
@@ -45,6 +48,15 @@ function banner(data,summary,ready,installed=false){
  });
  track.addEventListener('scroll',()=>{const i=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));[...dots.children].forEach((d,k)=>{if(k===i)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current');});},{passive:true});
  wrap.append(track,dots);return wrap;
+}
+/* 11-31-1 greeting: two big lines, a short line under it and a thin mountain line drawing (brand colour, so dark mode follows). */
+function homeHello(data){
+ const box=el('div','home-hello'),text=el('div','home-hello-text');
+ const h=el('p','home-greeting');h.append(el('span','home-hello-name',(data.profile?.nickname||'회원')+'님,'),el('span','home-hello-line','좋은 하루예요! 👋'));
+ text.append(h,el('p','home-hello-sub','오늘도 좋아하는 사람들과 특별한 시간을 만들어보세요.'));
+ const art=el('span','home-hello-art');art.setAttribute('aria-hidden','true');
+ art.innerHTML='<svg viewBox="0 0 140 64"><path d="M2 60 34 30l14 12 26-32 22 26 10-8 30 32"/><path d="M60 26l8 6 6-6M28 36l6 4"/><path d="M2 62h136" opacity=".4"/></svg>';
+ box.append(text,art);return box;
 }
 /* 11-30-4 home notice: a pinned notice (until closed on this device) or else the newest unread one. */
 export const moilyNoticeHomeKey=uid=>'moily.noticeHome.'+uid;
@@ -111,7 +123,7 @@ function homeGuide(data,summary,ready){
 export function renderHome(data,templates,layout,calendarState={},onOpenSchedule=null,{installed=false,installTip=null,notice=null}={}){
  const root=el('div','moily-home'),summary=homeSummary(data),ready=Array.isArray(data.clubs)&&Array.isArray(data.schedules);
  const hero=el('section','moily-stack home-hero');
- hero.append(el('p','home-greeting',(data.profile?.nickname||'회원')+'님, 안녕하세요!'));if(notice)hero.append(noticeBar(notice));if(installTip&&!installed)hero.append(installTipBox(installTip));const guide=homeGuide(data,summary,ready);if(guide)hero.append(guide);hero.append(banner(data,summary,ready,installed));
+ hero.append(homeHello(data));if(notice)hero.append(noticeBar(notice));if(installTip&&!installed)hero.append(installTipBox(installTip));const guide=homeGuide(data,summary,ready);if(guide)hero.append(guide);hero.append(banner(data,summary,ready,installed));
  const cards={hero,clubs:homeClubs(data,templates,summary,ready),calendar:homeCalendar(data,summary,calendarState),upcoming:homeUpcoming(data,summary,onOpenSchedule),goals:homeGoals(data)};
  const h=layout?.homeLayout,order=[...new Set([...(h?.order||[]),...Object.keys(cards)])].filter(k=>Object.hasOwn(cards,k));
  root.dataset.cardSize=['compact','standard','large'].includes(h?.cardSize)?h.cardSize:'standard';
