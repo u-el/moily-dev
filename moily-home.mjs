@@ -106,7 +106,7 @@ function homeCalendar(data,summary,calendarState){
  const draw=()=>{
  calendarState.selected=selected;panel.replaceChildren();
  const head=el('div','home-calendar-head'),title=el('h2','moily-card-title',month.getFullYear()+'년 '+(month.getMonth()+1)+'월');
- for(const delta of [-1,1]){const b=el('button','moily-day',delta<0?'‹':'›');b.type='button';b.setAttribute('aria-label',delta<0?'이전 달':'다음 달');b.onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+delta,1);selected=dateKey(month);draw();};if(delta<0)head.append(b,title);else head.append(b);}
+ for(const delta of [-1,1]){/* 11-29-4 chevron icon buttons like the calendar screen, not ‹ › text in day cells */const b=el('button','calendar-tool home-cal-nav'+(delta<0?' home-cal-prev':''));b.type='button';b.append(moilyIcon('chevron',{size:22}));b.setAttribute('aria-label',delta<0?'이전 달':'다음 달');b.onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+delta,1);selected=dateKey(month);draw();};if(delta<0)head.append(b,title);else head.append(b);}
  const grid=el('div','home-calendar-grid');
  weekdays.forEach(w=>grid.append(el('span','moily-caption',w)));
  for(let i=0;i<month.getDay();i++)grid.append(el('span',''));
