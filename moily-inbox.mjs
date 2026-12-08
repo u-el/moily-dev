@@ -1,6 +1,6 @@
 /* 11-14-5 알림함 (#inbox), decision 2026-12-01: the next 7 days of planned schedules plus the schedule reminders this
    device has shown (kept on the device for 14 days; reminders are per device, see moily-notify.mjs). */
-import {moilyEmpty} from './moily-empty.mjs?v=11-29-1';
+import {moilyEmpty} from './moily-empty.mjs?v=11-29-6';
 import {moilyUpcomingWeek,moilyReminderLog} from './moily-notify.mjs?v=11-14-5';
 
 const ago=(at,now)=>{const m=Math.floor((now-at)/60000);if(m<1)return '방금';if(m<60)return m+'분 전';const h=Math.floor(m/60);if(h<24)return h+'시간 전';return Math.floor(h/24)+'일 전';};

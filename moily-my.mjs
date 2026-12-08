@@ -1,12 +1,12 @@
-import {moilyEmpty} from './moily-empty.mjs?v=11-29-1';
+import {moilyEmpty} from './moily-empty.mjs?v=11-29-6';
 import {moilyIsDev} from './moily-env.mjs?v=11-27-3b';
 import {moilyShrinkAvatar,moilyAvatarUrl,moilyPhotoAccept,moilyPhotoMessage} from './moily-photo.mjs?v=11-28-3';
 import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {button} from './moily-components.mjs';
 import {moilyIcs,moilyExportSchedules,moilyParseBackup} from './moily-data-core.mjs?v=11-19-1';
-import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName} from './moily-icons.mjs?v=11-25-11';
-import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-29-1';
-import {moilyBookmarkItems} from './moily-bookmarks.mjs?v=11-29-1';
+import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName} from './moily-icons.mjs?v=11-29-6';
+import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-29-6';
+import {moilyBookmarkItems} from './moily-bookmarks.mjs?v=11-29-6';
 import {moilyLegacyBackup,moilyLegacyClubs} from './moily-legacy-core.mjs?v=11-18-4';
 import {nicknameProblem,cleanBio,NICK_MAX,BIO_MAX,MOILY_INTERESTS} from './moily-profile-core.mjs?v=11-26-3';
 /* 11-11 My page (Figma V2 / 08 / 마이): summary, shortcuts, sync status, settings menus, trash hub and logout. */

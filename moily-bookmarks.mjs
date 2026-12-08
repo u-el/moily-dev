@@ -1,4 +1,4 @@
-import {moilyEmpty} from './moily-empty.mjs?v=11-29-1';
+import {moilyEmpty} from './moily-empty.mjs?v=11-29-6';
 /* 11-14-4 bookmarks (decisions 2026-12-01: stored on the account so every device sees them; schedules and activity
    records — clubs already have favourites). One document per bookmark, id "<kind>_<targetId>". */
 

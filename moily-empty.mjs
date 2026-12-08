@@ -2,7 +2,7 @@
    moilyEmpty({icon,title,text,action,compact}) → a panel with a soft icon tile, a title, an optional line and an optional action
    (a button or link node built by the caller, so intents and handlers stay where they were).
    compact: a single row (small icon + text) for lists inside a card, e.g. a day with no schedules. */
-import {moilyIcon} from './moily-icons.mjs?v=11-25-11';
+import {moilyIcon} from './moily-icons.mjs?v=11-29-6';
 
 const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!=null)n.textContent=String(text);return n;};
 

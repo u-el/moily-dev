@@ -28,7 +28,7 @@ h2{font-size:15px;margin:14px 0 8px}h2:first-child{margin-top:0}
 <section class="sheet"><h2>크게 보기 (48px)</h2><div class="big" id="big"></div></section>
 </main>
 <script type="module">
-import {moilyIcon,moilyActivityIconGroups,moilyLockedIconGroups,moilyActivityIconNames} from './moily-icons.mjs?v=11-25-11';
+import {moilyIcon,moilyActivityIconGroups,moilyLockedIconGroups,moilyActivityIconNames} from './moily-icons.mjs?v=11-29-6';
 /* 11-25-15 the note counts the icons itself, so it stays right when icons are added */
 const total=moilyActivityIconNames.length;/* includes 기타 (more), which sits outside the groups */
 document.getElementById('note').textContent='모임 · 활동 유형에서 고를 수 있는 선 아이콘 '+total+'개(기타 포함)예요. 묶음 '+moilyActivityIconGroups.length+'개: '+moilyActivityIconGroups.map(g=>g.label).join(', ')+'.'+(moilyLockedIconGroups.length?' 흐리게 보이는 묶음은 잠겨 있어 아직 고를 수 없어요.':'')+' 밝은 화면과 어두운 화면 둘 다 보여요.';

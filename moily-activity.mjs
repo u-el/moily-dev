@@ -1,10 +1,10 @@
-import {moilyEmpty} from './moily-empty.mjs?v=11-29-1';
+import {moilyEmpty} from './moily-empty.mjs?v=11-29-6';
 import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {button} from './moily-components.mjs';
-import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-29-1';
-import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-29-1';
-import {moilyIcon,moilyActivityKind,moilyTypeIconName,moilyClubKindLabel} from './moily-icons.mjs?v=11-25-11';
-import {renderStatsTab} from './moily-stats.mjs?v=11-29-1';
+import {renderGoals,renderGoalsTab} from './moily-goals.mjs?v=11-29-6';
+import {moilyBookmarkButton} from './moily-bookmarks.mjs?v=11-29-6';
+import {moilyIcon,moilyActivityKind,moilyTypeIconName,moilyClubKindLabel} from './moily-icons.mjs?v=11-29-6';
+import {renderStatsTab} from './moily-stats.mjs?v=11-29-6';
 import {moilyChallengeTemplates,moilyChallengeTemplate,moilyChallengeFields,moilyChallengeLimits,moilyValidChallengeDraft} from './moily-challenges.mjs?v=11-19-1';
 import {moilyShrinkPhoto,moilyPhotoAccept,moilyPhotoMessage,moilyRecordPhotos,moilyPhotoViewer,MOILY_RECORD_PHOTO_MAX} from './moily-photo.mjs?v=11-28-3';
 

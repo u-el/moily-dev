@@ -4,7 +4,7 @@ import {moilyShareIdPattern,moilyShareSnapshot,moilyShareChanged,moilyShareInclu
 import {moilyBackupCollections,moilyBackupFile,moilyFromJson} from './moily-data-core.mjs?v=11-19-1';
 import {moilyChallengeTemplates,moilyValidChallengeDraft,moilyChallengeLimits} from './moily-challenges.mjs?v=11-19-1';
 import {validInterests} from './moily-profile-core.mjs?v=11-26-3';
-import {moilyActivityIconNames} from './moily-icons.mjs?v=11-25-11';
+import {moilyActivityIconNames} from './moily-icons.mjs?v=11-29-6';
 import {moilyCoverPath,moilyCoverPos,moilyRecordPhotoPath,MOILY_RECORD_PHOTO_MAX,moilyAvatarPath} from './moily-photo.mjs?v=11-28-3';
 /* 11-25-3 a club icon is a template icon (not picked) or one of the pickable icons */
 const validClubIcon=icon=>Object.values(moilyClubTemplates).some(t=>t.icon===icon)||moilyActivityIconNames.includes(icon);

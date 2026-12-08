@@ -1,7 +1,7 @@
-import {moilyEmpty} from './moily-empty.mjs?v=11-29-1';
+import {moilyEmpty} from './moily-empty.mjs?v=11-29-6';
 import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {button} from './moily-components.mjs';
-import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-25-11';
+import {moilyIcon,moilyActivityKind} from './moily-icons.mjs?v=11-29-6';
 
 /* 11-9-4 goals and certifications (Figma V2/13). Progress is computed here from activities and certifications. */
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=value;return n;};

@@ -1,4 +1,4 @@
-import {moilyEmpty} from './moily-empty.mjs?v=11-29-1';
+import {moilyEmpty} from './moily-empty.mjs?v=11-29-6';
 /* 11-14-3 search. Runs on the data the app already holds (live listeners), so it needs no server and works offline.
    Every word typed must appear (in any order, spaces inside words ignored) in a schedule, activity record, club or goal.
    Records in the trash, and records of clubs in the trash, are not searched — the same things the other screens show. */

@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {installFakeDom} from './fake-dom.mjs';
 const {FakeNode}=installFakeDom();
 const {moilyUpcomingWeek,moilyLogReminders,moilyReminderLog,moilyUnseenReminders,moilyMarkRemindersSeen}=await import('../moily-notify.mjs?v=11-14-5');
-const {renderInbox}=await import('../moily-inbox.mjs?v=11-29-1');
+const {renderInbox}=await import('../moily-inbox.mjs?v=11-29-6');
 let n=0;const ok=async f=>{await f();n++;};
 const mem=()=>{const m=new Map();return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),m};};
 const now=new Date('2026-12-01T10:00:00').getTime();

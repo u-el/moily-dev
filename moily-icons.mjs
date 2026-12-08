@@ -9,7 +9,7 @@ const P={
  home:'<path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/>',
  calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
  clubs:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.4-3.3 3-5.2 6-5.2s5.6 1.9 6 5.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.8 14.6c2.6.1 4.8 1.7 5.2 4.6"/>',
- record:'<path d="M4 20V10.5L12 4l8 6.5V20z"/><path d="M9 17v-3.5M12 17v-6M15 17v-2"/>',
+ /* 11-29-6 기록: a rising line on axes (the old house-with-bars looked like 홈) */record:'<path d="M4 4v16h16"/><path d="M7.5 15.5l3.5-4.2 3 2.6 5-6.4"/><path d="M16 7.5h3v3"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4 3.9-6.3 8-6.3s7.4 2.3 8 6.3"/>',
  bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 21h4"/>',
  search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
