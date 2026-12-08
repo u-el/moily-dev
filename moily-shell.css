@@ -1096,5 +1096,5 @@ strong.calendar-nav-title{font-size:18px}
 @keyframes moily-shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
 @media(prefers-reduced-motion:reduce){.moily .moily-skeleton-line{animation:none}}
 .moily .moily-load-error .moily-empty-art{color:var(--moily-error)}
-.moily .moily-empty--compact.moily-load-error{flex-wrap:wrap}
-.moily .moily-empty--compact .moily-retry{margin-left:auto;min-height:40px;padding:6px 14px;font-size:13px}
+.moily .moily-empty--compact.moily-load-error{flex-wrap:nowrap}
+.moily .moily-empty--compact>.moily-retry{flex:none;min-width:0;margin:0 0 0 auto;min-height:40px;padding:6px 14px;font-size:13px}
