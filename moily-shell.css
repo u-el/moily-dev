@@ -1192,3 +1192,5 @@ strong.calendar-nav-title{font-size:18px}
 .moily .moily-home .home-banner-slogan::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,40,70,.32),rgba(10,40,70,0) 62%);pointer-events:none}
 .moily .moily-home .home-slogan{position:relative;display:grid;justify-items:center;margin:0;font-family:"Nanum Brush Script",var(--moily-font,inherit);font-size:32px;font-weight:400;line-height:1.05;color:#fff;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.35)}
 .moily .moily-home .home-slogan-line:last-child{margin-top:2px;font-size:32px}
+/* 11-31-1b home: no "홈" page title on screen (kept for screen readers and focus) */
+#shell-main:has(.moily-home) .shell-title-row{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

@@ -378,7 +378,7 @@ console.log('11-28-4 tests ok');
  const css=readFileSync('moily-shell.css','utf8'),tail=css.slice(css.indexOf('/* 11-29-2'));
  await ok(()=>{for(const r of ['.moily{--moily-muted:#5E7066}','.moily .moily-caption{font-size:13px','.moily :where(.moily-caption){color:var(--moily-muted)}','.moily .moily-card-title{font-size:18px;font-weight:700','#shell-nav .moily-nav-item{font-size:12px}'])assert.ok(tail.includes(r),r);});
  await ok(()=>{const sizes=[...tail.matchAll(/font-size:(\d+)px/g)].map(m=>+m[1]);assert.ok(sizes.every(s=>[12,13,15,16,18,24,32].includes(s)),sizes.join());assert.ok([...tail.matchAll(/font-size:32px/g)].length<=2);/* 11-31-1 32px is the slogan display step only */});
- await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-31-1'),f);});
+ await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-31-1b'),f);});
 }
 
 /* 11-29-3 밑줄 링크 */
@@ -520,4 +520,10 @@ console.log('11-28-4 tests ok');
  await ok(()=>{const s=all.find(x=>x.className==='home-slogan');assert.equal(s.getAttribute('aria-label'),'모임해? 모임하고 싶어? 모일리 해!');assert.ok(!all.some(x=>x.className==='home-banner-cta'&&x.textContent==='캘린더 보기'));assert.equal(all.filter(x=>x.className==='home-banner-dot').length,3);});
  const css=readFileSync('moily-shell.css','utf8'),html=readFileSync('moily-shell.html','utf8');
  await ok(()=>{assert.ok(css.includes('url(moily-home-hero.webp?v=11-31-1) center 78%/cover'));assert.ok(css.includes('font-family:"Nanum Brush Script"'));assert.ok(html.includes('family=Nanum+Brush+Script&display=swap&text='));assert.ok(readFileSync('moily-home-hero.webp').length<300000);});
+}
+
+/* 11-31-1b 홈 제목 숨김 */
+{
+ const css=readFileSync('moily-shell.css','utf8');
+ await ok(()=>{assert.ok(css.includes('#shell-main:has(.moily-home) .shell-title-row{position:absolute;width:1px;height:1px;'));for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-31-1b'),f);});
 }
