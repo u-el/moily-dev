@@ -378,7 +378,7 @@ console.log('11-28-4 tests ok');
  const css=readFileSync('moily-shell.css','utf8'),tail=css.slice(css.indexOf('/* 11-29-2'));
  await ok(()=>{for(const r of ['.moily{--moily-muted:#5E7066}','.moily .moily-caption{font-size:13px','.moily :where(.moily-caption){color:var(--moily-muted)}','.moily .moily-card-title{font-size:18px;font-weight:700','#shell-nav .moily-nav-item{font-size:12px}'])assert.ok(tail.includes(r),r);});
  await ok(()=>{const sizes=[...tail.matchAll(/font-size:(\d+)px/g)].map(m=>+m[1]);assert.ok(sizes.every(s=>[12,13,15,16,18,24,32].includes(s)),sizes.join());assert.ok([...tail.matchAll(/font-size:32px/g)].length<=2);/* 11-31-1 32px is the slogan display step only */});
- await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-31-1d'),f);});
+ await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-31-2'),f);});
 }
 
 /* 11-29-3 밑줄 링크 */
@@ -463,7 +463,7 @@ console.log('11-28-4 tests ok');
 
 /* 11-29-13 처음 쓰는 사람용 안내 */
 {
- const {homeGuideSteps,homeSummary,homeGuideKey}=await import('../moily-home.mjs?v=11-31-1');
+ const {homeGuideSteps,homeSummary,homeGuideKey}=await import('../moily-home.mjs?v=11-31-2');
  const club={id:'c1',name:'산',status:'active',deletedAt:null};
  await ok(()=>{const d={clubs:[],schedules:[],goals:[]};const s=homeGuideSteps(d,homeSummary(d));assert.deepEqual(s.map(x=>x.key),['club','schedule','goal']);assert.ok(s.every(x=>!x.done));});
  await ok(()=>{const d={clubs:[club],schedules:[{id:'s1',clubId:'c1',status:'planned',startDate:'2026-12-10',deletedAt:null}],goals:[{id:'g1',deletedAt:null,status:'active'}]};assert.ok(homeGuideSteps(d,homeSummary(d)).every(x=>x.done));});
@@ -497,7 +497,7 @@ console.log('11-28-4 tests ok');
   s=mem();assert.equal(moilyInstallTipVisit(phone,store,s),false);
   const broken=mem();broken.setItem(moilyInstallTipKey,'{bad');assert.equal(moilyInstallTipVisit(phone,broken,mem()),false);});
  const {installFakeDom}=await import('./fake-dom.mjs');installFakeDom();
- const {renderHome}=await import('../moily-home.mjs?v=11-31-1');
+ const {renderHome}=await import('../moily-home.mjs?v=11-31-2');
  const walk=r=>{const all=[];(function w(x){all.push(x);for(const c of x.children||x.childNodes||[])w(c);})(r);return all;};
  const data={clubs:[],schedules:[],goals:[],profile:{nickname:'테스트'}};
  await ok(()=>{const all=walk(renderHome(data,{},null));assert.equal(all.filter(x=>String(x.className).startsWith('home-banner-slide')).length,3);assert.ok(!all.some(x=>x.className==='home-install-tip'));});
@@ -512,7 +512,7 @@ console.log('11-28-4 tests ok');
 /* 11-31-1 홈 인사말 · 슬로건 사진 카드 */
 {
  const {installFakeDom}=await import('./fake-dom.mjs');installFakeDom();
- const {renderHome,homeBanners}=await import('../moily-home.mjs?v=11-31-1');
+ const {renderHome,homeBanners}=await import('../moily-home.mjs?v=11-31-2');
  const walk=r=>{const all=[];(function w(x){all.push(x);for(const c of x.children||x.childNodes||[])w(c);})(r);return all;};
  const all=walk(renderHome({clubs:[],schedules:[],goals:[],profile:{nickname:'서현'}},{},null));
  await ok(()=>{assert.deepEqual(homeBanners[0].slogan,['모임해?','모임하고 싶어?','모일리 해!']);assert.ok(!homeBanners[0].cta);});
@@ -525,17 +525,38 @@ console.log('11-28-4 tests ok');
 /* 11-31-1b 홈 제목 숨김 */
 {
  const css=readFileSync('moily-shell.css','utf8');
- await ok(()=>{assert.ok(css.includes('#shell-main:has(.moily-home) .shell-title-row{position:absolute;width:1px;height:1px;'));for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-31-1d'),f);});
+ await ok(()=>{assert.ok(css.includes('#shell-main:has(.moily-home) .shell-title-row{position:absolute;width:1px;height:1px;'));for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-31-2'),f);});
 }
 
 /* 11-31-1c 탭 제목 숨김 */
 {
  const css=readFileSync('moily-shell.css','utf8'),sh=readFileSync('moily-shell.mjs','utf8');
- await ok(()=>{assert.ok(sh.includes("$('shell-main').dataset.page=next;$('shell-title').textContent="));assert.ok(css.includes('#shell-main:is([data-page=calendar],[data-page=clubs],[data-page=activity],[data-page=my]) #shell-title{position:absolute;'));assert.ok(readFileSync('moily-shell.html','utf8').includes('moily-shell.css?v=11-31-1d'));});
+ await ok(()=>{assert.ok(sh.includes("$('shell-main').dataset.page=next;$('shell-title').textContent="));assert.ok(css.includes('#shell-main:is([data-page=calendar],[data-page=clubs],[data-page=activity],[data-page=my]) #shell-title{position:absolute;'));assert.ok(readFileSync('moily-shell.html','utf8').includes('moily-shell.css?v=11-31-2'));});
 }
 
 /* 11-31-1d 도구 버튼을 탭 줄 오른쪽 끝으로 */
 {
  const css=readFileSync('moily-shell.css','utf8');
- await ok(()=>{assert.ok(css.includes('#shell-main:is([data-page=clubs],[data-page=activity]) .shell-title-row{position:absolute;top:0;right:0;margin:0;z-index:2}'));assert.ok(css.includes('#shell-main[data-page=activity] .activity-segment{width:auto;margin-right:52px}'));assert.ok(readFileSync('moily-shell.html','utf8').includes('moily-shell.css?v=11-31-1d'));});
+ await ok(()=>{assert.ok(css.includes('#shell-main:is([data-page=clubs],[data-page=activity]) .shell-title-row{position:absolute;top:0;right:0;margin:0;z-index:2}'));assert.ok(css.includes('#shell-main[data-page=activity] .activity-segment{width:auto;margin-right:52px}'));assert.ok(readFileSync('moily-shell.html','utf8').includes('moily-shell.css?v=11-31-2'));});
+}
+
+/* 11-31-2 홈 최근 활동 기록 · 나의 활동 통계 */
+{
+ const {installFakeDom}=await import('./fake-dom.mjs');installFakeDom();
+ const {renderHome,homeRecords,homeRecordTitle,homeStatBars,HOME_STAT_COLORS}=await import('../moily-home.mjs?v=11-31-2');
+ const walk=r=>{const all=[];(function w(x){all.push(x);for(const c of x.children||x.childNodes||[])w(c);})(r);return all;};
+ const now=new Date(2026,11,8),cv=d=>({completedDate:d});
+ const data={clubs:[{id:'c1',name:'오르내림',status:'active',color:'#2F6B4F'}],schedules:[{id:'s1',clubId:'c1',title:'치악산 비로봉',startDate:'2026-12-06'}],goals:[],
+  activityTypes:[{id:'t1',clubId:'c1',name:'산행',color:'#4CAF6A'},{id:'t2',clubId:'c1',name:'먹벙'}],
+  activities:[{id:'a1',clubId:'c1',activityTypeId:'t1',scheduleId:'s1',customValues:cv('2026-12-06')},{id:'a2',clubId:'c1',activityTypeId:'t1',customValues:cv('2026-12-01')},{id:'a3',clubId:'c1',activityTypeId:'t2',customValues:cv('2026-11-20')},{id:'a4',clubId:'c1',activityTypeId:'t1',customValues:cv('2026-12-07'),deletedAt:'x'},{id:'a5',clubId:'c1',activityTypeId:'t2',customValues:cv('2026-12-07'),status:'cancelled'},{id:'a6',clubId:'c1',activityTypeId:'t1',customValues:cv('2025-12-01')}]};
+ await ok(()=>{assert.deepEqual(homeRecords(data).map(a=>a.id),['a1','a2','a3','a6']);assert.equal(homeRecordTitle(data,homeRecords(data)[0]),'치악산 비로봉');assert.equal(homeRecordTitle(data,homeRecords(data)[2]),'오르내림 · 먹벙');});
+ await ok(()=>{assert.deepEqual(homeStatBars(data,'month',now).map(b=>[b.name,b.count,b.color]),[['산행',2,'#4CAF6A']]);assert.deepEqual(homeStatBars(data,'year',now).map(b=>[b.name,b.count,b.color]),[['산행',2,'#4CAF6A'],['먹벙',1,HOME_STAT_COLORS[1]]]);});
+ await ok(()=>{const many={...data,activityTypes:[1,2,3,4,5,6].map(i=>({id:'x'+i,clubId:'c1',name:'종류'+i})),activities:[1,2,3,4,5,6].map(i=>({id:'b'+i,clubId:'c1',activityTypeId:'x'+i,customValues:cv('2026-12-0'+i)}))};const bars=homeStatBars(many,'month',now);assert.equal(bars.length,5);assert.equal(bars[4].name,'기타');assert.equal(bars[4].count,2);});
+ await ok(()=>{const all=walk(renderHome(data,{},null));const card=all.find(x=>String(x.className).startsWith('home-recent-card'));assert.ok(card);assert.equal(card.href,'#activity');assert.ok(card.textContent.includes('치악산 비로봉'));assert.ok(card.textContent.includes('2026.12.06'));assert.ok(String(card.className).includes('is-plain'));
+  const tabs=all.filter(x=>x.className==='home-stats-tab');assert.deepEqual(tabs.map(x=>x.textContent),['월간','연간']);assert.equal(tabs[0].getAttribute('aria-pressed'),'true');assert.ok(all.some(x=>x.className==='home-stats-col'));
+  const order=all.filter(x=>['moily-stack home-quick','moily-stack home-recent','moily-stack home-stats'].includes(x.className)).map(x=>x.className);assert.deepEqual(order,['moily-stack home-quick','moily-stack home-recent','moily-stack home-stats']);});
+ await ok(()=>{const all=walk(renderHome({...data,activities:[]},{},null));assert.ok(all.some(x=>x.textContent==='아직 기록한 활동이 없어요.'));assert.ok(all.some(x=>x.textContent==='이번 달 기록이 아직 없어요.'));});
+ await ok(()=>{const all=walk(renderHome({...data,activities:undefined},{},null));assert.ok(!all.some(x=>String(x.className).startsWith('home-recent-card')));});
+ const css=readFileSync('moily-shell.css','utf8');
+ await ok(()=>{for(const r of ['.moily .home-recent-card{','.moily .home-stats-tab[aria-pressed=true]{','.moily .home-stats-bar{'])assert.ok(css.includes(r),r);});
 }

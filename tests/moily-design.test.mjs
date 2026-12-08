@@ -34,7 +34,7 @@ await ok(()=>{const shellCss=readFileSync('moily-shell.css','utf8');const layer2
 
 // ---------- 11-15-3 home ----------
 
-const {renderHome,homeWeek,homeSummary,homeBanners}=await import('../moily-home.mjs?v=11-31-1');
+const {renderHome,homeWeek,homeSummary,homeBanners}=await import('../moily-home.mjs?v=11-31-2');
 const dk=k=>{const d=new Date();d.setDate(d.getDate()+k);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
 const homeData={profile:{nickname:'오르미'},clubs:[{id:'c1',name:'오르내림',category:'hiking',status:'active',color:'#2F6B4F',isPrimary:true},{id:'c2',name:'한강 러닝',category:'running',status:'active'}],activityTypes:[{id:'t1',clubId:'c1',name:'산행'}],
  schedules:[{id:'s1',clubId:'c1',activityTypeId:'t1',title:'북한산',startDate:dk(2),endDate:dk(2),status:'planned',customValues:{startTime:'08:00'},location:'구파발'},{id:'s2',clubId:'c2',title:'오늘 러닝',startDate:dk(0),endDate:dk(0),status:'planned'},{id:'s3',clubId:'c1',title:'다음 달 산행',startDate:dk(20),endDate:dk(20),status:'planned'}],
@@ -99,7 +99,7 @@ await ok(()=>{const v=cv3.calendarTimelineView({events:[ev('late','23:00','01:00
 await ok(()=>assert.ok(readFileSync('moily-shell.mjs','utf8').includes("root.append(mode==='주간'?calendarTimelineView({")));
 
 // ---------- 11-16-3c home calendar dots ----------
-const home3c=await import('../moily-home.mjs?v=11-31-1');
+const home3c=await import('../moily-home.mjs?v=11-31-2');
 await ok(()=>{const d={...homeData,activityTypes:[{id:'t1',clubId:'c1',name:'산행',color:'#BCA8E8'}]};const sm=home3c.homeSummary(d);assert.equal(home3c.homeDotColor(d,sm,{clubId:'c1',activityTypeId:'t1'}),'#BCA8E8');assert.equal(home3c.homeDotColor(d,sm,{clubId:'c1',activityTypeId:'none'}),'#2F6B4F');assert.equal(home3c.homeDotColor(d,sm,{clubId:'c2'}),'');});
 await ok(()=>{const d={...homeData,activityTypes:[{id:'t1',clubId:'c1',name:'산행',color:'#BCA8E8'}]};const r=document.createElement('main');r.append(home3c.renderHome(d,{},null,{selected:dk(2)}));const day2=Number(dk(2).slice(8));const cell=r.find(x=>x.className==='moily-day'&&x.getAttribute('aria-label')===day2+'일, 일정 1개');assert.ok(cell);assert.equal(cell.find(y=>y.className==='calendar-dot').style.background,'#BCA8E8');});
 

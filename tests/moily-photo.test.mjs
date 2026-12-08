@@ -60,7 +60,7 @@ await ok(()=>{assert.deepEqual(moilyCoverPos(null),{x:50,y:50});assert.deepEqual
 const placed={...club,cover:{...club.cover,x:20,y:80}};
 await ok(()=>{const all=walk(renderClubs({clubs:[placed],schedules:[]},templates,{},()=>{},async()=>{}));assert.equal(all.find(x=>x.className==='clubs-card-photo').style.objectPosition,'20% 80%');});
 await ok(()=>{const all=walk(renderClubs({clubs:[placed],schedules:[]},templates,{selectedId:'c1'},()=>{},async()=>{}));assert.equal(all.find(x=>x.className==='clubs-banner-photo').style.objectPosition,'20% 80%');});
-await ok(async()=>{const {renderHome}=await import('../moily-home.mjs?v=11-31-1');const host=document.createElement('main');
+await ok(async()=>{const {renderHome}=await import('../moily-home.mjs?v=11-31-2');const host=document.createElement('main');
  host.append(renderHome({clubs:[placed,{...club,id:'c2',name:'개인',cover:null}],schedules:[],activities:[],goals:[],activityTypes:[]},templates,null,{},null));
  const imgs=walk(host).filter(x=>x.className==='home-club-photo');assert.equal(imgs.length,1);assert.equal(imgs[0].src,url);assert.equal(imgs[0].style.objectPosition,'20% 80%');});
 // edit: the banner moves the photo with arrow keys and 가운데로, and the save sends the position without a new file
