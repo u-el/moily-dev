@@ -378,7 +378,7 @@ console.log('11-28-4 tests ok');
  const css=readFileSync('moily-shell.css','utf8'),tail=css.slice(css.indexOf('/* 11-29-2'));
  await ok(()=>{for(const r of ['.moily{--moily-muted:#5E7066}','.moily .moily-caption{font-size:13px','.moily :where(.moily-caption){color:var(--moily-muted)}','.moily .moily-card-title{font-size:18px;font-weight:700','#shell-nav .moily-nav-item{font-size:12px}'])assert.ok(tail.includes(r),r);});
  await ok(()=>{const sizes=[...tail.matchAll(/font-size:(\d+)px/g)].map(m=>+m[1]);assert.ok(sizes.every(s=>[12,13,15,16,18,24].includes(s)),sizes.join());});
- await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-29-9'),f);});
+ await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-29-13'),f);});
 }
 
 /* 11-29-3 밑줄 링크 */
@@ -459,4 +459,16 @@ console.log('11-28-4 tests ok');
  await ok(()=>{assert.ok(!h.includes('인증 상태 확인 중'));assert.ok(!h.includes('마이 →'));assert.ok(h.includes('<p id="login-legacy" class="login-foot">'));assert.ok(h.includes('<a href="moily-terms.html">이용약관</a>'));assert.ok(h.includes('<a href="moily-privacy.html">개인정보 처리방침</a>'));});
  await ok(()=>{assert.ok(h.includes('.social .login-status:empty{display:none}'));assert.ok(h.includes('main{min-height:100vh;min-height:100dvh;align-content:center'));assert.ok(h.includes('Manrope:wght@600;800'));assert.ok(h.includes('.social p,.brand-lockup p{word-break:keep-all;text-wrap:balance}'));});
  await ok(()=>{assert.ok(j.includes("if(!user){status('');return;}"));assert.ok(j.includes("$('login-legacy').hidden=!!user;"));assert.ok(!j.includes('카카오 또는 Google 계정으로 시작해 주세요.'));});
+}
+
+/* 11-29-13 처음 쓰는 사람용 안내 */
+{
+ const {homeGuideSteps,homeSummary,homeGuideKey}=await import('../moily-home.mjs?v=11-29-13');
+ const club={id:'c1',name:'산',status:'active',deletedAt:null};
+ await ok(()=>{const d={clubs:[],schedules:[],goals:[]};const s=homeGuideSteps(d,homeSummary(d));assert.deepEqual(s.map(x=>x.key),['club','schedule','goal']);assert.ok(s.every(x=>!x.done));});
+ await ok(()=>{const d={clubs:[club],schedules:[{id:'s1',clubId:'c1',status:'planned',startDate:'2026-12-10',deletedAt:null}],goals:[{id:'g1',deletedAt:null,status:'active'}]};assert.ok(homeGuideSteps(d,homeSummary(d)).every(x=>x.done));});
+ await ok(()=>{const d={clubs:[club],schedules:[],goals:[{id:'g1',deletedAt:'x'}]};assert.deepEqual(homeGuideSteps(d,homeSummary(d)).map(x=>x.done),[true,false,false]);});
+ const h=readFileSync('moily-home.mjs','utf8'),css=readFileSync('moily-shell.css','utf8');
+ await ok(()=>{assert.equal(homeGuideKey,'moily-start-guide-hidden');assert.ok(h.includes("if(guide)hero.append(guide);hero.append(banner(data,summary,ready));"));assert.ok(h.includes("'시작 안내 닫기'"));});
+ await ok(()=>{for(const r of ['.moily .moily-home .home-guide{','.moily .home-guide-bar>span{','.moily .home-guide-step.is-done .home-guide-mark{'])assert.ok(css.includes(r),r);});
 }

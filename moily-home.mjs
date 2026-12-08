@@ -43,11 +43,45 @@ function banner(data,summary,ready){
  track.addEventListener('scroll',()=>{const i=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));[...dots.children].forEach((d,k)=>{if(k===i)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current');});},{passive:true});
  wrap.append(track,dots);return wrap;
 }
+/* 11-29-13 first-use guide: three first steps under the greeting until they are all done or the card is closed (kept on this device only). */
+export const homeGuideKey='moily-start-guide-hidden';
+export function homeGuideSteps(data,summary){
+ const goals=Array.isArray(data.goals)?data.goals.filter(g=>g.deletedAt==null&&g.status!=='archived'):[];
+ return [
+  {key:'club',title:'첫 모임 만들기',text:'함께하는 모임을 추가해요.',href:'#clubs',intent:'club',done:summary.clubs.length>0},
+  {key:'schedule',title:'첫 일정 등록하기',text:'모임 일정을 캘린더에 올려요.',href:'#calendar',intent:'schedule',done:summary.records.length>0},
+  {key:'goal',title:'목표 세우기',text:'목표를 정하고 기록으로 채워요.',href:'#activity',intent:'goal',done:goals.length>0}
+ ];
+}
+function homeGuide(data,summary,ready){
+ if(!ready||!Array.isArray(data.goals)||data.errors?.clubs||data.errors?.schedules)return null;
+ try{if(globalThis.localStorage?.getItem(homeGuideKey)==='1')return null;}catch{}
+ const steps=homeGuideSteps(data,summary),done=steps.filter(s=>s.done).length;if(done===steps.length)return null;
+ const box=el('section','moily-panel home-guide');box.setAttribute('aria-labelledby','home-guide-title');
+ const head=el('div','home-guide-head'),titles=el('div','home-guide-titles');
+ const h=el('h2','moily-card-title','모일리 시작하기');h.id='home-guide-title';
+ titles.append(h,el('p','moily-caption',done+' / '+steps.length+' 완료'));
+ const close=el('button','home-guide-close','닫기');close.type='button';close.setAttribute('aria-label','시작 안내 닫기');
+ close.onclick=()=>{try{globalThis.localStorage?.setItem(homeGuideKey,'1');}catch{}box.remove();};
+ head.append(titles,close);
+ const bar=el('div','home-guide-bar');bar.setAttribute('aria-hidden','true');const fill=el('span','');fill.style.width=Math.round(done/steps.length*100)+'%';bar.append(fill);
+ const list=el('ol','home-guide-list');
+ steps.forEach((s,i)=>{
+  const li=el('li','home-guide-step'+(s.done?' is-done':''));
+  const row=s.done?el('div','home-guide-row'):link('home-guide-row',s.href);if(!s.done)row.dataset.intent=s.intent;
+  const mark=el('span','home-guide-mark');mark.setAttribute('aria-hidden','true');if(s.done)mark.append(moilyIcon('check',{size:16}));else mark.textContent=String(i+1);
+  const body=el('span','home-guide-body');body.append(el('span','home-guide-step-title',s.title),el('span','moily-caption',s.done?'완료했어요':s.text));
+  row.append(mark,body);if(!s.done)row.append(moilyIcon('chevron',{size:18}));
+  if(s.done)row.setAttribute('aria-label',s.title+' 완료');
+  li.append(row);list.append(li);
+ });
+ box.append(head,bar,list);return box;
+}
 /* 11-25-3e the 등산 · 러닝 · 자전거 · 테니스 · 더보기 row is gone (user request): 나의 모임 comes right after the banner. */
 export function renderHome(data,templates,layout,calendarState={},onOpenSchedule=null){
  const root=el('div','moily-home'),summary=homeSummary(data),ready=Array.isArray(data.clubs)&&Array.isArray(data.schedules);
  const hero=el('section','moily-stack home-hero');
- hero.append(el('p','home-greeting',(data.profile?.nickname||'회원')+'님, 안녕하세요!'),banner(data,summary,ready));
+ hero.append(el('p','home-greeting',(data.profile?.nickname||'회원')+'님, 안녕하세요!'));const guide=homeGuide(data,summary,ready);if(guide)hero.append(guide);hero.append(banner(data,summary,ready));
  const cards={hero,clubs:homeClubs(data,templates,summary,ready),calendar:homeCalendar(data,summary,calendarState),upcoming:homeUpcoming(data,summary,onOpenSchedule),goals:homeGoals(data)};
  const h=layout?.homeLayout,order=[...new Set([...(h?.order||[]),...Object.keys(cards)])].filter(k=>Object.hasOwn(cards,k));
  root.dataset.cardSize=['compact','standard','large'].includes(h?.cardSize)?h.cardSize:'standard';

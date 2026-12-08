@@ -4,7 +4,7 @@ import {moilyAvatarUrl} from './moily-photo.mjs?v=11-28-3';
 import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
 import {button,calendarDay,scheduleCard} from './moily-components.mjs';
 import {renderClubs} from './moily-clubs.mjs?v=11-29-8';
-import {renderHome} from './moily-home.mjs?v=11-29-8';
+import {renderHome} from './moily-home.mjs?v=11-29-13';
 import {goalAchievementChanges} from './moily-goals.mjs?v=11-29-8';
 import {renderActivity,renderCompletion,certificationLabel,certificationOptions,certificationOptionValue} from './moily-activity.mjs?v=11-29-8';
 import {moilyChallengesToAdopt} from './moily-challenges.mjs?v=11-19-1';
