@@ -1098,3 +1098,8 @@ strong.calendar-nav-title{font-size:18px}
 .moily .moily-load-error .moily-empty-art{color:var(--moily-error)}
 .moily .moily-empty--compact.moily-load-error{flex-wrap:nowrap}
 .moily .moily-empty--compact>.moily-retry{flex:none;min-width:0;margin:0 0 0 auto;min-height:40px;padding:6px 14px;font-size:13px}
+/* 11-29-9 app-style file picker (MY backup restore, 오르내림 기록) */
+.moily .my-file-pick{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap;cursor:pointer}
+.moily .my-file-pick .my-file-button{min-height:44px;padding:8px 18px}
+.moily .my-file-pick:focus-within .my-file-button{outline:2px solid var(--moily-action);outline-offset:2px}
+.moily .my-file-pick.is-disabled{cursor:not-allowed}.moily .my-file-pick.is-disabled .my-file-button{opacity:.45}

@@ -378,7 +378,7 @@ console.log('11-28-4 tests ok');
  const css=readFileSync('moily-shell.css','utf8'),tail=css.slice(css.indexOf('/* 11-29-2'));
  await ok(()=>{for(const r of ['.moily{--moily-muted:#5E7066}','.moily .moily-caption{font-size:13px','.moily :where(.moily-caption){color:var(--moily-muted)}','.moily .moily-card-title{font-size:18px;font-weight:700','#shell-nav .moily-nav-item{font-size:12px}'])assert.ok(tail.includes(r),r);});
  await ok(()=>{const sizes=[...tail.matchAll(/font-size:(\d+)px/g)].map(m=>+m[1]);assert.ok(sizes.every(s=>[12,13,15,16,18,24].includes(s)),sizes.join());});
- await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-29-8b'),f);});
+ await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-29-9'),f);});
 }
 
 /* 11-29-3 밑줄 링크 */
@@ -426,4 +426,12 @@ console.log('11-28-4 tests ok');
  await ok(()=>{for(const f of ['moily-home.mjs','moily-clubs.mjs','moily-shell.mjs','moily-activity.mjs','moily-bookmarks.mjs','moily-inbox.mjs','moily-search.mjs','moily-my.mjs','moily-share.mjs']){const s=readFileSync(f,'utf8');for(const bad of ['확인 중 또는 조회 실패','조회 실패. 새로고침해 주세요.',"'모임 확인 중…'","'일정 확인 중…'","'확인 중…'",'조회에 실패했어요'])assert.ok(!s.includes(bad),f+' '+bad);}});
  const css=readFileSync('moily-shell.css','utf8');
  await ok(()=>{for(const r of ['.moily .moily-skeleton{','.moily .moily-skeleton-line{','@keyframes moily-shimmer','@media(prefers-reduced-motion:reduce){.moily .moily-skeleton-line{animation:none}}','.moily .moily-load-error .moily-empty-art{color:var(--moily-error)}'])assert.ok(css.includes(r),r);});
+}
+
+/* 11-29-9 파일 고르기 버튼 */
+{
+ const my=readFileSync('moily-my.mjs','utf8'),css=readFileSync('moily-shell.css','utf8');
+ await ok(()=>{assert.ok(my.includes('function filePicker(input,text,hint)'));assert.equal(my.split("filePicker(input,'백업 파일 고르기'").length,3);assert.ok(!my.includes("el('span','moily-caption','백업 파일 선택')"));});
+ await ok(()=>{assert.ok(my.includes("input.className='moily-sr my-file-input'"));});
+ await ok(()=>{for(const r of ['.moily .my-file-pick{','.moily .my-file-pick:focus-within .my-file-button{outline','.moily .my-file-pick.is-disabled .my-file-button{opacity:.45}'])assert.ok(css.includes(r),r);});
 }

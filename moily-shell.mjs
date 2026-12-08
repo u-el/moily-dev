@@ -13,7 +13,7 @@ import {navigation} from './moily-components.mjs';
 import {moilyIcon,moilyActivityKind,moilyTypeIconName} from './moily-icons.mjs?v=11-29-6';
 import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {calendarMonthCells,calendarWeekdayRow,calendarCell,calendarEventCard,calendarFab,calendarDayTitle,calendarTimelineView,calendarYearTile,calendarMonthGroups} from './moily-calendar-view.mjs?v=11-29-8';
-import {renderMy,myInitial} from './moily-my.mjs?v=11-29-8';
+import {renderMy,myInitial} from './moily-my.mjs?v=11-29-9';
 import {moilyInstallInfo,moilyPromptInstall} from './moily-pwa.mjs?v=11-25-13';
 import {moilyOfflineGuard,moilyOfflineBanner,moilyOfflineMessage,moilyToast} from './moily-offline.mjs?v=11-13-3';
 import {renderSearch} from './moily-search.mjs?v=11-29-8';

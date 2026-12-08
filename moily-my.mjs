@@ -8,6 +8,10 @@ import {moilyIcon,moilyActivityKind,moilyClubIconName,moilyTypeIconName} from '.
 import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-29-8';
 import {moilyBookmarkItems} from './moily-bookmarks.mjs?v=11-29-8';
 import {moilyLegacyBackup,moilyLegacyClubs} from './moily-legacy-core.mjs?v=11-18-4';
+/* 11-29-9 app-style file picker: the browser's own "파일 선택 / 선택된 파일 없음" box is kept for screen readers and the keyboard only; a button-shaped label opens it. */
+function filePicker(input,text,hint){const pick=document.createElement('label');pick.className='my-file-pick'+(input.disabled?' is-disabled':'');input.className='moily-sr my-file-input';
+ const b=document.createElement('span');b.className='moily-button moily-button--secondary my-file-button';b.setAttribute('aria-hidden','true');b.textContent=text;input.setAttribute('aria-label',text);
+ const h=document.createElement('span');h.className='moily-caption my-file-hint';h.textContent=hint;pick.append(input,b,h);return pick;}
 import {nicknameProblem,cleanBio,NICK_MAX,BIO_MAX,MOILY_INTERESTS} from './moily-profile-core.mjs?v=11-26-3';
 /* 11-11 My page (Figma V2 / 08 / 마이): summary, shortcuts, sync status, settings menus, trash hub and logout. */
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
@@ -454,7 +458,7 @@ export function renderBackup(data,state,{refresh,api,online}){
  save.append(mk,status(b.saveMsg||(!online?'오프라인에서는 백업할 수 없어요.':'')));root.append(save);
  const load=el('section','moily-panel moily-stack my-form');
  load.append(el('h3','moily-card-title','백업에서 복원'),el('p','moily-caption','지금 계정에 없는 항목만 추가해요. 이미 있는 항목은 바꾸거나 지우지 않아요. 휴지통 항목, 화면 설정, 프로필은 복원하지 않아요.'));
- const pick=el('label','moily-field'),input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.className='moily-input';input.disabled=!!b.busy||!online;
+ const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.className='moily-input';input.disabled=!!b.busy||!online;
  input.onchange=async()=>{
   const f=input.files?.[0];if(!f)return;b.plan=null;b.msg='';b.done=null;
   if(f.size>20*1024*1024){b.msg='파일이 너무 커요.';refresh();return;}
@@ -463,7 +467,7 @@ export function renderBackup(data,state,{refresh,api,online}){
   catch(err){b.msg=err?.message==='Not a moily backup'||err instanceof SyntaxError?'모일리 백업 파일이 아니에요.':'파일을 확인하지 못했어요. 다시 시도해 주세요.';}
   b.busy=false;refresh();
  };
- pick.append(el('span','moily-caption','백업 파일 선택'),input);load.append(pick);
+ load.append(filePicker(input,'백업 파일 고르기','모일리 백업 파일(.json)'));
  if(b.plan){
   const p=b.plan,total=Object.values(p.counts).reduce((a,n)=>a+n,0);
   const sum=el('div','my-restore-summary');
@@ -515,7 +519,7 @@ export function renderLegacy(data,state,{refresh,api,online}){
  intro.append(el('h3','moily-card-title','오르내림 캘린더 기록'),
   el('p','moily-caption','오르내림 캘린더 맨 아래의 "백업 내보내기"로 받은 파일(오르내림-캘린더-날짜.json)을 선택해 주세요.'),
   el('p','moily-caption','일정과 완료 기록, 인증한 봉우리를 가져와요. 사진, GPS 경로, 장비 세트는 가져오지 않아요. 지금 계정에 있는 기록은 바꾸거나 지우지 않고, 같은 파일을 다시 가져와도 중복되지 않아요.'));
- const pick=el('label','moily-field'),input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.className='moily-input';input.disabled=!!l.busy||!online;
+ const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.className='moily-input';input.disabled=!!l.busy||!online;
  /* Every source ends here: a backup file, the old account (11-12-3) or the old app's records left in this browser. */
  const load=async(read,source,failText)=>{
   l.json=null;l.plan=null;l.report=null;l.msg='불러오는 중…';l.source='';l.busy=true;refresh();
@@ -528,7 +532,7 @@ export function renderLegacy(data,state,{refresh,api,online}){
   if(f.size>50*1024*1024){l.msg='파일이 너무 커요.';refresh();return;}
   await load(async()=>JSON.parse(await f.text()),'파일: '+f.name,()=>'파일을 확인하지 못했어요. 다시 시도해 주세요.');
  };
- pick.append(el('span','moily-caption','백업 파일 선택'),input);intro.append(pick);
+ intro.append(filePicker(input,'백업 파일 고르기','오르내림 캘린더 백업 파일(.json)'));
  if(!online)intro.append(status('오프라인에서는 가져올 수 없어요.'));
  root.append(intro);
  if(api.readLegacyAccount){
