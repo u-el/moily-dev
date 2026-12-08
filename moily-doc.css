@@ -14,3 +14,8 @@ body.moily{margin:0;background:var(--moily-page,#F2F6F2);color:var(--moily-text,
 @media(max-width:480px){.doc table,.doc thead,.doc tbody,.doc tr,.doc th,.doc td{display:block}.doc thead{display:none}.doc tr{padding:8px 0;border-bottom:1px solid var(--moily-border,#dde5df)}.doc td{border:0;padding:2px 10px}.doc td:first-child{font-weight:700}}
 .doc ol{padding-left:22px;margin:8px 0}
 .doc-sign{margin-top:24px;font-weight:700;color:var(--moily-brand,#32866C)}
+/* 11-34-1 계정 삭제 요청 섹션 */
+.doc .doc-jump{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--moily-card,#fff);border:1px solid var(--moily-border,#dde5df);font-weight:700}
+.doc .doc-delete{margin-top:28px;padding:4px 16px 12px;border-radius:16px;background:var(--moily-card,#fff);border:1px solid var(--moily-border,#dde5df);scroll-margin-top:12px}
+.doc .doc-delete h3{margin:20px 0 6px;font-size:15px}
+.doc a.moily-button.doc-delete-button{min-height:48px;padding:12px 20px;color:var(--moily-on-action,#fff);font-weight:700;text-decoration:none}

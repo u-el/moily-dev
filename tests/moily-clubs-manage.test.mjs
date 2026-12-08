@@ -578,7 +578,7 @@ console.log('11-28-4 tests ok');
 /* 11-32-1 플레이스토어 웹 준비 */
 {
  const page=readFileSync('moily-delete-account.html','utf8'),fb=JSON.parse(readFileSync('firebase.json','utf8')),links=JSON.parse(readFileSync('.well-known/assetlinks.json','utf8')),man=JSON.parse(readFileSync('moily.webmanifest','utf8'));
- await ok(()=>{for(const s of ['MY → 회원 정보 관리 → 회원 탈퇴','uel.shyoo@gmail.com','최대 7일','삭제한 데이터는 되돌릴 수 없어요.','moily-privacy.html','<html lang="ko">'])assert.ok(page.includes(s),s);});
+ /* 11-34-1 the old address forwards to the privacy policy section */await ok(()=>{for(const s of ['url=moily-privacy.html#account-deletion','href="moily-privacy.html#account-deletion"','<html lang="ko">'])assert.ok(page.includes(s),s);});
  /* 11-32-1b the Firebase-reserved /.well-known/assetlinks.json answered [] past the rewrite, so the file is uploaded as is: dot files are ignored one by one, .well-known is not */await ok(()=>{assert.ok(!fb.hosting.rewrites);assert.ok(!fb.hosting.ignore.includes('**/.*'));for(const g of ['.git/**','.github/**','.firebase/**'])assert.ok(fb.hosting.ignore.includes(g),g);assert.ok(!fb.hosting.ignore.some(g=>g.includes('well-known')));});
  await ok(()=>{assert.equal(links[0].target.package_name,'kr.co.moily.app');assert.deepEqual(links[0].relation,['delegate_permission/common.handle_all_urls']);assert.ok(Array.isArray(links[0].target.sha256_cert_fingerprints));});
  await ok(()=>{assert.equal(man.id,'./moily-shell.html');assert.equal(man.display,'standalone');assert.equal(man.orientation,'portrait');assert.deepEqual(man.categories,['lifestyle','social','sports']);assert.ok(man.icons.some(i=>i.purpose==='maskable'&&i.sizes==='512x512'));});
@@ -591,4 +591,14 @@ console.log('11-28-4 tests ok');
  await ok(()=>{assert.ok(tail.includes('.home-club-cover:not(.has-photo)'));assert.ok(tail.includes('.my-goal-row{grid-template-columns:20px minmax(0,1fr) 22px'));assert.ok(tail.includes('white-space:normal'));});
  await ok(()=>{for(const m of tail.matchAll(/font-size:(\d+)px/g))assert.ok([12,13,15,16,18,24].includes(Number(m[1])),'type step '+m[1]);});
  await ok(()=>{assert.ok(act.includes("twoLine('activity-summary-name',x.type,x.club)"));});
+}
+/* 11-34 Google Play 계정 삭제: 처리방침의 삭제 요청 섹션 (앱 설치 · 로그인 없이 메일로 요청) */
+{
+ const pv=readFileSync('moily-privacy.html','utf8'),sec=pv.slice(pv.indexOf('<section id="account-deletion"'),pv.indexOf('</section>')),doc=readFileSync('moily-doc.css','utf8');
+ const href=(sec.match(/<a class="moily-button doc-delete-button" href="([^"]+)">계정 삭제 요청하기<\/a>/)||[])[1]||'';
+ await ok(()=>{assert.ok(sec.length>0);assert.ok(pv.indexOf('href="#account-deletion"')<pv.indexOf('<h2>제1조'),'top link before 제1조');assert.ok(sec.includes('>모일리 계정 및 데이터 삭제 요청</h2>'));});
+ await ok(()=>{const u=new URL(href);assert.equal(u.protocol,'mailto:');assert.equal(u.pathname,'uel.shyoo@gmail.com');assert.equal(u.searchParams.get('subject'),'[모일리] 계정 삭제 요청');const body=u.searchParams.get('body');for(const s of ['가입할 때 쓴 이메일','로그인 방식 (Google 또는 카카오)','비밀번호나 인증번호는 적지 마세요'])assert.ok(body.includes(s),s);assert.ok(!/비밀번호:|인증번호:/.test(body));});
+ await ok(()=>{for(const s of ['MY → 회원 정보 관리 → 회원 탈퇴','앱을 설치하지 않았거나 로그인할 수 없어도','삭제되는 데이터','예외적으로 보관되는 데이터','7일 동안 보관','문의 처리 완료 후 1년','다른 회원이 가져간 사본'])assert.ok(sec.includes(s),s);});
+ /* no made-up processing period for mail requests (the old page promised 7일 안에) */await ok(()=>{assert.ok(!sec.includes('7일 안에'));assert.ok(sec.includes('지체 없이'));});
+ await ok(()=>{assert.ok(pv.includes('<tr><td>회원 탈퇴</td><td>MY → 회원 정보 관리 → 회원 탈퇴'));assert.ok(doc.includes('.doc a.moily-button.doc-delete-button{'));for(const m of doc.slice(doc.indexOf('/* 11-34-1')).matchAll(/font-size:(\d+)px/g))assert.ok([12,13,15,16,18,24].includes(Number(m[1])));});
 }
