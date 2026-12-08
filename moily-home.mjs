@@ -1,3 +1,4 @@
+import {moilySortNotices,moilyNoticeUnread} from './moily-notice-core.mjs?v=11-30-1';
 import {moilyEmpty,moilyLoading,moilyLoadError} from './moily-empty.mjs?v=11-29-8';
 import {calendarDay,tag} from './moily-components.mjs';
 import {goalProgress,sortGoals} from './moily-goals.mjs?v=11-29-8';
@@ -45,6 +46,24 @@ function banner(data,summary,ready,installed=false){
  track.addEventListener('scroll',()=>{const i=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));[...dots.children].forEach((d,k)=>{if(k===i)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current');});},{passive:true});
  wrap.append(track,dots);return wrap;
 }
+/* 11-30-4 home notice: a pinned notice (until closed on this device) or else the newest unread one. */
+export const moilyNoticeHomeKey=uid=>'moily.noticeHome.'+uid;
+export function moilyHomeNotice(list,lastSeen,hiddenId=null,now=Date.now()){
+ const pub=(list||[]).filter(n=>n?.status==='published'&&n.id!==hiddenId);
+ const pinned=moilySortNotices(pub.filter(n=>n.pinned===true))[0];if(pinned)return pinned;
+ return moilySortNotices(pub.filter(n=>moilyNoticeUnread([n],lastSeen,now)>0))[0]||null;
+}
+function noticeBar(notice){
+ const box=el('section','home-notice');box.setAttribute('aria-label','공지');
+ const open=el('button','home-notice-open');open.type='button';open.onclick=()=>notice.open?.();
+ const mark=el('span','home-notice-icon');mark.setAttribute('aria-hidden','true');
+ mark.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 10v4h3l7 4V6l-7 4z"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5"/></svg>';
+ const text=el('span','home-notice-text');text.append(el('span','home-notice-kicker',notice.pinned?'공지':'새 공지'),el('span','home-notice-title',notice.title));
+ open.append(mark,text,moilyIcon('chevron',{size:18}));
+ const close=el('button','home-notice-close','×');close.type='button';close.setAttribute('aria-label','홈에서 이 공지 닫기');
+ close.onclick=()=>{notice.close?.();box.remove();};
+ box.append(open,close);return box;
+}
 /* 11-29-15 one-time install tip (the shell decides when: phone browser, second visit, once). */
 function installTipBox(tip){
  const box=el('aside','home-install-tip');box.setAttribute('aria-label','앱 설치 안내');
@@ -89,10 +108,10 @@ function homeGuide(data,summary,ready){
  box.append(head,bar,list);return box;
 }
 /* 11-25-3e the 등산 · 러닝 · 자전거 · 테니스 · 더보기 row is gone (user request): 나의 모임 comes right after the banner. */
-export function renderHome(data,templates,layout,calendarState={},onOpenSchedule=null,{installed=false,installTip=null}={}){
+export function renderHome(data,templates,layout,calendarState={},onOpenSchedule=null,{installed=false,installTip=null,notice=null}={}){
  const root=el('div','moily-home'),summary=homeSummary(data),ready=Array.isArray(data.clubs)&&Array.isArray(data.schedules);
  const hero=el('section','moily-stack home-hero');
- hero.append(el('p','home-greeting',(data.profile?.nickname||'회원')+'님, 안녕하세요!'));if(installTip&&!installed)hero.append(installTipBox(installTip));const guide=homeGuide(data,summary,ready);if(guide)hero.append(guide);hero.append(banner(data,summary,ready,installed));
+ hero.append(el('p','home-greeting',(data.profile?.nickname||'회원')+'님, 안녕하세요!'));if(notice)hero.append(noticeBar(notice));if(installTip&&!installed)hero.append(installTipBox(installTip));const guide=homeGuide(data,summary,ready);if(guide)hero.append(guide);hero.append(banner(data,summary,ready,installed));
  const cards={hero,clubs:homeClubs(data,templates,summary,ready),calendar:homeCalendar(data,summary,calendarState),upcoming:homeUpcoming(data,summary,onOpenSchedule),goals:homeGoals(data)};
  const h=layout?.homeLayout,order=[...new Set([...(h?.order||[]),...Object.keys(cards)])].filter(k=>Object.hasOwn(cards,k));
  root.dataset.cardSize=['compact','standard','large'].includes(h?.cardSize)?h.cardSize:'standard';

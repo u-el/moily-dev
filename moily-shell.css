@@ -1169,3 +1169,15 @@ strong.calendar-nav-title{font-size:18px}
 .moily .home-install-tip-go{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 4px;font-size:13px;font-weight:700;color:var(--moily-brand);text-decoration:none}
 .moily .home-install-tip-close{flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--moily-muted);font:inherit;font-size:18px;line-height:1;cursor:pointer}
 .moily .home-install-tip-close:hover{background:var(--moily-selected)}
+/* 11-30-4 home notice bar */
+.moily .moily-home .home-notice{display:flex;align-items:center;gap:2px;padding:4px 4px 4px 6px;background:var(--moily-card);color:var(--moily-text);border:1px solid var(--moily-border);border-radius:16px}
+.moily .home-notice-open{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;min-height:52px;margin:0;padding:6px 8px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.moily .home-notice-open:hover{background:var(--moily-selected)}
+.moily .home-notice-open>svg{flex:none;margin-left:auto;color:var(--moily-muted)}
+.moily .home-notice-icon{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--moily-selected);color:var(--moily-brand)}
+.moily .home-notice-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.moily .home-notice-text{display:grid;gap:2px;min-width:0}
+.moily .home-notice-kicker{font-size:12px;font-weight:700;color:var(--moily-brand)}
+.moily .home-notice-title{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moily .home-notice-close{flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--moily-muted);font:inherit;font-size:18px;line-height:1;cursor:pointer}
+.moily .home-notice-close:hover{background:var(--moily-selected)}

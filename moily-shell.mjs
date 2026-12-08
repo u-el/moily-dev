@@ -4,7 +4,7 @@ import {moilyAvatarUrl} from './moily-photo.mjs?v=11-28-3';
 import {generateOccurrences} from './moily-recurrence.mjs?v=11-8-7b';
 import {button,calendarDay,scheduleCard} from './moily-components.mjs';
 import {renderClubs} from './moily-clubs.mjs?v=11-29-8';
-import {renderHome} from './moily-home.mjs?v=11-29-15';
+import {renderHome,moilyHomeNotice,moilyNoticeHomeKey} from './moily-home.mjs?v=11-30-4';
 import {goalAchievementChanges} from './moily-goals.mjs?v=11-29-8';
 import {renderActivity,renderCompletion,certificationLabel,certificationOptions,certificationOptionValue} from './moily-activity.mjs?v=11-29-8';
 import {moilyChallengesToAdopt} from './moily-challenges.mjs?v=11-19-1';
@@ -73,9 +73,9 @@ function refreshAvatar(){const a=document.querySelector('.shell-header-tools .sh
 function refreshActivity(){if(uid&&current==='activity'){const view=renderActivity(homeData,activityState,refreshActivity,{templates:homeTemplates,bookmark:(kind,id,on)=>themeApi.setMoilyBookmark(uid,kind,id,on),create:draft=>themeApi.createMoilyActivity(uid,draft),update:(id,version,draft)=>themeApi.updateMoilyActivity(uid,id,version,draft),trash:(id,version,certs)=>themeApi.trashMoilyActivity(uid,id,version,certs),restore:(id,version,certs)=>themeApi.restoreMoilyActivity(uid,id,version,certs),purge:ids=>themeApi.purgeMoilyActivities(uid,ids),saveGoal:(draft,version)=>themeApi.saveMoilyGoal(uid,draft,version),trashGoal:(id,version)=>themeApi.trashMoilyGoal(uid,id,version),setPrimaryGoal:id=>themeApi.setMoilyPrimaryGoal(uid,id),saveChallenges:drafts=>themeApi.saveMoilyChallenges(uid,drafts),updateChallenge:(id,version,draft)=>themeApi.updateMoilyChallenge(uid,id,version,draft),removeChallenge:(id,version)=>themeApi.removeMoilyChallenge(uid,id,version),openSchedule:id=>{pendingDetail=id;pendingDetailFrom='activity';location.hash='calendar';}});$('shell-content').replaceChildren(view);$('shell-title-tools').replaceChildren(...(view.tools||[]));}}
 let myState={};
 /* 11-30-2 공지사항: published notices for everyone signed in; the MY tab and header MY get a dot while some are unseen on this device. */
-let stopNotices=()=>{},noticeAdmin=false;
+let stopNotices=()=>{},noticeAdmin=false,pendingNoticeId=null;
 /* 11-30-3 admins (admins/{uid}) watch every notice, drafts included; members only published ones. */
-function watchNotices(api,g,admin){stopNotices();stopNotices=api.observeMoilyNotices(admin,list=>{if(g!==generation)return;homeData={...homeData,notices:list,noticeError:false};updateNoticeDot();updateInboxBadge();refreshMy();refreshInbox();},()=>{if(g!==generation)return;homeData={...homeData,notices:null,noticeError:true};refreshMy();});}
+function watchNotices(api,g,admin){stopNotices();stopNotices=api.observeMoilyNotices(admin,list=>{if(g!==generation)return;homeData={...homeData,notices:list,noticeError:false};updateNoticeDot();updateInboxBadge();refreshMy();refreshInbox();refreshHome();},()=>{if(g!==generation)return;homeData={...homeData,notices:null,noticeError:true};refreshMy();});}
 function noticeSeen(){try{return Number(localStorage.getItem(moilyNoticeSeenKey(uid)))||0;}catch{return 0;}}
 function noticeUnread(){return uid&&Array.isArray(homeData.notices)?moilyNoticeUnread(homeData.notices,noticeSeen()):0;}
 function markNoticesSeen(){const latest=Math.max(0,...(homeData.notices||[]).filter(n=>n.status==='published').map(n=>n.publishedAt?.toMillis?.()||0));if(uid&&latest>noticeSeen()){try{localStorage.setItem(moilyNoticeSeenKey(uid),String(latest));}catch{}}updateNoticeDot();updateInboxBadge();}
@@ -83,7 +83,7 @@ function updateNoticeDot(){const n=noticeUnread();for(const a of document.queryS
 const myIntents={'activity-stats':'activity','activity-goals':'activity','activity-certs':'activity','clubs-favorite':'clubs','clubs-archived':'clubs','clubs-trashed':'clubs','schedule-trash':'calendar','activity-trash':'activity'};
 /* My sub-views live at #my/<view> so the browser/phone back button and reloads land on the same screen. */
 const myViews=['account','withdraw','display','notify','install','export','backup','legacy','trash','help','notices'];
-function openMyView(v){myState.view=v;myState.message='';if(v==='account')myState.account=null;if(v==='export')myState.exportMsg='';if(v==='backup')myState.backup=null;if(v==='legacy')myState.legacy=null;if(v==='install'){myState.installMsg='';myState.installing=false;}if(v==='notify')myState.notifyMsg='';if(v==='withdraw')myState.withdraw=null;if(v==='notices'){myState.noticeId=null;myState.noticeSeenBefore=undefined;myState.noticeEdit=null;}}
+function openMyView(v){myState.view=v;myState.message='';if(v==='account')myState.account=null;if(v==='export')myState.exportMsg='';if(v==='backup')myState.backup=null;if(v==='legacy')myState.legacy=null;if(v==='install'){myState.installMsg='';myState.installing=false;}if(v==='notify')myState.notifyMsg='';if(v==='withdraw')myState.withdraw=null;if(v==='notices'){myState.noticeId=pendingNoticeId;pendingNoticeId=null;myState.noticeSeenBefore=undefined;myState.noticeEdit=null;}}
 let myGoingBack=false;
 function syncMyHash(){if(current!=='my'||myGoingBack)return;const v=myViews.includes(myState.view)?myState.view:null,want='#my'+(v?'/'+v:'');if(location.hash===want)return;if(v&&location.hash==='#my')history.pushState({moilyMy:true},'',want);else if(!v&&history.state?.moilyMy){myGoingBack=true;history.back();}else history.replaceState(history.state,'',want);}
 /* Lists opened from My (휴지통 hub, 보관함/즐겨찾기 chips) return there instead of staying in their own tab. */
@@ -142,7 +142,9 @@ for(const e of ['online','offline'])window.addEventListener(e,refreshOffline);
 window.addEventListener('moily-offline-write-failed',e=>moilyToast(document,(e.detail?.kind==='activity'?'오프라인에서 만든 활동 기록':'오프라인에서 만든 일정'+(e.detail?.title?' 「'+e.detail.title+'」':''))+'을 저장하지 못했어요. 모임과 활동 종류가 그대로인지 확인하고 다시 만들어 주세요.',8000));
 let pendingDetail=null;
 /* 11-29-15 installed → no install slide; a phone browser's second visit → the one-time tip. */
-function homeInstallOptions(){const info=moilyInstallInfo();return {installed:info.installed,installTip:moilyInstallTipVisit(info)?{onClose:moilyInstallTipClose}:null};}
+function homeInstallOptions(){const info=moilyInstallInfo();return {installed:info.installed,installTip:moilyInstallTipVisit(info)?{onClose:moilyInstallTipClose}:null,notice:homeNotice()};}
+/* 11-30-4 the home notice bar opens that notice in MY → 공지사항; × hides it on this device. */
+function homeNotice(){if(!uid||!Array.isArray(homeData.notices))return null;let hidden=null;try{hidden=localStorage.getItem(moilyNoticeHomeKey(uid));}catch{}const n=moilyHomeNotice(homeData.notices,noticeSeen(),hidden);if(!n)return null;const account=uid;return {title:n.title,pinned:n.pinned===true,open:()=>{pendingNoticeId=n.id;location.hash='my/notices';},close:()=>{try{localStorage.setItem(moilyNoticeHomeKey(account),n.id);}catch{}}};}
 function refreshHome(){if(uid&&current==='home')$('shell-content').replaceChildren(renderHome(homeData,homeTemplates,savedHomeLayout,calendarState,id=>{pendingDetail=id;},homeInstallOptions()));}
 const scrolls=new Map();let current=null,uid=null,generation=0;
 const device=()=>matchMedia('(min-width:1200px)').matches?'desktop':matchMedia('(min-width:768px)').matches?'tablet':'mobile';

@@ -378,7 +378,7 @@ console.log('11-28-4 tests ok');
  const css=readFileSync('moily-shell.css','utf8'),tail=css.slice(css.indexOf('/* 11-29-2'));
  await ok(()=>{for(const r of ['.moily{--moily-muted:#5E7066}','.moily .moily-caption{font-size:13px','.moily :where(.moily-caption){color:var(--moily-muted)}','.moily .moily-card-title{font-size:18px;font-weight:700','#shell-nav .moily-nav-item{font-size:12px}'])assert.ok(tail.includes(r),r);});
  await ok(()=>{const sizes=[...tail.matchAll(/font-size:(\d+)px/g)].map(m=>+m[1]);assert.ok(sizes.every(s=>[12,13,15,16,18,24].includes(s)),sizes.join());});
- await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-29-15'),f);});
+ await ok(()=>{for(const f of ['moily-shell.html','moily-share.html'])assert.ok(readFileSync(f,'utf8').includes('moily-shell.css?v=11-30-4'),f);});
 }
 
 /* 11-29-3 밑줄 링크 */
@@ -463,7 +463,7 @@ console.log('11-28-4 tests ok');
 
 /* 11-29-13 처음 쓰는 사람용 안내 */
 {
- const {homeGuideSteps,homeSummary,homeGuideKey}=await import('../moily-home.mjs?v=11-29-15');
+ const {homeGuideSteps,homeSummary,homeGuideKey}=await import('../moily-home.mjs?v=11-30-4');
  const club={id:'c1',name:'산',status:'active',deletedAt:null};
  await ok(()=>{const d={clubs:[],schedules:[],goals:[]};const s=homeGuideSteps(d,homeSummary(d));assert.deepEqual(s.map(x=>x.key),['club','schedule','goal']);assert.ok(s.every(x=>!x.done));});
  await ok(()=>{const d={clubs:[club],schedules:[{id:'s1',clubId:'c1',status:'planned',startDate:'2026-12-10',deletedAt:null}],goals:[{id:'g1',deletedAt:null,status:'active'}]};assert.ok(homeGuideSteps(d,homeSummary(d)).every(x=>x.done));});
@@ -497,7 +497,7 @@ console.log('11-28-4 tests ok');
   s=mem();assert.equal(moilyInstallTipVisit(phone,store,s),false);
   const broken=mem();broken.setItem(moilyInstallTipKey,'{bad');assert.equal(moilyInstallTipVisit(phone,broken,mem()),false);});
  const {installFakeDom}=await import('./fake-dom.mjs');installFakeDom();
- const {renderHome}=await import('../moily-home.mjs?v=11-29-15');
+ const {renderHome}=await import('../moily-home.mjs?v=11-30-4');
  const walk=r=>{const all=[];(function w(x){all.push(x);for(const c of x.children||x.childNodes||[])w(c);})(r);return all;};
  const data={clubs:[],schedules:[],goals:[],profile:{nickname:'테스트'}};
  await ok(()=>{const all=walk(renderHome(data,{},null));assert.equal(all.filter(x=>x.className==='home-banner-slide').length,3);assert.ok(!all.some(x=>x.className==='home-install-tip'));});
