@@ -1,6 +1,7 @@
 import {moilyEmpty,moilyLoading,moilyLoadError} from './moily-empty.mjs?v=11-29-8';
 import {moilyIsDev} from './moily-env.mjs?v=11-27-3b';
 import {moilyShrinkAvatar,moilyAvatarUrl,moilyPhotoAccept,moilyPhotoMessage} from './moily-photo.mjs?v=11-28-3';
+import {moilySortNotices} from './moily-notice-core.mjs?v=11-30-1';
 import {moilyAsk} from './moily-ask.mjs?v=11-27-6b';
 import {button} from './moily-components.mjs';
 import {moilyIcs,moilyExportSchedules,moilyParseBackup} from './moily-data-core.mjs?v=11-19-1';
@@ -16,6 +17,7 @@ import {nicknameProblem,cleanBio,NICK_MAX,BIO_MAX,MOILY_INTERESTS} from './moily
 /* 11-11 My page (Figma V2 / 08 / 마이): summary, shortcuts, sync status, settings menus, trash hub and logout. */
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 const paths={
+ notice:'<path d="M4 10v4h3l7 4V6l-7 4z"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5"/>',
  help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.7.4-1.2.9-1.2 1.7v.4"/><path d="M12 17h.01"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
  monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
@@ -106,8 +108,9 @@ function renderTrash(data,state,{go,refresh}){
  ]));
  return root;
 }
-export function renderMy(data,state,{online,go,refresh,onLogout,version,api,settings,install,notify,inboxCount=0}){
+export function renderMy(data,state,{online,go,refresh,onLogout,version,api,settings,install,notify,inboxCount=0,notices=null}){
  if(state.view==='help')return renderHelp(state,{refresh,version});
+ if(state.view==='notices')return renderNotices(data,state,{refresh,notices});
  if(state.view==='install'&&install)return renderInstall(state,{refresh,install});
  if(state.view==='notify'&&notify)return renderNotify(state,{refresh,notify});
  if(state.view==='display')return renderDisplay(state,{refresh,settings});
@@ -182,7 +185,7 @@ export function renderMy(data,state,{online,go,refresh,onLogout,version,api,sett
   state.loggingOut=true;refresh();
   try{await onLogout();}catch{state.loggingOut=false;state.message='로그아웃하지 못했어요. 다시 시도해 주세요.';refresh();}
  });logout.disabled=!!state.loggingOut;logout.classList.add('my-logout');
- root.append(menuGroup('고객지원',[/* 11-27-2 고객센터 = mail to the contact address; 이용약관 · 개인정보 처리방침 pages. 11-29-14 자주 묻는 질문 first; the mail carries version and device. */menuRow('help','자주 묻는 질문','모일리 사용 방법',view('help')),menuRow('support','문의하기',moilySupportEmail,()=>{location.href=moilySupportMail(version);}),menuRow('doc','이용약관','서비스 이용 조건',()=>{location.href='moily-terms.html';}),menuRow('doc','개인정보 처리방침','어떤 정보를 어떻게 다루는지',()=>{location.href='moily-privacy.html';}),menuRow('info','버전','moily. '+version+(moilyIsDev()?' · 개발 사이트':''),null),logout]));
+ root.append(menuGroup('고객지원',[/* 11-27-2 고객센터 = mail to the contact address; 이용약관 · 개인정보 처리방침 pages. 11-29-14 자주 묻는 질문 first; the mail carries version and device. */noticeRow(notices,view('notices',{noticeId:null,noticeSeenBefore:undefined})),menuRow('help','자주 묻는 질문','모일리 사용 방법',view('help')),menuRow('support','문의하기',moilySupportEmail,()=>{location.href=moilySupportMail(version);}),menuRow('doc','이용약관','서비스 이용 조건',()=>{location.href='moily-terms.html';}),menuRow('doc','개인정보 처리방침','어떤 정보를 어떻게 다루는지',()=>{location.href='moily-privacy.html';}),menuRow('info','버전','moily. '+version+(moilyIsDev()?' · 개발 사이트':''),null),logout]));
  if(state.message){const m=el('p','moily-caption',state.message);m.setAttribute('role','status');root.append(m);}
  return root;
 }
@@ -434,6 +437,45 @@ function renderHelp(state,{refresh,version}){
  const mail=el('a','moily-button','문의하기');mail.href=moilySupportMail(version);
  more.append(el('h3','moily-card-title','찾는 답이 없나요?'),el('p','moily-caption','메일로 문의해 주시면 확인하고 답장 드릴게요. 앱 버전과 기기 정보는 메일에 자동으로 적혀요.'),mail);
  root.append(list,more);return root;
+}
+/* 11-30-2 공지사항 for members: MY → 고객지원 → 공지사항 (#my/notices); a notice opens in the same view (state.noticeId).
+   notices = {unread(), lastSeen(), markSeen()} from the shell; the list marks everything as seen when it is shown. */
+function noticeRow(notices,onClick){
+ const n=notices?.unread?.()||0,r=menuRow('notice','공지사항',n?'새 공지 '+n+'개':'모일리 소식과 안내',onClick,n?'N':'');
+ if(n){r.querySelector('.my-row-meta')?.classList.add('my-row-new');r.setAttribute('aria-label','공지사항, 새 공지 '+n+'개');}
+ return r;
+}
+const noticeMs=v=>v?.toMillis?.()??0;
+export function moilyNoticeDate(v){const ms=noticeMs(v);if(!ms)return '';const d=new Date(ms);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');}
+function renderNotices(data,state,{refresh,notices}){
+ const list=Array.isArray(data.notices)?moilySortNotices(data.notices):null;
+ const open=list&&state.noticeId?list.find(n=>n.id===state.noticeId):null;
+ if(state.noticeId&&list){
+  const root=el('section','moily-stack my-page my-notice');
+  root.append(button('‹ 공지사항',{variant:'secondary',onClick:()=>{state.noticeId=null;refresh();globalThis.scrollTo?.(0,0);}}));
+  if(!open){root.append(moilyEmpty({icon:'bell',title:'공지를 찾을 수 없어요.',text:'내려졌거나 지워진 공지예요.'}));return root;}
+  const art=el('article','moily-panel moily-stack my-notice-body');
+  const head=el('div','my-notice-head');if(open.pinned)head.append(el('span','my-notice-pin','고정'));head.append(el('span','moily-caption',moilyNoticeDate(open.publishedAt)));
+  art.append(head,el('h2','my-notice-title',open.title),el('p','my-notice-text',open.body));
+  root.append(art);return root;
+ }
+ const root=backBar(state,refresh,'공지사항','my-notices');
+ if(data.noticeError){root.append(moilyLoadError({title:'공지를 불러오지 못했어요.'}));return root;}
+ if(!list){root.append(moilyLoading({label:'공지를 불러오는 중',rows:3}));return root;}
+ if(state.noticeSeenBefore===undefined)state.noticeSeenBefore=notices?.lastSeen?.()||0;
+ notices?.markSeen?.();
+ if(!list.length){root.append(moilyEmpty({icon:'bell',title:'아직 공지가 없어요.',text:'새 소식이 생기면 여기에서 알려 드릴게요.'}));return root;}
+ const box=el('section','moily-panel my-notice-list');
+ const since=state.noticeSeenBefore>0?state.noticeSeenBefore:Date.now()-30*24*3600*1000;
+ for(const n of list){
+  const b=el('button','my-notice-item');b.type='button';b.onclick=()=>{state.noticeId=n.id;refresh();globalThis.scrollTo?.(0,0);};
+  const top=el('span','my-notice-item-top');if(n.pinned)top.append(el('span','my-notice-pin','고정'));top.append(el('span','my-notice-item-title',n.title));
+  const isNew=noticeMs(n.publishedAt)>since;if(isNew)top.append(el('span','my-notice-new','N'));
+  b.append(top,el('span','moily-caption my-notice-item-sub',moilyNoticeDate(n.publishedAt)+' · '+n.body.split('\n')[0].slice(0,60)));
+  b.setAttribute('aria-label',(n.pinned?'고정 공지, ':'')+n.title+(isNew?', 새 공지':'')+', '+moilyNoticeDate(n.publishedAt));
+  box.append(b);
+ }
+ root.append(box);return root;
 }
 function backBar(state,refresh,title,cls){
  const root=el('section','moily-stack my-page '+cls);

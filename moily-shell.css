@@ -1131,3 +1131,22 @@ strong.calendar-nav-title{font-size:18px}
 .moily .my-faq-a{margin:0 0 16px;font-size:15px;line-height:1.6;color:var(--moily-muted);word-break:keep-all}
 .moily .my-faq-more>.moily-button{align-self:flex-start;min-width:140px;text-decoration:none}
 @media(prefers-reduced-motion:reduce){.moily .my-faq-q>.my-icon{transition:none}}
+/* 11-30-2 공지사항 */
+.moily #shell-nav-items a[data-dot],.moily .shell-header-tools a[data-dot]{position:relative}
+.moily #shell-nav-items a[data-dot]::after{content:"";position:absolute;top:6px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--moily-error);box-shadow:0 0 0 2px var(--moily-card)}
+.moily .shell-header-tools a[data-dot]:not([data-count])::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--moily-error);box-shadow:0 0 0 2px var(--moily-page)}
+.moily .my-row-meta.my-row-new{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--moily-error);color:#fff;font-size:12px;font-weight:700}
+.moily .my-notice-list{display:grid;padding:4px 16px}
+.moily .my-notice-item{display:grid;gap:4px;width:100%;padding:14px 0;border:0;border-top:1px solid var(--moily-border);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.moily .my-notice-item:first-child{border-top:0}
+.moily .my-notice-item:focus-visible{outline:2px solid var(--moily-action);outline-offset:2px}
+.moily .my-notice-item-top{display:flex;align-items:center;gap:6px;min-width:0}
+.moily .my-notice-item-title{font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.moily .my-notice-item-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.moily .my-notice-pin{flex:none;padding:2px 8px;border-radius:999px;background:var(--moily-selected);color:var(--moily-brand);font-size:12px;font-weight:700}
+.moily .my-notice-new{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--moily-error);color:#fff;font-size:12px;font-weight:700}
+.moily .my-notice-body{gap:12px}
+.moily .my-notice-head{display:flex;align-items:center;gap:8px}
+.moily .my-notice-title{margin:0;font-size:18px;font-weight:700;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.moily .my-notice-text{margin:0;font-size:15px;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}
+.moily .my-notice>.moily-button{align-self:flex-start}

@@ -5,10 +5,12 @@ import {moilyUpcomingWeek,moilyReminderLog} from './moily-notify.mjs?v=11-14-5';
 
 const ago=(at,now)=>{const m=Math.floor((now-at)/60000);if(m<1)return '방금';if(m<60)return m+'분 전';const h=Math.floor(m/60);if(h<24)return h+'시간 전';return Math.floor(h/24)+'일 전';};
 
-export function renderInbox(data,{open,openSettings,prefs,store=globalThis.localStorage,now=Date.now()}){
+export function renderInbox(data,{open,openSettings,prefs,notices=null,store=globalThis.localStorage,now=Date.now()}){
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
  const item=(title,sub,onClick,meta)=>{const b=el('button','search-item');b.type='button';const head=el('span','search-item-title',title);if(meta)head.append(el('span','search-item-badge',meta));b.append(head);if(sub)b.append(el('span','moily-caption search-item-sub',sub));if(onClick)b.onclick=onClick;else b.disabled=true;return b;};
  const root=el('section','moily-stack inbox-page');
+ /* 11-30-2 새 공지: shown while there are published notices this device has not looked at */
+ if(notices?.unread>0){const box=el('section','moily-panel moily-stack search-group inbox-notice');box.append(el('h2','moily-card-title','새 공지'),item(notices.latest||'공지사항',notices.unread>1?'새 공지 '+notices.unread+'개':'MY → 고객지원 → 공지사항',notices.open,'공지'));root.append(box);}
 
  const week=el('section','moily-panel moily-stack search-group');
  if(!Array.isArray(data.schedules)||!Array.isArray(data.clubs))week.append(el('h2','moily-card-title','다가오는 일정'),moilyLoading({label:'일정을 불러오는 중',rows:2,compact:true}));
