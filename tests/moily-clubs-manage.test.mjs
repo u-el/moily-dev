@@ -443,3 +443,12 @@ console.log('11-28-4 tests ok');
  await ok(()=>{assert.ok(!/<link rel="stylesheet" href="(?!https:)/.test(p),'no relative stylesheet');assert.ok(!/src="(?!https:)[^"]/.test(p),'no relative script/img');assert.ok(p.includes("'/moily-dev/':'/'"));});
  await ok(()=>{assert.ok(p.includes('prefers-color-scheme:dark'));});
 }
+
+/* 11-29-11 공유 미리보기 */
+{
+ await ok(()=>{for(const f of ['index.html','moily-shell.html','moily-login.html','moily-share.html']){const s=readFileSync(f,'utf8');
+  for(const r of ['<meta property="og:title" content="','<meta property="og:description" content="','<meta property="og:image" content="https://moily-bb130.web.app/moily-og.png?v=11-29-11">','<meta property="og:image:width" content="1200">','<meta property="og:image:height" content="630">','<meta name="twitter:card" content="summary_large_image">','<meta property="og:locale" content="ko_KR">'])assert.ok(s.includes(r),f+' '+r);
+  assert.equal(s.split('<meta name="description"').length,2,f+' one description');}});
+ await ok(()=>{const png=readFileSync('moily-og.png');assert.equal(png.readUInt32BE(16),1200);assert.equal(png.readUInt32BE(20),630);assert.ok(png.length<300*1024);});
+ await ok(()=>{assert.ok(readFileSync('moily-share.html','utf8').includes('content="모일리 공유 일정"'));});
+}
