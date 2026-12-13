@@ -4,7 +4,9 @@
     "target": {
       "namespace": "android_app",
       "package_name": "kr.co.moily.app",
-      "sha256_cert_fingerprints": []
+      "sha256_cert_fingerprints": [
+        "45:2C:C5:24:4A:7E:96:87:0C:0C:26:99:E3:62:CD:75:DE:30:27:45:CD:90:F9:6F:47:48:7F:AF:79:34:3F:8E"
+      ]
     }
   }
 ]

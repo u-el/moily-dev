@@ -21,6 +21,7 @@
     "ignore": [
       "firebase.json",
       "store/**",
+      "android/**",
       ".firebaserc",
       "firestore.rules",
       "storage.rules",

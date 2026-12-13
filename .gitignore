@@ -2,3 +2,12 @@ node_modules/
 firebase-debug.log
 firestore-debug.log
 .firebase/
+# 11-32-2 Android (TWA): build outputs and signing keys never go in git
+android/**/build/
+android/.gradle/
+android/**/*.apk
+android/**/*.aab
+android/**/*.idsig
+*.keystore
+*.jks
+android/local.properties
